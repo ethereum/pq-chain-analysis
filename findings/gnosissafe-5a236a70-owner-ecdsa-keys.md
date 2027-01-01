@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 16978011
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -240,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at the block: the Safe's threshold of owner ECDSA keys is checked by ecrecover with only an owner-membership test, no module or guard is set, the holdings match, and swapOwner lets the owners put a contract signer in place. The whole-life reading in ### Checks supports whose: operator."
   claims: "90c0e98a2f9d8ddba601f3bb31e1c83ab8bfa07e716f718da9117dae71a60567"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose mixed follows: 7,000 ETH ($10.73M) is 0x5e6d4795's; 0xa27411e7's cbETH/rETH ($3.6M) is not tied: its 47 and 300 ETH to owner 77693ff0 were spent before the runs."
+  claims: "b62b13eaa88f17fea0fdeab61332fcac2921b94009741b69161578b48a3dde7c"
 related: []
 ---
 
@@ -273,8 +279,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: ETH worth $10,731,802, wstETH worth $5,598,375, UNI worth $541,240, AAVE worth $95,461, LDO worth $11,135.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $13.5M and took out $10.8M. 0x5e6d4795 left $10.7M and 0xa27411e7 left $3.6M, and each had sent ETH to an owner who then ran the Safe. No other account paid in. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $13.5M and took out $10.8M. 0x5e6d4795 left $10.7M, and it had given an owner the ETH that owner then ran the Safe with. 0xa27411e7 left $3.6M. It had sent an owner ETH too, but that owner had spent it before it ran the Safe, so nothing shows whose that money is. No other account paid in. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: `whose` operator to mixed: one payer isn't tied to an owner by the census's ruling on #6753 (#6921).

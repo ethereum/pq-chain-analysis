@@ -271,9 +271,9 @@ checks:
   says: "the Safe holds 172 rETH"
   for: [what, notes]
 - id: paid-in
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/19826af2d9dfab21547854874f970950b5f9ab26/validator-withdrawals/deposits.tsv"
-  says: "who sent the stake's deposits: 50 ETH from one account"
-  for: [whose, notes]
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
+  says: "who paid the stake's deposits: 50 ETH from one account"
+  for: [notes]
 - id: taken
   call: "0x1d00477eaf0c0ddd989154c72eb8e69a09f405a0"
   data: "0x6a761202000000000000000000000000ae7ab96520de3a18e5e111b5eaab095312d7fe840000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb00000000000000000000000044444444444444444444444444444444444444440000000000000000000000000000000000000000000000108cdae1645b051210000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082002220ca58305eabf95fc67a62787f8fb07334339ff0dc017c934402454648c67ada025286f6b5c9d2764d089f8379c7df1aeaad55c70cb45aa72495896250b51b3a5699231bd899d15b72dc9911f034e441f0a426ce36b5520deef7483e4c838b1aa4c2e12d7247f3aec052d843b455b7bb3e0c5ba3f46704c03a5ddaf835c5691b000000000000000000000000000000000000000000000000000000000000"
@@ -293,6 +293,13 @@ checks:
   reverts: true
   says: "with the real owners the same signatures are refused"
   for: [notes]
+- id: holds-3
+  call: "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x1d00477eaf0c0ddd989154c72eb8e69a09f405a0"]
+  is: 93179445984466166972
+  says: "the Safe holds 93 osETH"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -327,9 +334,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is what the Safe holds itself, $770,314, because that is more than the stake that can be ordered out: 471.00 ETH, $722,103 at $1,533.11. It isn't added. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - It holds 305 stETH, 172 rETH.
-- It also holds 93 osETH ($154,281), at DefiLlama's prices. The tool doesn't price these, so they aren't in the sum above, but the front counts them. That price says nothing about how much can be sold. The same keys send them away.
+- It also holds 93 osETH ($154,281), at DefiLlama's prices. The tool doesn't price these, so they aren't in the sum above, but the front counts them: $924,595 in all. That price says nothing about how much can be sold. The same keys send them away.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake in: 0xd454f36f 50 ETH, by the deposit contract's logs. It is no owner.
+- Who paid the stake's deposits: 0xd454f36f, not an owner, 50 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### Questions
@@ -339,3 +346,5 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
+- 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).
+- 2026-12-31: the front's amount added up in the notes, with a check for each part (#209).

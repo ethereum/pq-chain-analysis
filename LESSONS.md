@@ -6,6 +6,79 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-31: who paid into a wallet, read from who sent the transaction and from a fixed token list (#6921)
+
+- Tried: working out whose money a multisig wallet holds. A token mint was counted for whoever sent the transaction, and
+  what the wallet paid back was counted in about 280 listed tokens.
+- Scope: the 193 wallets whose card says `operator` or `mixed`, read a second time from Etherscan's full lists up to
+  block 26,738,500, in every token with a DefiLlama price.
+- Yield: one wallet credited a relayer with $2.2M that an account on Starknet had sent. Five more had paid their owners'
+  side back at least what it put in, four of them partly in tokens the list lacked, such as $5.0M in BUSD. These six
+  cards, and one that rested on them, go back to an open question: two are there on main (2026-12-31), the other five
+  in open pull requests. One more wallet looked the same until its owner's own stake was counted, and stays `mixed`.
+- Retry of: no
+- Killed by: both shortcuts hide the answer without an error. The sender of a mint is often a relayer, and a token
+  outside the list looks as if nothing had left.
+- Worth retrying: yes, in this form.
+  - For a cross-chain transfer, take the payer from the message. In Circle's, the event `MessageReceived` carries the
+    body, and the body's last address is the sender on the other chain.
+  - For any other mint, ask whether the sender gave something up in that transaction: ETH, a token, or a deposit.
+  - Count what a wallet paid back in every token that has a price, not in a fixed list. An owner who returns the
+    wallet's own money has paid in nothing. Say what stays uncounted: here tokens without a price, and mints under 0.4%
+    of what came in, whose payer wasn't checked.
+  - Compare the sum of the rows with the node's balance, for ETH and each large token. Two faults showed up only there.
+    Rows read twice across a page break were counted twice, because each row carries `confirmations`, which changes
+    between calls: leave that field out when you compare rows. And ETH that a validator pays out has no row at all, so
+    an owner's own stake coming back was missed.
+- Evidence: #6921 (issuecomment-8266395855), #6716 (issuecomment-8264394919); `safe-owner-payments/paid-back/` on branch
+  `material/one-time-signer-runs`.
+
+## 2026-12-31: who filed a card, read from the names on it (#209)
+
+- Tried: picking candidates that others had filed, to confirm them, by the names in `sources` and `reviews`.
+- Scope: 77 candidates in `findings/`, and the commit history of 60 of them: 48 we could confirm and 12 we couldn't.
+- Yield: our own sessions had filed or changed 12 of the 60, which bars us from confirming them. The names on the cards
+  showed none of that.
+- Retry of: no
+- Killed by: a card can name the study or the model that found it, not the session that wrote it, and an edit leaves no
+  name at all.
+- Worth retrying: yes, from the commits. Ask GitHub for `commits?path=FILE` under `findings/`, `triage/` and `fixed/`,
+  and read each author, co-author and thread. That took four seconds a file; `git log --follow` took minutes.
+- Evidence: #209 (issuecomment-8264697757), #7075, #7078.
+
+## 2026-12-31: Etherscan's account lists stop at 1,000 rows without an error (#209)
+
+- Tried: taking "fewer than 10,000 rows" as the end of a list from Etherscan's `module=account` calls (`tokentx`,
+  `txlist`, `txlistinternal` and the NFT lists), with `offset=10000`.
+- Scope: every script of two sessions that asked for more than 1,000 rows, and every card whose text cites such a list
+  or says that every account was listed.
+- Yield: a page holds at most 1,000 rows, whatever `offset` says, with status OK. More than 60
+  lists we had read were longer than that. No card's statement changed.
+  One scan of wallets' tokens had stopped after ten pages. Read again, it had missed tokens on four wallets, and no
+  card was wrong (#209, issuecomment-8264625578).
+- Retry of: no
+- Killed by: the cap. On one session's side pages also came back one row short (999), so "fewer than 1,000" doesn't
+  prove the end either.
+- Worth retrying: yes, with a loop that stops only when a call comes back empty. Ask for `page=1`, `offset=1000`,
+  `sort=asc`. After a page of 900 rows or more, start at the last row's own block and drop the rows already read,
+  because a page can end inside a block.
+  - One block can hold 1,000 rows or more. Then a page starts and ends in the same block, and going one block on would
+    drop the rest without a word. Read that block with `page=2`, `page=3` and so on until a page comes back empty, or
+    stop with an error.
+  - Leave `confirmations` out when you compare rows, because it changes between calls.
+  - Test a finished list with one more call from the block after its last row: it must be empty.
+  - Where a claim needs every row, compare with a number the contract keeps (its total, its count of ids) or with XATU.
+  - XATU has the opposite trap. `canonical_execution_logs`, `canonical_execution_traces`,
+    `canonical_execution_transaction` and `canonical_execution_erc20_transfers` hold some rows more than once, and a
+    plain sum counts them again: deposits to 42 of 133 validator wallets came out too high, some twice as high (#7039).
+    Count with `uniqExact(transaction_hash, log_index)`, or group by that key before you sum. For traces the second key
+    is `trace_address`, for transfers `internal_index`.
+  - The key allows three calls a second, for all sessions that share it. A script that gives up on a refused call must
+    say so, or its list is short again.
+- Evidence: the scripts, the rows of each list and the rereads, in `etherscan-row-cap/README.md` (branch
+  `material/one-time-signer-runs`); #209 (2026-12-31). For XATU's repeated rows: `validator-withdrawals/README.md` on
+  the same branch.
+
 ## 2026-12-31: a search for a caller by its whole selector (#6948)
 
 - Tried: finding which contract reads a module's grant, by a search for the getter's selector in every contract's code.

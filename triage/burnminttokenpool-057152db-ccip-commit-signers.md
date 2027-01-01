@@ -1,0 +1,195 @@
+---
+id: burnminttokenpool-057152db-ccip-commit-signers
+format: 2
+title: "Forged CCIP messages mint sUSD through an old pool"
+status: candidate
+severity: MEDIUM
+justification: "Six forged signer keys and a sender mint sUSD; it is the token's only CCIP pool, so the fix is a new one."
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-29
+block: 26738500
+contract:
+  address: "0x057152db365b47851b0a0bd431644b8ee21fe1b4"
+  name: "BurnMintTokenPool"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x057152db365b47851b0a0bd431644b8ee21fe1b4#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Move sUSD's bridge to a pool that checks post-quantum signatures, once CCIP offers one, then retire this pool."
+evidence_level: executed
+checks:
+- id: pays
+  source: "0x057152db365b47851b0a0bd431644b8ee21fe1b4"
+  file: "src/v0.8/ccip/pools/BurnMintTokenPool.sol"
+  line: 48
+  has: 'IBurnMintERC20(address(i_token)).mint(receiver, amount);'
+  says: "releaseOrMint mints the message's amount to its receiver"
+  for: [what, evidence-1]
+- id: offramp-only
+  source: "0x057152db365b47851b0a0bd431644b8ee21fe1b4"
+  file: "src/v0.8/ccip/pools/TokenPool.sol"
+  line: 237
+  has: 'if (!isOffRamp(msg.sender)) revert PermissionsError();'
+  says: "only an off-ramp on the pool's own list may call it"
+  for: [what, evidence-1]
+- id: token
+  call: "0x057152db365b47851b0a0bd431644b8ee21fe1b4"
+  fn: "getToken()(address)"
+  is: "0xb2f30a7c980f052f02563fb518dcc39e6bf38175"
+  says: "the pool's token is sUSD"
+  for: [what]
+- id: symbol
+  call: "0xb2f30a7c980f052f02563fb518dcc39e6bf38175"
+  fn: "symbol()(string)"
+  is: "sUSD"
+  says: "that token's symbol"
+  for: [what]
+- id: balance
+  call: "0xb2f30a7c980f052f02563fb518dcc39e6bf38175"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x057152db365b47851b0a0bd431644b8ee21fe1b4"]
+  is: 0
+  says: "the pool holds no sUSD; a message mints new ones"
+  for: [what, notes]
+- id: owner
+  call: "0x057152db365b47851b0a0bd431644b8ee21fe1b4"
+  fn: "owner()(address)"
+  is: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  says: "CCIP's timelock 0x44835bbb owns the pool"
+  for: [notes, admin]
+- id: registry
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getPool(address)(address)"
+  args: ["0xb2f30a7c980f052f02563fb518dcc39e6bf38175"]
+  is: "0x0000000000000000000000000000000000000000"
+  says: "CCIP's token registry names no pool for sUSD, so this is its only CCIP pool here"
+  for: [what, notes]
+- id: names-1
+  call: "0xb095900fb91db00e6abd247a5a5ad1cee3f20bf7"
+  fn: "getPoolByDestToken(address)(address)"
+  args: ["0xb2f30a7c980f052f02563fb518dcc39e6bf38175"]
+  is: "0x057152db365b47851b0a0bd431644b8ee21fe1b4"
+  says: "the v1.2 off-ramp 0xb095900f, for messages from OP Mainnet, names this pool for sUSD"
+  for: [what, evidence-2, notes]
+- id: store-1
+  call: "0xb095900fb91db00e6abd247a5a5ad1cee3f20bf7"
+  fn: "getStaticConfig()((address,uint64,uint64,address,address,address))"
+  is: ["0x4af4b497c998007ef83ad130318eb2b925a79dc8", 5009297550715157269, 3734403246176062136, "0x55183db1d2ae0b63e4c92a64bef2cbfc2032b127", "0x0000000000000000000000000000000000000000", "0x411de17f12d1a34ecc7f45f49844626267c75e81"]
+  says: "that off-ramp takes its message roots from commit store 0x4af4b497"
+  for: [what, evidence-3, notes]
+- id: store-live-1
+  call: "0x4af4b497c998007ef83ad130318eb2b925a79dc8"
+  fn: "isUnpausedAndARMHealthy()(bool)"
+  is: true
+  says: "that store still accepts reports"
+  for: [what, evidence-3, notes]
+- id: store-f-1
+  storage: "0x4af4b497c998007ef83ad130318eb2b925a79dc8"
+  slot: "0x3"
+  is: "0x0000000000000000000000000000000000000000000000000000000000001005"
+  says: "its config holds f = 5 and n = 16, so 6 of 16 signers sign a report"
+  for: [what, evidence-3, justification]
+- id: listed-1
+  call: "0x057152db365b47851b0a0bd431644b8ee21fe1b4"
+  fn: "isOffRamp(address)(bool)"
+  args: ["0xb095900fb91db00e6abd247a5a5ad1cee3f20bf7"]
+  is: true
+  says: "the pool's own list lets that off-ramp call it"
+  for: [what, notes]
+- id: source-token-1
+  call: "0xb095900fb91db00e6abd247a5a5ad1cee3f20bf7"
+  fn: "getPoolBySourceToken(address)(address)"
+  args: ["0xb2f30a7c980f052f02563fb518dcc39e6bf38175"]
+  is: "0x057152db365b47851b0a0bd431644b8ee21fe1b4"
+  says: "a message carrying 0xb2f30a7c, sUSD on OP Mainnet, reaches this pool"
+  for: [notes]
+- id: pays-1
+  call: "0xb095900fb91db00e6abd247a5a5ad1cee3f20bf7"
+  data: "0xf52121a5000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000002c000000000000000000000000000000000000000000000000033d343f77863cab800000000000000000000000000000000000000000000000000000000c0ffee01000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000220010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000b2f30a7c980f052f02563fb518dcc39e6bf3817500000000000000000000000000000000000000000000003635c9adc5dea00000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xb095900fb91db00e6abd247a5a5ad1cee3f20bf7"
+  is: "0x"
+  says: "calling itself, as it does for a committed message, the OP Mainnet off-ramp has this pool mint 1,000 sUSD to an account the message names"
+  for: [what, evidence-2, justification, notes]
+- id: recover
+  source: "0x4af4b497c998007ef83ad130318eb2b925a79dc8"
+  file: "src/v0.8/ccip/ocr/OCR2Base.sol"
+  line: 253
+  has: 'address signer = ecrecover(h, uint8(rawVs[i]) + 27, rs[i], ss[i]);'
+  says: "the v1.2 commit store recovers each commit signature with ECDSA"
+  for: [what, evidence-3, justification, action]
+- id: quorum
+  source: "0x4af4b497c998007ef83ad130318eb2b925a79dc8"
+  file: "src/v0.8/ccip/ocr/OCR2Base.sol"
+  lines: [219, 225]
+  has: 'if (rs.length != expectedNumSignatures) revert WrongNumberOfSignatures();'
+  says: "a commit report needs F+1 signatures"
+  for: [what, justification]
+- id: v12-own-list
+  source: "0xb095900fb91db00e6abd247a5a5ad1cee3f20bf7"
+  file: "src/v0.8/ccip/offRamp/EVM2EVMOffRamp.sol"
+  lines: [527, 530]
+  has: '(bool success, address pool) = s_poolsByDestToken.tryGet(address(destToken));'
+  says: "the v1.2 off-ramp looks the pool up in its own token list"
+  for: [what, notes]
+sources:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: [commitstore-4af4b497-ocr-don-ecdsa-signers]
+---
+
+## What happens
+
+This old pool mints sUSD when a CCIP message from OP Mainnet says so. An old off-ramp still names it and takes a message once 6 of 16 signers sign its commit report with ECDSA. A quantum attacker who derives those keys mints sUSD to itself; a simulated message mints 1,000.
+
+## Evidence
+
+- [releaseOrMint](https://etherscan.io/address/0x057152db365b47851b0a0bd431644b8ee21fe1b4#code) mints the message's amount to its receiver when an off-ramp on the pool's own list calls it.
+- The old off-ramp [0xb095900f](https://etherscan.io/address/0xb095900fb91db00e6abd247a5a5ad1cee3f20bf7#code) names this pool for sUSD; in simulation it mints 1,000 sUSD.
+- Its commit store [0x4af4b497](https://etherscan.io/address/0x4af4b497c998007ef83ad130318eb2b925a79dc8#code) still accepts reports and recovers each signature with ECDSA.
+
+## Reviewer notes
+
+### Mechanism
+
+This pool predates CCIP's router checks: releaseOrMint runs for an off-ramp on the pool's own list, and mints. The v1.2 off-ramp for OP Mainnet keeps its own token list, which still names this pool, and executes a message once its root is in its commit store, which takes a report on 6 of 16 ECDSA signatures and a listed sender. CCIP's token registry names no pool for sUSD.
+
+Who can change it: CCIP's timelock 0x44835bbb owns the pool and the off-ramp. Taking the pool off the list ends the forgery but also closes sUSD's only CCIP route, and nothing read here shows that this strands nobody.
+
+Rating: the fix is a new pool with a post-quantum check, once one exists: MEDIUM.
+
+### Checks
+
+- eth_getCode at block 26,738,500: 10,214 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,738,500: 0x44835bbba9d40deda9b64858095ecfb2693c9449
+- Sourcify for 0x057152db365b47851b0a0bd431644b8ee21fe1b4: verified, name BurnMintTokenPool
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- The off-ramp's simulated call is `executeSingleMessage` sent by the off-ramp itself, the step that follows a committed root; forging the commit report itself was not run.
+
+### Questions
+
+- What limits one forged mint? This pool's own rate limiter was not read (its version answers no `typeAndVersion`).
+
+### History
+
+- 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
+- 2026-12-30: found from parithosh's list of old pools that v1.2 off-ramps still name (#6611, comment 8219654383); judgment and checks written.

@@ -2,7 +2,7 @@
 id: contract-f3c2d0d8-zkbtc-plonk
 format: 2
 title: zkBTC redeem verifier accepts PLONK proofs a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Setup trapdoor forges redeem proofs; Lightec's TEMPORARY_ROLE holder can repoint the bridge to a
   hash-based verifier.
@@ -101,6 +101,39 @@ checks:
   says: TEMP_HOLDER_ADDRESS holds no zkBTC at this card's block.
   for:
   - notes
+- id: r2-member
+  call: "0xf90966fd006a5b18cb0e3a0568226010ced426fd"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000002", 0]
+  is: "0x23761b22d3677d374713069340b30aa9e3861c32"
+  says: "the holder of the bridge's TEMPORARY_ROLE (role 2)"
+  for: [action, justification, notes]
+- id: r2-n
+  call: "0xf90966fd006a5b18cb0e3a0568226010ced426fd"
+  fn: "getRoleMemberCount(bytes32)(uint256)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000002"]
+  is: 1
+  says: "the only one"
+  for: [action, justification, notes]
+- id: upd-dep
+  call: "0xf90966fd006a5b18cb0e3a0568226010ced426fd"
+  data: "0x2d2b65320000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x23761b22d3677d374713069340b30aa9e3861c32"
+  is: "0x"
+  says: "it can point the bridge at another BtcTxVerifier"
+  for: [action, justification, notes]
+- id: upd-stranger
+  call: "0xf90966fd006a5b18cb0e3a0568226010ced426fd"
+  data: "0x2d2b65320000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [justification, notes]
+- id: dep-nonce
+  nonce: "0x23761b22d3677d374713069340b30aa9e3861c32"
+  is: 112
+  says: "it has sent transactions, so the key is in use"
+  for: [action, justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -121,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: FeePool.sol 362-369: a reward above uint128 max is paid via operatorTransferFrom from TEMP_HOLDER_ADDRESS (line 59); the bridge holds FeePool's admin role; holder has 0 zkBTC"
   claims: "6ecbc3bfd54dda7c9b6c9095ae7432dbce81429fa4c71bf020833f8f01787374"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the bridge's verifier contract uses it; the one TEMPORARY_ROLE holder, a live key, can point the bridge at another verifier contract, and others can't."
+  claims: "a0d7b6d3eef988fc027b92e94640958479f2ff237de6b729f376686b9e30dffb"
 related: []
 ---
 
@@ -151,3 +190,4 @@ zkBTCBridge.updateRedeem(params, txid, minerReward, proofData) calls BtcTxVerifi
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: basis set to escrow (was held): a forged redeem proof's payout path draws from TEMP_HOLDER_ADDRESS's zkBTC, which is unpriced and currently empty, so usd stays 0.
+- 2026-12-31: corrected after a second reading (#7059): checks added for the TEMPORARY_ROLE holder and what it can change.

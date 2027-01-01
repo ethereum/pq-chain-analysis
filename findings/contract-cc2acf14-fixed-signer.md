@@ -2,7 +2,7 @@
 id: contract-cc2acf14-fixed-signer
 format: 2
 title: NFT sale stops minting if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Purchases need a signature from the signer stored at initialization; if that account takes real code,
   purchases revert.
@@ -183,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm clone impl 0xa3c3ab8d, signer slot 0x9e, purchase ecrecover compare, 0.011 ETH operator proceeds, no setter/ERC-1271; PQ-17 third-party fits."
   claims: "1bd759ed10a0ba0fcad4fb9226ba293293e81628fff82dac6435cfcbc7595415"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the purchase compares the recovered address with slot 0x9e, written only by an initializer that has run; no setter or upgrade; the clone's balance is as stated."
+  claims: "ab632ee55d4b0d1f090ebc7936938679bfea738e530378892a8c2d9255ff94f6"
 related: []
 ---
 
@@ -213,3 +219,4 @@ The 45-byte code at this address is an EIP-1167 clone that delegatecalls impleme
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

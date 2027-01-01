@@ -250,8 +250,56 @@ checks:
   says: "the Safe holds 4.7 ETH"
   for: [what, notes]
 - id: paid-in
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/19826af2d9dfab21547854874f970950b5f9ab26/validator-withdrawals/deposits.tsv"
-  says: "who sent the stake's deposits: 1,504 ETH from four accounts"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
+  says: "who paid the stake's deposits: 1,504 ETH from one account"
+  for: [whose, notes]
+- id: paid-from
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/3380f8c2772a7be25c0b8e2a4e06421632b40454/validator-withdrawals/who-paid.md"
+  says: "where the payers had that ETH from"
+  for: [whose, notes]
+- id: owner-pays-1
+  tx: "0xbdc74196eb821fbf7b2a8475b32c8a6944ec05d2b6b9380267340178b7796bfc"
+  to: "0xbfb74a55f241d54058234de6f4d33c0f41f0ab3f"
+  ok: true
+  says: "owner 0xe1f6b72f pays in 223 ETH, block 19,979,463"
+  for: [whose, notes]
+- id: owner-1-then
+  call: "0xbfb74a55f241d54058234de6f4d33c0f41f0ab3f"
+  fn: "isOwner(address)(bool)"
+  args: ["0xe1f6b72f755b19d86a44494b27cd495b3e430a06"]
+  at: 19979463
+  is: true
+  says: "it was an owner then"
+  for: [whose, notes]
+- id: owner-pays-2
+  tx: "0x2f8dc1bc2d77d8d98d97a58ff231a4c94a8997808d9a550ace872ef3b5e5ae4d"
+  to: "0xbfb74a55f241d54058234de6f4d33c0f41f0ab3f"
+  ok: true
+  says: "owner 0x6f2cbc73 pays in 542 ETH, block 19,979,771"
+  for: [whose, notes]
+- id: owner-2-then
+  call: "0xbfb74a55f241d54058234de6f4d33c0f41f0ab3f"
+  fn: "isOwner(address)(bool)"
+  args: ["0x6f2cbc7374d94a16812c03e5231f2087700383a4"]
+  at: 19979771
+  is: true
+  says: "it was an owner then"
+  for: [whose, notes]
+- id: stake-then
+  tx: "0x30145b770dfcb77543d81241bd7c73bbdd53a96ee7d3b6c208c93fbecfa3e1fe"
+  ok: true
+  says: "the Safe stakes 736 ETH, block 20,189,120"
+  for: [whose, notes]
+- id: outsider-pays
+  tx: "0xae031c8a6e903608edd2dbb4733bca6a8d6f61ea6d39606a324c31600cf1b708"
+  to: "0xbfb74a55f241d54058234de6f4d33c0f41f0ab3f"
+  ok: true
+  says: "0xf671284d pays in 320 ETH only after that, block 20,209,933"
+  for: [whose, notes]
+- id: stake-now
+  tx: "0x06df1190f37ffadb7c407696f9bcab2ec00dc595bf238303a3cc366243736f0a"
+  ok: true
+  says: "the Safe stakes 384 ETH again, block 25,092,217"
   for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -288,9 +336,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 388.49 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $135,973 at the block (84.2 stETH, 4.7 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Whose money: the owners' own, by who paid it in. Four owners sent every deposit that names this Safe, 1,504 ETH up to the block (the deposit contract's logs). Read for the stake, not for what the Safe holds.
+- Who paid the stake's deposits: the Safe itself 1,504 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. Two owners paid in 765 ETH in May 2024, which they had held since 2021 or longer. Twelve of the 23 validators staked with it came back in November 2025, and that ETH is the stake of today: at least 99.3% is the owners'. `0xf671284d`, not an owner, paid in 320 ETH later; that was staked apart, came back and left. Read for the stake, not for what the Safe holds.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
+- 2026-12-31: `whose` was operator, by who sent the deposits; part of the ETH came from an outsider (#7049).
+- 2027-01-01: `whose` from mixed to operator: read for the stake of today, not for all that was ever staked (#6921).

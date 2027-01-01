@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 866276
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -269,6 +269,35 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send all 2,161 spwstETH to a stranger"
   for: [what, notes]
+- id: inner-owners
+  call: "0x237a398ce090e8f64df9351821f7a1b24cb734b2"
+  fn: "getOwners()(address[])"
+  is: ["0xddbdc4a3af9daa4005c039be8329c1f03f01edb9", "0x88ccc376a3b2fc0582c1fb4a09f6bb8967b537f8", "0x01c6d1f320b88d55dbeb9642746f6ea60ad09c61", "0x6e89a4fd8597589ad5ccb6bf2f55740dff3ac9af", "0xe3dd76b6464ea46b8942c0b4fab7a4920dac25b8", "0xf4dfcd61c36fc3ac374e52206c43253e14c2ffe2"]
+  at: 26561990
+  says: "0xf4dfcd61 is one of the six keys of the owner Safe 0x237a398c"
+  for: [notes, whose]
+- id: inner-key-pays
+  tx: "0xcd177a0eacd63fa1071b069ad94f699af6087296654954f4940b8493b2ad95fa"
+  to: "0x5f4cfc9da95909d976b502de496bc3bacdfcb0a0"
+  ok: true
+  says: "in that block 0xf4dfcd61 paid 520 ETH into this Safe"
+  for: [notes, whose]
+- id: other-pays
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000037305b1cd40574e4c5ce33f8e8306be057fd7341", "0x0000000000000000000000005f4cfc9da95909d976b502de496bc3bacdfcb0a0"]
+  from: 24303530
+  to: 24303530
+  count: 1
+  says: "0x37305b1c, no owner, paid in 4,417,019 USDC, its largest payment"
+  for: [notes, whose]
+- id: holds-note-1
+  call: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5f4cfc9da95909d976b502de496bc3bacdfcb0a0"]
+  is: 293377327
+  says: "the Safe holds 2.93 cbBTC"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -310,11 +339,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 185 spcbBTC ($8.9M), 2,161 spwstETH ($4.2M), 723,805 USDC ($0.7M), 2.93 cbBTC ($0.1M). It owes $3.4M to Spark. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Spark counts $13.0M of deposits against $3.4M of debt, so $9.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in nothing and took out $307k. 0xf4dfcd61 left $4.3M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $8k, the largest 0xac140648 with $8k, and nothing shows whose that is. All that is less than half of what the Safe holds, $10.5M, and where the rest came from isn't shown.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. 0xf4dfcd61, one of the six keys of the owner Safe 0x237a398c, left $4.2M more than it took out. A key inside an owner Safe counts as an owner (census ruling on #6881), and this one uses its money in lending pools and swaps itself. 0x37305b1c left $9.7M, and nothing ties it to an owner. So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -322,3 +347,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from operator to open: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2026-12-31: `whose` set to mixed: a key inside an owner Safe counts as an owner (#6881).

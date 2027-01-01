@@ -2,7 +2,7 @@
 id: contract-2af7fbb1-fixed-signer
 format: 2
 title: Digital-will contract stops if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A migration notice: the fixed signer must keep an account without real code; if it migrates, the
   signed path reverts.'
@@ -235,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: selector 0x92d8dc61 recovers the application signer with ECDSA and requires the PUSH20 constant 0x55c8972d (no code, nonce 0; no setter, upgrade, ERC-1271 or proxy); callers submit the signature and cannot make the signer vouch (third-party)."
   claims: "b164d1680a943c9f05629a0fc19dac8d1a3bef610eceebed8ac0b1b7f193bd35"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signer is a constant in the code; a signature from another key is refused with the contract's own signature error; no setter, no proxy, not paused."
+  claims: "116a3575fca27e4823b03aec214d9a44371534d824d91df58c6d3ae6f11ee9e6"
 related: []
 ---
 
@@ -270,3 +276,4 @@ The runtime code (11,734 bytes) dispatches selector 0x92d8dc61 to a handler that
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

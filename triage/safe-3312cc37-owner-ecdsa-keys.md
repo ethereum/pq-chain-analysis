@@ -262,7 +262,7 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews: []
-related: []
+related: [safe-71a4d411-admin-owner-keys, safe-5ae21c99-admin-owner-keys]
 ---
 
 ## What happens
