@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0xaaa973fe8a6202947e21d0a3a43d8e83abe35c23"
   name: "Safe"
-  project:
+  project: aave
   label:
   code: verified
   code_url: https://etherscan.io/address/0xaaa973fe8a6202947e21d0a3a43d8e83abe35c23#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 5331173
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -398,6 +398,30 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/ce106ba4ad818ff059c6b9b5db43e409f350e792/safe-cards/whose/group-46d3-2.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
+- id: named
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/62a058c09638c2b4c974725f783cee1fde13a583/money-owners/aave-dao.md"
+  says: "Aave's address book and governance name this exact address and its owners; and what its treasury paid in"
+  for: [project, whose, notes]
+- id: treasury-1
+  logs: "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000025f2226b597e8f9514b3f68f00f494cf4f286491", "0x000000000000000000000000aaa973fe8a6202947e21d0a3a43d8e83abe35c23"]
+  from: 24578146
+  to: 24578146
+  min: 1
+  has: "000000000000000000000000000000000000000000000878678326eac9000000"
+  says: "Aave's Ecosystem Reserve paid in 40,000 AAVE"
+  for: [whose, notes]
+- id: treasury-2
+  logs: "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000025f2226b597e8f9514b3f68f00f494cf4f286491", "0x000000000000000000000000aaa973fe8a6202947e21d0a3a43d8e83abe35c23"]
+  from: 23991492
+  to: 23991492
+  min: 1
+  has: "0000000000000000000000000000000000000000000003e55b8a4337e4b80000"
+  says: "and 18,398 AAVE before"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
@@ -438,12 +462,9 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: AAVE $5.3M; $5.3M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - Shared owners: the Safes 0x22740deb and 0xaa12bad4 have the same three owners. What they hold is on their own cards.
 - The simulation writes test keys into the owner lists and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. Six former owners count as owners. None of what it holds today is the owners' by three ways of counting. It came from other accounts, the most from 0x25f2226b ($9.6M). Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: the Aave DAO's own. Aave's address book names this address as a Safe of the DAO's treasury, and a governance post of June 2026 lists it, with these three owners, among the Safes that hold the DAO's funds (named). All of its money came from Aave's treasury contract 0x464c71f6 and its Ecosystem Reserve 0x25f2226b (treasury-1, treasury-2; who-paid lists the payers). That money is the treasury's own; users' deposits stay in Aave's pools. Money that governance hands out counts as the operator's (the census on #6753).
 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of 95 Safes without a card.
+- 2027-01-01: whose money it is, from Aave's address book and governance (#6921).
