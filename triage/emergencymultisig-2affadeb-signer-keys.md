@@ -187,6 +187,19 @@ checks:
   is: "0x9cdf589c941ee81d75f34d3755671d614f7cf261"
   says: "the DAO owns the controller"
   for: [what, evidence-2, notes]
+- id: team
+  source: "0x4347df63bdc82b8835fc9ff47bc5a71a12cc0f06"
+  file: "contracts/layer1/mainnet/TaikoDAOController.sol"
+  line: 10
+  has: "security@taiko.xyz"
+  says: "the controller's source names Taiko as its team"
+  for: [project, what, notes]
+- id: controller-impl
+  storage: "0x75ba76403b13b26ad1bec70d6ee937314eeacd0a"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000004347df63bdc82b8835fc9ff47bc5a71a12cc0f06"
+  says: "the controller runs that source"
+  for: [project, notes]
 - id: bridge-owner
   call: "0xd60247c6848b7ca29eddf63aa924e53db6ddd8ec"
   fn: "owner()(address)"
