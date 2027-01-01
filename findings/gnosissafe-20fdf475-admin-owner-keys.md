@@ -160,7 +160,7 @@ checks:
   from: "0x20fdf47509c5efc0e1101e3ce443691781c17f90"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x20fdf47509c5efc0e1101e3ce443691781c17f90"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000900bb9f13ee4fc5d45c9ff85e0263a99557e8b00000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -338,6 +338,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/55a8f3807cafa4bb99d19f97b7ba474cac0644c4/pool-money/README.md"
   says: "9,948 accounts hold swETH"
   for: [whose, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -377,11 +381,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### Checks
 
 - Whose money: the holders of swETH. 9,948 accounts hold 8,847 swETH, which stand for 10,073 ETH by the token's own rate.
-- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more, after the seven days. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
+- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more, after the seven days. An accepted request can't be taken back. The new code can order exits and merges from its first block. For the same reason nobody can put the old code back.
 - The staked ETH is counted for all validators, although the run asks for one: the new code works for each.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: only the timelock's admin, this Safe, can cancel.
+- Who can stop it: nobody. Only the timelock's admin, this Safe, can cancel, and with no wait the forged keys put new owners in the real ones' places first (owners-replaced).
 - The source names the queue swEXIT, Swell's exit token.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
 
@@ -391,3 +395,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: Swell's staking contract behind the same timelock added: 10,466 ETH in validators (#209)
 - 2026-12-31: whose stake it is, read from the pool's own books and its holders (#7003).
 - 2026-12-31: a check for each amount on the front (#209).
+- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).

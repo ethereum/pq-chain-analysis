@@ -161,7 +161,7 @@ checks:
   from: "0x8d358b8ae881f8ea92c3d07783abca21727c6309"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x8d358b8ae881f8ea92c3d07783abca21727c6309"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000b257106ffd8290d3f5fdeaed9f603ef2d0630c26000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -293,6 +293,10 @@ checks:
   has: "_burn(address(this), redemption.shares);"
   says: "a redemption burns the user's shares and pays it"
   for: [whose, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -339,10 +343,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
-- Who can stop it: only this Safe proposes and cancels, by the timelock's role events up to the block; once the wait is over, anyone may run the order.
+- Who can stop it: nobody. Only this Safe proposes and cancels, by the timelock's role events up to the block, and with no wait the forged keys put new owners in the real ones' places first (owners-replaced); once the wait is over, anyone may run the order.
 - The asset has no approved price, so `value.usd` is 0. At one dollar a unit it would be $161 million.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: whose money it is, with a check (#209).
+- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).

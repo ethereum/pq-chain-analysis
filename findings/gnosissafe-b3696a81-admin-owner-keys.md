@@ -175,7 +175,7 @@ checks:
   from: "0xb3696a817d01c8623e66d156b6798291fa10a46d"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0xb3696a817d01c8623e66d156b6798291fa10a46d"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000a85b57bd7433dcc4679d638b87d80f155a689fc1000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -336,6 +336,10 @@ checks:
   has: "IRSETH(rsethToken).mint(msg.sender, rsethAmountToMint);"
   says: "a depositor gets rsETH, a share of the pool"
   for: [whose, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -383,7 +387,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
-- Who can stop it: only this Safe proposes and cancels, by the timelock's role events up to the block; once the wait is over, anyone may run the order. The admin role is held by the timelock itself.
+- Who can stop it: nobody. Only this Safe proposes and cancels, by the timelock's role events up to the block, and with no wait the forged keys put new owners in the real ones' places first (owners-replaced). Once the wait is over, anyone may run the order. The admin role is held by the timelock itself.
 
 ### History
 
@@ -391,3 +395,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: what the Safe holds itself added to the front and the notes (#6922).
 - 2026-12-31: a check for each amount on the front and whose money it is, with a check (#209).
 - 2027-01-01: what the Safe holds itself priced at the card's block; its balances were the same at the earlier one (#6969).
+- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).

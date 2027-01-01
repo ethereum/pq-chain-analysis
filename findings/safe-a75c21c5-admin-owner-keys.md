@@ -140,7 +140,7 @@ checks:
   from: "0xa75c21c5be284122a87a37a76cc6c4dd3e55a1d4"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0xa75c21c5be284122a87a37a76cc6c4dd3e55a1d4"
   data: "0xe318b52b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000070c7f3e7ea2d6aa817aa209e714a4ab643838634000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -285,6 +285,10 @@ checks:
   reverts: true
   says: "with the real owners the same signatures are refused"
   for: [notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -333,7 +337,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - paid-0 gives the control contract one USDT to supply; the attacker would bring his own.
 - Other tokens worth about $15,000, 76,265 CRV above all, stay in the run and aren't counted.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
-- Who can stop it: only this Safe can cancel an order (check `cancel`); by the role logs it is the only admin. A pause contract can only change price sources, which the forged owners can set again.
+- Who can stop it: nobody. Only this Safe can cancel an order (check `cancel`), and with no wait the forged keys put new owners in the real ones' places first (owners-replaced). By the role logs it is the only admin. A pause contract can only change price sources, which the forged owners can set again.
 - Whose money: the lending market's depositors, who pay in through Dolomite's own router.
 
 ### History
@@ -341,3 +345,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: read for #6874: who can cancel, and what the run leaves; the signer's interface corrected.
 - 2026-12-31: what the Safe holds itself added to the front and the notes (#6922).
+- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).

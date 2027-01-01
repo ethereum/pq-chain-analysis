@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 17989406
+  usd: 18808002
   whose: users
   basis: escrow
 activity:
@@ -170,7 +170,7 @@ checks:
   from: "0x242dae44f5d8fb54b198d03a94da45b5a4413e21"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x242dae44f5d8fb54b198d03a94da45b5a4413e21"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000eb5eee1f1650b821e0d3a87c1341d85b3a16ea72000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -317,6 +317,40 @@ checks:
   count: 8
   says: "in the day before the block there were 8 payments of USDT out of the bridge"
   for: [whose, notes]
+- id: escrow-1
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xfe3240995c771f10d2583e8fa95f92ee40e15150"]
+  is: 744321123468
+  says: "a USDC escrow that trusts the bridge holds 744,321 USDC"
+  for: [evidence-3, notes]
+- id: escrow-1-trust
+  call: "0xfe3240995c771f10d2583e8fa95f92ee40e15150"
+  fn: "bridge()(address)"
+  is: "0x2a3dd3eb832af982ec71669e178424b10dca2ede"
+  says: "it takes its orders from the bridge"
+  for: [evidence-3, notes]
+- id: escrow-2
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x70e70e58ed7b1cec0d8ef7464072ed8a52d755eb"]
+  is: 74487786023
+  says: "a USDC escrow that trusts the bridge holds 74,487 USDC"
+  for: [evidence-3, notes]
+- id: escrow-2-trust
+  call: "0x70e70e58ed7b1cec0d8ef7464072ed8a52d755eb"
+  fn: "bridge()(address)"
+  is: "0x2a3dd3eb832af982ec71669e178424b10dca2ede"
+  says: "it takes its orders from the bridge"
+  for: [evidence-3, notes]
+- id: escrows-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/other-escrows/agglayer.txt"
+  says: "the same five forged keys, after three days, also empty both escrows; with four the Safe refuses"
+  for: [what, evidence-3, justification, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -347,24 +381,25 @@ This Safe runs the timelock that can replace the code of the Agglayer bridge, wh
 
 - [This Safe](https://etherscan.io/address/0x242dae44f5d8fb54b198d03a94da45b5a4413e21) needs five of its nine owners, all ECDSA keys.
 - It orders and runs changes in [the timelock](https://etherscan.io/address/0xef1462451c30ea7ad8555386226059fe837ca4ef), which owns the bridge's proxy admin and waits three days.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/with-wait.txt), five forged keys take all 2,888 ETH and every priced token of [the bridge](https://etherscan.io/address/0x2a3dd3eb832af982ec71669e178424b10dca2ede). With four, the Safe refuses.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/with-wait.txt), five forged keys take all 2,888 ETH and every priced token of [the bridge](https://etherscan.io/address/0x2a3dd3eb832af982ec71669e178424b10dca2ede), and in [another](https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/other-escrows/agglayer.txt) 818,809 USDC of two escrows that trust it. With four, the Safe refuses.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The forged owners order an upgrade in the timelock and run it after the wait. In the run the new code sends everything to a test account.
+The forged owners order an upgrade in the timelock and run it after the wait. In the run the new code sends everything to a test account. It can also tell two other USDC escrows, 0xfe324099 and 0x70e70e58, that a withdrawal came from their own chain; they then pay out, and their code doesn't change.
 
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
 ### Checks
 
 - Whose money: the bridge's users'. They lock ETH and tokens to use them on the chains behind it and take them back when they leave.
-- `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
+- `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money. The two escrows are $818,596 of it and have no card of their own.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
-- Who can stop it: only this Safe proposes and cancels, by the timelock's role events up to the block, and only it may run an order.
+- Who can stop it: nobody. Only this Safe proposes, cancels and runs orders, by the timelock's role events up to the block, and with no wait the forged keys put new owners in the real ones' places first (owners-replaced).
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2027-01-01: two USDC escrows that trust the bridge are counted too, `value.usd` from 17,989,406 to 18,808,002. And this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).
