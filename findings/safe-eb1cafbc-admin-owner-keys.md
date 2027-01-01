@@ -2,7 +2,7 @@
 id: safe-eb1cafbc-admin-owner-keys
 format: 2
 title: "Three forged keys can sign for two Safes and take a Mellow vault's money"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -320,7 +320,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3 of 8 plain keys, no guard or module; the second Safe shares 7 owners; the run moves the vault's holdings; $51,522,860 reproduces; Lido Earn ETH holds 98.6% of the shares."
+  claims: "97effbd9296b550e56f4876abafc3f30d3993ccb091501c1459906bac2929df1"
 related: [gnosissafe-81698f87-vault-owner-keys, safe-abe20d26-admin-owner-keys]
 ---
 

@@ -2,7 +2,7 @@
 id: safe-f63ea0c0-staked-eth-owner-keys
 format: 2
 title: "Three forged keys can empty this Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take what it holds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 6914
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -275,13 +275,77 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/b231195c2cbec0d1d86050b26e2885fd98c913b4/validator-withdrawals/stakers.md"
   says: "who paid for the validators staked today, matched by public key"
   for: [notes]
+- id: whose-reading
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/afd6a6fec430a47058f5a976d07ae0adeb62c8f2/whose-7049/owners.txt"
+  says: "where the owner's 640 ETH came from, and which validators pay the Safe"
+  for: [whose, notes]
+- id: whose-ties
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/afd6a6fec430a47058f5a976d07ae0adeb62c8f2/whose-7049/ties.txt"
+  says: "what the owners paid in and took out"
+  for: [whose, notes]
+- id: own-funded
+  tx: "0xb4dc25d40a2223835dac8c03c4c848d4aac0640dd4df7cb89787289e4201a399"
+  to: "0x8b3ecac5861686dff850399d358a693743ad426d"
+  ok: true
+  says: "0x932b9c04 sends the owner 641 ETH at block 17,810,060"
+  for: [whose, notes]
+- id: own-staked
+  tx: "0xc8214af75dc321c4c44c696158035c37dd4762a4b867f3f14ad3937c72ae37fa"
+  to: "0xfa5f9eaa65ffb2a75de092eb7f3fc84fc86b5b18"
+  ok: true
+  says: "the owner stakes 640 ETH in 20 validators at block 17,817,795"
+  for: [whose, notes]
+- id: own-staked-logs
+  logs: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  topic: "0x649bbc62d0e31342afea4e5cd82d4049e7e1ee912fc0889aa790803be39038c5"
+  from: 17817795
+  to: 17817795
+  count: 20
+  says: "the deposit contract logs those 20 deposits"
+  for: [whose, notes]
+- id: own-exits-before
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x8b3ecac5861686dff850399d358a693743ad426d"]
+  at: 18455056
+  is: 989489845913026776
+  says: "the owner held 0.99 ETH at block 18,455,056"
+  for: [whose, notes]
+- id: own-exits-after
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x8b3ecac5861686dff850399d358a693743ad426d"]
+  at: 18455078
+  is: 641773578371913026776
+  says: "and 641.77 ETH at 18,455,078, when his validators had paid out to him"
+  for: [whose, notes]
+- id: restaked
+  tx: "0x36fea1870c98910f52b9f9c070f53df045422f5b182b32748b8f1e236d9c64f0"
+  to: "0xfa5f9eaa65ffb2a75de092eb7f3fc84fc86b5b18"
+  ok: true
+  says: "at 18,455,079 he stakes 640 ETH again, in the validators that pay the Safe"
+  for: [whose, notes]
+- id: restaked-logs
+  logs: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  topic: "0x649bbc62d0e31342afea4e5cd82d4049e7e1ee912fc0889aa790803be39038c5"
+  from: 18455079
+  to: 18455079
+  count: 20
+  says: "the deposit contract logs those 20 deposits"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 46 checks ran; the node ones pass. Whose is operator: owner 0x8b3ecac5's own 20 validators paid out to him, and he restaked that ETH for the Safe."
+  claims: "aca5aca36b6bd2e8afd80fd1922a056fd5b6eb716b6c4aa4341686efba51d4e5"
 related: []
 ---
 
@@ -313,13 +377,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - Not counted: 655 ETH in 1 validator that already exit or can't take an order yet. What exits arrives in the Safe.
 - No deposit names this Safe: its validators got this withdrawal address later, so the deposits don't show who paid.
 - Who paid for the validators staked today, matched by public key (stakers): 0x8b3ecac5, an owner later, 640 ETH.
+- Whose money it holds, read by the census's rulings (whose-reading): the owner's. It came from its validator 991677, into which 991677 to 991696 merged, whose stake the owner 0x8b3ecac5 paid at block 18,455,079. He paid with what his own 20 validators had paid out to him just before. He had staked that ETH in them 88 days earlier, after 0x932b9c04 sent him 641 ETH, so he held it and used it as his own. The owners took out $24.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
-
-### Questions
-
-- Whose money does the Safe hold: the owners' own, or other people's? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2027-01-01: who paid is read for the validators staked today, and by who owned the wallet then (#7054).
+- 2027-01-01: whose money it holds is read as the owner's, from his own stake (#7049).

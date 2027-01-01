@@ -1,8 +1,8 @@
 ---
-id: machine-96dc1aa2-guardian-signatures
+id: machine-7c7df758-guardian-signatures
 format: 2
 title: Vault prices its shares on forgeable Wormhole guardian signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged answers misprice the shares; the owner can upgrade the vault, and the guardians can change
   their keys.
@@ -12,12 +12,12 @@ study: null
 as_of: 2026-12-24
 block: 26700000
 contract:
-  address: '0x96dc1aa2fc7d9bab0b90a489ed91b7fa9e4df44e'
+  address: '0x7c7df75885b6ff604426a8ceed29493385f4669e'
   name: Machine
   project: null
   label: null
   code: verified
-  code_url: https://etherscan.io/address/0x96dc1aa2fc7d9bab0b90a489ed91b7fa9e4df44e#code
+  code_url: https://etherscan.io/address/0x7c7df75885b6ff604426a8ceed29493385f4669e#code
   proxy_of: '0x114326e02aef9e257944d3e9d30f13cbf2bf6897'
   copies: 19
   family: '0x96e7b169327be86dd08d6b71aa825c1d3d216b8001343c67b38a3d25cc1f025a'
@@ -35,7 +35,7 @@ action: Upgrade the vault to a post-quantum check, and stop deposits and redempt
 evidence_level: source
 checks:
 - id: core
-  call: '0x96dc1aa2fc7d9bab0b90a489ed91b7fa9e4df44e'
+  call: '0x7c7df75885b6ff604426a8ceed29493385f4669e'
   fn: wormhole()(address)
   is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   says: the contract's verifier is Wormhole's core bridge
@@ -151,7 +151,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Same code, wormhole() and beacon owner as the reviewed twelve; 13 of 19 guardians, set 8; MEDIUM holds. whose=users with a price check is handled as in #7140's twelve."
+  claims: "683d2ad28027b2994f480ee03d389213e688f4cf8bbf759cad3570f6aa055a8b"
 related:
 - machine-66d53a24-guardian-signatures
 ---

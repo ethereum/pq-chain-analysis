@@ -2,7 +2,7 @@
 id: safe-cd35671d-admin-owner-keys
 format: 2
 title: "Five forged keys can take over the timelock behind Ondo's stock tokens"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys take over the tokens after two hours; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -403,7 +403,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Timelock admin, five of nine EOA keys (7 seen), 2h delay and 78 tokens' control hold; revokeRole of 2e55b738 and ff1621ee works at once from this Safe, so 'nobody can stop it' is backed."
+  claims: "ade3580996a89d60e3bf3997be1147b7ef5977b923c59c95d4d5ea44d59c71a0"
 related: [safe-71a4d411-admin-owner-keys]
 ---
 
