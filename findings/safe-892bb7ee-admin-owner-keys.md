@@ -341,6 +341,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Slot 0 is 0x41675c09 and contract-owner (Safe.sol:315) backs (bytes,bytes); 5-of-9, no guard or module; admin role and both grants pass, the run took 19,971 ETH; swap-run works; MEDIUM stands."
   claims: "54bed9f3eaa5f7926aba64ff139bb9835fdb6d441ead36c0d9b79056d0c0c116"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both deposit lines are real and both contracts run that code, so users is backed for the bridge's tokens and the rollup's ETH; the diff adds only these checks and the whose line."
+  claims: "f6923da9522a41d27051d253b5082612ec9a657d63aa742f666065f158ccc82a"
 related: [linearollup-d19d4b5d-snark-proof-release, linearollup-d19d4b5d-blob-kzg-opening]
 ---
 
