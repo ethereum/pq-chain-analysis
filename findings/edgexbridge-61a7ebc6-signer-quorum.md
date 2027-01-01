@@ -33,6 +33,27 @@ impact: funds-loss
 action: Upgrade the bridge to check withdrawals and finalize with post-quantum signatures.
 evidence_level: source
 checks:
+- id: holds-edge
+  call: "0xb0076de78dc50581770bba1d211ddc0ad4f2a241"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x61a7ebc69a34e72005a195b42b5d5577c20032ad"]
+  is: "72984666101625557995422722"
+  says: "the contract holds 73.0 million EDGE"
+  for: [evidence-3, notes]
+- id: sends-edge
+  call: "0xb0076de78dc50581770bba1d211ddc0ad4f2a241"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee0000000000000000000000000000000000000000003c5f1aad61eeae8d930402"
+  from: "0x61a7ebc69a34e72005a195b42b5d5577c20032ad"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its EDGE to anyone"
+  for: [evidence-3, notes]
+- id: holds-native
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x61a7ebc69a34e72005a195b42b5d5577c20032ad"]
+  is: "1903773463321391486939"
+  says: "the contract holds 1,904 ETH"
+  for: [evidence-3, notes]
 - id: users-doc
   source: '0x918cc48e8bef0683af58aa501bdabccfea9bd023'
   file: src/new/EdgexBridge.sol
@@ -209,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw requires both stored signers' ECDSA signatures and finalize a releaser's; owner Safe can upgrade the proxy"
   claims: "67c3f76a2531d0a62e1c7e83de95d50d0816a30a3a4862c0c7db36d8a823e879"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node balances match: 72,984,666 EDGE and 1,903.77 ETH at block 26,600,000; EDGE is the largest holding and outside value.usd (unpriced); price sourced and flagged as not sellable; rest unchanged."
+  claims: "0aad24747ff30730c331d3c86a15cef7d5c319a52ff1aafcfdfae96ef1b93f14"
 related: [safe-07e4909e-admin-owner-keys]
 ---
 
@@ -220,7 +247,7 @@ edgeX's bridge holds users' deposits. A withdrawal is queued only with ECDSA sig
 
 - [withdraw](https://etherscan.io/address/0x918cc48e8bef0683af58aa501bdabccfea9bd023#code) recovers two ECDSA signatures and requires both to be stored signers.
 - [finalize](https://etherscan.io/address/0x918cc48e8bef0683af58aa501bdabccfea9bd023#code) recovers one ECDSA signature of a releaser and pays each matured request to its recipient.
-- The [bridge](https://etherscan.io/address/0x61a7ebc69a34e72005a195b42b5d5577c20032ad) is upgradeable by its owner, a 3-of-5 Safe that has run 10 transactions.
+- The [bridge](https://etherscan.io/address/0x61a7ebc69a34e72005a195b42b5d5577c20032ad) is upgradeable by its owner, a 3-of-5 Safe that has run 10 transactions. The bridge holds 73.0 million EDGE and 1,904 ETH.
 
 ## Reviewer notes
 
@@ -240,7 +267,9 @@ withdraw (EdgexBridge.sol 115-127) and withdrawCrossChain (132-165) take no call
 - Guards on the signed path read at block 26,600,000: paused() false; baseDelay() 60. The per-token rate-limit settings were not read; they can only add the 86,400-second penalty.
 - Ruled out: a withdrawal without signatures. Only the owner pays without them (releaseBatch, emergencyWithdraw).
 - Project left empty: no check names the team.
+- Not in `value.usd`, at DefiLlama's prices of block 26,738,500, which no check re-runs: EDGE $15.6M. So large a holding may not sell at that price.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
+- 2026-12-31: its largest holdings named (#209).
