@@ -280,6 +280,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 6-of-11 oracle ECDSA recovery sets the rewards root (KeeperOracles:99, KeeperRewards:94-111); harvest delta raises vault assets and exits pay at that value; Keeper not upgradeable, vaults are"
   claims: "7c7eb059a39c500a8d5a71f5ca6eeda8b087948d0bae4df7fb102298a117c108"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The fix matches the node: MetaMask's v1 vault refuses all 42 listed versions, only the registry's owner (the vote Safe) adds to the list, and 68,294 holders back users; nothing else changed."
+  claims: "7f8be78a588f3ae8e66c99059c68da951629881d4749395bd4b3ea6cb1b11b09"
 related:
 - keeper-6b581546-rotate-signer-before-migrating
 - consolidationschecker-033e5bae-consolidation-quorum
