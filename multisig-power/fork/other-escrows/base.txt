@@ -1,0 +1,20 @@
+Mainnet fork at block 26,740,000. Made by Rollups.t.sol (forge test -vv). Each owner approves from its own account, which stands for a forged signature; with one approval fewer the Safe refuses. Amounts are in each token's smallest unit.
+
+[PASS] test_base() (gas: 2620417)
+Logs:
+  owner keys used for the order (with one approval fewer the Safe refuses): 11
+  Lido, wstETH: paid
+     escrow: 0x9de443AdC5A411E83F1878Ef24C3F52C61571e72
+     held before: 23992995081071725917599
+     left: 0
+     the attacker got: 23992995081071725917599
+  Sky, USDS: paid
+     escrow: 0x7F311a4D48377030bD810395f4CCfC03bdbe9Ef3
+     held before: 4125231077420176116629586
+     left: 0
+     the attacker got: 4125231077420176116629586
+  Sky, sUSDS: paid
+     escrow: 0x7F311a4D48377030bD810395f4CCfC03bdbe9Ef3
+     held before: 10829628902209047357151231
+     left: 0
+     the attacker got: 10829628902209047357151231

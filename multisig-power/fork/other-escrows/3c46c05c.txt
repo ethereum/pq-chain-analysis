@@ -1,0 +1,42 @@
+Mainnet fork at block 26,740,000. Made by Rollups.t.sol (forge test -vv). Each owner approves from its own account, which stands for a forged signature; with one approval fewer the Safe refuses. Amounts are in each token's smallest unit.
+
+[PASS] test_drain_3c46_0() (gas: 1673681)
+Logs:
+  0x3b95bc951ee0f553ba487327278cac44f29715e5
+  owner keys used for the order (with one approval fewer the Safe refuses): 5
+     contract: 0x3B95bC951EE0f553ba487327278cAc44f29715E5
+     ETH held before: 0
+     ETH left: 0
+     ETH the attacker got: 0
+     token: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+     held before: 2015700538706
+     left: 0
+     the attacker got: 2015700538706
+     token: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+     held before: 1159320423284
+     left: 0
+     the attacker got: 1159320423284
+     token: 0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0
+     held before: 3959579301652828211
+     left: 0
+     the attacker got: 3959579301652828211
+     token: 0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599
+     held before: 43208630
+     left: 0
+     the attacker got: 43208630
+     token: 0x6B175474E89094C44Da98b954EedeAC495271d0F
+     held before: 562309823321939638246
+     left: 0
+     the attacker got: 562309823321939638246
+     token: 0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee
+     held before: 30807502836225907953
+     left: 0
+     the attacker got: 30807502836225907953
+     token: 0xae78736Cd615f374D3085123A210448E74Fc6393
+     held before: 300985309033634599
+     left: 0
+     the attacker got: 300985309033634599
+     token: 0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984
+     held before: 307680780280000000000
+     left: 0
+     the attacker got: 307680780280000000000

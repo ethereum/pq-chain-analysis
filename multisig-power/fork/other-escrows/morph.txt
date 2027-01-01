@@ -1,0 +1,11 @@
+Mainnet fork at block 26,740,000. Made by Rollups.t.sol (forge test -vv). Each owner approves from its own account, which stands for a forged signature; with one approval fewer the Safe refuses. Amounts are in each token's smallest unit.
+
+[PASS] test_morph() (gas: 2469995)
+Logs:
+  owner keys used for the order (with one approval fewer the Safe refuses): 4
+     the gateway counts as bridged, and pays no more than: 510208401439
+  USDC gateway: paid
+     escrow: 0x2C8314f5AADa5D7a9D32eeFebFc43aCCAbe1b289
+     held before: 510208934779
+     left: 533340
+     the attacker got: 510208401439

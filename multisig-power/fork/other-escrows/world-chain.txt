@@ -1,0 +1,19 @@
+Mainnet fork at block 26,740,000. Made by Rollups.t.sol (forge test -vv). Each owner approves from its own account, which stands for a forged signature; with one approval fewer the Safe refuses. Amounts are in each token's smallest unit.
+
+[PASS] test_drain_world_0() (gas: 833551)
+Logs:
+  0xd5ec14a83b7d95be1e2ac12523e2dee12cbeea6c
+  owner keys used for the order (with one approval fewer the Safe refuses): 3
+     contract: 0xd5ec14a83B7d95BE1E2Ac12523e2dEE12Cbeea6C
+     ETH held before: 4806412975910427507757
+     ETH left: 0
+     ETH the attacker got: 4806412975910427507757
+
+[PASS] test_drain_world_1() (gas: 833771)
+Logs:
+  0xeb06ffa16011b5628bab98e29776361c83741dd3
+  owner keys used for the order (with one approval fewer the Safe refuses): 3
+     contract: 0xEB06fFa16011B5628BaB98E29776361c83741dd3
+     ETH held before: 443849630950810852393
+     ETH left: 0
+     ETH the attacker got: 443849630950810852393

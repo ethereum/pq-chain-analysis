@@ -1,0 +1,56 @@
+Mainnet fork at block 26,740,000. Made by Rollups.t.sol (forge test -vv). Each owner approves from its own account, which stands for a forged signature; with one approval fewer the Safe refuses. Amounts are in each token's smallest unit.
+
+[PASS] test_scroll() (gas: 2928713)
+Logs:
+  owner keys used for the order (with one approval fewer the Safe refuses): 3
+  token gateway, USDT: paid
+     escrow: 0xD8A791fE2bE73eb6E6cF1eb0cb3F36adC9B3F8f9
+     held before: 3123863766547
+     left: 0
+     the attacker got: 3123863766547
+  token gateway, WBTC: paid
+     escrow: 0xD8A791fE2bE73eb6E6cF1eb0cb3F36adC9B3F8f9
+     held before: 257427757
+     left: 0
+     the attacker got: 257427757
+  token gateway, weETH: paid
+     escrow: 0xD8A791fE2bE73eb6E6cF1eb0cb3F36adC9B3F8f9
+     held before: 2569026889957972256
+     left: 0
+     the attacker got: 2569026889957972256
+  token gateway, rETH: paid
+     escrow: 0xD8A791fE2bE73eb6E6cF1eb0cb3F36adC9B3F8f9
+     held before: 3342855260437032323
+     left: 0
+     the attacker got: 3342855260437032323
+  token gateway, UNI: paid
+     escrow: 0xD8A791fE2bE73eb6E6cF1eb0cb3F36adC9B3F8f9
+     held before: 483675053965437748279
+     left: 0
+     the attacker got: 483675053965437748279
+  token gateway, AAVE: paid
+     escrow: 0xD8A791fE2bE73eb6E6cF1eb0cb3F36adC9B3F8f9
+     held before: 2178807450984278964
+     left: 0
+     the attacker got: 2178807450984278964
+  token gateway, LUSD: paid
+     escrow: 0xD8A791fE2bE73eb6E6cF1eb0cb3F36adC9B3F8f9
+     held before: 669703551250258247405
+     left: 0
+     the attacker got: 669703551250258247405
+     the gateway counts as bridged, and pays no more than: 2744227877357
+  USDC gateway: paid
+     escrow: 0xf1AF3b23DE0A5Ca3CAb7261cb0061C0D779A5c7B
+     held before: 2744300081166
+     left: 72203809
+     the attacker got: 2744227877357
+  Lido gateway, wstETH: paid
+     escrow: 0x6625C6332c9F91F2D27c304E729B86db87A3f504
+     held before: 102786465275989555366
+     left: 0
+     the attacker got: 102786465275989555366
+  DAI gateway: paid
+     escrow: 0x67260A8B73C5B77B55c1805218A42A7A6F98F515
+     held before: 52690916277830225605907
+     left: 0
+     the attacker got: 52690916277830225605907

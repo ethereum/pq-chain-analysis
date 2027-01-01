@@ -1,0 +1,50 @@
+Mainnet fork at block 26,740,000. Made by Rollups.t.sol (forge test -vv). Each owner approves from its own account, which stands for a forged signature; with one approval fewer the Safe refuses. Amounts are in each token's smallest unit.
+
+[PASS] test_4663() (gas: 3083682)
+Logs:
+  owner keys used for the order (with one approval fewer the Safe refuses): 7
+  token gateway, UNI: paid
+     escrow: 0x85001CC4867C5e1C22dA4B79BB8852B9e2a06da0
+     held before: 104526191402703397165972
+     left: 0
+     the attacker got: 104526191402703397165972
+  token gateway, 1INCH: paid
+     escrow: 0x85001CC4867C5e1C22dA4B79BB8852B9e2a06da0
+     held before: 305151937865639751750831
+     left: 0
+     the attacker got: 305151937865639751750831
+  token gateway, STRK: paid
+     escrow: 0x85001CC4867C5e1C22dA4B79BB8852B9e2a06da0
+     held before: 3561021598692426766080150
+     left: 0
+     the attacker got: 3561021598692426766080150
+  token gateway, USDT: paid
+     escrow: 0x85001CC4867C5e1C22dA4B79BB8852B9e2a06da0
+     held before: 2656241238
+     left: 0
+     the attacker got: 2656241238
+  token gateway, LINK: paid
+     escrow: 0x85001CC4867C5e1C22dA4B79BB8852B9e2a06da0
+     held before: 481509396827584151698
+     left: 0
+     the attacker got: 481509396827584151698
+  token gateway, USD1: paid
+     escrow: 0x85001CC4867C5e1C22dA4B79BB8852B9e2a06da0
+     held before: 2505236321223542702024
+     left: 0
+     the attacker got: 2505236321223542702024
+  token gateway, PAXG: paid
+     escrow: 0x85001CC4867C5e1C22dA4B79BB8852B9e2a06da0
+     held before: 494167642335606831
+     left: 0
+     the attacker got: 494167642335606831
+  token gateway, USDC: paid
+     escrow: 0x85001CC4867C5e1C22dA4B79BB8852B9e2a06da0
+     held before: 392557573
+     left: 0
+     the attacker got: 392557573
+  token gateway, WBTC: paid
+     escrow: 0x85001CC4867C5e1C22dA4B79BB8852B9e2a06da0
+     held before: 1025020
+     left: 0
+     the attacker got: 1025020

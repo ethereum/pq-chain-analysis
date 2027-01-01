@@ -1,0 +1,77 @@
+Mainnet fork at block 26,740,000. Made by Rollups.t.sol (forge test -vv). Each owner approves from its own account, which stands for a forged signature; with one approval fewer the Safe refuses. Amounts are in each token's smallest unit.
+
+[PASS] test_drain_4a49_0() (gas: 1388841)
+Logs:
+  0x735adbbe72226bd52e818e7181953f42e3b0ff21
+  owner keys used for the order (with one approval fewer the Safe refuses): 4
+     contract: 0x735aDBbE72226BD52e818E7181953f42E3b0FF21
+     ETH held before: 0
+     ETH left: 0
+     ETH the attacker got: 0
+     token: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+     held before: 183874813640
+     left: 0
+     the attacker got: 183874813640
+     token: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+     held before: 367029564834
+     left: 0
+     the attacker got: 367029564834
+     token: 0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599
+     held before: 73942645
+     left: 0
+     the attacker got: 73942645
+     token: 0x6B175474E89094C44Da98b954EedeAC495271d0F
+     held before: 116511340946255062515
+     left: 0
+     the attacker got: 116511340946255062515
+     token: 0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee
+     held before: 16549994868688485467
+     left: 0
+     the attacker got: 16549994868688485467
+
+[PASS] test_drain_4a49_1() (gas: 1333393)
+Logs:
+  0x386b76d9ca5f5fb150b6bfb35cf5379b22b26dd8
+  owner keys used for the order (with one approval fewer the Safe refuses): 4
+     contract: 0x386B76D9cA5F5Fb150B6BFB35CF5379B22B26dd8
+     ETH held before: 0
+     ETH left: 0
+     ETH the attacker got: 0
+     token: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+     held before: 113922883902
+     left: 0
+     the attacker got: 113922883902
+     token: 0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599
+     held before: 197940504
+     left: 0
+     the attacker got: 197940504
+     token: 0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee
+     held before: 184628784163432466923
+     left: 0
+     the attacker got: 184628784163432466923
+     token: 0xd5F7838F5C461fefF7FE49ea5ebaF7728bB0ADfa
+     held before: 1808812447835801683
+     left: 0
+     the attacker got: 1808812447835801683
+
+[PASS] test_drain_4a49_2() (gas: 965474)
+Logs:
+  0x639f2aece398aa76b07e59ef6abe2cfe32bacb68
+  owner keys used for the order (with one approval fewer the Safe refuses): 4
+     contract: 0x639F2AECE398Aa76b07e59eF6abe2cFe32bacb68
+     ETH held before: 95441139345111256504
+     ETH left: 0
+     ETH the attacker got: 95441139345111256504
+
+[PASS] test_drain_4a49_3() (gas: 1074333)
+Logs:
+  0x3e2ea9b92b7e48a52296fd261dc26fd995284631
+  owner keys used for the order (with one approval fewer the Safe refuses): 4
+     contract: 0x3e2Ea9B92B7E48A52296fD261dc26fd995284631
+     ETH held before: 0
+     ETH left: 0
+     ETH the attacker got: 0
+     token: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+     held before: 63104245847
+     left: 0
+     the attacker got: 63104245847
