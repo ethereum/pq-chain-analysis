@@ -2,7 +2,7 @@
 id: mumunailmasterclaim-873d92e3-fixed-signer
 format: 2
 title: Claimers lose MUNM payouts if the fixed signing key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Claimers submit vouchers signed by a fixed key; if its account takes real code it cannot vouch, and
   claims stop.
@@ -425,6 +425,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both claim functions recover the voucher signer with ecrecover and compare it with the key in slot 5, which no function replaces; claimers submit the voucher and cannot make the key vouch if its account takes real code (third-party)."
   claims: "92283f71df963fbc3fd7ebbb6db62e776f55b879198bccb976285f1a2fc747d3"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both claims compare the recovered address with the key in slot 5, and no function writes that address; the owner can take the 1,657 MUNM out; others can't."
+  claims: "492135b2828a194dbfadc772ba11c2baf37d120a90b22cf0595933ecab078bba"
 related: []
 ---
 

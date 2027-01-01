@@ -2,7 +2,7 @@
 id: contract-4f6c266f-entry-by-own-signature-only
 format: 2
 title: Trades stop when a user's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: An operator sends the signed-order batch; a user whose account takes real code cannot vouch there.
 category: migration-notice
@@ -116,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All cited checks re-ran on the node and the source supports every claim; no other card covers this contract."
   claims: "9071ba95cbe168d1036c626007ca2387366e46efd4b6662de098ca75da0ac9d6"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 0x27e874ea takes only listed operators, and the trade code keys the account by the recovered address and reverts on an empty one; a real trade succeeded."
+  claims: "5684bff0eb670d49cbf6ad2fb141d0619387b4c67595291d061c75bdcb27687c"
 related: []
 ---
 
@@ -148,3 +154,4 @@ Unverified code at 0x4f6c266f (18,967 bytes). Selector 0x27e874ea is the operato
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

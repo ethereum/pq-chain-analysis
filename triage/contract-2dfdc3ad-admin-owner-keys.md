@@ -259,6 +259,13 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/kucoin-owner-keys.json"
   says: "a signature of each owner that shows its public key, on the Safes that pay from the vaults"
   for: [what, justification, notes]
+- id: held-0-2
+  call: "0x6982508145454ce325ddbe47a25d4ec3d2311933"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6d6cc65e2060d0a280fcd47b6c22ec5636797fec"]
+  is: 600000000000000000000000000000
+  says: "the vault holds 600,000,000,000 PEPE"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -298,3 +305,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: a check for each amount on the front (#209).

@@ -2,7 +2,7 @@
 id: contract-1da087e0-fixed-signer
 format: 2
 title: Redeemed vouchers stop working when the minter's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The buyer sends the redemption; the voucher signer is fixed to the minter role holder, who cannot
   vouch there.
@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All cited checks re-ran on the node and the source supports every claim; no other card covers this contract."
   claims: "2f2223124c4ba2aad884e3b75ba494ae8e5fcb8ae2e6e3be00a7a733c579ecb6"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem wants a MINTER holder's signature and the buyer sends it; one account holds the role and nobody holds the admin role, so no other key can be named."
+  claims: "ec47cb787ee1079c7dd2d1da8f317d162a41ad6eeea33a6d4d11eb70703af294"
 related: []
 ---
 
@@ -185,3 +191,4 @@ Unverified code at 0x1da087e0 (10,915 bytes, name 'ColorCopia Origins'). It is a
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

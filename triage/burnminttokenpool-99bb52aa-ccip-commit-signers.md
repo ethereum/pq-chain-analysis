@@ -125,6 +125,13 @@ checks:
   is: true
   says: "the current xSolvBTC pool serves Base"
   for: [action, notes]
+- id: "registry-admin"
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getTokenConfig(address)((address,address,address))"
+  args: ["0xd9d920aa40f578ab794426f5c90f6c731d159def"]
+  is: ["0x44835bbba9d40deda9b64858095ecfb2693c9449", "0x0000000000000000000000000000000000000000", "0x779a9dc99636053de16f7c357376935cef4afff7"]
+  says: "the registry's administrator for xSolvBTC is CCIP's timelock, with no pending administrator, and its pool is 0x779a9dc9"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -162,13 +169,11 @@ Rating: every guard is shut, only the token's and CCIP's own administrations can
 - Sourcify and Etherscan for 0x99bb52aaf045f63f74d0a3fbe6cf3e7b23aed212: not verified; Routescan serves another address's source without saying so, a lead
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - No verified source, so no line of its own code is cited; its version answers 1.5.1, and the name is read from it.
+- The registry's entry for xSolvBTC: administrator 0x44835bbb (CCIP's timelock), no pending administrator, pool 0x779a9dc9.
 - Of the 13 v1.2 off-ramps, four name 0x80cc1041 for xSolvBTC and the other nine list no pool for it.
-
-### Questions
-
-- Who is the token registry's administrator for xSolvBTC, who could point it at this pool? Not read.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: xSolvBTC row of #6611's queue; judgment and checks written.
+- 2026-12-31: the registry's administrator for xSolvBTC read and added, closing the card's question (#7094).

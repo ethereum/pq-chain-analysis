@@ -2,7 +2,7 @@
 id: contract-abbe1101-fixed-signer
 format: 2
 title: Red-packet claims stop if a packet signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Claims need a signature from the packet's stored key; if that account takes real code, claimers cannot
   claim.
@@ -185,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm proxy implementation, claim reading stored key with ecrecover, $471 users funds, live ProxyAdmin upgrade path, no setter/ERC-1271; PQ-17 third-party fits."
   claims: "40bea31e2fecc38423bab315573e89c1fb969791415812d9025f6114a1bbdb9d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim compares the recovered address with the packet's stored key and the claimer sends it; the proxy's live admin can upgrade; the three balances match."
+  claims: "5d11f9ea70c5ea7389ade5b3d816a717280c9fa1f183da0791f06fe587dd3fd9"
 related: []
 ---
 
@@ -215,3 +221,4 @@ The 2,141-byte proxy at this address is an EIP-1967 TransparentUpgradeableProxy:
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).
