@@ -2,7 +2,7 @@
 id: gnosissafe-482baa3f-admin-owner-keys
 format: 2
 title: "Six forged keys can send out all the ETH in the vault of Everstake's pool"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys take the ETH at once; the two Safes behind it can swap to post-quantum owners."
 category: quantum-exposure
@@ -475,7 +475,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed: the vault holds 10,305.0388 ETH = set aside minus collected; at $1,539.49 that is the card's $15,864,462 exactly, and it backs users. Safes 2-of-2 over 3-of-7 and 3-of-5."
+  claims: "6df85dd52ce3700da74ecdfd512b0ea0972f1694b059d7eb3b7235c2b40b42df"
 related: [gnosissafe-2bb6304c-admin-owner-keys]
 ---
 
