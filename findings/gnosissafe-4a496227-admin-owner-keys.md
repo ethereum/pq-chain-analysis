@@ -492,6 +492,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Four of eleven owners, proxy admin and upgrade read; pinned run matches the bridge's priced tokens including 10.95M USDC; whose reading not contradicted."
   claims: "45659f19f84bf724bd14e550c4f205bf023585f52596fe705b78007c3a202ac3"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The Safe owns each added contract's proxy admin (slots match), balances and the $14,696,904 sum re-read, run record shows GS020 one key short for all five, no other card counts them twice."
+  claims: "3025f9a3074d277dee9ef7a245cfed6763efe37420137bf3921728c04856f7d2"
 related: []
 ---
 

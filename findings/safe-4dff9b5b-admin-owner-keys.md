@@ -354,6 +354,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owners, threshold 3 of 5, guard 0, modules none, admin owner and upgrade read on chain; pinned run shows 2,909,874,360 USDT taken; no contradicting whose."
   claims: "66c697ab00befca3488f33fad34cc2668b7efc3f5b74634eb32f0c95e350702b"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The Safe owns the proxy admin of all three bridges; balances (2.91B USDT, 31,558 XAUt, 1.99M USDT), the run record, users' deposits and the split all hold; the $3,021,137,916 matches."
+  claims: "b9927243622729b715104021fe27745e1e340f200791b284f263eba52cb7605c"
 related: [oadapterupgradeable-6c96de32-dvn-escrow]
 ---
 
