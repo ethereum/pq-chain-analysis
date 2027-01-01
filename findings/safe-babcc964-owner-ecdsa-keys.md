@@ -260,6 +260,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: one forged owner key meets the 1-of-1 threshold, the owners can swap in signer contracts, and whose is operator from the corrected whole-life reading."
   claims: "b2e9d6e709c8f0ca43cf8697e5c782112bd89ebaba24423fbbee0f29d2065e7b"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Payments, run and refusal, owner, threshold, no module or guard and the Aave position hold; at cost the owner's share is about 78.6%, so mixed stands; value.usd 0 is the tool pricing only dust USD1."
+  claims: "0a0b38cafd62c6b87d079ec6d6b80f804a8a12ed147174ebe4d0d1927ea986ce"
 related: []
 ---
 
