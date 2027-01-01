@@ -52,3 +52,21 @@ A guardian, where the vault has one, can cancel the waiting cap. The test shows 
 | `0x38afc3aa2c76b4ca1f8e1daba68e998e1f4782db` (MEV Capital) | 2 | 1 | see the output | none | `run-v1-38afc3aa.txt` |
 
 Run it: `SAFE=<owner> VAULTS=<vault>,<vault> RPC=<node> forge test -vv`.
+
+### Which orders wait, and which a guardian can cancel
+
+`stop.py` tries the orders that the owner of an older vault can give, on a fork of block 26,738,500, for the six vaults of `0x0a0e559b` and the nine of `0xc684c658`. All fifteen vaults gave the same result.
+
+| Order | When it takes effect | The guardian |
+|---|---|---|
+| New curator and allocator | at once | can't cancel it |
+| Half of all later interest to an account the owner names | at once | can't cancel it |
+| No new deposits | at once | can't cancel it |
+| A longer wait, up to 14 days | at once | can't cancel it |
+| A shorter wait | after the vault's wait, 3 or 7 days | can cancel it |
+| Another guardian, or none | after the same wait | can cancel it |
+| A cap for a new market | after the same wait | can cancel it |
+
+One cancellation doesn't stop the other orders. The new curator orders caps for five markets of his own, and the guardian cancels the first. The curator orders that one again at once, and after the wait the other four pass.
+
+The run sends each order from the owner's or the guardian's address. Output: `stop-0a0e559b.txt` and `stop-c684c658.txt`. Run it: `RPC=<archive node> python stop.py <owner> <vault> [<vault> ...]`, with anvil and the Python packages eth-account, eth-abi and eth-utils.

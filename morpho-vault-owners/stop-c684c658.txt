@@ -1,0 +1,128 @@
+=== owner Safe 0xc684c6587712e5e7bdf9fd64415f23bd2b05faec
+vault 0x31a5684983eee865d943a696aac155363ba024f9 guardian 0x7084bf4db6c21e1834dd6482f6056a39a33584cd wait 3 days
+  new curator and allocator: at once
+  replace the guardian: ordered True
+    accepted before the wait: TimelockNotElapsed
+    the old guardian cancels it: True
+  remove the guardian, before the wait: TimelockNotElapsed
+  shorten the wait, before the wait: TimelockNotElapsed
+    the guardian cancels it: True
+  lengthen the wait to 14 days: at once True
+  half of all later interest to the attacker: at once True
+  stop new deposits: at once True
+  5 caps for markets of his own; the guardian cancels the first: True
+  he orders the cancelled one again at once: True
+  after the wait the other 4 pass: [True, True, True, True]
+vault 0x2371e134e3455e0593363cbf89d3b6cf53740618 guardian 0x7084bf4db6c21e1834dd6482f6056a39a33584cd wait 7 days
+  new curator and allocator: at once
+  replace the guardian: ordered True
+    accepted before the wait: TimelockNotElapsed
+    the old guardian cancels it: True
+  remove the guardian, before the wait: TimelockNotElapsed
+  shorten the wait, before the wait: TimelockNotElapsed
+    the guardian cancels it: True
+  lengthen the wait to 14 days: at once True
+  half of all later interest to the attacker: at once True
+  stop new deposits: at once True
+  5 caps for markets of his own; the guardian cancels the first: True
+  he orders the cancelled one again at once: True
+  after the wait the other 4 pass: [True, True, True, True]
+vault 0xdd0f28e19c1780eb6396170735d45153d261490d guardian 0x7084bf4db6c21e1834dd6482f6056a39a33584cd wait 7 days
+  new curator and allocator: at once
+  replace the guardian: ordered True
+    accepted before the wait: TimelockNotElapsed
+    the old guardian cancels it: True
+  remove the guardian, before the wait: TimelockNotElapsed
+  shorten the wait, before the wait: TimelockNotElapsed
+    the guardian cancels it: True
+  lengthen the wait to 14 days: at once True
+  half of all later interest to the attacker: at once True
+  stop new deposits: at once True
+  5 caps for markets of his own; the guardian cancels the first: True
+  he orders the cancelled one again at once: True
+  after the wait the other 4 pass: [True, True, True, True]
+vault 0x79fd640000f8563a866322483524a4b48f1ed702 guardian 0x7084bf4db6c21e1834dd6482f6056a39a33584cd wait 3 days
+  new curator and allocator: at once
+  replace the guardian: ordered True
+    accepted before the wait: TimelockNotElapsed
+    the old guardian cancels it: True
+  remove the guardian, before the wait: TimelockNotElapsed
+  shorten the wait, before the wait: TimelockNotElapsed
+    the guardian cancels it: True
+  lengthen the wait to 14 days: at once True
+  half of all later interest to the attacker: at once True
+  stop new deposits: at once True
+  5 caps for markets of his own; the guardian cancels the first: True
+  he orders the cancelled one again at once: True
+  after the wait the other 4 pass: [True, True, True, True]
+vault 0xa8875aaebc4f830524e35d57f9772ffacbdd6c45 guardian 0x7084bf4db6c21e1834dd6482f6056a39a33584cd wait 3 days
+  new curator and allocator: at once
+  replace the guardian: ordered True
+    accepted before the wait: TimelockNotElapsed
+    the old guardian cancels it: True
+  remove the guardian, before the wait: TimelockNotElapsed
+  shorten the wait, before the wait: TimelockNotElapsed
+    the guardian cancels it: True
+  lengthen the wait to 14 days: at once True
+  half of all later interest to the attacker: at once True
+  stop new deposits: at once True
+  5 caps for markets of his own; the guardian cancels the first: True
+  he orders the cancelled one again at once: True
+  after the wait the other 4 pass: [True, True, True, True]
+vault 0x8eb67a509616cd6a7c1b3c8c21d48ff57df3d458 guardian 0x7084bf4db6c21e1834dd6482f6056a39a33584cd wait 3 days
+  new curator and allocator: at once
+  replace the guardian: ordered True
+    accepted before the wait: TimelockNotElapsed
+    the old guardian cancels it: True
+  remove the guardian, before the wait: TimelockNotElapsed
+  shorten the wait, before the wait: TimelockNotElapsed
+    the guardian cancels it: True
+  lengthen the wait to 14 days: at once True
+  half of all later interest to the attacker: at once True
+  stop new deposits: at once True
+  5 caps for markets of his own; the guardian cancels the first: True
+  he orders the cancelled one again at once: True
+  after the wait the other 4 pass: [True, True, True, True]
+vault 0xc54b4e08c1dcc199fdd35c6b5ab589ffd3428a8d guardian 0x7084bf4db6c21e1834dd6482f6056a39a33584cd wait 3 days
+  new curator and allocator: at once
+  replace the guardian: ordered True
+    accepted before the wait: TimelockNotElapsed
+    the old guardian cancels it: True
+  remove the guardian, before the wait: TimelockNotElapsed
+  shorten the wait, before the wait: TimelockNotElapsed
+    the guardian cancels it: True
+  lengthen the wait to 14 days: at once True
+  half of all later interest to the attacker: at once True
+  stop new deposits: at once True
+  5 caps for markets of his own; the guardian cancels the first: True
+  he orders the cancelled one again at once: True
+  after the wait the other 4 pass: [True, True, True, True]
+vault 0x500331c9ff24d9d11aee6b07734aa72343ea74a5 guardian 0x7084bf4db6c21e1834dd6482f6056a39a33584cd wait 3 days
+  new curator and allocator: at once
+  replace the guardian: ordered True
+    accepted before the wait: TimelockNotElapsed
+    the old guardian cancels it: True
+  remove the guardian, before the wait: TimelockNotElapsed
+  shorten the wait, before the wait: TimelockNotElapsed
+    the guardian cancels it: True
+  lengthen the wait to 14 days: at once True
+  half of all later interest to the attacker: at once True
+  stop new deposits: at once True
+  5 caps for markets of his own; the guardian cancels the first: True
+  he orders the cancelled one again at once: True
+  after the wait the other 4 pass: [True, True, True, True]
+vault 0x8cb3649114051ca5119141a34c200d65dc0faa73 guardian 0x7084bf4db6c21e1834dd6482f6056a39a33584cd wait 7 days
+  new curator and allocator: at once
+  replace the guardian: ordered True
+    accepted before the wait: TimelockNotElapsed
+    the old guardian cancels it: True
+  remove the guardian, before the wait: TimelockNotElapsed
+  shorten the wait, before the wait: TimelockNotElapsed
+    the guardian cancels it: True
+  lengthen the wait to 14 days: at once True
+  half of all later interest to the attacker: at once True
+  stop new deposits: at once True
+  5 caps for markets of his own; the guardian cancels the first: True
+  he orders the cancelled one again at once: True
+  after the wait the other 4 pass: [True, True, True, True]
+END
