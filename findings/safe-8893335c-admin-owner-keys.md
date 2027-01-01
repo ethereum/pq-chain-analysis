@@ -283,6 +283,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two of three ECDSA owners sign; the Safe owns both LayerZero OFTs and setPeer passes from the Safe, not a stranger; the run takes 3.45M USDT and 17.59 WBTC at once; no guard, module or wait."
   claims: "fcbb63bca7d1ffba2fa1856a8295e58c59da62e7165e56842ec72f363020da80"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: nonce() reads 0 on the node at block 26,740,000, so 'the Safe has run no transaction yet' is right; the action rests on swap-run, not the nonce; the diff is only that says and its `for`."
+  claims: "6c913258dea2729dd4d91147aabff9fc7e5e32cbd8565ae98fa0f3a393df19a7"
 related: [productionoftadapter-c2e75f4d-dvn-escrow, productionwbtcadapter8-713441e6-dvn-escrow]
 ---
 
