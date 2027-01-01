@@ -2,7 +2,7 @@
 id: safe-1fe04bc1-admin-owner-keys
 format: 2
 title: "Five forged keys can empty a staking pool that holds stETH"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -294,7 +294,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five of nine ECDSA owners, contract owner and UUPS upgrade read; pinned run matches 3,444 stETH; Safe asks isValidSignature(bytes,bytes); whose users backed by deposit pool accounting."
+  claims: "b00d08c3cee661f25d57c40e31647107eb1d6b91c23731a9b25f62b12232bc16"
 related: []
 ---
 
