@@ -2,7 +2,7 @@
 id: gnosissafe-d861f721-staked-eth-owner-keys
 format: 2
 title: "Three forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -322,7 +322,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 37 checks re-ran ok: former owner 0x6c26a07c is behind about 10% of the 6,400 ETH deposited, Safe 0x651bbd82 behind the rest."
+  claims: "3630f4d419a934e899b3bb64cd0ab9786e6f360ac18086559462463898e28734"
 related: []
 ---
 

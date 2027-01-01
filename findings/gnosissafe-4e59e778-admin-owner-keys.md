@@ -195,7 +195,7 @@ checks:
   from: "0x4e59e778a0fb77fbb305637435c62faed9aed40f"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x4e59e778a0fb77fbb305637435c62faed9aed40f"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000c77e153e3c7ab09e9216a21bd3fa2e1f4c24118d000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -478,6 +478,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c8a5b32f5f2ae93fe434c9492988ec5162e672ba/multisig-power/fork/five-million.txt"
   says: "the run on a fork: six keys, three days, and both contracts are empty"
   for: [what, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -509,6 +513,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Diff is value.usd, the 42 ETH sentence, one new Checks line and a History line. 26,568.44 mETH x $1,702.02 (feed 1.10558 ETH x $1,539.49) = $45,220,086, exactly the cut; MEDIUM stands."
   claims: "070b15648cf4d54b191408a46aee2bd586fcc7173583938f52483afef74bd156"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Record: 6 of 14 keys replace every owner, old owners refused; no guard or module; the timelock's canceller is this Safe alone (role events); the old-code sentence is gone; rest unchanged."
+  claims: "db75670f3a93a363c0baf4216f37366ac170cd54657d4327ce1d7071cce427d9"
 related: [optimismportal-c54cb229-snark-proof-release, l1standardbridge-95fc37a2-snark-proof-release]
 ---
 
@@ -537,13 +547,13 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### Checks
 
 - Whose money: the users of Mantle, who lock ETH and tokens to use them there and take them back when they leave, and the holders of mETH, whose ETH is staked.
-- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs one to four days more, after the three days. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
-- The two amounts of mETH don't overlap: the 219,678 ETH are the validators' balances on the beacon chain, and the 4,620 ETH lie in two contracts on this chain. The readings are 1,500 blocks apart.
+- How fast it goes, by the consensus spec, as a fork has no beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs one to four days more, after the three days. An accepted request can't be taken back. The new code can order exits and merges from its first block. For the same reason nobody can put the old code back.
+- The two amounts of mETH don't overlap: the 219,678 ETH are the validators' balances on the beacon chain, and the 4,620 ETH lie in two contracts on this chain.
 - `value.usd` leaves out the 26,568 mETH in the token bridge, $45.2 million, because the ETH behind it is counted already: whoever takes both gets that ETH once.
-- Only this Safe can cancel an order in the three days.
+- Who can stop it: nobody. In the three days only this Safe can cancel an order, and with no wait the forged keys put new owners in the real ones' places first (owners-replaced).
 - The staked ETH is counted for all validators, although the run asks for one: the new code works for each.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
-- The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
+- Each owner approves from its own account in the run, which stands for a forged signature. taken-over does the same with test keys' ECDSA signatures.
 - Every owner key used has shown its public key in a transaction (owner-keys).
 - The portal's MNT has no price on chain and isn't counted.
 
@@ -553,3 +563,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: Mantle's staking contracts added, a second way of the same keys with a wait of three days; `value.usd` counts their ETH (#209).
 - 2026-12-31: mETH's validators behind the same Safe added: 219,678 ETH (#209)
 - 2026-12-31: the bridge's mETH taken out of `value.usd`, which counts the ETH behind it (the census's ruling, #6908).
+- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).

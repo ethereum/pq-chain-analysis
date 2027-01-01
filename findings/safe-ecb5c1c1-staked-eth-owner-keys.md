@@ -2,7 +2,7 @@
 id: safe-ecb5c1c1-staked-eth-owner-keys
 format: 2
 title: "Five forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -386,7 +386,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 47 checks re-ran ok: all 170 validators are the Safe's own deposits of ETH that had come back; 88 ETH from Coinbase names no owner."
+  claims: "0115a95a1e56ee5704eb0bb414930f95b1e312bed4c6b7d292d218d3fc9a58db"
 related: []
 ---
 
