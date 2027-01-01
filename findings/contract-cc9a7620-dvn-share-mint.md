@@ -222,7 +222,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: switch: canCall(Safe, teller, 0xca5eb5e1=setDelegate, requiresAuth -> endpoint.setDelegate, line 3531) true; reopen=allowMessagesFromChain; eusd-run.txt mints 2,000,000 and pays 148,282 USDC"
+  claims: "dfdff8735b25f0a12ffc13a44250c8ac7f171b4cd98a3c6027fbf78e1b8ea676"
 related: []
 ---
 
