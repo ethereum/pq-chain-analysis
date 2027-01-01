@@ -30,3 +30,23 @@ district0x's sale contract `0xf8094e15` sent the buyers' ETH to the multisig `0x
 ### Optimism, `0xa063470c`
 
 The Safe `0xe6b0e1fc`, which had the same owners, paid in 10,000,000 USDC in block 19,975,540 (`0x8d749024e3…`). This Safe sent it on to the plain account `0xdbefb887` by block 20,020,992 (`0xc1338d53cb…`). In block 20,021,326, 334 blocks later, the plain account `0xdbf5e9c5` paid in 2,608.9075 ETH (`0xd73f89329e…`), worth about the same that day; it reads as a purchase, but the chain names no seller. That ETH is the whole balance, less 50 ETH sent to `0xd22d93fe`, which the same list names `l1_challenger_1`.
+
+### Lido Labs, `0x95b521b4`
+
+Lido's treasury contract `0x3e40d73e` (the DAO's Aragon Agent) paid in 36.2M USDC in 20 payments, 10.4M sUSDS, 10.3M USDT and 8.5M DAI. The other large amounts are swaps of this money: USDC and USDT into sUSDS and back. Payments out go to hundreds of accounts in small sums, as a budget's do. It holds sUSDS and USDT today.
+
+### Prysmatic Labs, `0x3bf3a926`
+
+It holds stETH and nothing else of value. Lido's registry of node operators, `0x55032650`, paid it 1,483 stETH in 1,324 payments, and 134 stETH more were minted to it: a node operator's share of staking rewards, paid for its work. The other incoming tokens are advertisements.
+
+### Sky Core Council, `0x210cfcf5`
+
+Its USDS comes from the zero address: each payment is minted by a governance vote like the one quoted. 34.3M of the 46.9M that came in this way went on to `0xca5183fb`. Plain accounts paid in smaller sums. What it holds today is USDS and stETH.
+
+### Spark operations, `0x797b010e`
+
+It gets USDS from one payer only: `0x2e1b01ad`, which the same registry names `ALM_OPS_MULTISIG`, paid in 7.79M USDS in 10 payments. It spends them on SPK at the CoW exchange, 5,414 orders so far, and sends the SPK, 234.8M, to `0x2e1b01ad`. So this is Spark's own money for buying its token back. It holds 2.3M USDS today.
+
+### Maple governor, `0xd6d4bcde`
+
+Maple's treasury contract `0xa9466eab` (verified as MapleTreasury) is its largest payer: 344.0M SYRUP, 18.9M USDC, 3.5M USDT and 0.6M USDG. What the Safe holds today, SYRUP, USDC, USDT and USDG, are the four tokens the treasury sends. Before 2023 other accounts paid in USDC, the largest `0x7371da5a` with 10.6M; no page names them.
