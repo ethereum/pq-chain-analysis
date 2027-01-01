@@ -10,8 +10,8 @@ for d in('findings','triage','fixed'):
             if 'getOwners()' in c and re.search(r"(?im)^  call: ['\"]?"+a,c):
                 O[a]=[f.split('/')[-1][:-3],sorted({x.lower() for x in re.findall(r'0x[0-9a-fA-F]{40}',c[c.index('getOwners()'):])})]
 json.dump(O,open('sf/carded.json','w')); print(len(O))
-U=json.load(open('../dlink/uow.json')); print(type(U),list(U.items())[0] if isinstance(U,dict) else U[0])
-G0=[l.strip() for l in open('g0.txt')]; J=json.load(open('sf/in.json'))['S']
+U=json.load(open('sf/own1061.json')); print(type(U),list(U.items())[0] if isinstance(U,dict) else U[0])
+import sys;G0=[l.strip() for l in open(sys.argv[1])]; J=json.load(open('sf/in.json'))['S']
 for a in G0:
     o=set(J[a]['o'])
     for b,(n,p) in O.items():

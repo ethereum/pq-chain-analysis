@@ -7,6 +7,8 @@ They run the scripts of `../` and of `../../safe-owner-payments/held-today/` at 
 - `passin.py`: what had reached an owner from outside in the week before it paid the Safe.
 - `morpho.py`: open Morpho positions, found from Morpho's own events.
 - `carded.py`: owners of every Safe with a card on main, to find shared keys.
+- `shared.py`: writes which other Safes the same keys open.
+- `holdline.py`: writes what the Safe holds, and what `value.usd` leaves out.
 - `post2.py`, `whotab.py`: write the result into the cards and into `../whose/`.
 
 agent: parithosh:01a25a43-beea

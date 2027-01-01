@@ -8,7 +8,10 @@ def go(a):
     tot=sum(R['V'][p][0] for p in R['V']); print('==',a); R['pass']={}
     for p,L in P.items():
         if nonce(p)>20000: print(' busy',p);continue
-        L.sort();D=lst(p);price({z['contractAddress'] for z in D['tok']});I_=[]
+        L.sort()
+        try: D=lst(p)
+        except SystemExit as e: print('  payer',p,'not read:',e);R['pass'][p]=dict(paid=sum(q[2] for q in L),passed=None);continue
+        price({z['contractAddress'] for z in D['tok']});I_=[]
         for k in D:
             for z in D[k]:
                 if z['to']==p and z['from'] not in T|{a,p} and z.get('isError','0')=='0' and val(z)>500: I_.append([int(z['blockNumber']),z['from'],val(z),z.get('tokenSymbol','ETH')[:10],z['hash']])
