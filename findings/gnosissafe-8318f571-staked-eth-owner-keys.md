@@ -2,7 +2,7 @@
 id: gnosissafe-8318f571-staked-eth-owner-keys
 format: 2
 title: "Two forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -305,7 +305,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: 2 of 3 ECDSA owners, no module or guard, and whose is operator: today's 537 ETH stake is the owner's 320 ETH and 201 ETH from the same owner's exited validators."
+  claims: "62ab4998ada62670c6b2e57ff791a160368857caf8d38debbc5d6d0abc91fa4c"
 related: []
 ---
 
