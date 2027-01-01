@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 430772931
-  whose: users
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -318,8 +318,52 @@ checks:
   says: that admin is a plain account, one key
   for: [notes]
 - id: holders
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b3feaf51498477540c1042f6cea8ecb20e366155/pool-money/README.md"
-  says: "1,358 accounts got shares of the largest vault, so the stake is many users' money"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a466d2ca3198bc184c9557a4e1107b0d596441db/pool-money/README.md"
+  says: "who holds each vault: 1,435 accounts the largest, and about 8% of the stake is the vaults' operators' own"
+  for: [whose, notes]
+- id: own-1
+  call: "0x47fd7ac6c6bc73f2d419a18d0692f37df3f48034"
+  fn: "admin()(address)"
+  is: "0x830b0c3f0b06cb0d72f3c26c449f3317dbc230e2"
+  says: "this Safe runs the vault 0x47fd7ac6"
+  for: [whose, notes]
+- id: own-1-owners
+  call: "0x830b0c3f0b06cb0d72f3c26c449f3317dbc230e2"
+  fn: "getOwners()(address[])"
+  is: ["0x89de27aa975f0baf0d21cc24222f19edca7d1936", "0x92a02cdc6747927b0bb28c846db7f2186afe60db"]
+  says: "0x92a02cdc is one of its two owners"
+  for: [whose, notes]
+- id: own-1-shares
+  call: "0x47fd7ac6c6bc73f2d419a18d0692f37df3f48034"
+  fn: "getShares(address)(uint256)"
+  args: ["0x92a02cdc6747927b0bb28c846db7f2186afe60db"]
+  is: 4998026824228827081281
+  says: "and holds 4,998 shares, nearly all of the vault"
+  for: [whose, notes]
+- id: own-2
+  call: "0x663a8c9e88c5cdc565cc4bf0b2bec8d862d744a6"
+  fn: "admin()(address)"
+  is: "0x25854e2a49a6cdaec7f0505b4179834509038549"
+  says: "this Safe runs the vault 0x663a8c9e"
+  for: [whose, notes]
+- id: own-2-owners
+  call: "0x25854e2a49a6cdaec7f0505b4179834509038549"
+  fn: "getOwners()(address[])"
+  is: ["0x6fbdecf45442977e9b7d15f80613edb596400144", "0x92df32b7684173727c6b7e1a84da7875dc2ecdef", "0x7a7033d0b3177e4c71b5cae48247e4c3ba9b9cee", "0x1578ed833d986c1188d1a998aa5fecd418bef5da"]
+  says: "its four owners"
+  for: [whose, notes]
+- id: own-2-holder
+  call: "0xb47b3eef128b436fc05786a9530a2eea68b0aea9"
+  fn: "getOwners()(address[])"
+  is: ["0x92df32b7684173727c6b7e1a84da7875dc2ecdef", "0x7a7033d0b3177e4c71b5cae48247e4c3ba9b9cee", "0x6fbdecf45442977e9b7d15f80613edb596400144"]
+  says: "three of them own this Safe"
+  for: [whose, notes]
+- id: own-2-shares
+  call: "0x663a8c9e88c5cdc565cc4bf0b2bec8d862d744a6"
+  fn: "getShares(address)(uint256)"
+  args: ["0xb47b3eef128b436fc05786a9530a2eea68b0aea9"]
+  is: 2469081601591933760099
+  says: "which holds 2,469 of the vault's 8,468 shares"
   for: [whose, notes]
 sources:
 - who: "skylenet:T-01a263ab-e7a5-7169-8360-edd83918a4bf"
@@ -356,22 +400,22 @@ This contract checks the oracle signatures on a request to merge a StakeWise vau
 
 ### Mechanism
 
-A vault's consolidateValidators (VaultValidators.sol, line 153) first asks its validators manager, by signature or as the sender (line 159). With oracle signatures it then calls this checker (line 167), which recovers six signers in ascending order (line 85) and looks each up in the Keeper's list (line 88). The vault marks the target as its own (ValidatorUtils.sol, line 275) and passes the request on. Nothing compares the target's withdrawal address with the vault's, so the stake can go to a validator that pays somebody else.
+A vault's consolidateValidators first asks its validators manager, by signature or as the sender (VaultValidators.sol, line 159). It then calls this checker (line 167), which recovers six signers (line 85) and looks each up in the Keeper's list (line 88). The vault marks the target as its own (ValidatorUtils.sol, line 275) and passes the request on. Nothing compares the target's withdrawal address with the vault's, so the stake can go to a validator that pays somebody else.
 
-Rating: MEDIUM, because a vote of StakeWise's governance can end this route for all twenty vaults at once. The Keeper's owner, the Safe that carries out votes, can add an oracle address that no key signs for and set the validators quorum to all twelve; no set of forged keys then meets it. Rewards keep their own quorum, and an exit through a vault's manager needs no oracle, so users can still get their funds. The cost: no vault can register new validators until the vote is undone. Each vault's admin has a second fix for its own vault: a manager that is a contract with a post-quantum check. An oracle is always an ECDSA key, so post-quantum oracles need new contracts.
+Rating: MEDIUM, because a vote of StakeWise's governance can end this route for all twenty vaults at once. The Keeper's owner, the Safe that carries out votes, can add an oracle address that no key signs for and set the validators quorum to all twelve; no set of forged keys then meets it. Rewards keep their own quorum, and an exit through a vault's manager needs no oracle, so users can still get their funds. The cost: no vault can register new validators until the vote is undone. Each vault's admin has a second fix for its own vault: a manager that is a contract with a post-quantum check.
 
 ### Checks
 
 - The other seventeen vaults with 300 ETH or more: version 5, whose code names this checker. The run covers one. Of three older vaults, two (26,851 ETH) fall to seven keys too: in a run, one admin key installs version 5 from StakeWise's list, then the same merge passes. The third, `0x4fef9d74`, has no listed upgrade.
-- 1,358 accounts have got shares of the largest vault. The others weren't counted.
-- `value.usd` is the staked ETH of the twenty vaults: the two older ones count because their admins need no vote. The checker itself holds nothing. Another route, a forged rewards root, has its own cards.
-- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs two to four days more. A vault's admin can stop further requests by naming another manager.
-- In the runs the manager's own call stands for its forged key; the oracles' signatures are by test keys the Keeper's owner added.
+- Whose money: mixed. 1,435 accounts hold the largest vault and 8,613 the next. About 8% of the stake is the vaults' operators' own: all of `0x47fd7ac6`, `0x663a8c9e`, `0xb144b3b2` and `0xb1e3ca42`, nearly all of `0x8216e50b`, 9% of `0xa8cb2e35`. `0xdbae7490` and `0x729970a3` have one large depositor each, not known.
+- `value.usd` is the staked ETH of the twenty vaults: the two older ones count because their admins need no vote. The checker itself holds nothing.
+- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs two to four days more.
+- In the runs the manager's own call stands for its forged key; test keys sign for the oracles.
 - The Keeper's owner is a Safe whose only owner has been the dead address since block 26,700,000 at the latest. It acts through RealityModuleERC20, which carries out votes; how long one takes wasn't read.
 
 ### History
 
 - 2026-12-11: scaffolded at block 26604000; confirmed by parithosh:01a25f3a-cd7a, Zhipu (GLM).
 - 2026-12-31: LOW to MEDIUM, and from liveness to funds-loss (step 1): a forged approval can name a target outside the vault, so the stake is taken; run on a fork (#209). The block moves to 26,738,500, that of the stake record.
-- 2026-12-31: two older vaults counted.
 - 2026-12-31: MEDIUM kept, on StakeWise's governance and not on the vaults' admins: a vote can raise the quorum past any forged keys (the census's ruling, #209).
+- 2027-01-01: `whose` from users to mixed: every vault's holders read (#7024).
