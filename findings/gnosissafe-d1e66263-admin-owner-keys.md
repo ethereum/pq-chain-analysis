@@ -150,7 +150,7 @@ checks:
   from: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
   data: "0xe318b52b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000241e41c3a6e1c7e322b976db22a3eb2adef4bcc000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -332,9 +332,10 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
-- Who can stop it: only this Safe, if three honest owners cancel the order within the week. One other account, 0xadef586e, a plain key, may cancel too. But this Safe administers the timelock's roles, so the attacker takes that right away before he orders anything. On the fork its cancel is then refused. Without that step its cancel stops the order.
+- Who can stop it: nobody. This Safe can cancel, but the forged keys can first put new owners in the real ones' places, with no wait (swap-run). One other account, 0xadef586e, a plain key, may cancel too. But this Safe administers the timelock's roles, so the attacker takes that right away before he orders anything. On the fork its cancel is then refused. Without that step its cancel stops the order.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2027-01-01: the card said another account could stop it by cancelling. The attacker can remove that account first, run on a fork (#209). The rating stays: the owners can still swap in place.
+- 2027-01-01: the card counted on this Safe's real owners to cancel. The same forged keys can replace them first (#6869).
