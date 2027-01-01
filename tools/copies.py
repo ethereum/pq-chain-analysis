@@ -606,6 +606,12 @@ def follows_parent(root: Path = ROOT) -> list[str]:
         extra = [i for i, k in kinds(c).items() if not build.COPY_OWN.match(str(i)) and theirs.get(i, "") != k]
         if extra:
             why.append(f"checks {', '.join(map(str, extra))} are not its parent {pid}'s (same id and kind)")
+        pchecks = {x.get("id"): x for x in par.get("checks") or [] if isinstance(x, dict)}
+        changed = [str(x.get("id")) for x in c.get("checks") or [] if isinstance(x, dict) and x.get("id") in pchecks
+                   and not build.COPY_OWN.match(str(x.get("id")))
+                   and (set(x) - set(pchecks[x["id"]]) or x.get("at") != pchecks[x["id"]].get("at"))]
+        if changed:  # the script swaps the addresses in a check, and adds no key: no block, override or expected revert of its own
+            why.append(f"checks {', '.join(changed)} add a key their parent {pid}'s lack, or read at another block")
         reviewed = files[pid].parent.name in build.CARD_DIRS and par.get("status") in REVIEWED
         if not reviewed and (why or c.get("status") != "candidate"):
             why.append(f"its parent {pid} is not a reviewed card in findings/ (it is a {par.get('status')} in "
@@ -1019,14 +1025,15 @@ def guardian_justification(n: int, e: int) -> str:
 
 
 GUARDIAN_CHECK = re.compile(r"^guardian(count|s|\d+-[a-z-]+)$")
-SAME_READ = ("id", "call", "fn", "args", "is", "min", "code", "nonce", "reverts")  # what guardian_checks() reads, compared
+PROSE = ("says", "for")  # a guardian check's only keys not compared: every other key decides what is read, and how
 
 
 def recipe_guardians(c: dict) -> dict | None:
     """The wallet's guardians as read_guardians() gives them, rebuilt from a copy's own checks: the addresses of its
     `guardians` check (distinct, as many as guardianCount), each guardian's kind, owner and nonce from its own checks,
     and exposed by the recipe's rule. None unless guardian_checks() of that record gives the copy's guardian checks
-    exactly (no `min` left out or added, no check under another guardian's number, no check the recipe does not write)."""
+    exactly, in every key but their prose: no `min` left out or added, no check under another guardian's number, no check
+    the recipe does not write, and no modifier it never writes (`at`, `override`, `reverts_with`, `from`, `value`, ...)."""
     checks = [x for x in c.get("checks") or [] if isinstance(x, dict)]
     by = {x.get("id"): x for x in checks}
     n, addrs, a = (by.get("guardiancount") or {}).get("is"), (by.get("guardians") or {}).get("is"), get(c, "contract.address")
@@ -1052,7 +1059,7 @@ def recipe_guardians(c: dict) -> dict | None:
         gs.append({"addr": addr, "kind": "contract", "owner": owner.get("is"), "key_kind": key_kind, "nonce": nonce,
                    "exposed": key_kind != "contract" and nonce >= 1})
     g = {"n": int(n), "guardians": gs}
-    pick = lambda x: {k: x[k] for k in SAME_READ if k in x}  # noqa: E731
+    pick = lambda x: {k: v for k, v in x.items() if k not in PROSE}  # noqa: E731  (at, override, reverts_with, from, value...)
     if [pick(x) for x in guardian_checks(a, g)] != [pick(x) for x in checks if GUARDIAN_CHECK.match(str(x.get("id")))]:
         return None
     return g
@@ -1670,6 +1677,11 @@ def selftest() -> int:
         (r / "triage" / "vault-m.md").write_text((r / "triage" / "vault-m.md").read_text().replace(f"{MARK} (vault-a)", MARK))
         if not any("no parent id in parentheses" in x for x in said("vault-m")):
             bad.append(f"follows_parent() skipped a copy whose History has the script's line without its parent id: {said('vault-m')}")
+        for cid, more in (("vault-n", {"at": 200}), ("vault-o", {"override": {"0x" + "1" * 40: {"code": "0x00"}}})):
+            write("triage", cid, status="candidate", parent="vault-a",
+                  checks=[{"id": "owner", "call": "0x" + cid[-1] * 40, "fn": "owner()(address)", "is": "0x" + "1" * 40, **more}])
+            if not any("checks owner add a key their parent vault-a's lack, or read at another block" in x for x in said(cid)):
+                bad.append(f"follows_parent() accepted a parent's check read with {next(iter(more))} of the copy's own: {said(cid)}")
         write("triage", "vault-k", status="candidate", parent="vault-z")
         if not any("a copy of vault-z, which is no card" in x for x in said("vault-k")):
             bad.append(f"follows_parent() missed a copy whose parent is no card: {said('vault-k')}")
@@ -1998,9 +2010,19 @@ def guardian_selftest() -> list[str]:
                     next(x for x in cs if x["id"] == "guardian2-nonce")["min"] = -1
                 def alias(cs):
                     cs.append(dict(next(x for x in cs if x["id"] == "guardian1-nonce"), id="guardian5-nonce"))
+                def expect_revert(cs):  # the owner stays, but a simulated revert would pass without reading it
+                    next(x for x in cs if x["id"] == "guardian3-owner")["reverts_with"] = "0x"
+                def later_block(cs):
+                    next(x for x in cs if x["id"] == "guardian3-owner-nonce")["at"] = h_block + 100
+                def overridden(cs):
+                    next(x for x in cs if x["id"] == "guardian3-owner")["override"] = {o: {"code": "0x00"}}
+                h_block = int(head["block"])
                 for name, change, e in (("one min left out, for a 1-of-4 text", drop_min, 1),
                                         ("a min of -1 on a guardian that never sent a transaction", negative_min, 3),
-                                        ("guardian 1's nonce check again as guardian 5", alias, 3)):
+                                        ("guardian 1's nonce check again as guardian 5", alias, 3),
+                                        ("an expected revert on a guardian's owner check", expect_revert, 2),
+                                        ("a guardian's nonce read at another block", later_block, 2),
+                                        ("an override on a guardian's owner check", overridden, 2)):
                     (r / "triage" / f"{c_id}-2-of-4.md").write_text(tampered(change, e))
                     if not any("not what the guardian recipe writes for its own guardians" in x for x in follows_parent(r)):
                         bad.append(f"follows_parent() accepted a 2-of-4 wallet's card with {name}: {follows_parent(r)}")
