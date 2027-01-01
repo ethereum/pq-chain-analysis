@@ -2,7 +2,7 @@
 id: contract-de35d648-fixed-signer
 format: 2
 title: Primary-sale mint stops if the collection's issuer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The issuer key is fixed per collection; if its account takes real code, every signed primary-sale
   mint reverts.
@@ -254,6 +254,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds: selector 0xedc065b5 reads the issuer from slot 12 keyed by the collection, calls ecrecover and compares the recovered address with it (swapping the stored issuer makes the real signed call revert 0xedd2b25b); the issuer setter reverts 0x32da8005 and registration reverts 0xb57b5d7b for the collection, so the issuer cannot be changed; the issuer has no code and nonce 0, the contract holds no ETH, and the path is open at the block (lock clear, config flags set, time past). PQ-17 INFORMATIONAL with unfixed third-party is supported."
   claims: "e240fdaee46b267533757adfd967889df07375bc062c26de82a57a01f5212a48"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the real sale passes one block earlier and is refused with another issuer stored; the setter refuses a second write, so the issuer can't be replaced."
+  claims: "c0a69ea13b906e11c2a4cf4b72887502d7e3644397dfb13f0071c063c6d4768d"
 related: []
 ---
 
@@ -285,3 +291,4 @@ Selector 0xedc065b5 reads the collection, token id, nonce, deadline and signatur
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

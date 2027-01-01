@@ -4,7 +4,7 @@ format: 2
 title: "Hop ETH bridge pays Gnosis transfer roots that Gnosis bridge validators sign"
 status: confirmed
 severity: MEDIUM
-justification: "Forging four AMB validator keys confirms a fake Gnosis root; governance can replace the wrapper."
+justification: "Four forged AMB keys fake a Gnosis root; two governance keys, after one day, can take other chains' shares too."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -310,6 +310,10 @@ checks:
   for:
   - justification
   - notes
+- id: gov-two-keys
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/35edee94ab5e97d16026bb7b149274bb8c863d51/timelock-keys/hop-two-keys/output.txt"
+  says: "fork run at block 26,738,500: two owners of the admin Safe swap a wrapper and, a day later, take all 573.6 ETH"
+  for: [justification, notes]
 sources:
 - who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
   date: 2026-12-29
@@ -322,6 +326,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both gaps closed: timelock 0x22e3f828 has the Safe 0x1ec07855 (2 of 3, live key owners) as sole queue/execute admin, 1-day delay; Hop's SDK lists this l1Bridge. MEDIUM, whose users, unchanged."
   claims: "c9d70cf9118589775bf13f50bdad48bedba4f55b439b97634c24b5ba4cc9c714"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main: justification, one `gov-two-keys` ref, the 'who can act' note and a History line. Delay 86,400, admin-only queue and run, 2-of-3 plain live keys re-ran ok. MEDIUM stands."
+  claims: "d5fa5d2f039da3a9b4f495af5c243b78e0ed311dc3649f142a0e73334393546e"
 related:
 - l1-erc20-bridge-3666f603-amb-validator-signatures
 - l1-erc20-bridge-3d4cc8a6-amb-validator-signatures
@@ -353,9 +363,10 @@ L1_ETH_Bridge is Hop's ETH bridge on Ethereum, made by the deployer and run by t
 - value at block 26,733,000: 573.64 ETH + 4 priced tokens = $898,785
 - deployer 0x924ac9910c09a0215b06458653b30471a152022f, the deployer of the carded USDC and DAI bridges; its creations were all read for governance() 0x22e3f828 (#6288)
 - value.usd is the bridge's whole ETH balance, by basis held; the part a forged Gnosis root can reach is chainBalance[100], read above
-- Who can act: governance 0x22e3f828 is a Compound Timelock with a one-day delay; its admin, the only account that queues and executes, is the Safe 0x1ec07855, 2 of 3 owners with no code that have sent transactions. Hop's SDK at commit 1f73eace lists this address as l1Bridge.
+- Who can act: governance 0x22e3f828, a timelock with a one-day delay; only its admin, Safe 0x1ec07855 (2 of 3 live plain keys), queues and executes. On a fork at block 26,738,500 two of its owners set another chain's wrapper and took all 573.6 ETH. Hop's SDK lists this address as l1Bridge.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26733000; found by listing the creations of the deployer of the carded Hop USDC and DAI bridges (#6288).
 - 2026-12-29: step-7 checks on the governance timelock and its admin Safe, and the SDK project ref, added for #6423.
+- 2026-12-31: two governance keys take more than the card's own attack; run on a fork (#209).

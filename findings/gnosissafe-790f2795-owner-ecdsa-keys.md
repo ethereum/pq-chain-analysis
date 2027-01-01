@@ -234,6 +234,33 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x790f27952f0af97fb9d8b109ee542ae84d6ae735"]
+  is: 2355128990557477356685512
+  says: "the Safe holds 2,355,129 DAI"
+  for: [what, notes]
+- id: taken-2
+  call: "0x790f27952f0af97fb9d8b109ee542ae84d6ae735"
+  data: "0x6a7612020000000000000000000000006b175474e89094c44da98b954eedeac495271d0f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c00000000000000000000000000000000000000000001f2b7cc6417d9b353c8c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c3ef7c3b61dbd4ba78aaa9e95eac05aba805b77e62ab8bebe14de75e785894a83d6412b56782c3b54f189164f12dc07ba231005b58e0e79700fe7d86c9a9e7ee181b029bab2abc7eed100a39357f26bb3042bdde72eb6b22a99f1bbf9a61ade656f540f0a4335fcc460725f9ac3719e0071ee5c7ac4746893c3c1b16a6dfc9b6a5b01ba17dc5f85a1cb4da4596bd94740d6ce855f50c97500fead55e7b24b3239d1a0132ef27a52942cf466285f4250425bdc03d6707662d42e34f7dbd51bf2d004e581c0000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x790f27952f0af97fb9d8b109ee542ae84d6ae735":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 2,355,129 DAI to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x790f27952f0af97fb9d8b109ee542ae84d6ae735"]
+  is: 1513394125351
+  says: "the Safe holds 1,513,394 aEthUSDC"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -247,12 +274,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-4 Safe, four plain-key owners; three test keys send all 2,693,992 spUSDC, refused with real owners and one key short; no module or guard; mixed whose reading stated."
   claims: "30bd887b81449db6f29ac3ee64f1108c7c1cf2e49c4d031a0736beebbd0901e2"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: 3-of-4 plain ECDSA owners, no modules or guard, 2,693,992 spUSDC, 2,355,129 DAI and 1,513,394 aEthUSDC held; test keys move them."
+  claims: "04afd66c72b26042d30fbc655cf1027a5605efd2227dab6038cfb1cad818c6b7"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction that three of its four owners sign. All four owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 2,693,992 spUSDC.
+This Safe runs any transaction that three of its four owners sign. All four owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 2,693,992 spUSDC, 2,355,129 DAI and 1,513,394 aEthUSDC.
 
 ## Evidence
 
@@ -278,7 +311,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.01 ETH + 2 priced tokens = $2,355,013
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $4,336,152 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,693,992 spUSDC ($2.8M), 2,355,129 DAI ($2.4M), 1,513,394 aEthUSDC ($1.5M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in nothing and took out $795k. 0x554300cd left $1.4M, and it was an owner before. Other accounts left $5.5M, the largest 0x90b03a7f with $2.8M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
@@ -287,3 +320,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.

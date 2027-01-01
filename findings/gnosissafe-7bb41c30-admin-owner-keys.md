@@ -472,6 +472,22 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: users-in
+  logs: "0x3154cf16ccdb4c6d922629664174b904d80f2c35"
+  topic: "0x718594027abd4eaed59f95162563e0cc6d0e8d5b86b1c7be8b1b0ac3343d0396"
+  from: 26732801
+  to: 26740000
+  count: 134
+  says: "in the day before the block there were 134 token deposits into Base's token bridge"
+  for: [whose, notes]
+- id: users-out
+  logs: "0x3154cf16ccdb4c6d922629664174b904d80f2c35"
+  topic: "0x3ceee06c1e37648fcbb6ed52e17b3e1f275a1f8c7b22a84b2b84732431e046b3"
+  from: 26732801
+  to: 26740000
+  count: 29
+  says: "in the day before the block there were 29 token withdrawals from Base's token bridge"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -485,6 +501,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-2 over a 3-of-6 and an 8-of-11 Safe, 17 plain keys, no module/guard anywhere; owns the proxy admin directly (no wait, upgrade ran), stranger refused; one-short refused. MEDIUM."
   claims: "cdb0255175f485ebc4a269b0583e2246e853c4ce1b6a55daa59c5ca33e723095"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main is two logs checks and one 'whose' line; 134 deposits (55 depositors) and 29 withdrawals (16 accounts) at Base's bridge are real; line matches; MEDIUM holds."
+  claims: "370413af998cd60e694281516e2c0c68f058cf4c432981e1335f48207620d11a"
 related: []
 ---
 
@@ -508,6 +530,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the users of Base. They lock ETH and tokens to use them there and take them back when they leave.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).

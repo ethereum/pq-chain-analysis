@@ -20,7 +20,7 @@ contract:
   upgradeable: 'no'
   admin: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
 value:
-  usd: 928208946
+  usd: 933867580
   whose: users
   basis: escrow
 activity:
@@ -854,6 +854,176 @@ checks:
   is: 100004731
   says: "Chainlink prices USDG at $1.00004731"
   for: [notes, whose]
+- id: "usdc-registry"
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getPool(address)(address)"
+  args: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
+  is: "0xf70b4b6ec7adb8822b23119c844729e9b1b1683d"
+  says: "CCIP's token registry names this pool proxy for USDC"
+  for: [notes]
+- id: "usdc-price"
+  call: "0x8fffffd4afb6115b954bd326cbe7b4ba576818f6"
+  fn: "latestAnswer()(int256)"
+  is: 99983000
+  says: "Chainlink prices USDC at $0.99983"
+  for: [notes, whose]
+- id: "box-e5e7"
+  call: "0xed37ecdcc2bb79ab310457702713626d5c07fc2d"
+  fn: "getLockBox(uint64)(address)"
+  args: ["4059281736450291836"]
+  is: "0xe5e7c0a97877cc6b3adb735fa725bcd60b3e9fb4"
+  says: "the siloed USDC pool keeps chain 4059281736450291836's USDC in the lock box 0xe5e7c0a9"
+  for: [notes, whose]
+- id: "held-e5e7"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe5e7c0a97877cc6b3adb735fa725bcd60b3e9fb4"]
+  is: 5095732366701
+  says: "that box holds 5,095,732 USDC"
+  for: [notes, whose]
+- id: "release-e5e7"
+  call: "0xf70b4b6ec7adb8822b23119c844729e9b1b1683d"
+  data: "0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000003855773b7859b87c000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000004a271514d6d000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000008a6fa014cf9d55345c71891326e7347feb742e840000000000000000000000000000000000000000000000000000000000000004fa7c07de000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  is: "0x000000000000000000000000000000000000000000000000000004a271514d6d"
+  says: "on the off-ramp's word the pool pays 5,095,732 USDC from the box to an account it names"
+  for: [notes, whose]
+- id: "box-35cc"
+  call: "0xed37ecdcc2bb79ab310457702713626d5c07fc2d"
+  fn: "getLockBox(uint64)(address)"
+  args: ["4426351306075016396"]
+  is: "0x35cce3f115a25e7a90101e02906a57b9f8e4c2c6"
+  says: "the siloed USDC pool keeps chain 4426351306075016396's USDC in the lock box 0x35cce3f1"
+  for: [notes, whose]
+- id: "held-35cc"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x35cce3f115a25e7a90101e02906a57b9f8e4c2c6"]
+  is: 562772933182
+  says: "that box holds 562,773 USDC"
+  for: [notes, whose]
+- id: "release-35cc"
+  call: "0xf70b4b6ec7adb8822b23119c844729e9b1b1683d"
+  data: "0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000003d6d8f0fa1b00ccc000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000000000008307e17a3e000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000a3d8ed619ecf1e984488710eb2cece4fdbd83ca0000000000000000000000000000000000000000000000000000000000000004fa7c07de000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  is: "0x0000000000000000000000000000000000000000000000000000008307e17a3e"
+  says: "on the off-ramp's word the pool pays 562,773 USDC from the box to an account it names"
+  for: [notes, whose]
+- id: "box-e169"
+  call: "0xed37ecdcc2bb79ab310457702713626d5c07fc2d"
+  fn: "getLockBox(uint64)(address)"
+  args: ["1523760397290643893"]
+  is: "0xe16982d9262dc0483bd3dade2c020ffcb402e459"
+  says: "the siloed USDC pool keeps chain 1523760397290643893's USDC in the lock box 0xe16982d9"
+  for: [notes, whose]
+- id: "held-e169"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe16982d9262dc0483bd3dade2c020ffcb402e459"]
+  is: 1001100000
+  says: "that box holds 1,001 USDC"
+  for: [notes, whose]
+- id: "release-e169"
+  call: "0xf70b4b6ec7adb8822b23119c844729e9b1b1683d"
+  data: "0x390775370000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000015257c02135121b5000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000000000003bab92e0000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000e2712a0c09dfb8031857adb8d73eb04997d271ba0000000000000000000000000000000000000000000000000000000000000004fa7c07de000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  is: "0x000000000000000000000000000000000000000000000000000000003bab92e0"
+  says: "on the off-ramp's word the pool pays 1,001 USDC from the box to an account it names"
+  for: [notes, whose]
+- id: "box-d061"
+  call: "0xed37ecdcc2bb79ab310457702713626d5c07fc2d"
+  fn: "getLockBox(uint64)(address)"
+  args: ["7801139999541420232"]
+  is: "0xd061610ea164ddfdce7162fd543951a82e6d446b"
+  says: "the siloed USDC pool keeps chain 7801139999541420232's USDC in the lock box 0xd061610e"
+  for: [notes, whose]
+- id: "held-d061"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd061610ea164ddfdce7162fd543951a82e6d446b"]
+  is: 89752727
+  says: "that box holds 89.75 USDC"
+  for: [notes, whose]
+- id: "release-d061"
+  call: "0xf70b4b6ec7adb8822b23119c844729e9b1b1683d"
+  data: "0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000006c43377f53c1e0c8000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000000000000005598497000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000aa5f3511e309e410726ea65837c476188a84a46c0000000000000000000000000000000000000000000000000000000000000004fa7c07de000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5"
+  is: "0x0000000000000000000000000000000000000000000000000000000005598497"
+  says: "on the off-ramp's word the pool pays 89.75 USDC from the box to an account it names"
+  for: [notes, whose]
+- id: tl-proposers
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMemberCount(bytes32)(uint256)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1"]
+  is: 2
+  says: "two contracts may propose in the timelock"
+  for: [evidence-2, notes]
+- id: tl-proposer-1
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", 0]
+  is: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  says: "the first, a contract of many signers"
+  for: [evidence-2, notes]
+- id: tl-proposer-2
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", 1]
+  is: "0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e"
+  says: "the second, of the same kind"
+  for: [evidence-2, notes]
+- id: tl-signers-src
+  source: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  file: ManyChainMultiSig.sol
+  lines: [235, 254]
+  has: "if (groupVoteCounts[0] < s_config.groupQuorums[0]) {"
+  says: "such a contract acts when enough groups of its signers reach their quorum"
+  for: [evidence-2, notes]
+- id: tl-quorum-1
+  logs: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 25802911
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+  says: "the first proposer's last configuration: two of its three groups must sign, each with two signatures"
+  for: [evidence-2, notes]
+- id: tl-quorum-2
+  logs: "0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 26551997
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+  says: "the second proposer's last configuration sets the same quorums"
+  for: [evidence-2, notes]
+- id: tl-executor
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", 0]
+  is: "0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb"
+  says: "the one executor is a forwarder"
+  for: [evidence-2, notes]
+- id: tl-execute-open
+  call: "0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb"
+  data: "0x6ceef4800000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "operation is not ready"
+  says: "anyone may execute through it: an unrelated account passes the role check and stops only at an operation nobody proposed"
+  for: [evidence-2, notes]
+- id: tl-bypasser
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d", 0]
+  is: "0x117ec8ad107976e1dbcc21717ff78407bc36aadc"
+  says: "one more such contract may act without the delay"
+  for: [evidence-2, notes]
+- id: tl-quorum-3
+  logs: "0x117ec8ad107976e1dbcc21717ff78407bc36aadc"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 26552002
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000001"
+  says: "in its last configuration three of its groups must approve"
+  for: [evidence-2, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -897,6 +1067,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover threshold quorum, router lists it, pools release on its word; pool value recomputed from feeds and syrup convertToAssets rates at the block: pools $928.2M"
   claims: "621a8d41fd55a09694e7827e905cf02a783504faadc1a8e67aac93984bbbee3d"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 133 checks re-run ok: ecrecover 6-of-16 commit quorum, 37 unblessed lanes, open execution after 3,600 s, simulated releases, and timelock quorums backing four proposer keys."
+  claims: "ee7d0805c92a4797411f7633908e9a59ecb66d331804e0266ea8bdfaabd229d5"
 related:
 - lockreleasetokenpool-a1f0caf8-ccip-commit-signers
 - fusdlockreleasetokenpool-37757748-ccip-commit-signers
@@ -905,35 +1081,35 @@ related:
 
 ## What happens
 
-This CCIP off-ramp accepts a report once 6 of its 16 signers sign it with ECDSA; no lane asks the risk network too. With those keys and a transmitter's, a quantum attacker commits fake messages anyone can execute an hour later. The pools they pay from hold $928 million.
+This CCIP off-ramp accepts a report once 6 of its 16 signers sign it with ECDSA; no lane asks the risk network too. With those keys and a transmitter's, a quantum attacker commits fake messages anyone can execute an hour later. The pools they pay from hold $934 million.
 
 ## Evidence
 
 - The [verified source](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code) recovers each commit signature with ECDSA, needs 6 distinct signers, and asks the risk network only for blessed roots.
-- The [owner](https://etherscan.io/address/0x44835bbba9d40deda9b64858095ecfb2693c9449), a timelock with a 3-hour minimum delay and one bypasser who need not wait, can replace signers, but commit reports always need ECDSA signatures.
+- The [owner](https://etherscan.io/address/0x44835bbba9d40deda9b64858095ecfb2693c9449), a timelock that four signers' keys can use after three hours, can replace signers, but commit reports always need ECDSA signatures.
 - The [USDf pool](https://etherscan.io/address/0xecf61d6faa3b9fae7195af3bc9891450c1733f78) pays all its 165.3 million USDf on one message; the [syrupUSDG box](https://etherscan.io/address/0x94ba4a8dfd54d9ae5d2399a5a848b0cade6b581d) holds 260.8 million, paid 26 million at a time.
 
 ## Reviewer notes
 
 ### Mechanism
 
-commit (OffRamp.sol 807-855) decodes the report, asks RMNRemote.verify only for blessedMerkleRoots (818-820), commits unblessed roots for lanes whose isRMNVerificationDisabled is true (873), then calls MultiOCR3Base._transmit (854). _transmit requires a configured transmitter (272-283) and exactly F+1 signatures (288); _verifySignatures recovers each with ecrecover (318) and requires a distinct Signer role (320-323). At the block F = 5 and 16 signers, and all 37 lanes have RMN verification disabled. A committed root lets manuallyExecute (277, no caller check) run its messages once older than 3,600 seconds (456-461); executeSingleMessage calls the pool's releaseOrMint (688-691) for the token the TokenAdminRegistry names. setOCR3Configs (onlyOwner, 131-133) replaces signers but the commit plugin must keep signature checks (154-156; OffRamp 933-937), so the scheme stays ECDSA. Owner: RBACTimelock 0x4483, min delay 10,800 s. Signer keys never send transactions (nonce 0) but their public keys follow from the signatures in every commit; transmitter keys sign transactions.
+commit (OffRamp.sol 807-855) decodes the report, asks RMNRemote.verify only for blessedMerkleRoots (818-820), commits unblessed roots for lanes whose isRMNVerificationDisabled is true (873), then calls MultiOCR3Base._transmit (854). _transmit requires a configured transmitter (272-283) and exactly F+1 signatures (288); _verifySignatures recovers each with ecrecover (318) and requires a distinct Signer role (320-323). At the block F = 5 and 16 signers, and all 37 lanes have RMN verification disabled. A committed root lets manuallyExecute (277, no caller check) run its messages once older than 3,600 seconds (456-461); executeSingleMessage calls the pool's releaseOrMint (688-691) for the token the TokenAdminRegistry names. setOCR3Configs (onlyOwner, 131-133) replaces signers but the commit plugin must keep signature checks (154-156; OffRamp 933-937), so the scheme stays ECDSA. Owner: timelock 0x4483; who acts for it: tl-. Signer keys never send transactions (nonce 0) but their public keys follow from the signatures in every commit; transmitter keys sign transactions.
 
 ### Checks
 
-- It holds nothing itself; the value is what the pools and their lock boxes hold on its lanes, $928,208,946, by basis `escrow`.
+- It holds nothing itself; the value is what the pools and their lock boxes hold on its lanes, $933,867,580, by basis `escrow`.
 - What each pool holds and pays on its widest lane: USDf 165,299,948, no limit (3 lanes); GHO 128,634,224, 5,000,000 now, 86,400,000 a day (7 lanes); USD1 20,902,662, 55,000,000 now, 54,933,120 a day (10 lanes); rsETH 12,080, 500 now, 500 a day (3 lanes); apxUSD 20,038,002, 5,000,000 now, 5,000,000 a day (3 lanes); and apyUSD, LINK, rETH, about $10 million together. Each release was simulated. WLFI is left out: its one lane here lets out less than one a day.
 - The same money is on holders' cards (ecf61d6f, 06179f7c, 36a72ed0, 55e5a21b, 0e9ca42b, 0f1bac2e, 1b7492c3, 3a2ea8ba) and on other off-ramps: it must not be added up.
 - Ruled out: another signature path (MultiOCR3Base 305-325 has none), and the risk network as a second committee: it can only curse a lane, and no global curse is in force.
 - Lock boxes (widest lane): wstETH 8,051 (cc40a491), 2,200 now, 2,200 a day; WETH 2,624 (7d562f03), 99.83 now, 2,396 a day; 1 smaller, $212,518.
-- Lock boxes: syrupUSDG 260,832,953 (94ba4a8d), 26,000,000 now, 624,000,000 a day; syrupUSDC 179,862,343 (80376eda), 9,482,758 now, 227,525,760 a day; syrupUSDT 52,561,236 (55d5cd35), 9,734,513 now, 233,608,320 a day.
+- Lock boxes, USDC (siloed pool ed37ecdc): 5,095,732 (e5e7c0a9), no limit; 562,773 (35cce3f1), no limit; 2 smaller, $1,091.
+- Lock boxes: syrupUSDG 260,832,953 (94ba4a8d), 26,000,000 now; syrupUSDC 179,862,343 (80376eda), 9,482,758 now; syrupUSDT 52,561,236 (55d5cd35), 9,734,513 now.
 - Not in the value (no on-chain price): USDat 58,042,158; strUSD 25,618,666; and others.
 - Also mints, not in the value: 2,373 SolvBTC or 7,700,000 PST in one message from Solana.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
-- 2026-11-20: reviewed again and rewritten from checks that were re-run.
-- 2026-12-25: value from $0 to what the pools hold; releases simulated.
-- 2026-12-25: lock boxes added ($364,434,959 to $384,480,480).
-- 2026-12-26: syrup tokens priced and counted (#5500): $384,480,480 to $928,208,946.
+- 2026-12-26: value from $0 to $928,208,946 (#5500); releases simulated.
+- 2026-12-30: USDC lock boxes added ($928,208,946 to $933,867,580).
+- 2026-12-31: who can start the timelock, with checks (#209).

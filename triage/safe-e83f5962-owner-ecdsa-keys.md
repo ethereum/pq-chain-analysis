@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so its owners have to approve them
   for: [action, justification]
 - id: threshold
   call: "0xe83f596297dc4ebbd97e7e17843716103cddbdf6"
@@ -203,6 +203,76 @@ checks:
   is: [359238640305884, 340972266819177, 0, 9500, 9300, 1000892862854368886]
   says: "Aave counts $3.6M of this Safe's deposits and $3.4M of its debt"
   for: [what, justification, notes]
+- id: paid-by-owner-1
+  logs: "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000020811867707eb9f2c8a1b2bb8bae6ce3f9befbdd", "0x000000000000000000000000e83f596297dc4ebbd97e7e17843716103cddbdf6"]
+  from: 24917981
+  to: 24917981
+  min: 1
+  has: "00000000000000000000000000000000000000000000001b33b7034fff213be6"
+  says: "the owner paid 502 aEthWETH into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-2
+  logs: "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000020811867707eb9f2c8a1b2bb8bae6ce3f9befbdd", "0x000000000000000000000000e83f596297dc4ebbd97e7e17843716103cddbdf6"]
+  from: 24918118
+  to: 24918118
+  min: 1
+  has: "000000000000000000000000000000000000000000000011b099871521780000"
+  says: "the owner paid 326 aEthWETH into the Safe"
+  for: [whose, notes]
+- id: payer-paid-by-owner-1
+  tx: "0x55303d23b742f521c371365e83bce26d3033e770264207c394469e1af0b217a9"
+  to: "0xbd76f0a3d6b67ee6fa24ca99c17ea772887eca34"
+  ok: true
+  says: "before that, the owner sent 142 ETH into the paying Safe with this transaction"
+  for: [whose, notes]
+- id: payer-paid-by-owner-2
+  tx: "0x508465062ee4db630744eae7d09d5173be0506c6ca9cc75f34af7aa0af29cade"
+  to: "0xbd76f0a3d6b67ee6fa24ca99c17ea772887eca34"
+  ok: true
+  says: "before that, the owner sent 159 ETH into the paying Safe with this transaction"
+  for: [whose, notes]
+- id: paid-by-safe
+  logs: "0xbdfa7b7893081b35fb54027489e2bc7a38275129"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000bd76f0a3d6b67ee6fa24ca99c17ea772887eca34", "0x000000000000000000000000e83f596297dc4ebbd97e7e17843716103cddbdf6"]
+  from: 24904768
+  to: 24904768
+  min: 1
+  has: "00000000000000000000000000000000000000000000003d2bb21e9d93893c8d"
+  says: "the Safe 0xbd76f0a3 paid 1,128 aEthweETH into this one"
+  for: [whose, notes]
+- id: payer-owner-then
+  call: "0xbd76f0a3d6b67ee6fa24ca99c17ea772887eca34"
+  fn: "getOwners()(address[])"
+  is: ["0x20811867707eb9f2c8a1b2bb8bae6ce3f9befbdd"]
+  at: 24904768
+  says: "the paying Safe 0xbd76f0a3 had this one owner when that payment was made"
+  for: [whose, notes]
+- id: payer-threshold-then
+  call: "0xbd76f0a3d6b67ee6fa24ca99c17ea772887eca34"
+  fn: "getThreshold()(uint256)"
+  is: 1
+  at: 24904768
+  says: "the paying Safe 0xbd76f0a3 needed one signature then"
+  for: [whose, notes]
+- id: own-owner-then
+  call: "0xe83f596297dc4ebbd97e7e17843716103cddbdf6"
+  fn: "getOwners()(address[])"
+  is: ["0x20811867707eb9f2c8a1b2bb8bae6ce3f9befbdd"]
+  at: 24904768
+  says: "this Safe had this one owner when that payment was made"
+  for: [whose, notes]
+- id: own-threshold-then
+  call: "0xe83f596297dc4ebbd97e7e17843716103cddbdf6"
+  fn: "getThreshold()(uint256)"
+  is: 1
+  at: 24904768
+  says: "this Safe needed one signature then"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -244,13 +314,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,592,386 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $3.6M of deposits against $3.4M of debt, so $0.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. The owner paid in $8.7M and took out $8.7M. The Safe 0xbd76f0a3 paid in $1.9M; at that block it had the same one owner and a threshold of one (checks `payer-owner-then`, `payer-threshold-then`), so it is the owner's own account. The one plain account that ever paid into it is that owner, with $9.4M; the rest it received came from lending protocols it used. With it counted as the owner's, the owner paid in more than it took out, and nobody else paid in. So the money is read as the owner's own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` left open again: other accounts paid in too, or the payments cited no longer cover the balance after what left (#6709).
+- 2026-12-31: `whose` settled as operator: the one other payer is a Safe with the same single owner, by the census's ruling on #6709.

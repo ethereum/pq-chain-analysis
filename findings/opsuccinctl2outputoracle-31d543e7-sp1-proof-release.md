@@ -398,7 +398,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BN254 proof path forgeable; Safe 6-of-14 (live, no guard) runs updateVerifier and ProxyAdmin.upgrade via execTransaction (new checks ok); no PQ verifier yet, so MEDIUM; $302,452,712 = portal + bridge"
   claims: "b0facdd59d6a5fc355560f1093fa5a41c675e096ecde077b1c1f7d204b534a41"
-related: [optimismportal-c54cb229-snark-proof-release, l1standardbridge-95fc37a2-snark-proof-release]
+related: [optimismportal-c54cb229-snark-proof-release, l1standardbridge-95fc37a2-snark-proof-release, gnosissafe-cafef00d-admin-owner-keys]
 ---
 
 ## What happens

@@ -222,8 +222,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Boba portal games read PreimageOracle KZG openings (:351); portal holds 1,164 ETH, bridge 733,721 USDC, 6.9 WBTC, 134,708 DAI; Safe 2/7 owns the factory and is guardian"
   claims: "0e5a925622d239d23e81c212ae48045ed0e6287c3922e3707ec3ec750367489e"
-related:
-- preimageoracle-1e1d7353-fault-proof-blob-opening
+related: [preimageoracle-1e1d7353-fault-proof-blob-opening, safe-56121a86-admin-owner-keys]
 ---
 
 ## What happens

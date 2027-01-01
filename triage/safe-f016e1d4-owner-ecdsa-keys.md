@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so four owners approve them
   for: [action, justification]
 - id: threshold
   call: "0xf016e1d45ef23bdd414e7a2e4d46e1b34577b508"
@@ -242,6 +242,165 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: shared-1
+  call: "0xee136c0389733849dd710ac7104e92c6bf497574"
+  fn: "getOwners()(address[])"
+  is: ["0xc9180ff81675b86a73a02e61233e6145658f4488", "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c", "0x84fd60540cab330011812cb5e342a6db45095fa1", "0x859003b39a165bb775b04657826c397ad84fe208", "0xec224d0dc9d80c1f6d5a486efe2667f040834130", "0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa", "0x27619cacedcd18a08a1cdcb206a6f14196210fce"]
+  says: "Safe 0xee136c03 has the same seven owners"
+  for: [what, notes]
+- id: shared-1-need
+  call: "0xee136c0389733849dd710ac7104e92c6bf497574"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "and needs four of them"
+  for: [what, notes]
+- id: shared-1-holds
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xee136c0389733849dd710ac7104e92c6bf497574"]
+  is: 85000420000000
+  says: "it holds 85,000,420 USDT"
+  for: [what, notes]
+- id: shared-2
+  call: "0xd67f25ef2399a0c769b1a35634c5ce77166714db"
+  fn: "getOwners()(address[])"
+  is: ["0xc9180ff81675b86a73a02e61233e6145658f4488", "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c", "0x84fd60540cab330011812cb5e342a6db45095fa1", "0x859003b39a165bb775b04657826c397ad84fe208", "0xec224d0dc9d80c1f6d5a486efe2667f040834130", "0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa", "0x27619cacedcd18a08a1cdcb206a6f14196210fce"]
+  says: "Safe 0xd67f25ef has the same seven owners"
+  for: [what, notes]
+- id: shared-2-need
+  call: "0xd67f25ef2399a0c769b1a35634c5ce77166714db"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "and needs four of them"
+  for: [what, notes]
+- id: shared-2-holds
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd67f25ef2399a0c769b1a35634c5ce77166714db"]
+  is: 70000009020800
+  says: "it holds 70,000,009 USDT"
+  for: [what, notes]
+- id: shared-3
+  call: "0xf95334a86d09a6eec74d69da344efaca424b13a9"
+  fn: "getOwners()(address[])"
+  is: ["0xc9180ff81675b86a73a02e61233e6145658f4488", "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c", "0x84fd60540cab330011812cb5e342a6db45095fa1", "0x859003b39a165bb775b04657826c397ad84fe208", "0xec224d0dc9d80c1f6d5a486efe2667f040834130", "0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa", "0x27619cacedcd18a08a1cdcb206a6f14196210fce"]
+  says: "Safe 0xf95334a8 has the same seven owners"
+  for: [what, notes]
+- id: shared-3-need
+  call: "0xf95334a86d09a6eec74d69da344efaca424b13a9"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "and needs four of them"
+  for: [what, notes]
+- id: shared-3-holds
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf95334a86d09a6eec74d69da344efaca424b13a9"]
+  is: 50000004010000
+  says: "it holds 50,000,004 USDT"
+  for: [what, notes]
+- id: shared-4
+  call: "0x1f7370792a057227024e7a8cc15b40e3ed171ffc"
+  fn: "getOwners()(address[])"
+  is: ["0xc9180ff81675b86a73a02e61233e6145658f4488", "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c", "0x84fd60540cab330011812cb5e342a6db45095fa1", "0x859003b39a165bb775b04657826c397ad84fe208", "0xec224d0dc9d80c1f6d5a486efe2667f040834130", "0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa", "0x27619cacedcd18a08a1cdcb206a6f14196210fce"]
+  says: "Safe 0x1f737079 has the same seven owners"
+  for: [what, notes]
+- id: shared-4-need
+  call: "0x1f7370792a057227024e7a8cc15b40e3ed171ffc"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "and needs four of them"
+  for: [what, notes]
+- id: shared-4-holds
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x1f7370792a057227024e7a8cc15b40e3ed171ffc"]
+  is: 250000020020000
+  says: "it holds 250,000,020 USDT"
+  for: [what, notes]
+- id: shared-5
+  call: "0x76bf215ade956642b056b9043e014988941bbddd"
+  fn: "getOwners()(address[])"
+  is: ["0xc9180ff81675b86a73a02e61233e6145658f4488", "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c", "0x84fd60540cab330011812cb5e342a6db45095fa1", "0x859003b39a165bb775b04657826c397ad84fe208", "0xec224d0dc9d80c1f6d5a486efe2667f040834130", "0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa", "0x27619cacedcd18a08a1cdcb206a6f14196210fce"]
+  says: "Safe 0x76bf215a has the same seven owners"
+  for: [what, notes]
+- id: shared-5-need
+  call: "0x76bf215ade956642b056b9043e014988941bbddd"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "and needs four of them"
+  for: [what, notes]
+- id: shared-5-holds
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x76bf215ade956642b056b9043e014988941bbddd"]
+  is: 250000003020000
+  says: "it holds 250,000,003 USDT"
+  for: [what, notes]
+- id: shared-6
+  call: "0xc411ab12837f63935b71b6c6643d0f7000e55e4b"
+  fn: "getOwners()(address[])"
+  is: ["0xc9180ff81675b86a73a02e61233e6145658f4488", "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c", "0x84fd60540cab330011812cb5e342a6db45095fa1", "0x859003b39a165bb775b04657826c397ad84fe208", "0xec224d0dc9d80c1f6d5a486efe2667f040834130", "0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa", "0x27619cacedcd18a08a1cdcb206a6f14196210fce"]
+  says: "Safe 0xc411ab12 has the same seven owners"
+  for: [what, notes]
+- id: shared-6-need
+  call: "0xc411ab12837f63935b71b6c6643d0f7000e55e4b"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "and needs four of them"
+  for: [what, notes]
+- id: shared-6-holds
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc411ab12837f63935b71b6c6643d0f7000e55e4b"]
+  is: 200000017599980
+  says: "it holds 200,000,018 USDT"
+  for: [what, notes]
+- id: shared-7
+  call: "0xe4e3eca65460c14a5245b09fee15a92ba09458b6"
+  fn: "getOwners()(address[])"
+  is: ["0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa", "0xc9180ff81675b86a73a02e61233e6145658f4488", "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c", "0x84fd60540cab330011812cb5e342a6db45095fa1", "0x859003b39a165bb775b04657826c397ad84fe208", "0xec224d0dc9d80c1f6d5a486efe2667f040834130", "0x27619cacedcd18a08a1cdcb206a6f14196210fce"]
+  says: "Safe 0xe4e3eca6 has the same seven owners"
+  for: [what, notes]
+- id: shared-7-need
+  call: "0xe4e3eca65460c14a5245b09fee15a92ba09458b6"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "and needs four of them"
+  for: [what, notes]
+- id: shared-7-holds
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe4e3eca65460c14a5245b09fee15a92ba09458b6"]
+  is: 103147613989479
+  says: "it holds 103,147,614 USDT"
+  for: [what, notes]
+- id: shared-8
+  call: "0x469afe803c54a36674c55231489cf4b61da8c1bc"
+  fn: "getOwners()(address[])"
+  is: ["0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa", "0xc9180ff81675b86a73a02e61233e6145658f4488", "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c", "0x84fd60540cab330011812cb5e342a6db45095fa1", "0x859003b39a165bb775b04657826c397ad84fe208", "0xec224d0dc9d80c1f6d5a486efe2667f040834130", "0x27619cacedcd18a08a1cdcb206a6f14196210fce"]
+  says: "Safe 0x469afe80 has the same seven owners"
+  for: [what, notes]
+- id: shared-8-need
+  call: "0x469afe803c54a36674c55231489cf4b61da8c1bc"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "and needs four of them"
+  for: [what, notes]
+- id: shared-8-holds
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x469afe803c54a36674c55231489cf4b61da8c1bc"]
+  is: 101589302085471
+  says: "it holds 101,589,302 USDT"
+  for: [what, notes]
+- id: holds-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf016e1d45ef23bdd414e7a2e4d46e1b34577b508"]
+  is: 153099600514039
+  says: "the Safe holds 153,099,601 USDT"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -249,12 +408,12 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews: []
-related: []
+related: [gnosissafe-ee136c03-owner-ecdsa-keys, safe-d67f25ef-safe-owner-keys, safe-f95334a8-owner-ecdsa-keys, safe-1f737079-owner-ecdsa-keys, safe-76bf215a-owner-ecdsa-keys, safe-c411ab12-owner-ecdsa-keys, safe-e4e3eca6-owner-ecdsa-keys, safe-469afe80-owner-ecdsa-keys]
 ---
 
 ## What happens
 
-This Safe runs any transaction that four of its seven owners sign. All seven owners are ECDSA keys. A quantum attacker who derives four of them can take all it holds, above all 51,624,400 aEthUSDT.
+This Safe runs any transaction that four of its seven owners sign, all ECDSA keys. Four forged keys take all it holds, above all 153.1 million USDT and 51.6 million aEthUSDT. The same four also open eight more Safes; together the nine hold about $1.36 billion.
 
 ## Evidence
 
@@ -282,6 +441,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $51,573,292 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
+- Shared keys: the same seven owners, four signatures each, run eight more Safes. By our price list at block 26,738,500: 0xee136c03 $104.8M, 0xd67f25ef $85.3M, 0xf95334a8 $65.3M, 0x1f737079 $249.8M, 0x76bf215a $249.8M, 0xc411ab12 $199.8M, 0xe4e3eca6 $103.0M, 0x469afe80 $101.5M. With this one's $204.5M, $1,363.7M in all.
 
 ### Questions
 
@@ -290,3 +450,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: eight more Safes with the same owners named; one forgery takes all nine (#6610).

@@ -2,7 +2,7 @@
 id: contract-d33398d4-signer-key
 format: 2
 title: Uniswap v4 hook admits traders on one approver's forgeable ECDSA approval
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged approval only lets someone trade at pool prices; the hook cannot change swap amounts.
 category: quantum-exposure
@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: rec/len/nonce bytecode checks and the decompiled beforeSwap show ecrecover against slot 4 (approver 0x9af2ea55, set by owner via setApprover); enabled() is true at the block"
   claims: "def125013b646bb3e37f55f3605ae4e34cfbb86b099f6acd48ed0e024667dd47"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: two real swaps pass, and are refused once another approver is stored; the hook's address has no permission to change amounts, and it holds nothing."
+  claims: "6515e80d2bd1cfd83cc439b6adf5c65460985f3a773733c221569e5da0bb4e97"
 related: []
 ---
 
@@ -165,3 +171,4 @@ ERC1967 proxy over unverified implementation 0xba7b8895 (UUPS). In the swap hook
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

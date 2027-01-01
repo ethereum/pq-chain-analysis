@@ -180,7 +180,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: attestBridgeOutWithSignatures takes any caller's batch, recovers exactly 7 stored validators' ECDSA signatures (threshold 7 of 10, no guards) and pays the entry's recipient; the bridge holds 84.84 tBTC"
   claims: "6323e71d188b458d0bb0cfb8b8d3d5b0fbc0367755b074500fe918b48a45c337"
-related: []
+related: [gnosissafe-98d8899c-admin-owner-keys]
 ---
 
 ## What happens

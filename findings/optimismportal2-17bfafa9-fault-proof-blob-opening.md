@@ -281,3 +281,4 @@ Batches arrive as blobs. The fault-proof program asks for blob values by commitm
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: finder: checks added for facts the notes stated without one.
+- 2026-12-31: the owner's Safe upgraded the portal in block 26,734,753 to a contract that marked one withdrawal as already paid, and in the same transaction back to the same code. The path, the games and the owner's powers read the same at block 26,752,100 (#209).

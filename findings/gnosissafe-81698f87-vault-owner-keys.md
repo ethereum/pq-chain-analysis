@@ -549,7 +549,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Shorter route: two role checks, both Safes 3-of-8 with seven shared owners, a run ref (3 keys, ~$54M, 2 refused). I read both Safes: 1.4.1, plain keys, no guard. MEDIUM stands."
   claims: "6ca1a5507af93363835ebe65fcd3af367a7880980b3e46c5537deedc1d98f644"
-related: []
+related: [safe-eb1cafbc-admin-owner-keys, safe-abe20d26-admin-owner-keys, safe-0dd73341-admin-owner-keys]
 ---
 
 ## What happens
