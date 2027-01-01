@@ -182,11 +182,6 @@ reviews:
   note: 're-rated: Qredo minimal-clone wallet: invoke checks one ECDSA signature against the fixed owner, relayed
     by anyone, no setter, no ERC-1271; its 1 ETH locks once that owner takes real code. Re-rated HIGH to INFORMATIONAL,
     PQ-17. This card is this clone''s own; the other clones are not covered. Refuter agreed with no objection.'
-- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the wallet's owner loses; anyone, the owner included, sends invoke (QredoWalletImplementation.sol:56, no caller check) after calling the owner's wallet, which vouches for the one signature onlySigner recovers (lines 48-52); the payout is a full-gas call to the signed destination (line 58)."
 ---
 
 ## What happens

@@ -272,11 +272,6 @@ reviews:
     reading as the two wallets of this kind settled before. Author A-d871c03d asked for the signer comparison to
     be re-derived; refuter R-d871c03d made its 12 attempts against the code and agreed with no objection. The reader
     changed nothing. Whose funds stay not established.'
-- who: "vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717"
-  date: 2026-12-17
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: The transfer submitter can call the four distinct signers' wallets to vouch in the same transaction before submitting their signatures. A failed check reverts the transfer."
 ---
 
 ## What happens

@@ -187,11 +187,6 @@ sources:
   verdict: reported
   rating: HIGH
 reviews:
-- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the owners lose; execute takes an executor argument that must be the caller or zero, so the owners name their own submitter (or none), who sends the transaction, calls the migrated owners' wallets first to vouch, then calls execute; it pays the signed destination with the signed value and data."
 - who: "reader-53"
   date: 2026-12-10
   by: ai-assisted

@@ -246,11 +246,6 @@ sources:
   verdict: reported
   rating: HIGH
 reviews:
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature."
 - who: "reader-53"
   date: 2026-12-10
   by: ai-assisted
