@@ -270,6 +270,41 @@ sources:
   pattern: PQ-17
 related: []
 reviews:
+- who: r-c9cf7250, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-3: after two executors move to real code, updateExecutors needs 2 signatures and only one
+    remains, so the set cannot be replaced; the card should say only an admin upgrade then restores mint and burn
+    (the card was edited after this answer)'
+- who: reader-35, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: pumpBTC bridge proxy (AtomicMintContract, implementation 0x90a9c0a1): mint and burn requests
+    need ECDSA signatures from 2 of its 3 executors, no ERC-1271. PQ-17, INFORMATIONAL (re-rated from LOW). Refuter''s
+    objection resolved: updateExecutors needs two current executors, so the set must be replaced while two can still
+    sign; after two migrate only an admin upgrade (the admin is an account without code) restores mint and burn;
+    what-3, justification and action now say so, backed by the refuter''s checks.'
+- who: "reader-35"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMint/executeBurn and updateExecutors require 2 of 3 stored executors via ecrecover (Permissions.sol:265,290,300; 196); no ERC-1271 path; admin upgrade via _authorizeUpgrade line 27"
+  claims: "9ff0be17ce1cae9582efd557b7b7274caaa66f51377504e04cc35d62d8f6d758"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMint has no caller check (AtomicMintContract.sol:68); 2-of-3 executors, only updateExecutors signed by them (line 196) or the live admin's upgrade (line 27) replaces the set"
+  claims: "a91f682e091732a661a0c49f1a3440692305f72bad3e260762e45c59cde1104a"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMint takes any caller (line 68); the set is 2 of 3 codeless executors, replaced only by their signed updateExecutors (line 196) or the live admin's upgrade (line 27)"
+  claims: "7788c04dfa117971dea2a4bc517bc27538d13fb35bc7bb42a45056742a9077d5"
 - who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

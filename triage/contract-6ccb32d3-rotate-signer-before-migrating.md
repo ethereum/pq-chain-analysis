@@ -162,6 +162,13 @@ checks:
   min: 185
   says: "that account is live: it has sent transactions"
   for: [justification, action, notes]
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recoverTokens runs with no message (call ok) and pays slot 1, 0xb741a359, the proxy admin's owner, so impact liveness; only an upgrade replaces the fixed Wormhole core"
+  claims: "167e7ce47e1310569d4e0b70b5fc21735754af92314e9a147dacd89861092a25"
 ---
 
 ## What happens

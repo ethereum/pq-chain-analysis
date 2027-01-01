@@ -218,6 +218,26 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-34699696, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-30, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: An unverified bridge gateway: unwrap, updateSigners and upgrade need ECDSA signatures from 4
+    of its 5 stored signers (plain keys), no ERC-1271 path; the quorum can replace signers with updateSigners, or
+    the owner can upgrade: migration notice, INFORMATIONAL (PQ-17), down from the study''s LOW. It holds 1.4767
+    ETH, exactly what users locked. Bytecode evidence, a candidate; the refuter agreed. Reader: no correction.'
+- who: "reader-30"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signers lists 5, quorum(5)=4, the invalid call shows recovered addresses must match the list, rotate and unwrap need quorum, owner-only upgradeTo works; header facts match the re-read"
+  claims: "b2cc597d22a9457ed9f30e50cbddd47f9553da241efd3cf310412d969029bb04"
 - who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

@@ -367,6 +367,28 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: RefuterN1, the row's refuter
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Hyperlane Superseed ISM validators are fixed; reroute before they take real code. This Hyperlane
+    ISM passes a Superseed message when 4 of its 6 validators sign; each is recovered by ECDSA, and the set is fixed
+    in its code. The default route no longer reaches it; if Superseed is routed back, it fails once 3 validators
+    take real code (EIP-7702 delegations keep working). Before a validator''s account takes real code, route Superseed
+    to a new ISM without that key via set(5330, INFORMATIONAL PQ-17 (confirmed), moved from the old unrated entry.
+    Refuter agreed.'
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate (Etherscan shows a verified minimal proxy of 0x5371942d). The new route checks show the TigerOG route still reaches the module through its own module, so the dormant wording was wrong; the notice and INFORMATIONAL stand."
+  claims: "5fdc3c5d373d4deafa5ee5c04a37b5a27c5d8dfe876abef5e8308327a6051fba"
 - who: "skylenet:T-01a2be64-ca43-7321-ba2f-02cd1f35788a, DeepSeek"
   date: 2026-12-29
   by: ai-assisted

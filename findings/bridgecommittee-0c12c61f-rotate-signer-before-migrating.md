@@ -510,6 +510,29 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-0c12c61f, the row's refuter
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-187, the reader who settled the row
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Kept as PQ-17 INFORMATIONAL migration notice with unfixed: third-party: the proxy 0x0c12c61f runs
+    unverified BridgeCommittee code 0x9e94f530 that recovers 65-byte committee signatures with ecrecover and sums
+    stored stake against per-type thresholds; the Haneul bridge 0xBbc09582 calls the check for transfers, emergency
+    ops and upgrades from an unrelated sender, and its vault holds 0.0005 WETH and 1 USDC. The member 0x3a2da75b
+    holds 10,000 stake and no code; users submit the signed messages and only a signed upgrade replaces the key,
+    so the amended text does not cover it. Candidate at bytecode evidence. Author and refuter agree; no reader correction.
+    Card checked with verify_card.py.'
+- who: "reader-187"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: the proxy runs unverified BridgeCommittee code that recovers committee signatures with ecrecover against stored stake; the Haneul bridge calls the check for transfers, emergency ops and upgrades from an unrelated sender; the member holds 10,000 stake and no code; a signed upgrade replaces the key, so unfixed third-party fits; no other card covers this contract."
+  claims: "284b6ca0055eea1ac8ee2ad11c8c80cef051baccebc20c0655ef7dcd9f38bd15"
 - who: "skylenet:T-01a2bf16-75a5-750a-9101-17ab179dd4f3, DeepSeek"
   date: 2026-12-29
   by: ai-assisted

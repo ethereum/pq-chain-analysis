@@ -329,6 +329,39 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-8c30f306-p17, the row's refuter
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-62, the reader who settled the row
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: BridgeMinter at 0x8c30f306, verified source: the mint needs signatures from two stored keys, the
+    notary in slot 0 (0xe5db) and the approver in slot 1 (0x5e86), both written only in the constructor (lines 23-24).
+    The runtime has one selector and three SSTOREs (slot 2 twice and a keccak nonce slot), setNotary, setApprover
+    and upgradeTo are absent, owner() and admin() revert, and the contract is not a proxy, so neither key can be
+    replaced by any function, owner or upgrade; a key whose account takes real code stops recovering and the mint
+    stops for good, while an EIP-7702 delegation still works. Both key accounts are code-free at block 26,438,999
+    with nonce 0, presumed live, and the bridge call of block 26,373,318 succeeded, so both signed a real mint;
+    a simulated mint from the bridge succeeds and from any other address reverts, and the cited transaction''s Transfer
+    log mints to the same receiver as its Bridged log. The row''s root issue moved from rotate-signer to fixed-signer;
+    its sender-gas-limits transaction is a separate card and is cited nowhere on this one. The refuter agreed. INFORMATIONAL,
+    liveness.'
+- who: "reader-62"
+  date: 2026-12-13
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The mint requires a signature from the stored approver and notary, both written only in the constructor with no setter, owner or upgrade in the runtime, and both key accounts are code-free."
+  claims: "390859abd73acbb744c4e164f626dd0076999002f69629af945a8b4f3577f69a"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge has no caller check (bridge_minter.sol 43-44); approver and notary are written only in the constructor (23-24), with no owner, setter or upgrade (no-owner, no-upgrade)"
+  claims: "8dc006190fda39f62cce6c70785c308ff75b7ea5b8e30d800dc171d81eaf43b6"
 - who: "skylenet:T-01a2bf16-75a5-750a-9101-17ab179dd4f3, DeepSeek"
   date: 2026-12-29
   by: ai-assisted
