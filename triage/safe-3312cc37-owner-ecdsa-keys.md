@@ -1,10 +1,10 @@
 ---
 id: safe-3312cc37-owner-ecdsa-keys
 format: 2
-title: "Three forged owner keys can empty this 3-of-6 Safe"
+title: "Three forged owner keys can empty the Safe that pays out Ondo's USDon"
 status: candidate
 severity: MEDIUM
-justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
+justification: "Three forged owner keys take the USDC that redeems USDon; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -13,7 +13,7 @@ block: 26738500
 contract:
   address: "0x3312cc371fe0dd5171878630a1e5cf69778e8fa5"
   name: "Safe"
-  project:
+  project: ondo
   label:
   code: verified
   code_url: https://etherscan.io/address/0x3312cc371fe0dd5171878630a1e5cf69778e8fa5#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 19991061
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -255,6 +255,39 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send all 30,874,329 USDon to a stranger"
   for: [what, notes]
+- id: usdon-ondo
+  source: "0x54f5eb3e9a3b1bb71f1a7a89c445fba55b1fc813"
+  file: contracts/globalMarkets/USDonManager/USDonConverter.sol
+  line: 24
+  has: '@author Ondo Finance'
+  says: "the converter's source names Ondo Finance as its author"
+  for: [project, notes]
+- id: usdon-reserve
+  source: "0x54f5eb3e9a3b1bb71f1a7a89c445fba55b1fc813"
+  file: contracts/globalMarkets/USDonManager/USDonConverter.sol
+  line: 46
+  has: 'The wallet that holds both stablecoin and USDon reserves'
+  says: "it describes its wallet as the one that holds both reserves"
+  for: [what, whose, notes]
+- id: usdon-wallet
+  call: "0x54f5eb3e9a3b1bb71f1a7a89c445fba55b1fc813"
+  fn: "wallet()(address)"
+  is: "0x3312cc371fe0dd5171878630a1e5cf69778e8fa5"
+  says: "that wallet is this Safe"
+  for: [what, whose, justification, notes]
+- id: usdon-pays
+  source: "0x54f5eb3e9a3b1bb71f1a7a89c445fba55b1fc813"
+  file: contracts/globalMarkets/USDonManager/USDonConverter.sol
+  line: 165
+  has: 'stablecoin.safeTransferFrom(wallet, gmTokenManager, receiveTokenAmount);'
+  says: "whoever redeems USDon is paid from that wallet"
+  for: [what, whose, justification, notes]
+- id: usdon-supply
+  call: "0xace8e719899f6e91831b18ae746c9a965c2119f1"
+  fn: "totalSupply()(uint256)"
+  is: 35928313960802450956896131
+  says: "35,928,313 USDon exist, and the Safe itself holds 30,874,329 of them"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -267,7 +300,7 @@ related: [safe-71a4d411-admin-owner-keys, safe-5ae21c99-admin-owner-keys]
 
 ## What happens
 
-This Safe runs any transaction that three of its six owners sign. All six owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 30,874,329 USDon and 19,996,241 USDC.
+This Safe keeps the USDC that Ondo pays when someone redeems its token USDon. It runs any transaction that three of its six owners sign, all ECDSA keys. A quantum attacker who derives three takes all 19,996,241 USDC, and 30,874,329 USDon that Ondo keeps here to hand out.
 
 ## Evidence
 
@@ -295,13 +328,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 30,874,329 USDon ($30.9M), 19,996,241 USDC ($20.0M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's lists, by full address, not re-run here. USDC transfers were read only up to block 23,700,109, the first 89,891 of them; the list goes on. Up to there no owner paid in, and other accounts left $11.2M, the largest 0x6e3a402d with $10.1M. That is less than what the Safe holds, $20.0M, and where the rest came from isn't shown.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: partly users'. Ondo's USDonConverter, 0x54f5eb3e, takes a buyer's USDC into this Safe and pays a seller of USDon out of it. Of the 35,928,313 USDon that exist the Safe holds 30,874,329, so others can claim at most 5,053,984 USDC of the 19,996,241. That part is the users'. The rest, and the USDon here, are not shown to be theirs: Ondo keeps them to hand out.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-01: Ondo's converter names this Safe as the wallet that redeems USDon; `whose` is mixed, because others hold 5.05M USDon against 20.0M USDC; the title and the front say it (#6610).

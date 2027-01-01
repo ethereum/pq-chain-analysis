@@ -15,7 +15,7 @@ contract:
   code: decompiled
   code_url: code/0x6c08f0f7bc9e2c6f712e388cfe74de8d11e63abc11642bc46fa25042c298cbc6.sol
   copies: 2
-  family: 3bca2a42d32ec7edad16a63bf6f9af57
+  family: '3bca2a42d32ec7edad16a63bf6f9af57'
   upgradeable: 'no'
 value:
   usd: 0

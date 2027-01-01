@@ -16,7 +16,8 @@ contract:
   project: tokenfi
   code: verified
   code_url: https://etherscan.io/address/0x9807c507ee35d9796c4e2feac46556baada06a5e#code
-  copies: 1
+  copies: 40
+  family: '0x78cd7dc637c9f7b7033a108f56cb9097c214572153a6bb7456290302830fffe9'
 value:
   usd: 0
   basis: held

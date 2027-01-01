@@ -15,7 +15,7 @@ contract:
   code: decompiled
   code_url: code/0x4b87b0007eb487a0f22feaf6a16792cab96e26eb87edc14676c1ebc7772e5895.sol
   copies: 12
-  family: 155e16666559ddfd91ed6825042ed978
+  family: '155e16666559ddfd91ed6825042ed978'
 value:
   usd: 2082
   whose: users
