@@ -41,13 +41,13 @@ sources:
 reviews: []
 related: []
 checks:
-- id: held-eth
+- id: held
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
   - '0x15a28b1701310f4e937be22392d7b50bf4ca2ba9'
   is: 133392591807887057530
-  says: the wallet itself holds 133 ETH at the block
+  says: "the wallet itself holds 133 ETH at the block, its largest holding"
   for:
   - what
   - notes
@@ -311,4 +311,4 @@ The wallet is also the withdrawal address of its validators. The system contract
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
-- 2027-01-01: a check added for the ETH the wallet holds itself (#209).
+- 2027-01-01: a check added for the wallet's largest holding (#209).

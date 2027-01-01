@@ -41,13 +41,13 @@ reviews: []
 related:
 - walletsimple-8c6bbdef-fixed-signer-keys
 checks:
-- id: held-eth
+- id: held
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
   - '0xe17c55424000a20f43dddc1e949620b499f35a8c'
   is: 642972226470354324260
-  says: the wallet itself holds 643 ETH at the block
+  says: "the wallet itself holds 643 ETH at the block, its largest holding"
   for:
   - what
   - notes
@@ -283,4 +283,4 @@ The wallet is also the withdrawal address of its validators. The system contract
 
 - 2026-12-31: Written by script from the reviewed card of the same code (walletsimple-8c6bbdef-fixed-signer-keys), with its own reads and runs; no reader has read this address.
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
-- 2027-01-01: a check added for the ETH the wallet holds itself (#209).
+- 2027-01-01: a check added for the wallet's largest holding (#209).
