@@ -2,7 +2,7 @@
 id: sp1ics07tendermint-d8b2576b-sp1-proof
 format: 2
 title: 'This IBC client trusts SP1 proofs a BN254 attacker can forge for its chain'
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged proof can empty the route's escrow; a client that checks post-quantum proofs has to be built before the switch."
 category: classical-exposure
@@ -322,6 +322,7 @@ checks:
 - id: last-send
   tx: "0x3450afaa12e860fa460620f83d3e4c533544a9e444571014cb44e35c08820667"
   ok: true
+  to: "0x3b06df39366af217f5f116212e37dc4cf74889ef"
   says: "the last transfer to this chain, in block 22,925,478"
   for: [notes, whose]
 - id: no-limit
@@ -395,12 +396,59 @@ checks:
   reverts_with: "0x068ca9d80000000000000000000000001111111111111111111111111111111111111111"
   says: "another account cannot"
   for: [notes]
+- id: client-state
+  call: "0xd8b2576b0640efdde2015fdc0dd5064f8c067bf0"
+  data: "0xef913a4b"
+  is: "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000007f08eb000000000000000000000000000000000000000000000000000000000012750000000000000000000000000000000000000000000000000000000000001baf800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000106c65646765722d6d61696e6e65742d3100000000000000000000000000000000"
+  says: "the client's state: ledger-mainnet-1, trust level 1/3, latest height 8,325,355, 14 days' trust, not frozen"
+  for: [notes]
+- id: gateway-owner
+  call: "0x397a5f7f3dbd538f23de225b51f532c34448da9b"
+  fn: "owner()(address)"
+  is: "0xcafef00d348adbd57c37d1b77e0619c6244c6878"
+  says: "the gateway's owner, who can freeze its routes"
+  for: [notes]
+- id: last-sender-code
+  code: "0x8d41bb082c6050893d1ec113a104cc4c087f2a2a"
+  is: empty
+  says: "the sender of the last transfer to this chain is an account without code"
+  for: [whose]
+- id: last-sender-nonce
+  nonce: "0x8d41bb082c6050893d1ec113a104cc4c087f2a2a"
+  min: 71
+  says: "it has sent at least 71 transactions"
+  for: [whose]
+- id: proposer-safe-owners
+  call: "0x7b96cd54aa750ef83ca90ea487e0ba321707559a"
+  fn: "getOwners()(address[])"
+  is: ["0xbd470c663637595d0d270148d37fc18f2a466b88", "0x9d91034cf296a02ed54c18a1a2ab9520e5fc135d", "0xcb5d44d2324d36fffef0e594d8893c4fee908d4d", "0x64acc525dc35ebca8345fdf6e2a70d012a17740a", "0x00a8b36491dcc59f1998fa368842709abdd24ed7", "0xc0d49e392d0b54ab48498f66dcdae9965ee3862f", "0x34fa6325ad0db4d203299484049faeee0cd04bee"]
+  says: "that Safe has seven owners"
+  for: [notes, action]
+- id: executor-role
+  call: "0xb3999b2d30dd8c9faece5a8a503fae42b8b1b614"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x7b96cd54aa750ef83ca90ea487e0ba321707559a"]
+  is: true
+  says: "the same Safe holds the timelock's executor role"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Path read end to end: immutable VERIFIER to gateway route 0x4388a21c and v6.1.0 Groth16, relayer role, both pauses and their Safes; forged run pays the 4.37 iLBTCv escrow; timelock Safe can migrate."
+  claims: "a8da0fae63d16504c48d0fc5b4c8b6ebed9328028c00b23b8b3e2c679a5e466e"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Path read end to end: immutable VERIFIER to gateway route 0x4388a21c and v6.1.0 Groth16, relayer role, both pauses and their Safes; forged run pays the 4.37 iLBTCv escrow; timelock Safe can migrate."
+  claims: "7cf31a41d91dd0e60aa7d703d9bfa7cfb2fa69b11f189e10c5c4ecd0b79368fe"
 related: []
 ---
 
@@ -420,7 +468,7 @@ This client accepts packets from the Lombard Ledger chain on SP1 proofs that end
 
 updateClient stores a new consensus state and verifies the proof; verifyMembership ends in VERIFIER.verifyProof (524). One proof can do both. VERIFIER (40) is immutable: the gateway 0x397a5f7f, whose route 0x4388a21c goes to the v6.1.0 Groth16 verifier. In recvPacket the router (0x3af13430) calls the client; the transfer app then releases the returning token from the escrow. recvPacket needs role 1 of AccessManager 0x3fa3f45a, so the forger also needs the ECDSA key of a relayer such as 0x0b7417a4.
 
-The switch: migrateClient needs that manager's admin role, held by timelock 0xb3999b2d (three days), whose proposer is Safe 0x7b96cd54 (four owners).
+The switch: migrateClient needs that manager's admin role, held by timelock 0xb3999b2d (three days), whose proposer and executor is Safe 0x7b96cd54 (four of its seven owners).
 
 Rated MEDIUM (step 3), like the card of the Cosmos Hub's client on the same router: the Safe can name another client, but one with a post-quantum proof has to be built first.
 
@@ -435,8 +483,11 @@ Rated MEDIUM (step 3), like the card of the Cosmos Hub's client on the same rout
 - What the escrow holds is a voucher for LBTC that our tool does not price, so `value.usd` is 0. At one LBTC each it would be about $0.2M. The client itself holds nothing.
 - Executed at block 26,699,383, the last before the transfer app's pause. Four things are set by hand: the verifier's gamma point, to seven times its delta point (a relation known only to whoever holds the setup's secret); the token's pause; the client's recorded state, because only its hash is on Ethereum and its content is public on the other chain; and a script at the relayer's address that sends the packet.
 - The client was created in block 25,344,062 and has not been updated since. A forged proof updates it.
+- Guards on the path, read at block 26,738,500: the client is not frozen and its trusting period is 14 days; the run passed though its one state is about six months older. The relayer role, the transfer app's pause and the token's pause are the others, each listed above. The gateway's owner 0xcafef00d can freeze the route, which closes the client and is no fix.
+- Whose: the escrow holds iLBTCv that accounts sent to Ledger and get back when they send it home. The last such transfer came from 0x8d41bb08, an account without code that has sent 71 transactions, through the adapter 0x3b06df39: a user, so `users`.
 
 ### History
 
 - 2026-12-31: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-31: written with its runs, from the count of SP1 verifier users (#209).
+- 2026-12-31: confirmed for #7062; the client's state, the gateway's owner, the last sender and the proposer Safe's owners and executor role read and added; the Safe's owner count corrected from four to seven.
