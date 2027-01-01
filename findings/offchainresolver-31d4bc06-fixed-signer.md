@@ -15,8 +15,8 @@ contract:
   name: OffchainResolver
   code: verified
   code_url: https://etherscan.io/address/0x31d4bc0685844232aae3507180b729620a98cb25#code
-  copies: 22
-  family: 4279b86c2b7557ff80226f08abfcc250
+  copies: 7
+  family: '4279b86c2b7557ff80226f08abfcc250'
   upgradeable: 'no'
 value:
   usd: 0

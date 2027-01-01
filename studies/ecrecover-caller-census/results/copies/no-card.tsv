@@ -5,6 +5,7 @@ family	address	why
 0x0806cfc6b0bebfc3b31422b91ae200214cda627111b9a439aa82de195be0e1d7	0xce8742f9f212dd373fc15815e0fe6700b287c497	check ownercode gives FAIL: delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b here, and the card's what rest on it
 0x25b206f1d7c269e5ae8503953030c7a0c98c2193f217a09e00e13b88bcc71ff1	0xf1fadee45fdde3058cf3d142ff586aa447741783	check holdings gives FAIL: 41999999999580 here, and the card's what rest on it; an earlier token named test, same owner, whose holdings differ from the card's 1,000,000
 0x2c144e21e2d3ef769a7b939f28d30840f5c8e629c9c0415362feeda9f37c2e4c	0x719c4ea2318fdc04887268298bc72512a847e107	check reserve gives FAIL: 419960000000000000000000000000 here, and the card's what rest on it
+0x498d0fca5e6c061f388e55123932241c218350724002d2d3b0f9f5b2fa48891b	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x5262e49b2bc2a8eebc92fc3750d1b5eddbded8878241f0ae422b2a5cd134844d	0xfb0f0c63f6f36a7f9d979b3af3144470a99f1337	check peers-count gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it	PQ-17
 0x5262e49b2bc2a8eebc92fc3750d1b5eddbded8878241f0ae422b2a5cd134844d	0xfb0f0c63f6f36a7f9d979b3af3144470a99f1337	check peers-count gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it	PQ-5
 0x6d83a9c223a43d22361847298918d873e571e6da24a5bd5db281cc79da426e2b	*	not yet asked: tools/copies.py has not asked this family's other addresses
@@ -79,3 +80,4 @@ family	address	why
 0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0xe9f632d251bc0bc2c7c44f93669c011f74b27fe1	check treasury-bal gives FAIL: 113649919749036693955776455 here, and the card's what rest on it
 0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0xf6ea4fd39d10230c29364564cfa30ac32419e082	check treasury-bal gives FAIL: 115162533219113681056716375 here, and the card's what rest on it
 0xe74a3102569a48bef91c1e38ac99cc35a099e605f05278c25c600e37c2bb588a	0xdc371da5eb0b7ed0d3a41ff67a25f2ff11cdc2ea	check deposit-log gives FAIL: 0 logs in blocks 8,580,066 to 8,580,066 here, and the card's what rest on it
+0xfec83de458aa1cd2f9da377b0266b55358e9c0970c580890e3a609bf47cc7a46	*	not yet asked: tools/copies.py has not asked this family's other addresses
