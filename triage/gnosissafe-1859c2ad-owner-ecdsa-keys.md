@@ -2,7 +2,7 @@
 id: gnosissafe-1859c2ad-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-4 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 880215
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -280,10 +280,15 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,044,261 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $55k and took out nothing. 0x19ce7c1a left $150k, and it had sent ETH to an owner who then ran the Safe. Other accounts left $9.1M, the largest 0xdfbba777 with $7.4M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: Etherscan's full lists up to block 26,738,500, replayed in order at that block's prices, not re-run here. The owners' accounts paid in $55k. 0x19ce7c1a left $150k, and it had sent ETH to an owner who then ran the Safe. Other accounts left $9.1M, the largest 0xdfbba777 with $7.4M, which it had collected from many accounts. It gave no owner ETH; an owner once gave it 0.03. Of what the Safe holds now, 0.1%, 1.2% and 0.1% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part. Under 1% in any of them shows no owners' share.
+
+### Questions
+
+- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2027-01-01: `whose` left open and the card back to a candidate: the owners' share of what it holds now is under 1% (#6921).

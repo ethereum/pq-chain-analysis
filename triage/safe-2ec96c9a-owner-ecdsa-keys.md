@@ -2,7 +2,7 @@
 id: safe-2ec96c9a-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-8 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 14785094
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -319,9 +319,14 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,249,996 UNI ($14.7M), 695,174 USTB ($7.9M), 495,685 USCC ($5.9M), 26,670 ENS ($73k), 50,389 USDC ($50k), 0.91 WBTC ($44k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $456k and took out nothing. Other accounts left $26.5M, the largest 0x1be02172 with $14.7M. So part is the owners' own and part isn't shown to be.
+- Whose money: Etherscan's full lists up to block 26,738,500, replayed in order at that block's prices, not re-run here. The owners' accounts paid in $456k. Other accounts left $26.5M, the largest 0x1be02172 with all the UNI ($14.7M) and 0x50382897 with $10.0M in USDC, and neither gave an owner the ETH for a run. Of what the Safe holds now, 0.6 to 0.8% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part. Under 1% shows no owners' share.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-01: `whose` left open and the card back to a candidate: the owners' share of what it holds now is under 1% (#6921).

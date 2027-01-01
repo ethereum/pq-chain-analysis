@@ -286,6 +286,13 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/043d24eaa42e7413c58315dffa305cbf90235254/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: owed
+  source: "0x06e0b9155a3cf07f41ac826ccfee7ef8413a9723"
+  file: "contracts/YieldVault.sol"
+  line: 255
+  has: "_burn(address(this), redemption.shares);"
+  says: "a redemption burns the user's shares and pays it"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -299,6 +306,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Four of seven owners, 24h timelock and role events read; pinned run matches 161.1M units of the vault's asset; whose reading not contradicted."
   claims: "599e252ca037d041eb552263066d09f8dd508a52ade4c8f6fa3e7479a0ab305d"
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four of seven ECDSA owners, 24-hour timelock read; pinned run matches 161.1 million unpriced units; Safe asks isValidSignature(bytes,bytes); whose users backed by redemption paying the user."
+  claims: "4d7d334115a25f6205372e8bcfadb6d8b872b4675fb9acddcf89c5ad955ee749"
 related: []
 ---
 
@@ -322,6 +335,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the depositors'. They hold the vault's shares, and a redemption pays them (`owed`).
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
@@ -331,3 +345,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: whose money it is, with a check (#209).

@@ -2,7 +2,7 @@
 id: priceoracle-822b4c47-fixed-signer
 format: 2
 title: "NFTs in Forward's vaults stay locked if this oracle's one signer takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Vault owners couldn't withdraw their NFTs: each withdrawal needs a signed price, unless Forward's owner switches."
 category: migration-notice
@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _verifyMessage (ReservoirOracle.sol:103) accepts only the immutable signer set in the constructor; no setter, no proxy, no ERC-1271; node shows the signer is a 7702 delegation"
   claims: "f02d248492dcb35293631ec810e3b9b0db0f31d221d34e1978cf1a2ac054e8cf"
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim matches the source and the node at block 26,438,999: the immutable signer is a 7702 delegation, Forward's vaults ask this oracle for a price, and Forward's owner can switch it."
+  claims: "0347824e334247cf5a1edbef33b5518dffd8b24efb1cf950e912c4d3da0c7e2c"
 related: []
 ---
 
@@ -219,3 +225,4 @@ getPrice (PriceOracle.sol 16-59) decodes the message and calls _verifyMessage (R
 - 2026-12-28: INFORMATIONAL to HIGH: rated by its reader, Forward, whose vaults need a price before a withdrawal (skylenet's reading on #6089, the census's rule on #6070).
 - 2026-12-28: the search for its readers is now cited (#6135).
 - 2026-12-28: Forward's owner is a key-held account, 0xf3d63166; the switch was run from it.
+- 2027-01-01: #6089: confirmed by a second reader (not the finder): every fact and check re-read at the block; HIGH stands.

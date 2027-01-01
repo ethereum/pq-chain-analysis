@@ -2,7 +2,7 @@
 id: contract-bf52581e-hyperlane-single-key
 format: 2
 title: One fixed signing key can empty most of each coin's pool; nobody can replace it
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Breaking one key takes five sixths of a coin's pool; the owner can't replace the key or refuse its messages."
 category: quantum-exposure
@@ -25,7 +25,7 @@ contract:
 value:
   usd: 0
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -132,12 +132,53 @@ checks:
   min: 1
   says: "the key's account has sent a transaction, so its public key is known"
   for: [what, notes]
+- id: router-empty-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0xbf52581e1c551e690e554ec75b59d8e58fefe066"]
+  is: 0
+  says: "the router holds no ETH at the block"
+  for: [notes]
+- id: pool-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0xf848092e2e1596c53f15416beb809ae6d483c8a6"]
+  is: 0
+  says: "the pool holds no USDC"
+  for: [notes]
+- id: pool-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: balanceOf(address)(uint256)
+  args: ["0xf848092e2e1596c53f15416beb809ae6d483c8a6"]
+  is: 200000000000000
+  says: "the pool holds 0.0002 WETH"
+  for: [notes]
+- id: pool-coin-1
+  call: "0xeab38c06d1bcb05e1475e2ebfad66f43e624c6ea"
+  fn: balanceOf(address)(uint256)
+  args: ["0xf848092e2e1596c53f15416beb809ae6d483c8a6"]
+  is: 6000000000000000000
+  says: "the pool holds all 6,000,000,000 of one Golive Smoke test coin"
+  for: [notes]
+- id: pool-coin-2
+  call: "0x2d269f86a60ca1ee95b03e7bd7224ce4b5fcc6ea"
+  fn: balanceOf(address)(uint256)
+  args: ["0xf848092e2e1596c53f15416beb809ae6d483c8a6"]
+  is: 5999913161984671663
+  says: "the pool holds 5,999,913,161 of another Golive Smoke test coin"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bc74-4995-72fa-b9a0-62f0934e9237, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The verifier's fixed ECDSA key signs a message that pays a stranger 5,000,000,000 of the pool's coin; the owner's calls to replace the verifier, hub or signer list are refused."
+  claims: "f02aeab85746b3210edde910a10d29d55cb9e7b7da16272b48ae37095f7d68ce"
 related: []
 ---
 
@@ -155,7 +196,7 @@ This router delivers bridge messages that release coins from trading pools on Et
 
 ### Mechanism
 
-Unverified code, read as bytecode and run. A relayer calls process on the Hyperlane mailbox 0xc005dc82818d67af737725bd4bf75435d065d239, which asks the router's interchainSecurityModule, 0xa566db3335d3bf36916337ba5507487636c9dcf6. That verifier needs a signature by the fixed key 0x27200bca2c97dd3652aa7da8c0357bead084ce75. A list per chain can add signers; it is empty for all five chains, so one signature is enough. The router then checks the sending router and calls the hub 0x56dc9758d78537b73147c7cfa6a4d388f2cf9df3, which has the pool 0xf848092e2e1596c53f15416beb809ae6d483c8a6 transfer the coins. A message names the coin, the recipient and the amount. The hub's limit is what the pool still holds above about a sixth of the supply: 5,000,007,785 of 5,999,908,794 for one coin, the same for the other. No ledger per chain limits it.
+Unverified code, read as bytecode and run. A relayer calls process on the Hyperlane mailbox 0xc005dc82818d67af737725bd4bf75435d065d239, which asks the router's interchainSecurityModule, 0xa566db3335d3bf36916337ba5507487636c9dcf6. That verifier needs a signature by the fixed key 0x27200bca2c97dd3652aa7da8c0357bead084ce75. A list per chain can add signers; it is empty for all five chains, so one signature is enough. The router then checks the sending router and calls the hub 0x56dc9758d78537b73147c7cfa6a4d388f2cf9df3, which has the pool 0xf848092e2e1596c53f15416beb809ae6d483c8a6 transfer the coins. A message names the coin, the recipient and the amount. The hub's limit is five sixths of the coin's supply: the forged message took 5,000,000,000 of the 5,999,908,794 the pool held of one coin, and the pool holds about 6,000,000,000 of two more test coins. No ledger per chain limits it.
 
 What the owner, a plain account, can do was run on a fork: setIsm, setHub, the verifier's list and the pool's hub and factory are refused, because each was set once. Setting Base, BNB Chain and chain 4663 to LayerZero only, and each pause the hub accepts, go through but leave forged Hyperlane deliveries from all four chains tried working.
 
@@ -169,10 +210,11 @@ What the owner, a plain account, can do was run on a fork: setIsm, setHub, the v
 - value at block 26,724,380: 0.00 ETH + 0 priced tokens = $0
 - The forged message: a copy of the real release with another recipient, amount and nonce, signed by a test key, with that key's address in the verifier's code. Accepted for Elysium, Base, BNB Chain and chain 4663; a wrong sending router is refused (0x6099f372).
 - Rated CRITICAL: pooled coins can be taken by forging one key and nobody can change the check.
-- Only two test coins ("Golive Smoke") and 0.0002 WETH stood in the pool at the block. An address that holds nothing is filed like any other.
+- Three test coins ("Golive Smoke") and 0.0002 WETH stood in the pool at the block; the router itself holds nothing. An address that holds nothing is filed like any other.
 - The routes to Base, BNB Chain, chain 4663 and Solana also take LayerZero messages. That is a second way in, whose signers are LayerZero's.
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26724380.
 - 2026-12-27: filed for #5881.
+- 2026-12-28: confirmed at CRITICAL for #5911 by a reader outside Claude and GLM; the pool's three test coins and 0.0002 WETH were checked.

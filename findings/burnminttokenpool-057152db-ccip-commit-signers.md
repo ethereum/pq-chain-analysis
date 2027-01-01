@@ -2,7 +2,7 @@
 id: burnminttokenpool-057152db-ccip-commit-signers
 format: 2
 title: "Forged CCIP messages mint sUSD through an old pool"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged signer keys and a sender mint sUSD; it is the token's only CCIP pool, so the fix is a new one."
 category: quantum-exposure
@@ -146,23 +146,36 @@ checks:
   has: '(bool success, address pool) = s_poolsByDestToken.tryGet(address(destToken));'
   says: "the v1.2 off-ramp looks the pool up in its own token list"
   for: [what, notes]
+- id: "rate-limit"
+  call: "0x057152db365b47851b0a0bd431644b8ee21fe1b4"
+  fn: "currentOffRampRateLimiterState(address)((uint128,uint32,bool,uint128,uint128))"
+  args: ["0xb095900fb91db00e6abd247a5a5ad1cee3f20bf7"]
+  is: [100000000000000000000000, 1798577879, true, 100000000000000000000000, 167000000000000000000]
+  says: "for the OP Mainnet off-ramp the pool lets 100,000 sUSD through at once and refills 167 a second"
+  for: [what, evidence-2, notes]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the old OP Mainnet off-ramp still names the pool and a simulated message mints 1,000 sUSD; its own limit is 100,000 at once, 167 a second; dropping it would close sUSD's only route: MEDIUM."
+  claims: "5afbf4d6638ba7e62460b355ac8e165736f6c968902c7e73d3d1a9e131019354"
 related: [commitstore-4af4b497-ocr-don-ecdsa-signers]
 ---
 
 ## What happens
 
-This old pool mints sUSD when a CCIP message from OP Mainnet says so. An old off-ramp still names it and takes a message once 6 of 16 signers sign its commit report with ECDSA. A quantum attacker who derives those keys mints sUSD to itself; a simulated message mints 1,000.
+This old pool mints sUSD on a CCIP message from OP Mainnet. An old off-ramp still names it and takes a message once 6 of 16 signers sign its commit report with ECDSA. A quantum attacker who derives those keys mints sUSD to itself, up to 100,000 at once; a simulated one mints 1,000.
 
 ## Evidence
 
 - [releaseOrMint](https://etherscan.io/address/0x057152db365b47851b0a0bd431644b8ee21fe1b4#code) mints the message's amount to its receiver when an off-ramp on the pool's own list calls it.
-- The old off-ramp [0xb095900f](https://etherscan.io/address/0xb095900fb91db00e6abd247a5a5ad1cee3f20bf7#code) names this pool for sUSD; in simulation it mints 1,000 sUSD.
+- The old off-ramp [0xb095900f](https://etherscan.io/address/0xb095900fb91db00e6abd247a5a5ad1cee3f20bf7#code) names this pool; a simulated message mints 1,000 sUSD; its limit is 100,000 at once.
 - Its commit store [0x4af4b497](https://etherscan.io/address/0x4af4b497c998007ef83ad130318eb2b925a79dc8#code) still accepts reports and recovers each signature with ECDSA.
 
 ## Reviewer notes
@@ -183,13 +196,12 @@ Rating: the fix is a new pool with a post-quantum check, once one exists: MEDIUM
 - owner() at block 26,738,500: 0x44835bbba9d40deda9b64858095ecfb2693c9449
 - Sourcify for 0x057152db365b47851b0a0bd431644b8ee21fe1b4: verified, name BurnMintTokenPool
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- The pool's limit for that off-ramp: 100,000 sUSD at once, refilling 167 a second, enabled.
 - The off-ramp's simulated call is `executeSingleMessage` sent by the off-ramp itself, the step that follows a committed root; forging the commit report itself was not run.
-
-### Questions
-
-- What limits one forged mint? This pool's own rate limiter was not read (its version answers no `typeAndVersion`).
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found from parithosh's list of old pools that v1.2 off-ramps still name (#6611, comment 8219654383); judgment and checks written.
+- 2026-12-31: the pool's limit for the off-ramp read and added, closing the card's question (#7094).
+- 2027-01-01: confirmed by a second reader, outside its finder's sessions (#7094).

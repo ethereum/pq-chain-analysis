@@ -2,7 +2,7 @@
 id: gnosissafe-b5247353-admin-owner-keys
 format: 2
 title: "Three forged keys can empty the hub pool of the Across bridge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -272,7 +272,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of five ECDSA owners, pool owner and adapter delegatecall read; pinned run matches 46 WBTC, 1,158 WETH, 1.0M USDT; Safe asks isValidSignature(bytes,bytes); whose users backed by removeLiquidity."
+  claims: "9f3bceca078aee2dd9a00681969213458ad7626b1044a9eb1478ff09967a13f7"
 related: []
 ---
 
