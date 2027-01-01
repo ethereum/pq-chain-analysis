@@ -160,7 +160,7 @@ checks:
   from: "0x8ee3fc0bcd7b57429203751c5be5fdf1ab8409f3"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x8ee3fc0bcd7b57429203751c5be5fdf1ab8409f3"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000024c73b5c26c974899de791b67e700e84ff91f76000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -283,6 +283,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/55a8f3807cafa4bb99d19f97b7ba474cac0644c4/pool-money/README.md"
   says: "678 accounts hold LsETH, the largest 29% of it"
   for: [whose, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -321,7 +325,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - Whose money: the holders of LsETH. The pool counts 241,376 ETH for 214,432 LsETH, which 678 accounts hold, the largest 29%.
 - `value.usd` is the staked ETH of the 7,540 validators at block 26,738,500, at the tool's ETH price. The run asks for one of them; the new code works for all.
-- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs two to four days more. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
+- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs two to four days more. An accepted request can't be taken back. The new code can order exits and merges from its first block. Nobody can undo that: only this Safe could put the old code back, and with no wait the forged keys put new owners in the real ones' places first (owners-replaced).
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - LsETH is Liquid Collective's token.
 - Not looked at: what else this Safe controls.
@@ -331,3 +335,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: whose stake it is, read from the pool's own books and its holders (#7003).
+- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).
