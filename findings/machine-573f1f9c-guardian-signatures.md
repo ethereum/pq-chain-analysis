@@ -2,7 +2,7 @@
 id: machine-573f1f9c-guardian-signatures
 format: 2
 title: Vault prices its shares on forgeable Wormhole guardian signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged answers misprice the shares; the owner can upgrade the vault, and the guardians can change
   their keys.
@@ -151,7 +151,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks and header facts re-read at the block; whose rests on the share price line; MEDIUM as the beacon owner can upgrade the vault, as on the reviewed card of the same code."
+  claims: "c2148d8929b5884bee182407454c0b473f5c6bca2fe2af53806b7a1132cf6a6d"
 related:
 - machine-66d53a24-guardian-signatures
 ---
