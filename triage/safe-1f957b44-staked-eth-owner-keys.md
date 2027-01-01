@@ -365,7 +365,7 @@ related: []
 
 ## What happens
 
-This Safe is the withdrawal address of validators with 3,200 ETH staked. Whoever derives two of its three ECDSA keys merges it away over weeks; the recovery key alone does so after 56 days unless the owners skip it. One owner's key alone takes up to 40 ETH a month from the Safe, which holds 1.08 ETH and gets the rewards.
+This Safe is the withdrawal address of validators with 3,200 ETH staked. Whoever derives two of its three ECDSA keys merges it away over weeks; the recovery key alone does so after 56 days unless the owners skip it. One owner's key alone takes up to 40 ETH a month from the Safe: 1.08 ETH now.
 
 ## Evidence
 
