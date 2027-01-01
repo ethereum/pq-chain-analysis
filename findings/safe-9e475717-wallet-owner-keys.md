@@ -228,6 +228,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3 owners at threshold 2, two accounts without code approved through ecrecover and one the signer factory's proxy for a P-256 key and Daimo's verifier; the passkey alone moves nothing. The owners add and remove owners only through the Safe calling itself, so the fix is their own migration: MEDIUM. PQ-12 is the wallet-owner pattern and quantum-exposure its category. No other card covers this address."
   claims: "75838222bdbb643b072f05ecfa176682fa515c6ae8b2931998adab8681c87b99"
+- who: "skylenet:T-01a2cecc-70f5-726a-a523-88427e99d491, GPT"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pinned owners, quorum and migration paths match; receipts, validator credentials and the controlled-key run support the holdings and operator attribution."
+  claims: "19e2425d61fc38ac2a5b1b6cf45db2e53a3877d9ce15783ba1045fd8309da44b"
 related: [p256verifier-c2b78104-p256-verifier]
 ---
 
