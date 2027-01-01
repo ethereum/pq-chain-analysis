@@ -22,3 +22,14 @@ an account is, the card was read by hand, so a low number here isn't a verdict: 
 Added after the census's answer 8271534419: `hop.py` gives a payment's share at each account on the way, `passthru.py` lists
 what had reached an owner in the week before it paid in, and `viaowner.py` keeps the outsiders' part in money that an owner
 took out and put back. `shares.tsv` doesn't include that last step: `gnosissafe-dab45322` is 55% with it, `safe-b9f332ab` 9 to 11%.
+
+## Inputs for four wallets
+
+`inputs/` has what the replay read for `gnosissafe-1859c2ad`, `gnosissafe-fefa1c66`, `safe-2ec96c9a` and `safe-a9e38689`, so that another reader can check it (#7153):
+
+- `0x…-tokentx.tsv`, `-txlistinternal.tsv`, `-txlist.tsv`: Etherscan's rows up to block 26,738,500, without the call data. Tokens without a price are named `unpriced`, because spam tokens carry web addresses in their names; the contract address is kept.
+- `pages.tsv`: every page fetched, with its row count. None reached the cap of 1,000 rows.
+- `inputs.json`: per wallet, its owners now and before with the blocks, who gave an owner more than half of its ETH at a run, the accounts tied in the end, the prices, the code sizes, and the replay's result.
+- `protocols.json`: contracts that pay out from another address, and how the script tells a contract from a person's account.
+
+`0xc9f5296e` appears among the funders of no wallet here, because the census ruled it out (8271534419): it has sent 509,452 transactions.
