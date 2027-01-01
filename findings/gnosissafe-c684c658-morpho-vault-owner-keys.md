@@ -651,6 +651,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Run record matches MetaMorpho: guardian cancels caps, replacement, shorter wait; a cancelled cap is re-ordered at once; setFee, setFeeRecipient onlyOwner, max 50%. Four owners, amounts, MEDIUM kept."
   claims: "cd94896dea4a2fdcfcf28cd375b0735069d89cfebfc136dfc1369ae6a2cd3f03"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the two gaps changed: fee-half (MAX_FEE = 0.5e18, line 19) and fee-to (setFeeRecipient onlyOwner, line 246) read right on the vault 0xdd0f28e1 source, plus one History line. Rest unchanged."
+  claims: "82d6f925a7d1ba37ad3a581f3e63b8c94e33676ab2f25e8fc6eb7cd3f4a74764"
 related: []
 ---
 
