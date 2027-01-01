@@ -7,7 +7,7 @@ def same(q,T):
     except Exception: return False
     return bool(o) and len(o-T)==0
 def go(a):
-    R=J(f'{G}R/{a[2:10]}.json');d=lst(a);T=set(R['tied']);P=collections.defaultdict(dict);own=set(R['owners'])|set(R['former'])
+    R=J(f'{G}R/{a[2:10]}.json');d=lst(a);T=set(R['tied']);own0=set(R['owners'])|set(R['former']);R['same']=sorted(((R['V'][p][0],p) for p in T-own0 if code(p)>23 and p in R['V'] and R['V'][p][0]>1000),reverse=True);T-={p for p in T-own0 if code(p)>23};P=collections.defaultdict(dict);own=set(R['owners'])|set(R['former'])
     price({z['contractAddress'] for z in d['tok']})
     for k in d:
         for z in d[k]:
@@ -31,7 +31,7 @@ def go(a):
             if o_>0: H.SH[(p,h)]=1-o_/v;got+=o_
     wal={z['hash'] for z in d['tx']}
     for h in {z['hash'] for z in d['tok'] if z['from']==H.Z and z['to']==a and z['hash'] not in wal and val(z)>500}: H.TXS[h]=rr('eth_getTransactionByHash',[h])['from']
-    H.KEEP.update(T);R['strict']=[H.replay(a,d,T,m,BL).mix() for m in('prop','lifo','own')];R['paid'],R['passed'],R['frm'],R['sib'],R['busy']=tot,got,frm.most_common(6),sorted(sib),busy
+    (H.KEEP.update(T) if got else None);ST_=[H.replay(a,d,T,m,BL) for m in('prop','lifo','own')];R['strict']=[x.mix() for x in ST_];R['sot']=[(k,round(x)) for k,x in ST_[0].ot.most_common(8) if x>1000];R['paid'],R['passed'],R['frm'],R['sib'],R['busy']=tot,got,frm.most_common(6),sorted(sib),busy
     H.KEEP.clear();H.SH.clear();H.SH.update(sv);W(f'{G}R/{a[2:10]}.json',R);W(CF,CODE);W(NF,NN);W(PF,PX)
     print('==',a,'base',[None if R[m]['sh'] is None else round(R[m]['sh'],4) for m in('prop','lifo','own')],'strict',[None if q is None else round(q,4) for q in R['strict']],'paid',round(tot),'passed',round(got),[(p[:10],round(v)) for p,v in R['frm']],'SIBLING SAFES',R['sib'],'busy',busy,flush=True)
 if __name__=='__main__':
