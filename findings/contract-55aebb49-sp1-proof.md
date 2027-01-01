@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 14 checks re-ran ok at block 26588000: unverified ERC-721 claim bridge routes SP1 Groth16/BN254 proofs via Cosmos Hub light client to SP1 gateway, any sender submits."
   claims: "c83cd40e0abe0e41acba60d26a86e2fe2d8e45810d7d83d81349bc56b7ab7dad"
+- who: "skylenet:T-01a2d23f-2fac-728c-8fff-a25eff8e436d, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,588,000: the SP1 batch path is open, the client is fixed in code, the collection has 5 tokens, no burn exists and the Hub escrow holds 5 and stays open."
+  claims: "a258e03eab7394b66b1d685a408574f6e6d98affde06f745a1d0121bbd5461b2"
 related: []
 ---
 

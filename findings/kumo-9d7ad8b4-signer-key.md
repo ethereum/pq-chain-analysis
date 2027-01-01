@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: withdraw recovers the validator with ECDSA, requires a registered validator and mints KUMO on the reserve curve; there is no owner, proxy or upgrade. The other card at this address is PQ-17, a different issue."
   claims: "0d3ebadb3da740be686fdf055e926c517a216203be77dab726bf48e631cf747d"
+- who: "skylenet:T-01a2d23f-2fac-728c-8fff-a25eff8e436d, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000: withdraw recovers a registered validator and only mints KUMO (reserve 98.9M); no owner, proxy or upgrade exists and the contract holds no ETH."
+  claims: "e2b19f597c7d94b70f21078dc504a107659e9903aab89dc5a77618e574563013"
 related:
 - kumo-9d7ad8b4-rotate-signer-before-migrating
 ---

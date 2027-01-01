@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify at BadBridge.sol:132, proven[tokenId]=recipient at :141, _mint at :154; CLIENT() 0x4bb8a05d, VERIFIER() 0x397a5f7f, route 0x4388a21c to 0xb69f2584, no owner or upgrade selector at the block."
   claims: "1ff03ce7baef13fdef93dae380baa6cc5fbf4d1a7542be5ba671b8b62684de0a"
+- who: "skylenet:T-01a2d23f-2fac-728c-8fff-a25eff8e436d, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,588,000: a forged SP1 proof records and mints the first claim; no burn exists, the Hub escrow is empty but open, and client, verifier and route are fixed."
+  claims: "9582a09538dabe5bcff9e80362fc66fafb4feed7591300b91e2591b2151d6f09"
 related:
 - badbridge-496f8d31-signed-shortcut-lost
 ---
