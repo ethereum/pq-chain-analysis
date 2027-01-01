@@ -2,7 +2,7 @@
 id: gnosissafe-438e7709-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can empty this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves all it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -215,7 +215,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d2a9-d9f5-70a6-beeb-e66bd5454798, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A 1-of-1 GnosisSafe 1.3.0 proxy with one plain ECDSA owner, no modules or guard; swapOwner and the simulation checks all ran."
+  claims: "676acdcdc76f38d4a2d54c151246c62665047b0d607338b0425fddf672162a76"
 related: []
 ---
 
