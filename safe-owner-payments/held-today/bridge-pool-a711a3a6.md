@@ -1,6 +1,6 @@
 # The $92.7M of `safe-a711a3a6` that came over a bridge is its own
 
-**The Safe `0xa711a3a64f2b2d7e05dc3f564d3862d7499c6d69` bought this money with its own sUSDe.** In August and September 2026 it paid 73,286,223 sUSDe on mainnet to another Safe, `0xb22161a2222ae7008cb3c54f819025031b1bdc61` (five of eight owners). That Safe paid it 80,010,000 syrupUSDT at the same address on Plasma, in the same days. All 80,010,000 of it then went into the CCIP bridge pool on Plasma, and 80,010,000 came out of the pool on mainnet, to the same Safe. At the prices of block 26,740,000 the sUSDe is worth $92.71M and the syrupUSDT $92.67M.
+**The Safe `0xa711a3a64f2b2d7e05dc3f564d3862d7499c6d69` bought this money with its own sUSDe.** In September 2026 it paid 73,286,223 sUSDe on mainnet to another Safe, `0xb22161a2222ae7008cb3c54f819025031b1bdc61` (five of eight owners). That Safe paid it 80,010,000 syrupUSDT at the same address on Plasma, in the same days. All 80,010,000 of it then went into the CCIP bridge pool on Plasma, and 80,010,000 came out of the pool on mainnet, to the same Safe. At the prices of block 26,740,000 the sUSDe is worth $92.71M and the syrupUSDT $92.67M.
 
 Read on 1 January 2027 from Etherscan's token lists for mainnet and for Plasma (chain 9745). Each bridge message names the Safe's own address as its sender (`bridge-pool-a711a3a6.py`). The Plasma transfers can't be re-run on a mainnet node.
 
