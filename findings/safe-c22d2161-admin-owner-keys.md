@@ -2,7 +2,7 @@
 id: safe-c22d2161-admin-owner-keys
 format: 2
 title: "Two forged keys can empty a LayerZero token bridge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: erc1271-bytes
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the Safe code holds the isValidSignature(bytes,bytes) selector"
+  for: [action]
+- id: erc1271-bytes32
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the Safe code holds no isValidSignature(bytes32,bytes) selector"
+  for: [action]
 - id: swap
   source: "0x41675c099f32341bf84bfc5382af534df5c7461a"
   file: "contracts/base/OwnerManager.sol"
@@ -243,7 +254,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of five owners, trusted-sender power read; pinned run matches 7.5M USDC; whose reading not contradicted."
+  claims: "4a2cf9252a5833f0c3bf59a5b6871210b7201b5d7830263e52611336a39499be"
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of five owners, trusted-sender power read; pinned run matches 7.5M USDC and leaves dust; Safe code asks only isValidSignature(bytes,bytes); whose not contradicted."
+  claims: "d361cfdf8c56b5c3d0d3d1feafe80e4e51bfcdc5d66dfce64f40a313e6dc1c80"
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of five owners, trusted-sender power read; pinned run matches 7.5M USDC and leaves dust; Safe code asks only isValidSignature(bytes,bytes); whose not contradicted."
+  claims: "331991f052acc9f073b7c0ac533ecf51c4ab3b995e4fb17039323e0307527341"
 related: [originaltokenbridge-1f8e735f-dvn-escrow]
 ---
 

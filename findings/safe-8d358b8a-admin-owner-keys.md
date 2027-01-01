@@ -2,7 +2,7 @@
 id: safe-8d358b8a-admin-owner-keys
 format: 2
 title: "Four forged keys can empty Hastra's PRIME vault after a day"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take the vault's asset after a day; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -292,7 +292,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four of seven owners, 24h timelock and role events read; pinned run matches 161.1M units of the vault's asset; whose reading not contradicted."
+  claims: "599e252ca037d041eb552263066d09f8dd508a52ade4c8f6fa3e7479a0ab305d"
 related: []
 ---
 
