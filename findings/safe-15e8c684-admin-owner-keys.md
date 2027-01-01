@@ -265,6 +265,109 @@ checks:
   has: "messagingContract().consumeMessageFromL2(l2TokenBridge(), payload)"
   says: "a bridge pays when the core contract accepts the message"
   for: [what, notes]
+- id: code-usdc
+  call: "0xf6080d9fbeebcd44d89affbfd42f098cbff92816"
+  fn: "implementation()(address)"
+  is: "0x6ad74d4b79a06a492c288ef66ef868dd981fdc85"
+  says: "the code of the USDC bridge"
+  for: [whose, notes]
+- id: code-usdt
+  call: "0xbb3400f107804dfb482565ff1ec8d8ae66747605"
+  fn: "implementation()(address)"
+  is: "0x6ad74d4b79a06a492c288ef66ef868dd981fdc85"
+  says: "the code of the USDT bridge"
+  for: [whose, notes]
+- id: code-wsteth
+  call: "0xbf67f59d2988a46fbff7ed79a621778a3cd3985b"
+  fn: "implementation()(address)"
+  is: "0x6ad74d4b79a06a492c288ef66ef868dd981fdc85"
+  says: "the code of the wstETH bridge"
+  for: [whose, notes]
+- id: code-reth
+  call: "0xcf58536d6fab5e59b654228a5a4ed89b13a876c2"
+  fn: "implementation()(address)"
+  is: "0x6ad74d4b79a06a492c288ef66ef868dd981fdc85"
+  says: "the code of the rETH bridge"
+  for: [whose, notes]
+- id: code-strk
+  call: "0xce5485cfb26914c5dce00b9baf0580364dafc7a4"
+  fn: "implementation()(address)"
+  is: "0x6ad74d4b79a06a492c288ef66ef868dd981fdc85"
+  says: "the code of the STRK bridge"
+  for: [whose, notes]
+- id: deposit-erc20
+  source: "0x6ad74d4b79a06a492c288ef66ef868dd981fdc85"
+  file: StarknetTokenBridge.sol
+  lines: [300, 304]
+  has: "external payable onlyServicingToken(token) {"
+  says: "anyone may deposit into the USDC, USDT, wstETH, rETH and STRK bridges: the function asks for no role"
+  for: [whose, notes]
+- id: paid-in-erc20
+  source: "0x6ad74d4b79a06a492c288ef66ef868dd981fdc85"
+  file: StarknetTokenBridge.sol
+  line: 171
+  has: "Transfers.transferIn(token, msg.sender, amount);"
+  says: "and the tokens come from the depositor's own account"
+  for: [whose, notes]
+- id: code-tbtc
+  call: "0x2111a49ebb717959059693a3698872a0ae9866b9"
+  fn: "implementation()(address)"
+  is: "0xf39d314c5ad7dc88958116dfa7d5ac095d563aff"
+  says: "the code of the tBTC bridge"
+  for: [whose, notes]
+- id: code-lbtc
+  call: "0x96c8ae2ac9a5cd5fc354e375db4d0ca75fc0685e"
+  fn: "implementation()(address)"
+  is: "0xf39d314c5ad7dc88958116dfa7d5ac095d563aff"
+  says: "the code of the LBTC bridge"
+  for: [whose, notes]
+- id: deposit-btc
+  source: "0xf39d314c5ad7dc88958116dfa7d5ac095d563aff"
+  file: StarknetTokenBridge.sol
+  lines: [304, 308]
+  has: "external payable onlyServicingToken(token) {"
+  says: "anyone may deposit into the tBTC and LBTC bridges: the function asks for no role"
+  for: [whose, notes]
+- id: paid-in-btc
+  source: "0xf39d314c5ad7dc88958116dfa7d5ac095d563aff"
+  file: StarknetTokenBridge.sol
+  line: 171
+  has: "Transfers.transferIn(token, msg.sender, amount);"
+  says: "and the tokens come from the depositor's own account"
+  for: [whose, notes]
+- id: code-dai
+  call: "0xca14057f85f2662257fd2637fdec558626bce554"
+  fn: "implementation()(address)"
+  is: "0x5cd6847acb72a7d61342e611fb31d4b59942379c"
+  says: "the code of the DAI bridge"
+  for: [whose, notes]
+- id: deposit-dai
+  source: "0x5cd6847acb72a7d61342e611fb31d4b59942379c"
+  file: StarknetTokenBridge.sol
+  lines: [299, 303]
+  has: "external payable onlyServicingToken(token) {"
+  says: "anyone may deposit into the DAI bridge: the function asks for no role"
+  for: [whose, notes]
+- id: paid-in-dai
+  source: "0x5cd6847acb72a7d61342e611fb31d4b59942379c"
+  file: StarknetTokenBridge.sol
+  line: 170
+  has: "Transfers.transferIn(token, msg.sender, amount);"
+  says: "and the tokens come from the depositor's own account"
+  for: [whose, notes]
+- id: dai-escrow-bridge
+  call: "0x659a00c33263d9254fed382de81349426c795bb6"
+  fn: "escrow()(address)"
+  is: "0x0437465dfb5b79726e35f08559b0cbea55bb585c"
+  says: "the older DAI bridge keeps deposits in that escrow"
+  for: [whose, notes]
+- id: paid-in-dai-escrow
+  source: "0x659a00c33263d9254fed382de81349426c795bb6"
+  file: contracts/l1/L1DAIBridge.sol
+  lines: [155, 165]
+  has: "TokenLike(dai).transferFrom(msg.sender, escrow, amount);"
+  says: "its deposit function moves the depositor's own DAI into the escrow"
+  for: [whose, notes]
 - id: holds-usdc
   call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: "balanceOf(address)(uint256)"
@@ -534,6 +637,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - Other tokens without a feed sit in bridges that trust the core too, such as EKUBO, NSTR and LORDS. 137 contracts have taken its messages; the rest hold under $25,000 each in priced tokens.
 - `value.usd` is what the ten bridges hold, by the tool's own feeds, except STRK. The tool has no feed for the 4.44 billion STRK. At DefiLlama's price, $0.061, it would be $269 million, an upper bound that nobody could sell at. This Safe holds none of it, and the card of the other Safe counts the same money.
+- Whose money: users'. Each added bridge has a deposit function that anyone may call, and it takes the tokens from the caller's own account (deposit-erc20 to paid-in-dai-escrow). Nine contracts, four codes; the code- checks say which bridge runs which.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Who can stop it: nobody. One account, 0x77dd0cf0, could limit withdrawals from the USDC, USDT and STRK bridges to 5% a day, but the attacker takes everything before it can act.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
