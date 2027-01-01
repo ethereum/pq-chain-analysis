@@ -2,7 +2,7 @@
 id: gnosissafe-93d9e453-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can empty this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves all it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -215,7 +215,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d152-261f-70ac-8eac-9fc1f317e407, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A 1-of-1 Safe with one plain ECDSA owner; swapOwner can install a contract and the 1.3.0 singleton asks isValidSignature(bytes,bytes); the test-key run empties 3,337 stETH and the real owner is refused; whose mixed 54-58%."
+  claims: "c42e12eafbbdeb5c8ea23454ffbeb6149d80ddde92019d3120cadc739483de4a"
 related: []
 ---
 
@@ -249,7 +255,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: stETH $5.11M, UNI $1.84M, LINK $461k. `value.usd` doesn't count ACX $41k, MORPHO $32k.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x5af1f341 paid in $11.6M; the owners took out $3.6M. No owner was ever removed. Of what it holds today, 54 to 58% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x7fbd2bf3 ($6.2M), 0xa12c844d ($5k), 0x8c3d05e1 ($1k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x5af1f341 paid in $11.6M; the owners took out $3.6M. No owner was ever removed. Of what it holds today, 54 to 58% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x7fbd2bf3 ($6.2M), 0x2796317b ($32k), 0xa12c844d ($5k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 

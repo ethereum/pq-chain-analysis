@@ -2,7 +2,7 @@
 id: gnosissafe-e094a223-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -251,6 +251,34 @@ checks:
   has: "owner = ecrecover(keccak256(transferHashData), v, r, s);"
   says: "a delegate's signature is recovered with ECDSA"
   for: [what, notes]
+- id: allowance-1-steth
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0xe094a22330b1eb7d69bb6342a63c59c07c1a5b4c", "0x162567ab6477cd22e41b76a2527418e75cf28134", "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"]
+  is: [10000000000000000000, 0, 1440, 29976355, 1]
+  says: "0x162567ab may also send 10 stETH each day"
+  for: [notes]
+- id: allowance-2-steth
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0xe094a22330b1eb7d69bb6342a63c59c07c1a5b4c", "0x186e505097bfa1f3cf45c2c9d7a79de6632c3cdc", "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"]
+  is: [10000000000000000000, 0, 1440, 29976387, 1]
+  says: "0x186e5050 may also send 10 stETH each day"
+  for: [notes]
+- id: allowance-3-steth
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0xe094a22330b1eb7d69bb6342a63c59c07c1a5b4c", "0x178a4f8f203968c01ef31a0555209a311514443a", "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"]
+  is: [10000000000000000000, 0, 1440, 29976409, 1]
+  says: "0x178a4f8f may also send 10 stETH each day"
+  for: [notes]
+- id: steth-held
+  call: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe094a22330b1eb7d69bb6342a63c59c07c1a5b4c"]
+  is: 226736133153026356
+  says: "the Safe holds 0.2267 stETH"
+  for: [notes]
 - id: module-off
   call: "0xe094a22330b1eb7d69bb6342a63c59c07c1a5b4c"
   data: "0xe009cfde0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000cfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
@@ -325,7 +353,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d152-261f-70ac-8eac-9fc1f317e407, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A 2-of-5 Safe of plain ECDSA owners; its Allowance Module lets three owner-delegates spend 10 ETH or 10 stETH a day and the Safe can disable it; swapOwner and the legacy selector hold; the two-key run empties 4.83M USDC; whose mixed 85-88%."
+  claims: "3182e8dd35863e7497a1e9c5f21e285cefa19ed99e69b16ed9584446203ba32d"
 related: []
 ---
 
@@ -356,7 +390,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xe094a22330b1eb7d69bb6342a63c59c07c1a5b4c: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 320.00 ETH + 8 priced tokens = $5,324,990
-- The Allowance Module is a separate key set of three delegates, each also an owner. Each may also send 10 stETH a day, of which the Safe holds none. Swapping the owners leaves the delegates their limits. No guard is set.
+- The Allowance Module is a separate key set of three delegates, each also an owner. Each may also send 10 stETH a day; the Safe holds 0.23 stETH. Swapping the owners leaves the delegates their limits. No guard is set.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDC $4.83M, ETH $493k. `value.usd` doesn't count COW $367k.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $21.2M and took out $26.5M, 0x186e5050 the most. Two former owners count as owners. Of what it holds today, 85 to 88% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x65c4b6fe ($27.7M), 0xc57bd40f ($20.0M), 0xb671e841 ($19.5M); nothing shows whose it is. So part is the owners' own and part isn't shown to be.

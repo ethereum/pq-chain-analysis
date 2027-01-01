@@ -2,7 +2,7 @@
 id: gnosissafel2-a4631da9-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -256,7 +256,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d152-261f-70ac-8eac-9fc1f317e407, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A 3-of-4 Safe of four ECDSA owners (two EIP-7702-delegated); swapOwner and the 1.3.0 legacy selector hold; three test keys empty 76.38 WBTC and the real owners are refused; whose mixed, 6-9% after the $318k that passed through 0xa640cfe9."
+  claims: "b7fef02965685d805066450b6de2de0401c912b3ac7d57c113014965db8cc847"
 related: [gnosissafel2-5cc40a0a-owner-ecdsa-keys]
 ---
 
@@ -291,7 +297,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: WBTC $3.68M, USDT $2.73M.
 - Shared keys: one forgery of three keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0x5cc40a0a (gnosissafel2-5cc40a0a-owner-ecdsa-keys), $6.4M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $878k and took out nothing, 0xa640cfe9 the most. No owner was ever removed. Of what it holds today, 10 to 14% is the owners' by three ways of counting. The rest came from other accounts, the most from 0xdfd5293d ($2.8M), 0x21a31ee1 ($1.9M), 0x28c6c062 ($1.3M); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $878k and took out nothing, 0xa640cfe9 the most. No owner was ever removed. Of what it holds today, 10 to 14% is the owners' by three ways of counting before the money that passed through the owner: $318k of 0xa640cfe9's USDT payments had reached it from 0x66566304 within the week before it paid in, so that part counts as 0x66566304's; with it, 6 to 9% is the owners' (6.2%, 8.8%, 6.2%). The rest came from other accounts, the most from 0xdfd5293d ($2.8M), 0x21a31ee1 ($1.9M), 0x28c6c062 ($1.3M); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
