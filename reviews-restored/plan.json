@@ -1,0 +1,1463 @@
+{
+ "managerproxy-5b1ce829-signature-rechecked.md": [
+  {
+   "r": "- who: \"reader-140\"\n  date: 2026-12-26\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: ECDSA.recover at redemption only (TicketBroker 1209); withdraw needs no signature; ticket and deposit functions are whenSystemNotPaused, paused at the block; the owner can unpause and set the target\"\n  claims: \"ba0a7e1c1894099195e7b8c26776b06bb9b08b9c8e240892c47d92537817cde7\"",
+   "c": "a04f74a3217b7c232ab043968f889a07f03a93ec",
+   "f": "findings/managerproxy-5b1ce829-signature-rechecked.md"
+  }
+ ],
+ "atomicmintcontract-17e1709c-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: r-17e1709c, the row's refuter\n  date: 2026-12-11\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/atomicmintcontract-17e1709c-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: reader-41, the reader who settled the row\n  date: 2026-12-11\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: Kept as candidate INFORMATIONAL PQ-17. The refuter agreed after 23 checks of its own. Mechanism,\n    read on verified source: executeMint (lines 68-90) and executeBurn (lines 132-146) both pass _checkMultiSignatures\n    (Permissions.sol lines 245-261), which requires at least the stored threshold of distinct executors of the chosen\n    index, each in the stored active set, and each listed executor to equal ecrecover of its signature over an eth-signed\n    text of the request (line 300); updateExecutors (lines 180-212) installs a new set signed by the current executors,\n    effective 1.5 to 5 days later, and _authorizeUpgrade is onlyAdmin (line 27) on the UUPS implementation. At the\n    block the only executor set is index 0 - three codeless accounts, threshold two, active since 1 - and index\n    1 does not exist (nonext), so no rotation is pending. Migration-notice condition stated through guards: all\n    three executor accounts hold no code, a real execution minted Merlin BTC (tx 0x069bb561... at block 20854657,\n    the registered token''s name check tokenname), so nothing breaks until an executor''s account takes real code\n    - then that signature stops counting and the other two can rotate the set; an EIP-7702 delegation still recovers.\n    The refuter''s unresolvable activity-figure discrepancy (study tables count 11 transactions over the two addresses\n    in 90 days; this address''s own 90-day window shows none) is recorded as the card''s open question and touches\n    no claim; activity never changes a rating. verify_card accepted the card.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/atomicmintcontract-17e1709c-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"reader-41\"\n  date: 2026-12-11\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that re-ran ok at the block, on verified source. The mechanism holds: executeMint and executeBurn both pass through _checkMultiSignatures (mint, burn), which requires at least the stored threshold of distinct executors, each in the stored set (member) and each signature's ecrecover equal to the executor named for it (ecdsa); the stored set is three accounts, threshold two, active since the initialization value 1 (execs, thr). The rotation path is open: updateExecutors installs a new set signed by the current executors, effective 1.5 to 5 days later (rotate), no second set exists so no rotation is pending (nonext), and the admin can upgrade the UUPS implementation (upgrade, admin). The migration-notice condition (step 6) is stated through guards at the block: all three executor accounts hold no code (execeoa1-3), a real execution of the bridge succeeded (exetx, tokenname pins Merlin BTC), so nothing breaks until an executor's account takes real code - then that signature stops counting and the other two can rotate the set; a delegation still recovers. whose is empty by design: the card says what the bridge does to minted and deposited tokens without attributing holdings.\"\n  claims: \"f8a0f9732a2e886b29838271f48978fb984b3e16ce792bfb2067a74bacc1e7db\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/atomicmintcontract-17e1709c-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"skylenet:T-01a263b9-2513-7346-b018-a851701e4933, Z.ai GLM\"\n  date: 2026-12-11\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: executeMint and executeBurn recover each signature with ecrecover against the stored executor set, three codeless accounts with threshold two and no pending rotation, and updateExecutors plus the admin upgrade keep the path fixable.\"\n  claims: \"f8a0f9732a2e886b29838271f48978fb984b3e16ce792bfb2067a74bacc1e7db\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/atomicmintcontract-17e1709c-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude\"\n  date: 2026-12-19\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: executeMint has no caller check (AtomicMintContract.sol:68); only executor-signed updateExecutors (Permissions.sol:180-196) or the admin's upgrade replaces the 2-of-3 set; liveness\"\n  claims: \"5c22b28ef1a0c5b344e7330aadcc31a8fe55230b3808130c348b09aae9ecf71a\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/atomicmintcontract-17e1709c-rotate-signer-before-migrating.md"
+  }
+ ],
+ "atomicmintcontract-c9cf7250-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: r-c9cf7250, the row's refuter\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: refuted\n  note: 'disagree: what-3: after two executors move to real code, updateExecutors needs 2 signatures and only one\n    remains, so the set cannot be replaced; the card should say only an admin upgrade then restores mint and burn\n    (the card was edited after this answer)'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/atomicmintcontract-c9cf7250-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: reader-35, the reader who settled the row\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 're-rated: pumpBTC bridge proxy (AtomicMintContract, implementation 0x90a9c0a1): mint and burn requests\n    need ECDSA signatures from 2 of its 3 executors, no ERC-1271. PQ-17, INFORMATIONAL (re-rated from LOW). Refuter''s\n    objection resolved: updateExecutors needs two current executors, so the set must be replaced while two can still\n    sign; after two migrate only an admin upgrade (the admin is an account without code) restores mint and burn;\n    what-3, justification and action now say so, backed by the refuter''s checks.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/atomicmintcontract-c9cf7250-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"reader-35\"\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: executeMint/executeBurn and updateExecutors require 2 of 3 stored executors via ecrecover (Permissions.sol:265,290,300; 196); no ERC-1271 path; admin upgrade via _authorizeUpgrade line 27\"\n  claims: \"9ff0be17ce1cae9582efd557b7b7274caaa66f51377504e04cc35d62d8f6d758\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/atomicmintcontract-c9cf7250-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude\"\n  date: 2026-12-19\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: executeMint has no caller check (AtomicMintContract.sol:68); 2-of-3 executors, only updateExecutors signed by them (line 196) or the live admin's upgrade (line 27) replaces the set\"\n  claims: \"a91f682e091732a661a0c49f1a3440692305f72bad3e260762e45c59cde1104a\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/atomicmintcontract-c9cf7250-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude\"\n  date: 2026-12-19\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: executeMint takes any caller (line 68); the set is 2 of 3 codeless executors, replaced only by their signed updateExecutors (line 196) or the live admin's upgrade (line 27)\"\n  claims: \"7788c04dfa117971dea2a4bc517bc27538d13fb35bc7bb42a45056742a9077d5\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/atomicmintcontract-c9cf7250-rotate-signer-before-migrating.md"
+  }
+ ],
+ "bridge-aa5f2fc2-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: r-aa5f2fc2, the row's refuter\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: refuted\n  note: 'disagree: what-1 and what-2: ''a relay account with real code cannot vouch there'' is false. Its own code\n    can vouch in the same transaction. Say that a user who submits a payout cannot make a relay vouch, so the relay''s\n    signature does not count unless its account vouches in that transaction, and drop the unqualified ''until the\n    admin acts''.; what-3: the card presents the USDT lock as running. Say that the team''s multisig emptied it\n    in October 2021 (about 8.57 million USDT) and that it now holds 10 USDT from  (the card was edited after this\n    answer)'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridge-aa5f2fc2-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: reader-189, the reader who settled the row (also its author)\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: moved to rotate-signer-before-migrating (same pattern): Broxus''s bridge proxy stores three relays;\n    token contracts pay or mint on two of their signatures, which anyone submits, and the set changes only by two\n    relay signatures or an upgrade. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner''s 2026-12-19 ruling).\n    Open but little used: the team emptied the USDT lock in October 2021. Refuter disagreed on three sentences;\n    corrected.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridge-aa5f2fc2-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"reader-189\"\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. moved to rotate-signer-before-migrating (same pattern): Broxus's bridge proxy stores three relays; token contracts pay or mint on two of their signatur\"\n  claims: \"0bc41f44373610ac633980b2d02f2f25055032bedf12fb6db27037a73cc523fe\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridge-aa5f2fc2-rotate-signer-before-migrating.md"
+  }
+ ],
+ "bridge-b66bbf23-fixed-signer.md": [
+  {
+   "r": "- who: r-b66bbf23, the row's refuter\n  date: 2026-12-02\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridge-b66bbf23-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-1, the reader who settled the row\n  date: 2026-12-02\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: zkFair bridge''s MPC key is fixed and its address must never take real code. zkFair''s bridge executes\n    incoming transfers only with a proposal batch signed with ECDSA by its MPC key, 0xb2a2...9a0e. The key is set\n    once and cannot be changed; if its address takes real code, every incoming transfer stops. An EIP-7702 delegation\n    keeps working. Have the MPC key holders keep the key''s address free of real code; replacing the key needs a\n    new bridge INFORMATIONAL PQ-17 (confirmed), moved from the old INFORMATIONAL entry. Refuter agreed.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridge-b66bbf23-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude\"\n  date: 2026-12-19\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: executeProposals has no caller check (Bridge.sol:320) and endKeygen writes _MPCAddress once (lines 364-367); nothing replaces the key, so relayed transfers stop; liveness\"\n  claims: \"f226dfa163da871d6d086cb7eff423c2de9bf325c8a4673823800386ea2958b7\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridge-b66bbf23-fixed-signer.md"
+  }
+ ],
+ "bridge-fc7f6bee-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: r-fc7f6bee, the row's refuter\n  date: 2026-12-16\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridge-fc7f6bee-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: reader-132, the reader who settled the row\n  date: 2026-12-16\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 're-rated: The HASHI bridge pays out, changes peers or migrates only on 3 ECDSA signatures of its 4 stored\n    peers; no ERC-1271 path. The peers can swap a key with addPeerByPeer and removePeerByPeer, so it breaks only\n    if two peers move to real code unprepared: a migration notice, PQ-17 INFORMATIONAL (was LOW). The refuter found\n    the four peers in the creation transaction still the whole set, all without code. It holds 0 ETH and 0 WANLOG.\n    The refuter agreed; no corrections.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridge-fc7f6bee-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"reader-132\"\n  date: 2026-12-16\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: checkSignatures (Bridge.sol:282-317) needs peersCount-(peersCount-1)/3 distinct ecrecover'd peers (3 of 4); add/removePeerByPeer rotate keys; slot 0 = 1 shows the path live\"\n  claims: \"7b1392212754ea92165fcb189c7faef3a69652e65f0442a97a4fe8ba23c0ca20\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridge-fc7f6bee-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude\"\n  date: 2026-12-19\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: receiveByEthereumAssetAddress is open and pays recipients on 3 of 4 peer signatures (Bridge.sol:246-316); only peer-signed addPeerByPeer or removePeerByPeer change the set\"\n  claims: \"dd177dcefee530a190012cb3234878086f792ae5907a7f3e596d6081d78b9860\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridge-fc7f6bee-rotate-signer-before-migrating.md"
+  }
+ ],
+ "bridgecommittee-0c12c61f-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: r-0c12c61f, the row's refuter\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecommittee-0c12c61f-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: reader-187, the reader who settled the row\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: Kept as PQ-17 INFORMATIONAL migration notice with unfixed: third-party: the proxy 0x0c12c61f runs\n    unverified BridgeCommittee code 0x9e94f530 that recovers 65-byte committee signatures with ecrecover and sums\n    stored stake against per-type thresholds; the Haneul bridge 0xBbc09582 calls the check for transfers, emergency\n    ops and upgrades from an unrelated sender, and its vault holds 0.0005 WETH and 1 USDC. The member 0x3a2da75b\n    holds 10,000 stake and no code; users submit the signed messages and only a signed upgrade replaces the key,\n    so the amended text does not cover it. Candidate at bytecode evidence. Author and refuter agree; no reader correction.\n    Card checked with verify_card.py.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecommittee-0c12c61f-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"reader-187\"\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: the proxy runs unverified BridgeCommittee code that recovers committee signatures with ecrecover against stored stake; the Haneul bridge calls the check for transfers, emergency ops and upgrades from an unrelated sender; the member holds 10,000 stake and no code; a signed upgrade replaces the key, so unfixed third-party fits; no other card covers this contract.\"\n  claims: \"284b6ca0055eea1ac8ee2ad11c8c80cef051baccebc20c0655ef7dcd9f38bd15\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecommittee-0c12c61f-rotate-signer-before-migrating.md"
+  }
+ ],
+ "bridgecontract-1d4912b5-fixed-signer.md": [
+  {
+   "r": "- who: r-1d4912b5, the row's refuter\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecontract-1d4912b5-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-190, the reader who settled the row\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: kept: a bridge for Blockparty NFTs: withdrawals need a signature of a constant hot-wallet key, and\n    users submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner''s 2026-12-19 ruling). The path is\n    open at the block; no past withdrawal was found. Refuter agreed.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecontract-1d4912b5-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-190\"\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: a bridge for Blockparty NFTs: withdrawals need a signature of a constant hot-wallet key, and users submit it. PQ-17 INFORMATIONAL, liveness, unfi\"\n  claims: \"f2610e181aa441693bd2d98e4fb282a6a753ca9c4cdcceead25fa28a32244273\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecontract-1d4912b5-fixed-signer.md"
+  }
+ ],
+ "bridgecontract-74b41d55-fixed-signer.md": [
+  {
+   "r": "- who: r-74b41d55, the row's refuter\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecontract-74b41d55-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-195, the reader who settled the row\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: BridgeContract releases ONFT tokens from a hotwallet fixed in the code, on a signature that must\n    recover to it; the signer account holds an EIP-7702 delegation at the block (still recovers) and the contract\n    holds no ETH or ONFT. PQ-17 INFORMATIONAL liveness notice, unfixed third-party: users send the voucher and cannot\n    make the signer vouch; the signer loses nothing. Refuter agreed; no corrections.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecontract-74b41d55-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-195\"\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at block 26,438,999: checkSignature recovers with ecrecover, rejects a zero answer and requires the constant hotwallet, which holds an EIP-7702 delegation that still recovers; withdrawals are bound to msg.sender; the bridge and hotwallet hold no ETH or ONFT; users send and cannot make the hotwallet vouch; unfixed third-party.\"\n  claims: \"3d2052a293c83aa237abaca2f76056fe8ab299d190cc9e7644b5cecf13a656d6\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecontract-74b41d55-fixed-signer.md"
+  }
+ ],
+ "bridgecontract-c3cb298f-fixed-signer.md": [
+  {
+   "r": "- who: r-c3cb298f, the row's refuter\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecontract-c3cb298f-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-200, the reader who settled the row\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: CHORD bridge 0xc3cb298f: withdraw and lazyWithdraw take an ECDSA signature that must recover to a\n    fixed hot-wallet constant; no function replaces the key, no ERC-1271 path exists, and the bridge has no owner,\n    setter or upgrade. Migration notice (PQ-17, INFORMATIONAL, impact liveness, unfixed third-party): if the hot\n    wallet''s account takes real code both functions revert, and users who submit its signed vouchers lose while\n    the signer keeps its tokens; the hot wallet has not approved the bridge, so withdraw already reverts today.\n    Fix: keep the hot-wallet account an EOA or an EIP-7702 delegation, or deploy a new bridge with a new signer,\n    before it takes real code. Author and refuter agree; no correction.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecontract-c3cb298f-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-200\"\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: checks pass: isSigned recovers ecrecover to the constant hot wallet, no setter, owner, upgrade or ERC-1271; bridge holds no ETH or CHORD and has no approval, so the migration notice stands\"\n  claims: \"a251de9b54311e1a8f4adba0c19f3c9a0211f194992bbb27650fb4569318ac4b\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecontract-c3cb298f-fixed-signer.md"
+  }
+ ],
+ "bridgecontract-e2d8707a-fixed-signer.md": [
+  {
+   "r": "- who: r-e2d8707a, the row's refuter\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection (the card was edited after this answer)",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecontract-e2d8707a-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-202, the reader who settled the row (also its author)\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: BridgeContract (verified, not a proxy): withdraw checks an ECDSA signature against the constant hotwallet\n    (lines 15, 188, 191) and moves the hotwallet''s token to the submitter; no setter, no upgrade, no ERC-1271.\n    Hotwallet 0x51d8 has no code and nonce 65; the token approves the bridge and refuses bridge mints at the block.\n    Users submit signatures and cannot make the hotwallet vouch: unfixed third-party, INFORMATIONAL, impact liveness.\n    Reopened to reword a check says and reviewer notes; re-verified and settled kept.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecontract-e2d8707a-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-202\"\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Claims hold: withdraw checks an ECDSA signature against the constant hotwallet, no setter or upgrade, no ERC-1271; users submit the hotwallet's signatures and cannot make it vouch: unfixed: third-party is right; the token refuses bridge mints at the block and withdrawals move the hotwallet's token to the submitter.\"\n  claims: \"fc6161effea0d979e64c3a1c2efc3981944ad12125123116cfb690802ad03864\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgecontract-e2d8707a-fixed-signer.md"
+  }
+ ],
+ "bridgeminter-8c30f306-fixed-signer.md": [
+  {
+   "r": "- who: r-8c30f306-p17, the row's refuter\n  date: 2026-12-13\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgeminter-8c30f306-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-62, the reader who settled the row\n  date: 2026-12-13\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: BridgeMinter at 0x8c30f306, verified source: the mint needs signatures from two stored keys, the\n    notary in slot 0 (0xe5db) and the approver in slot 1 (0x5e86), both written only in the constructor (lines 23-24).\n    The runtime has one selector and three SSTOREs (slot 2 twice and a keccak nonce slot), setNotary, setApprover\n    and upgradeTo are absent, owner() and admin() revert, and the contract is not a proxy, so neither key can be\n    replaced by any function, owner or upgrade; a key whose account takes real code stops recovering and the mint\n    stops for good, while an EIP-7702 delegation still works. Both key accounts are code-free at block 26,438,999\n    with nonce 0, presumed live, and the bridge call of block 26,373,318 succeeded, so both signed a real mint;\n    a simulated mint from the bridge succeeds and from any other address reverts, and the cited transaction''s Transfer\n    log mints to the same receiver as its Bridged log. The row''s root issue moved from rotate-signer to fixed-signer;\n    its sender-gas-limits transaction is a separate card and is cited nowhere on this one. The refuter agreed. INFORMATIONAL,\n    liveness.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgeminter-8c30f306-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-62\"\n  date: 2026-12-13\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: The mint requires a signature from the stored approver and notary, both written only in the constructor with no setter, owner or upgrade in the runtime, and both key accounts are code-free.\"\n  claims: \"390859abd73acbb744c4e164f626dd0076999002f69629af945a8b4f3577f69a\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgeminter-8c30f306-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude\"\n  date: 2026-12-19\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: bridge has no caller check (bridge_minter.sol 43-44); approver and notary are written only in the constructor (23-24), with no owner, setter or upgrade (no-owner, no-upgrade)\"\n  claims: \"8dc006190fda39f62cce6c70785c308ff75b7ea5b8e30d800dc171d81eaf43b6\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgeminter-8c30f306-fixed-signer.md"
+  }
+ ],
+ "bridgeminter-f79ab7db-fixed-signer.md": [
+  {
+   "r": "- who: r-f79ab7db, the row's refuter\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: refuted\n  note: 'disagree: breaks-by-itself: a sender-gas-limits (PQ-18, LOW) row for 0xf79ab7dbc00ce40b3cb8e435a4c1ac37f760c913\n    is missing beside this notice - its real bridge calls (limits 93,327 and 93,310) pass today with 773 and 772\n    gas to spare while its two cold recoveries add 6,200, so as sent they fail under EIP-8151 with nobody migrating;\n    the PQ-17 notice itself holds as written.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgeminter-f79ab7db-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-62, the reader who settled the row\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: BridgeMinter (ELMT), verified. bridge() mints only when two signatures recover to the approver and\n    notary, both written in the constructor and never replaced; the two keys are plain accounts at the block. PQ-17,\n    INFORMATIONAL: if either account takes real code, every bridge call reverts until ELMT''s owner, a 2-of-2 Safe\n    at 0x7621, calls setIssuer to make a new minter the issuer (shown by simulation from that address, no past transaction).\n    The refuter''s objection is resolved: its finding that two real bridge calls also fail under EIP-8151 with nobody\n    migrating is a separate PQ-18 issue on this address, so I added a sender-gas-limits row for 0xf79ab7db rather\n    than folding it into this notice.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgeminter-f79ab7db-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-62\"\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Verified BridgeMinter (ELMT): both signing keys are constructor-written and replaced by no function, so a key taking real code stops bridge() until the token's 2-of-2 Safe owner makes a new minter the issuer. INFORMATIONAL PQ-17; the missing gas finding on this address got its own row.\"\n  claims: \"e22a858cde09c74aac6b2fc0de432f9141fbbfef2f4aaf7ea1ac1f30086c39b8\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgeminter-f79ab7db-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude\"\n  date: 2026-12-19\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: bridge has no caller check (bridge_minter.sol:43-44), keys written only in the constructor (:23-24), and ELMT's 2-of-2 Safe owner can setIssuer, named as the repair path\"\n  claims: \"5d566c92a01eae5f48c6d2bc9cfd1ae042ee489558f79483053956612c9865b6\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgeminter-f79ab7db-fixed-signer.md"
+  }
+ ],
+ "bridgemintertimelock-830930c3-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c2-fb3d-764f-b11f-9652b1492d93, Anthropic Claude\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: approver and notary are immutables set in the constructor (lines 14-15, 49-50), bridge() checks both before it mints (118-123); the cited call recovered both keys\"\n  claims: \"41a3e7411c40d621bcab226f88f7046ae363a13bb0e733526a76bed818183792\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgemintertimelock-830930c3-fixed-signer.md"
+  }
+ ],
+ "bridgemintertimelock-fde0ba8e-fixed-signer.md": [
+  {
+   "r": "- who: r-fde0ba8e, the row's refuter\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: refuted\n  note: 'disagree: breaks-by-itself: a rated finding is missing - the replay of real mint 0x941486...f4f0 succeeds\n    today and reverts under EIP-8151 alone with no code at either signer (102,458 of 107,563 gas used today, less\n    than the 6,200 two cold recoveries add), so a PQ-18 sender-gas-limits row (LOW, action for the sender 0xCFC4...C6B0\n    that sets the limit) belongs beside this notice; the notice itself can stay.; the bridging-clear check reads\n    slot 1 and calls it the re-entrancy flag: slot 1 is pendingOwner (0x0 (the card was edited after this answer)'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgemintertimelock-fde0ba8e-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-62, the reader who settled the row (also its author)\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: BridgeMinterTimeLock, verified. bridge() mints only when two signatures recover to the immutable\n    approver 0x5cfd... and notary 0x2c46..., both written in the constructor with no setter and no upgrade, both\n    code-free with nonce 0 at the block; the token''s owner and issuer are this contract, and a real mint 0x941486a3\n    succeeded. PQ-17, INFORMATIONAL: a key whose account takes real code stops minting until the token''s owner\n    (a Safe 1.3.0 that can hand the token over after 48 hours) makes a new minter the issuer. The refuter''s two\n    objections are resolved: (1) its finding that the family''s mint also fails under EIP-8151 with nobody migrating\n    is a separate PQ-18 issue on this address, so I added a sender-gas-limits row for 0xfde0ba8e rather than folding\n    it into this notice; (2) its correction of my check label: the re-entrancy flag packs with the owner in slot\n    0, not slot 1, so the check now reads slot 0 (owner in the low 20 bytes, flag byte zero) and the ruled-out sentence\n    says so. PQ-15 was ruled out: both signatures are checked in the same call that mints.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgemintertimelock-fde0ba8e-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-62\"\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Verified timelock: two immutable signing keys with no setter, both code-free, mint only when both recover; a key taking real code stops minting until the token's owner (Safe 1.3.0, 48-hour delay) hands the token over. INFORMATIONAL PQ-17; the family's failing gas replay on this address got its own row; the re-entrancy flag was corrected to slot 0.\"\n  claims: \"276c7224ddf98c8c090d95436b4530927cd879064f6baff1489c1af5ff11f330\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgemintertimelock-fde0ba8e-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude\"\n  date: 2026-12-19\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Immutable keys set only in the constructor (lines 49-50), bridge open (109-110), GROW mints from here at the block, and the owner Safe can hand the token over after 48 hours\"\n  claims: \"f08ee44ca2ec9da4bd4255482de2ba28ec3c55dc92f8bfa69aea1bd89e6ecefe\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgemintertimelock-fde0ba8e-fixed-signer.md"
+  }
+ ],
+ "bridgemintertl-d8878a2e-fixed-signer.md": [
+  {
+   "r": "- who: r-d8878a2e, the row's refuter\n  date: 2026-12-11\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgemintertl-d8878a2e-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-72, the reader who settled the row\n  date: 2026-12-11\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 're-rated: Refuter agreed.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgemintertl-d8878a2e-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-72\"\n  date: 2026-12-11\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: bridge() (BridgeMinterTL.sol:96-125) needs approver and notary ecrecover signatures (134,175); keys set only in ctor (38-39), no ERC-1271, no pause or owner mint.\"\n  claims: \"83157d98670e659d3d91f111758230a57e625511bb6a7e61b8a91f7564c568ae\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgemintertl-d8878a2e-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude\"\n  date: 2026-12-19\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Keys written only in the constructor (BridgeMinterTL.sol:38-39), bridge open (96-97), the token is owned by this contract, and the 48-hour hand-off (76-85) settle it\"\n  claims: \"a985c7dc855228229a4c839136639a9049352e011c08afbd1c8da0ad8babd988\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/bridgemintertl-d8878a2e-fixed-signer.md"
+  }
+ ],
+ "claim-23cb75ad-fixed-signer.md": [
+  {
+   "r": "- who: r-23cb75ad, the row's refuter\n  date: 2026-12-09\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/claim-23cb75ad-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-21, the reader who settled the row\n  date: 2026-12-09\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 're-rated: Claim vesting contract (verified): claim pays only when the recovered address equals an immutable\n    signer (0x3cad...82c8, no code). Migration notice (PQ-17), re-rated from MEDIUM to INFORMATIONAL; not PQ-15\n    because the owner (a different live key) can already pause claims or withdraw everything (after setTotalVested)\n    without the signer migrating. Not paused, vesting ended 2024-10-23, holds about 32.46M unpriced MOJO. Refuter\n    agreed; no corrections.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/claim-23cb75ad-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-21\"\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: claim reverts unless ECDSA.recover equals immutable __signer (Claim.sol:243,68); no setter or ERC-1271 path, signer code-less at block 26438999 \\u2014 PQ-17 migration-notice settled by source and node checks\"\n  claims: \"4a5e0d22b7ce9371cfa4896598b4f6ae7cdd5e52e08c3d407abdedfeeebe6bf6\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/claim-23cb75ad-fixed-signer.md"
+  }
+ ],
+ "claimxfatoken-151298e4-fixed-signer.md": [
+  {
+   "r": "- who: r-151298e4, the row's refuter\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/claimxfatoken-151298e4-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-190, the reader who settled the row (also its author)\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: kept: ClaimXFAToken: claims of bought XFA need a signature of one immutable key, and claimants submit\n    it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner''s 2026-12-19 ruling). Claims are open; the owner\n    can withdraw the tokens, so they do not lock. Refuter agreed.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/claimxfatoken-151298e4-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-190\"\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: ClaimXFAToken: claims of bought XFA need a signature of one immutable key, and claimants submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-\"\n  claims: \"1dd951ef63375c99597a53bf0f90fb9dbdb2b46cf2cdd5766ae7722132ace2cd\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/claimxfatoken-151298e4-fixed-signer.md"
+  }
+ ],
+ "compass-evm-652bf77d-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: r-652bf77d, the row's refuter\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: refuted\n  note: 'disagree: unfixed: no-vouch is wrong: submit_batch, submit_logic_call and update_valset are external with\n    no caller gate (a plain address reaches their checks), so a validator can send the checking transaction itself\n    and its account code can vouch first; under the lead''s interim on #209 the amended text covers this row, so\n    the card should carry no unfixed and go to fixed/.; what-3/justification: ''users cannot make validators vouch''\n    is not a reason to stay unfixed, because the validators can send the signe (the card was edited after this answer)'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/compass-evm-652bf77d-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: reader-194, the reader who settled the row (also its author)\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: moved: Compass_EVM bridge: update_valset (Compass-EVM.vy 141-164), submit_logic_call (168-183) and\n    submit_batch (195-215) are external; each checks consensus.valset against last_checkpoint (155, 174, 202) and\n    calls check_validator_signatures (110-120) over the signed hash, whose verify_signature (103-105) recovers ecrecover\n    and requires consensus.valset.validators[i], adding powers[i] to the threshold POWER_THRESHOLD 2,863,311,530.\n    The set is stored and update_valset replaces it on the current set''s signatures, so the root issue is rotate-signer-before-migrating\n    (PQ-17), not fixed-signer. At the block last_valset_id is 812, last_event_id 550, checkpoint set, contract holds\n    no ETH, no proxy/owner/admin, compass_id immutable, no pause. Corrected after refuter r-652bf77d objected: unfixed\n    no-vouch removed, because submit_batch, submit_logic_call and update_valset are external with no caller gate,\n    so a validator can send the checking transaction itself and its code can vouch first under the lead''s interim\n    on #209; what-3, justification, mechanism and ruled-out rewritten to say so. Fix: have validators replace any\n    validator whose account takes real code with update_valset; a lost quorum needs a new deployment.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/compass-evm-652bf77d-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"reader-194\"\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: update_valset, submit_logic_call and submit_batch are external with no caller gate; verify_signature recovers the validators; a validator can send the call itself and vouch; no other card.\"\n  claims: \"4d330a7c28fdd7ea7397fa6461bcdc28fa7245cd69c99a6a06f5c8677b4a0cd8\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/compass-evm-652bf77d-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude\"\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block (22 ok). submit_batch, submit_logic_call and update_valset are external with no caller gate (batch, logic-decl, update-decl; the source states anyone may call update_valset, line 137), and verify_signature compares each ecrecover result with the validator at its index, with no ERC-1271 path. update_valset writes the new checkpoint only after the current set's signatures pass (update, checkpoint-write), and the contract has no proxy or owner. Users and relayers submit the validators' signatures and cannot make the validators vouch, and the validators do not lose by a failed submission, so under the PQ-17 rulings (#3442, #3437) unfixed: third-party holds, as on the other three Compass cards.\"\n  claims: \"24f0941ad468ff739d1801ae9dd63deb467452f717f0f9e0b60bf6038774acd4\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/compass-evm-652bf77d-rotate-signer-before-migrating.md"
+  }
+ ],
+ "compass-evm-b01cc20f-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: r-b01cc20f, the row's refuter\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/compass-evm-b01cc20f-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: reader-198, the reader who settled the row\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: Moved from fixed-signer to rotate-signer-before-migrating (PQ-17) INFORMATIONAL, impact liveness,\n    unfixed: third-party: Compass-EVM bridge pays out only when validators holding two thirds of power sign with\n    ECDSA against a stored checkpoint; update_valset replaces the set only with the current validators'' signatures,\n    so the key is replaced by the keys it replaces (not fixed in code). Bridge users submit the signed message and\n    cannot make a validator vouch. Validators who move to real code can rotate first; a lost quorum needs a new\n    deployment. State at the block: 31 validators, none with real code (one EIP-7702 delegation), last signed call\n    at block 19,813,039, 0 ETH held. Author moved the issue; refuter agreed with no objection; no correction by\n    the reader.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/compass-evm-b01cc20f-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"reader-198\"\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Card holds: update_valset and the signed calls recover validator signatures with ecrecover against the stored checkpoint; the set changes only by the current validators' signatures, so validators must rotate first and users cannot make them vouch.\"\n  claims: \"ddd5956217ff65b08d228d7ef0788094af78d756933690beb4c93f616780206c\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/compass-evm-b01cc20f-rotate-signer-before-migrating.md"
+  }
+ ],
+ "compass-evm-dcc2165b-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: r-dcc2165b, the row's refuter\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/compass-evm-dcc2165b-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: reader-201, the reader who settled the row (also its author)\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: Refuter agreed'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/compass-evm-dcc2165b-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"reader-201\"\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Refuter agreed\"\n  claims: \"d8f7aa31c5c0c954f4d41612ed7dfca5e0d27104948b54959c4c9ffc4db14867\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/compass-evm-dcc2165b-rotate-signer-before-migrating.md"
+  }
+ ],
+ "consortium-dad58dfa-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: r57-dad58dfa, the row's refuter\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: refuted\n  note: 'disagree: justification / breaks-by-itself: a real mint through this code (tx 0x14f852a8\u2026) reverts under\n    EIP-8151 alone with no validator migrating; the card must not say ''nothing breaks'', and a rated gas finding\n    (PQ-18 sender limit, or PQ-14 if a fixed budget, undecided without a more-gas replay) is missing (the card was\n    edited after this answer)'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/consortium-dad58dfa-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: reader-57, the reader who settled the row (also its author)\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 're-rated: Lombard Consortium: proofs need ECDSA signatures from 10 of 14 validators (epoch 22), no ERC-1271\n    path; the current set can install new keys with setNextValidatorSet, otherwise the ProxyAdmin owner upgrades.\n    Re-rated LOW to INFORMATIONAL, PQ-17. Refuter''s objection: LBTC mint 0x14f852a8 reverts under EIP-8151 with\n    nobody migrating; that transaction is sent to LBTC 0x8236a870 at its sender''s gas limit, so it belongs to a\n    gas row for LBTC (added from this address''s gas row), and the justification no longer says nothing breaks.\n    Corrected by reader-57 and resubmitted; whose empty.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/consortium-dad58dfa-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"reader-57\"\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Consortium _checkProof tryRecover, skips mismatches, weight threshold (lines 165-242); setNextValidatorSet needs current set's proof\"\n  claims: \"1d230e1c49955b95ad8719eac16c88bdf84e765fd928e5c44c8647b262ea40d3\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/consortium-dad58dfa-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude\"\n  date: 2026-12-19\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: checkProof and setNextValidatorSet take any caller (Consortium.sol:84-118); epoch 22 has 14 validators, threshold 10; setInitialValidatorSet is closed (66-68)\"\n  claims: \"16f8df59d487419d4fc205d626adfa8e9b1733be51a2fe0c583e504e4f45a5bd\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/consortium-dad58dfa-rotate-signer-before-migrating.md"
+  }
+ ],
+ "contract-12d4f771-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: r-12d4f771, the row's refuter\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-12d4f771-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: reader-179, the reader who settled the row\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: NeoX Bridge lock tunnel proxy (897 bytes, EIP-1967 implementation 0x6379cf5b unverified, 20,111\n    bytes; admin 0x0014eb4a..., one of the executors): executeLock and executeUnlock are open to any caller and\n    require ECDSA signatures of 3 of 4 stored executors (set index 0, threshold 3; all four are EOAs); an executor\n    whose account takes real code stops counting and the submitter cannot make it vouch, so users'' lock and unlock\n    requests carrying its signature fail. updateExecutors replaces the whole set on 3 current executor signatures,\n    and the admin can call upgradeToAndCall (detached is true, slot 0 = 1 since block 26,053,947); upgradeTunnel\n    through the hub reverts EDeploy because the hub version is 20250620. Moved from signer-upgrade-only to rotate-signer-before-migrating,\n    PQ-17 INFORMATIONAL, impact liveness, unfixed: third-party; candidate (bytecode evidence; implementation unverified).\n    Refuter agreed with no objection; no correction by the reader. Card checked and accepted.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-12d4f771-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"reader-179\"\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All 37 checks hold at block 26,438,999: the proxy reports four executors (threshold 3), executeLock/executeUnlock revert EInvalidSignature, and the admin can upgradeToAndCall with detached set.\"\n  claims: \"d311ffcd085367353f115bed7f89c168f2fdb10fc3fcd873014a91145898ea1b\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-12d4f771-rotate-signer-before-migrating.md"
+  }
+ ],
+ "contract-34699696-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: r-34699696, the row's refuter\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-34699696-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: reader-30, the reader who settled the row\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 're-rated: An unverified bridge gateway: unwrap, updateSigners and upgrade need ECDSA signatures from 4\n    of its 5 stored signers (plain keys), no ERC-1271 path; the quorum can replace signers with updateSigners, or\n    the owner can upgrade: migration notice, INFORMATIONAL (PQ-17), down from the study''s LOW. It holds 1.4767\n    ETH, exactly what users locked. Bytecode evidence, a candidate; the refuter agreed. Reader: no correction.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-34699696-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"reader-30\"\n  date: 2026-12-10\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: signers lists 5, quorum(5)=4, the invalid call shows recovered addresses must match the list, rotate and unwrap need quorum, owner-only upgradeTo works; header facts match the re-read\"\n  claims: \"b2cc597d22a9457ed9f30e50cbddd47f9553da241efd3cf310412d969029bb04\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-34699696-rotate-signer-before-migrating.md"
+  }
+ ],
+ "contract-59f767ec-signer-upgrade-only.md": [
+  {
+   "r": "- who: r-59f767ec, the row's refuter\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-59f767ec-signer-upgrade-only.md"
+  },
+  {
+   "r": "- who: reader-187, the reader who settled the row\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: Kept as PQ-17 INFORMATIONAL migration notice with unfixed: third-party: the Ankr DOT pool proxy''s\n    claimBonds and claimFutures recover the signer with ecrecover and compare it with slot 252; initialize is locked\n    and only a proxy upgrade through the ProxyAdmin (owned by a 3-of-5 Safe) can replace the signer; users submit\n    the claims and cannot make the signer vouch. Candidate at bytecode evidence. Author and refuter agree; no reader\n    correction. Card checked with verify_card.py.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-59f767ec-signer-upgrade-only.md"
+  },
+  {
+   "r": "- who: \"reader-187\"\n  date: 2026-12-22\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: claimBonds and claimFutures recover the signer with ecrecover and compare it with slot 252, which has no code; initialize is locked and only a proxy upgrade through the ProxyAdmin (owned by a 3-of-5 Safe) can replace the signer; users submit the claims and cannot make the signer vouch, so unfixed third-party fits; candidate at bytecode evidence; no other card covers this contract.\"\n  claims: \"10ac95388bb72f238e278cc8bceefd9b444770928c84c28f26d53f778be66a25\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-59f767ec-signer-upgrade-only.md"
+  }
+ ],
+ "contract-6ccb32d3-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: \"casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude\"\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: recoverTokens runs with no message (call ok) and pays slot 1, 0xb741a359, the proxy admin's owner, so impact liveness; only an upgrade replaces the fixed Wormhole core\"\n  claims: \"167e7ce47e1310569d4e0b70b5fc21735754af92314e9a147dacd89861092a25\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-6ccb32d3-rotate-signer-before-migrating.md"
+  }
+ ],
+ "contract-a3ddefd9-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek\"\n  date: 2026-12-23\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: The deposit and settlement pass one block before they were sent and fail with one digit changed; the signers are fixed, the bridge is not paused, and no function replaces them.\"\n  claims: \"a629baea54356b84ac3eeb5e522f777a59fc5dee1d9727c26d6da7fc8b04ffc4\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-a3ddefd9-fixed-signer.md"
+  }
+ ],
+ "contract-df011f5c-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: r-df011f5c, the row's refuter\n  date: 2026-12-14\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-df011f5c-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: reader-104, the reader who settled the row\n  date: 2026-12-14\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 're-rated: INFORMATIONAL (PQ-17) candidate on bytecode: two bags each need the owner''s call plus one stored\n    ECDSA key, rotatable with the current key''s signature; funds-locked. The refuter agrees.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-df011f5c-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"reader-104\"\n  date: 2026-12-14\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL.\"\n  claims: \"f95a49843688bd953d09fb4eb0874f1ba09437d815d494b59cd728d244ba75ce\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-df011f5c-rotate-signer-before-migrating.md"
+  }
+ ],
+ "contract-ec653ad1-fixed-signer.md": [
+  {
+   "r": "- who: r-ec653ad1, the row's refuter\n  date: 2026-12-09\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-ec653ad1-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-11, the reader who settled the row\n  date: 2026-12-09\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 're-rated: Unverified escrow: makeBid, upBid, cancelBid and claimBid all require ECDSA recovery equal to\n    the constant signer 0x3ab9\u2026a04f (also the owner), which nothing can replace; ecrecover gets all gas. Migration\n    notice PQ-17 INFORMATIONAL, impact liveness (0 ETH, no calls in 90 days), re-rated from HIGH. Bytecode evidence,\n    stays candidate. Refuter agrees.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-ec653ad1-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-11\"\n  date: 2026-12-09\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim is backed by a bytecode or node check: ecrecover is compared with the constant signer, all four bid functions are present, the signer is the owner with no code and nonce 49, and the escrow holds 0 ETH. No other card covers this contract.\"\n  claims: \"6fd1c91899b94875ec99775b60399a147c08667f0af83eb1485242026dbce176\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-ec653ad1-fixed-signer.md"
+  }
+ ],
+ "contract-ec77b401-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a6f0-05e7-71fa-81ca-a0f92f2499c8, Anthropic Claude\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: 2-of-3 attestors gate release, refund and rotation (rotate-signed refuses junk even from an attestor); confirm also passes from an unrelated account; emergencySweep moves the 0.001 ETH to 0xf8cfa890.\"\n  claims: \"caab9353da820823e67b9682b1dc2e1ebc435b534823f651092786e069ddd17f\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-ec77b401-fixed-signer.md"
+  }
+ ],
+ "contract-f4830e4f-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: \"casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude\"\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: withdrawGasTokens (0x1268cee8) is owner-only and pays the owner 0x01a49407, so the ETH is the operator's and impact liveness; the Wormhole core is fixed in the messenger\"\n  claims: \"7b01b0409f99e293989080c979fc73fdeb66c31c348d41b9c0da5f133d8e1715\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/contract-f4830e4f-rotate-signer-before-migrating.md"
+  }
+ ],
+ "crosschainclaim2-bf5a8462-fixed-signer.md": [
+  {
+   "r": "- who: r-bf5a8462, the row's refuter\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/crosschainclaim2-bf5a8462-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-199, the reader who settled the row\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: CrossChainClaim2: pays LEGION only for vouchers signed by one immutable key (no code, nonce 0; no\n    ERC-1271); claimants send claim and cannot make the key vouch; claims are open (not paused, vesting ended),\n    1,530,478 LEGION held for claimants (whose users), and the admin Safe (3 of 5) can withdraw any token, so impact\n    liveness. PQ-17 INFORMATIONAL with unfixed: third-party under the owner''s PQ-17 ruling of 2026-12-19. Refuter\n    agrees; no corrections.'",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/crosschainclaim2-bf5a8462-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-199\"\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. CrossChainClaim2: pays LEGION only for vouchers signed by one immutable key (no code, nonce 0; no ERC-1271); claimants send claim and cannot make the k\"\n  claims: \"2bb63ecd30e3b48ed39a4fe9bebb9b3730a080adb28ff9557d8c0bca571502ed\"",
+   "c": "1595328738c3a1174831737eacdab0fa21a39718",
+   "f": "triage/crosschainclaim2-bf5a8462-fixed-signer.md"
+  }
+ ],
+ "contract-0684cd58-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"8d8d7e721fe13edf7d7c3c66d1d151ecb437abd3437418864909c7770b30b0b8\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-0684cd58-fixed-signer.md"
+  }
+ ],
+ "contract-11f145b6-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"1d901344b6a238da46b1b11d4f7068ee9b4aec13194c41ddf1549c1d7821252f\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-11f145b6-fixed-signer.md"
+  }
+ ],
+ "contract-205c1935-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"34dfcd10c60127787848d1f620e1b8fab528f2b9af30df55bd8ed700c79f5340\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-205c1935-fixed-signer.md"
+  }
+ ],
+ "contract-20962487-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"d9568055bb53aab72a6b79f7145bf3ac1e7419b2d59485b907828ae8e545624c\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-20962487-fixed-signer.md"
+  }
+ ],
+ "contract-35d1bb6d-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"7f1c4ad6953bdb8943b44d2eeb82f1e093f5454cf502478a946a69f38d686858\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-35d1bb6d-fixed-signer.md"
+  }
+ ],
+ "contract-41d0b6d1-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"c2eb93087682ce22d5b358da5f0828aa89f3b7543e900d1802aeb855ce1a7dc8\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-41d0b6d1-fixed-signer.md"
+  }
+ ],
+ "contract-4bf5bea3-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"dca84a4b57e083179085d21a65803d9fe61265ff7f558de404bb9b1df7b84210\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-4bf5bea3-fixed-signer.md"
+  }
+ ],
+ "contract-50fa00d5-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"c563e6020a211542aa0fb81ed7d8dae1bd7353e373f16c7718a29293ba37f3aa\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-50fa00d5-fixed-signer.md"
+  }
+ ],
+ "contract-5485195c-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"ba80a2c734f8897ef191083d95a58c0047e27844964d81d90b96b45699975e6d\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-5485195c-fixed-signer.md"
+  }
+ ],
+ "contract-56842e28-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"ec80604cb16c75401d237b0001e58c9a8efbc559121981dc7d82bd1873464d80\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-56842e28-fixed-signer.md"
+  }
+ ],
+ "contract-5eb42b1b-fixed-signer.md": [
+  {
+   "r": "- who: RefuterN1, the row's refuter\n  date: 2026-12-02\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-5eb42b1b-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-1, the reader who settled the row\n  date: 2026-12-02\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: Hyperlane Base ISM validators are fixed; reroute before they take real code. This Hyperlane ISM\n    passes a Base message when 3 of its 5 validators sign; each is recovered by ECDSA, and the set is fixed in its\n    code. Base messages on the default route stop once 3 of these validators take real code (EIP-7702 delegations\n    keep working); its twin has the same set. Before a validator''s account takes real code, route Base to a new\n    ISM without that key via set(8453, \u2026) INFORMATIONAL PQ-17 (confirmed), moved from the old unrated entry. Refuter\n    agreed.'",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-5eb42b1b-fixed-signer.md"
+  }
+ ],
+ "contract-6a59e9cd-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"44cf0bc4633a0d873eed4d4017c030ce084ba9a2c28281dd61e2d56e35a10f8b\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-6a59e9cd-fixed-signer.md"
+  }
+ ],
+ "contract-6f66b63a-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"981da1b062ea57ffdec119957d89314596f4ec4844c1cde0a8843863c99ec67d\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-6f66b63a-fixed-signer.md"
+  }
+ ],
+ "contract-724ebee6-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"d49b5af6823b3049ab7c6a463b94f38a86411e8bcd799a6134537fa8b78336b3\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-724ebee6-fixed-signer.md"
+  }
+ ],
+ "contract-7cdc3fb5-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"5c4ecf363977c1005650e572cfec1640797ebfc188093e2a0ac2bc47f387f856\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-7cdc3fb5-fixed-signer.md"
+  }
+ ],
+ "contract-7dc64c96-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"bc28ea7bf9cf7e8b458b2a747ff6cb541ee93bbb15b31215ac88f098326a795a\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-7dc64c96-fixed-signer.md"
+  }
+ ],
+ "contract-7f348403-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"11c060c03c04d148518080a115c08ea14dc0c4506cc6de44c7c12c347d2a3dd1\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-7f348403-fixed-signer.md"
+  }
+ ],
+ "contract-891458e8-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"a679da04148783e9abfb010b3f0af842130fc35068c0d737b0848f5d1a0520de\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-891458e8-fixed-signer.md"
+  }
+ ],
+ "contract-8d2a454c-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"5e34f324b883f030afeae98375d3aa97e0b0b4f42797c66c7e22786ee38df702\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-8d2a454c-fixed-signer.md"
+  }
+ ],
+ "contract-8eafe86d-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"344390cd5e04d9b23ddc1d2bfe3391057275e554cd3c2a171502e779d5cd5654\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-8eafe86d-fixed-signer.md"
+  }
+ ],
+ "contract-90a9554e-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"6ae7c29f65d1164f24a867167f4684d41a16dc886cd2611f09ee831f0b75068f\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-90a9554e-fixed-signer.md"
+  }
+ ],
+ "contract-95d6f544-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 5 validators and threshold 3 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"1daf1e4da7dab7ad03bbfade4212f64b94c4dadd29e25e1ed53becd499840594\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-95d6f544-fixed-signer.md"
+  }
+ ],
+ "contract-969e8a22-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 6 validators and threshold 4 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"72207b734439e4b34e2d75dd2b9dbc3c0b5f1766553631791913e6455723a733\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-969e8a22-fixed-signer.md"
+  }
+ ],
+ "contract-97ade239-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 2 validators and threshold 1 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"050f47adbcc80ed8de31e33471841a1877bfc778649e3bb98cbc1d4c87666360\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-97ade239-fixed-signer.md"
+  }
+ ],
+ "contract-a10f8a67-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 2 validators and threshold 1 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"2e9450b07a092279c1f95027a6967b7e8bfbbc255d72bf4790c19d3b4097248f\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-a10f8a67-fixed-signer.md"
+  }
+ ],
+ "contract-a461d036-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused; no route names it at the block, so it is dormant.\"\n  claims: \"4fd1bc4427daf7f4d529b4d89792cf010f669665a2849cbf6a07da59ac72062e\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-a461d036-fixed-signer.md"
+  }
+ ],
+ "contract-ab5c9a57-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 5 validators and threshold 3 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"87785e51292b17bd9eec91253ceb5d06e69d1c3e08d2abf93c820c2ab8879f25\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-ab5c9a57-fixed-signer.md"
+  }
+ ],
+ "contract-accb77f2-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 5 validators and threshold 3 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"928230d8aed3472c03df1acc2f4b3bfeef2c92b13eb5c6f5a32d3465984fbadf\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-accb77f2-fixed-signer.md"
+  }
+ ],
+ "contract-b132f197-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"82cc6975fb1681af825b5ec136532cd607ae06b90c95d389056dc17b930d938a\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-b132f197-fixed-signer.md"
+  }
+ ],
+ "contract-b206d4a2-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 4 validators and threshold 3 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"56984581945d4ce55e97e15b2c8bf3f2371089e02ad0e6b1e97aa9f808e97ca9\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-b206d4a2-fixed-signer.md"
+  }
+ ],
+ "contract-b4017cb1-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 2 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"274cd99d4680a999ab118c6790047319a5e278d515dd9d53576ba4c8318a0acd\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-b4017cb1-fixed-signer.md"
+  }
+ ],
+ "contract-c81a3450-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"947316dd00fc1e9d2433835b0edb727d45b0946a4d865414293a0a765d7c316a\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-c81a3450-fixed-signer.md"
+  }
+ ],
+ "contract-c9ecf5cd-fixed-signer.md": [
+  {
+   "r": "- who: r-c9ecf5cd, the row's refuter\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-c9ecf5cd-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-179, the reader who settled the row\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: Hyperlane ISM MetaProxy (214 bytes, implementation 0x36b25e1f unverified, 3,856 bytes; no owner,\n    no setter, no upgrade): the clone tail fixes one validator 0x534b282f with threshold 1 (validatorsAndThreshold\n    returns it; moduleType 5). verify computes the checkpoint digest, recovers the signature with ecrecover (all\n    gas) and requires the recovered address to equal the validator, reverting !threshold; no ERC-1271 selector.\n    A validator whose account takes real code stops counting and a relayer submitting the message cannot make it\n    vouch (unfixed: third-party); the ISM is mailbox 0xa9abc828''s default module and the mailbox owner (EOA 0xDBb26619)\n    can call setDefaultIsm to replace it, so the action is a new ISM and a default-module change. The clone holds\n    no ETH; a real process tx succeeded at block 26,438,372. Moved from signer-upgrade-only to fixed-signer, PQ-17\n    INFORMATIONAL, impact liveness, candidate (bytecode evidence). Refuter agreed with no objection; no correction.'",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-c9ecf5cd-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-179\"\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at block 26,438,999: the clone's tail fixes validator 0x534b282f with threshold 1, the implementation recovers with ecrecover and reverts !threshold, and the mailbox owner can set a new default ISM.\"\n  claims: \"fc6760f468ac6053f597f7e7973d35ebfd293804aef9a9750e54f3f43f20e61f\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-c9ecf5cd-fixed-signer.md"
+  }
+ ],
+ "contract-d333998d-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused; no route names it at the block, so it is dormant.\"\n  claims: \"3b01a6e6b41462c01953467a413a3a187decda65821db0e641ce2fb628c82697\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-d333998d-fixed-signer.md"
+  }
+ ],
+ "contract-dbf8b845-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 2 validators and threshold 1 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"2d0db3c0aa210fc73af1361b1a0cca226a6fc76ad68e7d96bdf7004f607a7913\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-dbf8b845-fixed-signer.md"
+  }
+ ],
+ "contract-dc7486f6-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 5 validators and threshold 3 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"d28e7eb63f6f0d6fc54d44a53a8437267af13671762014b4b69c1efe8c70e557\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-dc7486f6-fixed-signer.md"
+  }
+ ],
+ "contract-eb2a48dd-fixed-signer.md": [
+  {
+   "r": "- who: RefuterN1, the row's refuter\n  date: 2026-12-02\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-eb2a48dd-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-1, the reader who settled the row\n  date: 2026-12-02\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: Hyperlane Base ISM validators are fixed; reroute before they take real code. This Hyperlane ISM\n    passes a Base message when 3 of its 5 validators sign; each is recovered by ECDSA, and the set is fixed in its\n    code. Base messages on the default route stop once 3 of these validators take real code (EIP-7702 delegations\n    keep working); its twin has the same set. Before a validator''s account takes real code, route Base to a new\n    ISM without that key via set(8453, \u2026) INFORMATIONAL PQ-17 (confirmed), moved from the old unrated entry. Refuter\n    agreed.'",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-eb2a48dd-fixed-signer.md"
+  }
+ ],
+ "contract-ec369d8e-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 2 validators and threshold 1 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"b7465c0d94bf16b9d0354936010e0a29344cc960faa5bccd98f292256bd7d6a4\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-ec369d8e-fixed-signer.md"
+  }
+ ],
+ "contract-f957bc9b-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 2 validators and threshold 1 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"f5c26f7c60a4e097ca54d9268b2adf5fb0d7a7f29ce7ef2adbaabc4e25ebeed3\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-f957bc9b-fixed-signer.md"
+  }
+ ],
+ "contract-ff5a9c8f-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 2 validators and threshold 1 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"fcb2b30e112fad27feac6b0127911084775515911d364930334a1daec13e8312\"",
+   "c": "3f476932b87fb998e14292ff26f9269c7e2fb28a",
+   "f": "triage/contract-ff5a9c8f-fixed-signer.md"
+  }
+ ],
+ "contract-8864c36b-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: r-8864c36b-3, the row's refuter\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "1ecf26226c6a692f3fe286bd59590fd82b6a3927",
+   "f": "triage/contract-8864c36b-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: reader-179, the reader who settled the row\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: Filed at block 26,671,451 per the #3803 ruling (the pinned block 26,438,999 has no code; code first\n    appears at 26,452,304; the census saw 1,062 recoveries through 26,608,675). Unverified 9,704-byte header store\n    (not a proxy, no upgrade): selector 0x2a940fa0 decodes an RLP header and its seals, requires the number not\n    already stored and >= epochStart, the validator list and powers to hash to the commitment in slot 2, recovers\n    each seal with ecrecover (all gas), reverts InvalidSignature on a zero recovery, requires strictly ascending\n    known signers, and checks the summed power x*3 > y*2; an accepted tip header with a different set overwrites\n    slot 2 (27 recorded changes, last header 1,099,499; tip 1,100,178). A signer whose account takes real code makes\n    its seal revert and the relayer submitting the seals cannot make it vouch (unfixed: third-party); the current\n    signers replace the set by signed header. No ERC-1271 selector, no owner, no upgrade path. A real submission\n    succeeded at block 26,608,675. Moved from signer-upgrade-only to rotate-signer-before-migrating, PQ-17 INFORMATIONAL,\n    impact liveness, candidate (bytecode evidence). First refuter agreed with the removal at the pinned block; second\n    refuter disagreed per #3803; row reopened for a redo at 26,671,451, fresh author wrote the card and a fresh\n    refuter agreed with no objection. Card checked and accepted.'",
+   "c": "1ecf26226c6a692f3fe286bd59590fd82b6a3927",
+   "f": "triage/contract-8864c36b-rotate-signer-before-migrating.md"
+  },
+  {
+   "r": "- who: \"reader-179\"\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at block 26,671,451: the code recovers seals with ecrecover, requires a weighted quorum against slot 2, and rewrites the set only from an accepted signed header (27 changes).\"\n  claims: \"c71c0595b777872e597bf0f7a6425ef54dc4269da96e2b94d28f976d54b5fb0e\"",
+   "c": "1ecf26226c6a692f3fe286bd59590fd82b6a3927",
+   "f": "triage/contract-8864c36b-rotate-signer-before-migrating.md"
+  }
+ ],
+ "contract-00123b82-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"ee4e40d65c204ecbfa50052783dc2c1735993588d12b9e00af344414a8365cc0\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-00123b82-fixed-signer.md"
+  }
+ ],
+ "contract-024963f2-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"8d8270c9cbb134ccf71179953a8e0c3889ca8fdb8adb98a27cb9a8331c9f4f4f\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-024963f2-fixed-signer.md"
+  }
+ ],
+ "contract-062e4f7e-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"fe74081536fc0e21ec9d8f7cd4d077c7559294ca5dfdcce2ce9b0b5cd7fab6d0\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-062e4f7e-fixed-signer.md"
+  }
+ ],
+ "contract-06606faf-fixed-signer.md": [
+  {
+   "r": "- who: r-06606faf, the row's refuter\n  date: 2026-12-25\n  by: ai-assisted\n  verdict: refuted\n  note: 'disagree: unfixed: the module''s key is replaced by one owner-gated call (setDefaultIsm by the Mailbox\n    owner, the validator itself; setInterchainSecurityModule by the route owner), so under PQ-17 and the 2026-12-23\n    ruling the amended text covers it; the card should move to fixed/ instead of carrying unfixed: third-party'",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-06606faf-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-60, the reader who settled the row (also its author)\n  date: 2026-12-25\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: moved: the row''s issue said signed-shortcut-lost, but the code shows a 214-byte MetaProxy clone\n    embedding its one validator (0xc04d2e2e) and threshold in its own code, which is fixed-signer (PQ-17). INFORMATIONAL,\n    impact funds-locked, unfixed third-party: a delivery transaction never runs the validator''s code, nothing replaces\n    it, and the routes'' users'' deliveries stall; the route 0xb54a4971''s owner can still recover its tokens without\n    a message (checked), so nobody''s funds lock for good \u2014 that rescue keeps the rating at INFORMATIONAL under\n    the owner''s R3 of 2026-12-25, whose HIGH reading would need the rescue absent. The refuter read the routes''\n    settings as the covered direct-call case; I kept third-party on the settled precedent for the same shape (contract-0f23d32c,\n    re-checked 2026-12-24): the settings belong to other contracts and re-point away from the module rather than\n    replacing its key.'",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-06606faf-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-60\"\n  date: 2026-12-25\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: the clone embeds its one validator in its own code with no setter; deliveries fail for the route that names it alone; the route owner's rescue keeps the escrow reachable, so the notice stands\"\n  claims: \"033c73b81a5bde696ccad9209ebfbeaabd878eece929f889b563a7d8c498ef22\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-06606faf-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"skylenet:T-01a2acae-43ea-7059-92f3-8db447154a84, GLM\"\n  date: 2026-12-25\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: the clone embeds its one validator in its own code with no setter; deliveries fail for the route that names it alone; the route owner's rescue keeps the escrow reachable, so the notice stands\"\n  claims: \"033c73b81a5bde696ccad9209ebfbeaabd878eece929f889b563a7d8c498ef22\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-06606faf-fixed-signer.md"
+  }
+ ],
+ "contract-0df58804-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"4b5167394b1f80aa60c4d7f1df75dbbd2b616acf3134e865535938e07876bb0a\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-0df58804-fixed-signer.md"
+  }
+ ],
+ "contract-122aeee6-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"8f1a7c7033f8218f8048f963f37735f05340368896bd576bee57508c5e97a075\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-122aeee6-fixed-signer.md"
+  }
+ ],
+ "contract-22a4ee3b-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"408106baf78a4455be3aa656406e6e879eded73b1ce8f72de450de2aa8148574\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-22a4ee3b-fixed-signer.md"
+  }
+ ],
+ "contract-26c7782c-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"6873df4be337ce5cf02d8c000d49aed66371c774ba97b007b1e05e3cf0f3b239\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-26c7782c-fixed-signer.md"
+  }
+ ],
+ "contract-288dd3e0-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"43ca2686d078a680cdcd6f528542b117884009d1e2e384aad7e0162b8725da9c\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-288dd3e0-fixed-signer.md"
+  }
+ ],
+ "contract-4272826f-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"54f510991c973c79d3aebedabb7d7df4f5ad5ec9f88b45632b4eb25e374d365b\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-4272826f-fixed-signer.md"
+  }
+ ],
+ "contract-4712e960-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"ab123458074722797609e27b0d11cd1de628a61caea3ddeeaa675537e6c4868e\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-4712e960-fixed-signer.md"
+  }
+ ],
+ "contract-5016fe59-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"bdd0f97a52ac0db94f92552626ac3b6d643e506c590a667071e50a561e16ff83\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-5016fe59-fixed-signer.md"
+  }
+ ],
+ "contract-59d94f3e-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"e7416c28b201eb7d34199e624c4cd99e7ec00dae7087b14fc729a5cbc2c1b357\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-59d94f3e-fixed-signer.md"
+  }
+ ],
+ "contract-61f64729-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"64ea16841668d4763059f4594c217a2f24d476a1ac72055a33587c3c20ca42ae\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-61f64729-fixed-signer.md"
+  }
+ ],
+ "contract-69b2fc15-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"da94a24e6287df67b14635c5556d375ff9d9e1e7532b8c0c8d63835bf3deb1fd\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-69b2fc15-fixed-signer.md"
+  }
+ ],
+ "contract-6ff31fde-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"ee31858601bd80db6a38ccb89b67c044dbb3218242c652115c3e0cf4fa2f9d2b\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-6ff31fde-fixed-signer.md"
+  }
+ ],
+ "contract-93c14683-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"011f08288da14ff0f2a2509b411d47788237304cc97ae42f21359f97cba02a34\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-93c14683-fixed-signer.md"
+  }
+ ],
+ "contract-94a3c34c-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: two validators and threshold one are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route path checks name it at the block.\"\n  claims: \"19ece62c3006e696fba501a4f4b139c205b8ef3076866d1560eeaf6585725d03\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-94a3c34c-fixed-signer.md"
+  }
+ ],
+ "contract-95560fad-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"97b1d5d66e89a0887697a9db32a22062132fd177c1f8df06334803753f5af468\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-95560fad-fixed-signer.md"
+  }
+ ],
+ "contract-9e2da262-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"a0aaef6f9556266ad0e9a77f6a5226c6aa18b2ce486da45ff665128dfe1649e8\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-9e2da262-fixed-signer.md"
+  }
+ ],
+ "contract-a5987653-fixed-signer.md": [
+  {
+   "r": "- who: r-a5987653, the row's refuter\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-a5987653-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-175, the reader who settled the row\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: Unverified Hyperlane message-id multisig ISM clone 0xa598765309cb7b463b287f92aa6ee89e0e6781aa: one\n    validator 0x22813ac6 with threshold 1 are fixed in the clone''s code tail and returned by validatorsAndThreshold;\n    moduleType is 5. The implementation calls ecrecover and checks !threshold; it has no owner, setValidators, upgradeTo\n    or ERC-1271 selector, and the clone answers no owner call. All validators have no code at the block; the ISM\n    holds 0 ETH. PQ-17 INFORMATIONAL migration notice, unfixed: third-party: relayers submit messages and cannot\n    make validators whose accounts take real code vouch. Impact liveness: with 1 validators unable to sign, delivery\n    stops. Refuter r-a5987653 agreed with no objection; no correction. Draft written by the reader session (subagent\n    quota unavailable).'",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-a5987653-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-175\"\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Checks confirm one validator 0x22813ac6 with threshold 1 fixed in the clone, ECDSA-only verify, no setter/owner/upgrade/ERC-1271, and empty validator code; PQ-17 unfixed third-party fits.\"\n  claims: \"3e1c905cadae84bc8b583bd94d976e22387d92771927bd7b1e7940ddcf15fad0\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-a5987653-fixed-signer.md"
+  }
+ ],
+ "contract-a9008ae3-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 9 validators and threshold 6 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"4bd63646af02d6b1c155f182f2a40b50eb092f7d03bf8c9bda504ea287c8d847\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-a9008ae3-fixed-signer.md"
+  }
+ ],
+ "contract-ac026c38-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 1 validators and threshold 1 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"79003afc7c6230068e574c3256930cadf98684ff80d6997228e574b2779536cd\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-ac026c38-fixed-signer.md"
+  }
+ ],
+ "contract-b6f86563-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 1 validators and threshold 1 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"580d14da7285eef18bee7ea4e81d629564961292d9dc1b3f21ea507bac8de7e9\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-b6f86563-fixed-signer.md"
+  }
+ ],
+ "contract-c44760cb-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 5 validators and threshold 3 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"187aa5777ffe62fc9165f8b53cb1b1abac2ccda1516dcbfdcae351557b538d81\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-c44760cb-fixed-signer.md"
+  }
+ ],
+ "contract-c6af1195-fixed-signer.md": [
+  {
+   "r": "- who: r-c6af1195, the row's refuter\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-c6af1195-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-175, the reader who settled the row\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: Unverified Hyperlane message-id multisig ISM clone 0xc6af1195587ae082d0b9a3e072c7e41ff32f1e20: seven\n    validators with threshold 4 are fixed in the clone''s code tail and returned by validatorsAndThreshold; moduleType\n    is 5. The implementation calls ecrecover and checks !threshold; it has no owner, setValidators, upgradeTo or\n    ERC-1271 selector, and the clone answers no owner call. All validators have no code at the block; the ISM holds\n    0 ETH. PQ-17 INFORMATIONAL migration notice, unfixed: third-party: relayers submit messages and cannot make\n    validators whose accounts take real code vouch. Impact liveness: with 4 validators unable to sign, delivery\n    stops. Refuter r-c6af1195 agreed with no objection; no correction. Draft written by the reader session (subagent\n    quota unavailable).'",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-c6af1195-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-175\"\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Checks confirm seven validators with threshold 4 fixed in the clone, ECDSA-only verify, no setter/owner/upgrade/ERC-1271, and empty validator code; PQ-17 unfixed third-party fits.\"\n  claims: \"37ae358f29cfcec1e1882cefcd594534250feb92234c0e1f4a912d97de305a0e\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-c6af1195-fixed-signer.md"
+  }
+ ],
+ "contract-ce0963e5-fixed-signer.md": [
+  {
+   "r": "- who: r-ce0963e5, the row's refuter\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-ce0963e5-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-175, the reader who settled the row\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: Unverified Hyperlane merkle-root multisig ISM clone 0xce0963e5759b37750e6b0af5dfce6384b73e1d01: three\n    validators with threshold 2 are fixed in the clone''s code tail and returned by validatorsAndThreshold; moduleType\n    is 4. The implementation calls ecrecover and checks !threshold; it has no owner, setValidators, upgradeTo or\n    ERC-1271 selector, and the clone answers no owner call. All validators have no code at the block; the ISM holds\n    0 ETH. PQ-17 INFORMATIONAL migration notice, unfixed: third-party: relayers submit messages and cannot make\n    validators whose accounts take real code vouch. Impact liveness: with 2 validators unable to sign, delivery\n    stops. Refuter r-ce0963e5 agreed with no objection; no correction. Draft written by the reader session (subagent\n    quota unavailable).'",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-ce0963e5-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-175\"\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Checks confirm three validators with threshold 2 fixed in the clone, ECDSA-only verify, no setter/owner/upgrade/ERC-1271, and empty validator code; PQ-17 unfixed third-party fits.\"\n  claims: \"4e4fc0f40b0b9783902e87f307447373684a5269032079ba4619bd9437acd5b7\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-ce0963e5-fixed-signer.md"
+  }
+ ],
+ "contract-ce0f3b22-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"c4c0031c9d5f84c880c5602a03d1e4ed1d0f227e16fc1425f96b8d3bc4d87890\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-ce0f3b22-fixed-signer.md"
+  }
+ ],
+ "contract-d631656e-fixed-signer.md": [
+  {
+   "r": "- who: r-d631656e, the row's refuter\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-d631656e-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-175, the reader who settled the row\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: Unverified Hyperlane merkle-root multisig ISM clone 0xd631656ee8aa6876d53de929b4522109662aa8f1: three\n    validators with threshold 2 are fixed in the clone''s code tail and returned by validatorsAndThreshold; moduleType\n    is 4. The implementation calls ecrecover and checks !threshold; it has no owner, setValidators, upgradeTo or\n    ERC-1271 selector, and the clone answers no owner call. All validators have no code at the block; the ISM holds\n    0 ETH. PQ-17 INFORMATIONAL migration notice, unfixed: third-party: relayers submit messages and cannot make\n    validators whose accounts take real code vouch. Impact liveness: with 2 validators unable to sign, delivery\n    stops. Refuter r-d631656e agreed with no objection; no correction. Draft written by the reader session (subagent\n    quota unavailable).'",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-d631656e-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-175\"\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Checks confirm three validators with threshold 2 fixed in the clone, ECDSA-only verify, no setter/owner/upgrade/ERC-1271, and empty validator code; PQ-17 unfixed third-party fits.\"\n  claims: \"da4eb43fd38102aa7a1a7ffe8229f9454740c24751f7388aa19b8029cd40b18c\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-d631656e-fixed-signer.md"
+  }
+ ],
+ "contract-e1bdd4ed-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"26673b699f82be5b46196431b3dce61d3bb4d51157c13df20b6e6c623365cab1\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-e1bdd4ed-fixed-signer.md"
+  }
+ ],
+ "contract-f6334853-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"c4947a5b6132a9452514ebb4551df8a2c19a6928d09d8259c59889744b108887\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-f6334853-fixed-signer.md"
+  }
+ ],
+ "contract-fcb5e07c-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"26e35d9da21c9f867e59c250f5ccbc59d864898b4cc6e9a07d360e4e1b77c71a\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-fcb5e07c-fixed-signer.md"
+  }
+ ],
+ "contract-fd2fa988-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 1 validators and threshold 1 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"4865bcf20fcdd47e0dc2e9f98f85c79de7775f843aa73bdf51ec2edefb1863b1\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/contract-fd2fa988-fixed-signer.md"
+  }
+ ],
+ "staticmessageidmultisigism-a9eee5de-fixed-signer.md": [
+  {
+   "r": "- who: r-a9eee5de, the row's refuter\n  date: 2026-12-14\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/staticmessageidmultisigism-a9eee5de-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-63, the reader who settled the row\n  date: 2026-12-14\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: moved to fixed-signer: the clone''s validator set is decoded from its own code and no owner, setter\n    or upgrade can replace it, so nothing rotates; author a-a9eee5de + refuter r-a9eee5de agree, and the mailbox''s\n    owner can only set a new default ISM'",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/staticmessageidmultisigism-a9eee5de-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-63\"\n  date: 2026-12-14\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the 278-byte clone decodes three validators at threshold 2 from its own code, all three have no code, verification recovers ECDSA signatures only, and no owner, setter or upgrade can replace one, so two migrations stop message verification.\"\n  claims: \"4c4832376b08effdfdb655918a28f0d4114c24522fcf125d3b78a963d65090ea\"",
+   "c": "f480674f882a3b8a05de7962bf56255fd6278f15",
+   "f": "triage/staticmessageidmultisigism-a9eee5de-fixed-signer.md"
+  }
+ ],
+ "qredowalletimplementation-1c6c390a-wallets-fixed-signers.md": [
+  {
+   "r": "- who: r-1c6c390a, the row's refuter\n  date: 2026-11-30\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "ae5d4b28c418e0ab02cae28e332ff0d0dd967ac7",
+   "f": "triage/qredowalletimplementation-1c6c390a-wallets-fixed-signers.md"
+  },
+  {
+   "r": "- who: reader-1, the reader who settled the row\n  date: 2026-11-30\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 're-rated: Qredo minimal-clone wallet: invoke checks one ECDSA signature against the fixed owner, relayed\n    by anyone, no setter, no ERC-1271; its 1 ETH locks once that owner takes real code. Re-rated HIGH to INFORMATIONAL,\n    PQ-17. This card is this clone''s own; the other clones are not covered. Refuter agreed with no objection.'",
+   "c": "ae5d4b28c418e0ab02cae28e332ff0d0dd967ac7",
+   "f": "triage/qredowalletimplementation-1c6c390a-wallets-fixed-signers.md"
+  },
+  {
+   "r": "- who: \"casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude\"\n  date: 2026-12-18\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: the wallet's owner loses; anyone, the owner included, sends invoke (QredoWalletImplementation.sol:56, no caller check) after calling the owner's wallet, which vouches for the one signature onlySigner recovers (lines 48-52); the payout is a full-gas call to the signed destination (line 58).\"",
+   "c": "ae5d4b28c418e0ab02cae28e332ff0d0dd967ac7",
+   "f": "triage/qredowalletimplementation-1c6c390a-wallets-fixed-signers.md"
+  }
+ ],
+ "contract-1b3f6ec6-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused; the routes that used it no longer name it, so it is dormant, not removed.\"\n  claims: \"6014981b769f7531cc117fc20a419bab08b778654beb22226a757266c568c83b\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "findings/contract-1b3f6ec6-fixed-signer.md"
+  }
+ ],
+ "contract-568bd0c4-fixed-signer.md": [
+  {
+   "r": "- who: r-568bd0c4, the row's refuter\n  date: 2026-12-25\n  by: ai-assisted\n  verdict: refuted\n  note: 'disagree: what-2: the weETH and ezETH routes do not stall: their modules are 1-of-2 with a TrustedRelayerIsm\n    of live key 0xc8bc853c, which delivers with no signature; only route 0xc462b90f and default-module recipients\n    stall; evidence-3: cite route 0xc462b90f (which names this module alone) instead of the weETH route, which has\n    the trusted-relayer alternative (the card was edited after this answer)'",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "findings/contract-568bd0c4-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-60, the reader who settled the row (also its author)\n  date: 2026-12-25\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: moved: as 0x06606faf, the code shows a fixed validator (0xc50eae56) embedded in the clone, which\n    is fixed-signer (PQ-17), not the row''s signed-shortcut-lost. INFORMATIONAL, impact liveness, unfixed third-party.\n    The refuter showed the weETH and ezETH routes keep a second module that takes their trusted relayer''s deliveries\n    (both second modules name 0xc8bc853c, a live account), so only the route 0xc462b90f that names this module alone\n    and the Mailbox default stall; the draft was corrected to say that, and nothing held is stranded. The owner''s\n    R3 of 2026-12-25 leaves the notice INFORMATIONAL: nothing locks for good, and the owner''s setting revives delivery.'",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "findings/contract-568bd0c4-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-60\"\n  date: 2026-12-25\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: the clone fixes its one validator in code; the route that names it alone and the Mailbox default stall on it; the weETH and ezETH routes keep a second module, and nothing held is stranded\"\n  claims: \"37633bc1800c4c61bb2b4e1c4c8f53bd7b21b81aaa2683c39bae0c5cbd7baed8\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "findings/contract-568bd0c4-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"skylenet:T-01a2acae-43ea-7059-92f3-8db447154a84, GLM\"\n  date: 2026-12-25\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: the clone fixes its one validator in code; the route that names it alone and the Mailbox default stall on it; the weETH and ezETH routes keep a second module, and nothing held is stranded\"\n  claims: \"37633bc1800c4c61bb2b4e1c4c8f53bd7b21b81aaa2683c39bae0c5cbd7baed8\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "findings/contract-568bd0c4-fixed-signer.md"
+  }
+ ],
+ "contract-966b2626-fixed-signer.md": [
+  {
+   "r": "- who: r-966b2626, the row's refuter\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "findings/contract-966b2626-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-174, the reader who settled the row\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'kept: Hyperlane merkle-root multisig ISM (MetaProxy clone, 278 bytes): moduleType 4, validatorsAndThreshold\n    returns 3 fixed validators and threshold 2 in the clone args; verify recovers each signature with ECDSA (ecrecover\n    with all gas) and requires 2 of 3; no setter, owner, upgrade or ERC-1271. Relayers submit messages and cannot\n    make the validators vouch (unfixed third-party, INFORMATIONAL as a migration notice, impact liveness). One question\n    stays open: which Hyperlane Mailbox or recipients use this ISM at the block and whether verify ran in the 90\n    days before it. Refuter agreed, no objection; no corrections.'",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "findings/contract-966b2626-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-174\"\n  date: 2026-12-21\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: verify recovers each signature with ECDSA and requires 2 of 3 validators fixed in the clone's tail (no owner, setter, upgrade or ERC-1271); relayers submit messages and cannot make the validators vouch (third-party).\"\n  claims: \"4d4117ce8ac79cfcc3f20e57a8451544a6901f7bddcbd009d0494a04d6c14d86\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "findings/contract-966b2626-fixed-signer.md"
+  }
+ ],
+ "contract-dc5172fc-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 4 validators and threshold 3 are fixed in the module's code, a delivered message passes and a one-digit change is refused; no route names it at the block, so it is dormant.\"\n  claims: \"443ab44c4f179a24904ddc2118ed11b2d07d4aeb3e888237e338d6f6285b8ccc\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "findings/contract-dc5172fc-fixed-signer.md"
+  }
+ ],
+ "contract-ee3a7cbf-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused; no route names it at the block, so it is dormant.\"\n  claims: \"8ceb36aea58048ff12bd565e52ea08ab90f6b379f5907e57f2c04aa6d7660fae\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "findings/contract-ee3a7cbf-fixed-signer.md"
+  }
+ ],
+ "contract-1227e98d-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"8f191b82d2258f38c77159354f80c7b7951389056a750c47e0d4c5df842e407d\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-1227e98d-fixed-signer.md"
+  }
+ ],
+ "contract-24f47422-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it.\"\n  claims: \"0a4abe95fdd1bc0cadb28397d566b2dfd52ac251f9cf3a85e363a90d0c34e9fd\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-24f47422-fixed-signer.md"
+  }
+ ],
+ "contract-572c5674-fixed-signer.md": [
+  {
+   "r": "- who: RefuterN1, the row's refuter\n  date: 2026-12-02\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-572c5674-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-1, the reader who settled the row\n  date: 2026-12-02\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: Hyperlane Superseed ISM validators are fixed; reroute before they take real code. This Hyperlane\n    ISM passes a Superseed message when 4 of its 6 validators sign; each is recovered by ECDSA, and the set is fixed\n    in its code. The default route no longer reaches it; if Superseed is routed back, it fails once 3 validators\n    take real code (EIP-7702 delegations keep working). Before a validator''s account takes real code, route Superseed\n    to a new ISM without that key via set(5330, INFORMATIONAL PQ-17 (confirmed), moved from the old unrated entry.\n    Refuter agreed.'",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-572c5674-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude\"\n  date: 2026-12-26\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate (Etherscan shows a verified minimal proxy of 0x5371942d). The new route checks show the TigerOG route still reaches the module through its own module, so the dormant wording was wrong; the notice and INFORMATIONAL stand.\"\n  claims: \"5fdc3c5d373d4deafa5ee5c04a37b5a27c5d8dfe876abef5e8308327a6051fba\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-572c5674-fixed-signer.md"
+  }
+ ],
+ "contract-5bdfda33-fixed-signer.md": [
+  {
+   "r": "- who: RefuterN1, the row's refuter\n  date: 2026-12-02\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-5bdfda33-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-1, the reader who settled the row\n  date: 2026-12-02\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 'moved: Hyperlane Base ISM validators are fixed; reroute before they take real code. This Hyperlane ISM\n    passes a Base message when 3 of its 5 validators sign; each is recovered by ECDSA, and the set is fixed in its\n    code. The default route no longer reaches it; if Base is routed back, it fails once 3 validators take real code\n    (EIP-7702 delegations keep working). Before a validator''s account takes real code, route Base to a new ISM\n    without that key via set(8453, \u2026) INFORMATIONAL PQ-17 (confirmed), moved from the old unrated entry. Refuter\n    agreed.'",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-5bdfda33-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude\"\n  date: 2026-12-26\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate (Etherscan shows a verified minimal proxy of 0x5371942d). The new route checks show two contracts still reach the module through their own modules, so 'no longer reaches it, but can again' was wrong; the notice and INFORMATIONAL stand.\"\n  claims: \"26cc8d8b190c459da7d71707fc31a02f011ab4935c6f459ed9fc0a0a2bdbebba\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-5bdfda33-fixed-signer.md"
+  }
+ ],
+ "contract-60f6fb66-fixed-signer.md": [
+  {
+   "r": "- who: r-60f6fb66, the row's refuter\n  date: 2026-12-14\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-60f6fb66-fixed-signer.md"
+  },
+  {
+   "r": "- who: reader-98, the reader who settled the row\n  date: 2026-12-14\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 're-rated: Added row (only clone of Hyperlane ISM 0x43d2b448): 2 of 3 fixed ECDSA validators; Safe 0x48404063ce801f30357347dbbc6f8ec8eb7ebf72\n    can set a new ISM on the wSPCTR route and the Mailbox. PQ-17 INFORMATIONAL candidate. The refuter agrees.'",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-60f6fb66-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"reader-98\"\n  date: 2026-12-14\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL.\"\n  claims: \"6deeac73f7ba39bab8a4c9c9aa90dc223a03ff2c9286cb10837f4cefbf26c12e\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-60f6fb66-fixed-signer.md"
+  }
+ ],
+ "contract-bac19c37-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 5 validators and threshold 3 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"f9ac22c1bbe958330559d1818ee4feba49cdc885ce3c7d6d3c9843358b2094e9\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-bac19c37-fixed-signer.md"
+  }
+ ],
+ "contract-be068ca2-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"f2aa60a234735ad5a46ff07de03785e43a684d3ebd682116d28a7dd09bbe618e\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-be068ca2-fixed-signer.md"
+  }
+ ],
+ "contract-f0c44601-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 1 validators and threshold 1 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"030fa3ff4a7b9cd8154ac96c104766d3447b94b1bdca5b9335b7b2512a816c95\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-f0c44601-fixed-signer.md"
+  }
+ ],
+ "contract-fea1594b-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Every claim holds: 6 validators and threshold 4 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block.\"\n  claims: \"6642292f0fe9a1be5d9fda4b53d4964470fc95ac8a062c146980109ea7494d29\"",
+   "c": "87e54654a0282adf8ab85c9abc7ad9ab6df6f8dd",
+   "f": "triage/contract-fea1594b-fixed-signer.md"
+  }
+ ],
+ "contract-0892eca8-fixed-signer.md": [
+  {
+   "r": "- who: \"skylenet:T-01a2a5c2-fb3d-764f-b11f-9652b1492d93, Anthropic Claude\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: 15 signers, threshold 3, no setter (selectors, getSigners); test-key calls: three keys pay with 12 signers given code, a third empty recovery or two signatures revert\"\n  claims: \"7bb3e9e693ef7dd737f0b918ed7e869a752b8424a58421ac07003394099825aa\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-0892eca8-fixed-signer.md"
+  },
+  {
+   "r": "- who: \"CPerezz:lead-01a252b1, Claude\"\n  date: 2026-12-24\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: the custodian's own account sends every payment and carries the signatures, no signer has ever sent a transaction, and a lock leaves the custodian owing its customers. One party runs the keys and sends, so its signers' wallets vouch first in its own payment.\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-0892eca8-fixed-signer.md"
+  }
+ ],
+ "contract-1a9e0ed0-custody-wallets-fixed-signers.md": [
+  {
+   "r": "- who: \"vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717\"\n  date: 2026-12-17\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: The owners can name an executor or allow any sender. The executor can call the three signing wallets to vouch before execute in the same transaction. The code check concerns the destination, not the owners.\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-1a9e0ed0-custody-wallets-fixed-signers.md"
+  }
+ ],
+ "contract-277b52f3-custody-wallets-fixed-signers.md": [
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude\"\n  date: 2026-12-18\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature.\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-277b52f3-custody-wallets-fixed-signers.md"
+  }
+ ],
+ "contract-27f97020-custody-wallets-fixed-signers.md": [
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude\"\n  date: 2026-12-18\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature.\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-27f97020-custody-wallets-fixed-signers.md"
+  }
+ ],
+ "contract-337ad9a1-custody-wallets-fixed-signers.md": [
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude\"\n  date: 2026-12-18\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature.\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-337ad9a1-custody-wallets-fixed-signers.md"
+  }
+ ],
+ "contract-40f9f920-custody-wallets-fixed-signers.md": [
+  {
+   "r": "- who: \"vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717\"\n  date: 2026-12-17\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: The owners can name an executor or allow any sender. The executor can call the three signing wallets to vouch before execute in the same transaction. The code check concerns the destination, not the owners.\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-40f9f920-custody-wallets-fixed-signers.md"
+  }
+ ],
+ "contract-9ea821bc-custody-wallets-fixed-signers.md": [
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude\"\n  date: 2026-12-18\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature.\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-9ea821bc-custody-wallets-fixed-signers.md"
+  }
+ ],
+ "contract-a712fc56-custody-wallets-fixed-signers.md": [
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude\"\n  date: 2026-12-18\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature.\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-a712fc56-custody-wallets-fixed-signers.md"
+  }
+ ],
+ "contract-cc40d729-custody-wallets-fixed-signers.md": [
+  {
+   "r": "- who: \"vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717\"\n  date: 2026-12-17\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: The owners can name an executor or allow any sender. The executor can call the three signing wallets to vouch before execute in the same transaction. The code check concerns the destination, not the owners.\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-cc40d729-custody-wallets-fixed-signers.md"
+  }
+ ],
+ "contract-cd4cde3e-custody-wallets-fixed-signers.md": [
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude\"\n  date: 2026-12-18\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature.\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-cd4cde3e-custody-wallets-fixed-signers.md"
+  }
+ ],
+ "contract-d571681b-custody-wallets-fixed-signers.md": [
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude\"\n  date: 2026-12-18\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature.\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-d571681b-custody-wallets-fixed-signers.md"
+  }
+ ],
+ "contract-d871c03d-custody-wallets-fixed-signers.md": [
+  {
+   "r": "- who: r-d871c03d, the row's refuter\n  date: 2026-11-22\n  by: ai-assisted\n  verdict: confirmed\n  note: agree, no objection",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-d871c03d-custody-wallets-fixed-signers.md"
+  },
+  {
+   "r": "- who: claude-main, the reader who settled the row\n  date: 2026-11-22\n  by: ai-assisted\n  verdict: confirmed\n  rating: INFORMATIONAL\n  note: 're-rated: An unverified 4-of-8 ECDSA wallet holding 20,100 ETH with no function that replaces a signer.\n    INFORMATIONAL, PQ-17, candidate (bytecode evidence, read with a decompiler''s help; was HIGH): nothing breaks\n    unless five of the eight signers move their accounts to real code, and the funds can be moved first; the same\n    reading as the two wallets of this kind settled before. Author A-d871c03d asked for the signer comparison to\n    be re-derived; refuter R-d871c03d made its 12 attempts against the code and agreed with no objection. The reader\n    changed nothing. Whose funds stay not established.'",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-d871c03d-custody-wallets-fixed-signers.md"
+  },
+  {
+   "r": "- who: \"vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717\"\n  date: 2026-12-17\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: The transfer submitter can call the four distinct signers' wallets to vouch in the same transaction before submitting their signatures. A failed check reverts the transfer.\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-d871c03d-custody-wallets-fixed-signers.md"
+  }
+ ],
+ "contract-e14e3cf9-custody-wallets-fixed-signers.md": [
+  {
+   "r": "- who: \"casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude\"\n  date: 2026-12-18\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: the owners lose; execute takes an executor argument that must be the caller or zero, so the owners name their own submitter (or none), who sends the transaction, calls the migrated owners' wallets first to vouch, then calls execute; it pays the signed destination with the signed value and data.\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-e14e3cf9-custody-wallets-fixed-signers.md"
+  }
+ ],
+ "contract-ee9bca9b-custody-wallets-fixed-signers.md": [
+  {
+   "r": "- who: \"casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude\"\n  date: 2026-12-18\n  by: ai-assisted\n  verdict: confirmed\n  note: \"fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature.\"",
+   "c": "3ccd4b9979cdfc62b52ae88afa4bd61e2dd8af8f",
+   "f": "triage/contract-ee9bca9b-custody-wallets-fixed-signers.md"
+  }
+ ],
+ "gateway-1c596e09-rotate-signer-before-migrating.md": [
+  {
+   "r": "- who: \"reader-12\"\n  date: 2026-12-09\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: checkThreshold line 492-493 recovers and requires validators[signer]; no 1271 selector; addValidator writes the set and with threshold 3/4 of 1 validator one signature suffices to rotate\"\n  claims: \"9d4ddfe3c4005120fa9764a3b2feca6f7ce4640937204b87137571afe3a64764\"",
+   "c": "68cc13a2a84641c6f1cd6fb2e4984b78e2481758",
+   "f": "triage/gateway-1c596e09-rotate-signer-before-migrating.md"
+  }
+ ],
+ "walletsimple-0f33afb0-usd1-minter-keys.md": [
+  {
+   "r": "- who: \"skylenet:T-01a26ca1-4e26-7438-8094-b2314e0230d4, DeepSeek\"\n  date: 2026-12-13\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: whose=users holds: the wallet sends its held value only to the address its signers approve, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok.\"\n  claims: \"d530dde082e4957f2cb6b7896909e9c787860870f5ecf828509814d583c5371c\"",
+   "c": "87330744c60017eab6c1be5197b46432a9d3b6e6",
+   "f": "triage/walletsimple-0f33afb0-usd1-minter-keys.md"
+  },
+  {
+   "r": "- who: \"CPerezz:census-01a28342-StampG, Claude\"\n  date: 2026-12-26\n  by: ai-assisted\n  verdict: confirmed\n  note: \"tools/verify_card.py, another model, from --prepare: Claims hold: ecrecover at WalletSimple.sol:546, wallet holds USD1 minter role, two-key run mints 1e9 USD1, one key refused; $865M = 865.91M supply x 0.99927 feed; supply 567.95M and mint pass at 26.7M read.\"\n  claims: \"dd7f7ccbd2e331cd24a4fe994ef85a6e79fa091fc55eeca921d1bdbdd989adcd\"",
+   "c": "87330744c60017eab6c1be5197b46432a9d3b6e6",
+   "f": "triage/walletsimple-0f33afb0-usd1-minter-keys.md"
+  }
+ ]
+}
