@@ -1,0 +1,72 @@
+# Starknet: new code for the core contract empties six bridges, and what stops it. Written by starknet-core.py on a local fork of block 26,740,000.
+## nobody acts
+  the Safe orders new code for the bridge: done
+  and new code for the core contract, whose messages the bridge trusts: done
+  after eight days, the order for the bridge: done | the new code pays out: done | bridge holds 0.0 of 16821.643053305874
+  the order for the core contract: done
+  the same from the USDC bridge 0xf6080d9f: done | it held 4019024.136698 left 0.0 the attacker has 4019024.136698
+  the same from the USDT bridge 0xbb3400f1: done | it held 2566848.397369 left 0.0 the attacker has 2566848.397369
+  the same from the wstETH bridge 0xbf67f59d: done | it held 920.1486141205851 left 0.0 the attacker has 920.1486141205851
+  the same from the rETH bridge 0xcf58536d: done | it held 44.92774808468356 left 0.0 the attacker has 44.92774808468356
+  the same from the STRK bridge 0xce5485cf: done | it held 4439305606.380312 left 0.0 the attacker has 4439305606.380312
+  the attacker withdraws everything with no message from Starknet: done | bridge holds 0.0 of 16821.643053305874
+## the other governor removes the executor from the bridge
+  the Safe orders new code for the bridge: done
+  and new code for the core contract, whose messages the bridge trusts: done
+  the other governor removes the executor from 0xae0ee0a63a2ce6baeeffe56e7714fb4efe48d419 done
+  after eight days, the order for the bridge: refused: 0000000000000000000000000000000000000000000000000000000000000054753303133000000000000000000000000000000000000000000000000000000'}} | the new code pays out: refused: {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}} | bridge holds 16821.643053305874 of 16821.643053305874
+  the order for the core contract: done
+  the same from the USDC bridge 0xf6080d9f: done | it held 4019024.136698 left 0.0 the attacker has 4019024.136698
+  the same from the USDT bridge 0xbb3400f1: done | it held 2566848.397369 left 0.0 the attacker has 2566848.397369
+  the same from the wstETH bridge 0xbf67f59d: done | it held 920.1486141205851 left 0.0 the attacker has 920.1486141205851
+  the same from the rETH bridge 0xcf58536d: done | it held 44.92774808468356 left 0.0 the attacker has 44.92774808468356
+  the same from the STRK bridge 0xce5485cf: done | it held 4439305606.380312 left 0.0 the attacker has 4439305606.380312
+  the attacker withdraws everything with no message from Starknet: done | bridge holds 0.0 of 16821.643053305874
+## he removes it from the bridge and from the Starknet core contract
+  the Safe orders new code for the bridge: done
+  and new code for the core contract, whose messages the bridge trusts: done
+  the other governor removes the executor from 0xae0ee0a63a2ce6baeeffe56e7714fb4efe48d419 done
+  the other governor removes the executor from 0xc662c410c0ecf747543f5ba90660f6abebd9c8c4 done
+  after eight days, the order for the bridge: refused: 0000000000000000000000000000000000000000000000000000000000000054753303133000000000000000000000000000000000000000000000000000000'}} | the new code pays out: refused: {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}} | bridge holds 16821.643053305874 of 16821.643053305874
+  the order for the core contract: refused: 0000000000000000000000000000000000000000000000000000000000000054753303133000000000000000000000000000000000000000000000000000000'}}
+  the same from the USDC bridge 0xf6080d9f: refused: 00000000000000000000000000000000000000000000000000000000000001a494e56414c49445f4d4553534147455f544f5f434f4e5355 | it held 4019024.136698 left 4019024.136698 the attacker has 0.0
+  the same from the USDT bridge 0xbb3400f1: refused: 00000000000000000000000000000000000000000000000000000000000001a494e56414c49445f4d4553534147455f544f5f434f4e5355 | it held 2566848.397369 left 2566848.397369 the attacker has 0.0
+  the same from the wstETH bridge 0xbf67f59d: refused: 00000000000000000000000000000000000000000000000000000000000001a494e56414c49445f4d4553534147455f544f5f434f4e5355 | it held 920.1486141205851 left 920.1486141205851 the attacker has 0.0
+  the same from the rETH bridge 0xcf58536d: refused: 00000000000000000000000000000000000000000000000000000000000001a494e56414c49445f4d4553534147455f544f5f434f4e5355 | it held 44.92774808468356 left 44.92774808468356 the attacker has 0.0
+  the same from the STRK bridge 0xce5485cf: refused: 00000000000000000000000000000000000000000000000000000000000001a494e56414c49445f4d4553534147455f544f5f434f4e5355 | it held 4439305606.380312 left 4439305606.380312 the attacker has 0.0
+  the attacker withdraws everything with no message from Starknet: refused: 00000000000000000000000000000000000000000000000000000000000001a494e56414c49445f4d4553534147455f544f5f434f4e53554d45000000000000'}} | bridge holds 16821.643053305874 of 16821.643053305874
+## the other governor's nine keys, with no wait
+  it needs 9 of 12 owners, 12 of them plain accounts
+  with one key fewer: refused: 0000000000000000000000000000000000000000000000000000000000000054753303230000000000000000000000000000000000000000000000000000000'}}
+  new code for the core contract: done
+  and the switch to it: done
+  the attacker withdraws from the USDC bridge 0xf6080d9f: done | it held 4019024.136698 left 0.0 the attacker has 4019024.136698
+  the attacker withdraws from the USDT bridge 0xbb3400f1: done | it held 2566848.397369 left 0.0 the attacker has 2566848.397369
+  the attacker withdraws from the wstETH bridge 0xbf67f59d: done | it held 920.1486141205851 left 0.0 the attacker has 920.1486141205851
+  the attacker withdraws from the rETH bridge 0xcf58536d: done | it held 44.92774808468356 left 0.0 the attacker has 44.92774808468356
+  the attacker withdraws from the STRK bridge 0xce5485cf: done | it held 4439305606.380312 left 0.0 the attacker has 4439305606.380312
+  and from the ETH bridge: done | bridge holds 0.0 of 16821.643053305874
+## the STRK bridge by its own new code, when the executor was removed from the ETH bridge and the core contract only
+  the other governor removes the executor from 0xae0ee0a63a2ce6baeeffe56e7714fb4efe48d419 done
+  the other governor removes the executor from 0xc662c410c0ecf747543f5ba90660f6abebd9c8c4 done
+  the Safe orders new code for the STRK bridge: done
+  after eight days: done | the new code pays out: done | the bridge held 4439305606.380312 left 0.0 the attacker has 4439305606.380312
+  the other governor removes it there too: done | then the order: refused: 0000000000000000000000000000000000000000000000000000000000000054753303133000000000000000000000000000000000000000000000000000000'}}
+## a limit on withdrawals, set by a guard account of the bridges after the core contract has the new code
+  order: done
+  after eight days: done
+  USDC bridge: the account 0x77dd0cf0 limits withdrawals: done
+    all: refused: 0000000000000000000000000000000 | 5%: done | 5% again the same day: refused: 0000000000000000000000000000000
+    5% a day later: done | left 3635390.01456 of 4019024.136698
+  USDT bridge: the account 0x77dd0cf0 limits withdrawals: done
+    all: refused: 0000000000000000000000000000000 | 5%: done | 5% again the same day: refused: 0000000000000000000000000000000
+    5% a day later: done | left 2321831.050348 of 2566848.397369
+  wstETH bridge: the account 0x77dd0cf0 limits withdrawals: refused: 000000000000000000000000000000000000000000000000000
+    all: done | 5%: refused: : arithmetic underflow or overf | 5% again the same day: refused: : arithmetic underflow or overf
+    5% a day later: refused: : arithmetic underflow or overf | left 0.0 of 920.1486141205851
+  rETH bridge: the account 0x77dd0cf0 limits withdrawals: refused: 000000000000000000000000000000000000000000000000000
+    all: done | 5%: refused: : arithmetic underflow or overf | 5% again the same day: refused: : arithmetic underflow or overf
+    5% a day later: refused: : arithmetic underflow or overf | left 0.0 of 44.92774808468356
+  STRK bridge: the account 0x77dd0cf0 limits withdrawals: done
+    all: refused: 0000000000000000000000000000000 | 5%: done | 5% again the same day: refused: 0000000000000000000000000000000
+    5% a day later: done | left 4015553707.589464 of 4439305606.380312
