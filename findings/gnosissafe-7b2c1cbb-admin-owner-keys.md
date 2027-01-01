@@ -2,7 +2,7 @@
 id: gnosissafe-7b2c1cbb-admin-owner-keys
 format: 2
 title: "Three forged keys can empty the treasury of Eclipse's bridge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -160,13 +160,13 @@ checks:
   args: ["0x0000000000000000000000000000000000000001", 50]
   is: [[], "0x0000000000000000000000000000000000000001"]
   says: "no module is enabled"
-  for: [notes]
+  for: [what, evidence-1, notes]
 - id: guard
   storage: "0x7b2c1cbb33c53c3c6a695e36096ad2cfce1c0efc"
   slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
   is: 0
   says: "no transaction guard is set"
-  for: [notes]
+  for: [what, evidence-1, notes]
 - id: swap-run
   call: "0x7b2c1cbb33c53c3c6a695e36096ad2cfce1c0efc"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000d0615b1d3f24f691153c076d45104eed3ef8cdb5000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -194,7 +194,7 @@ checks:
   from: "0x9999999999999999999999999999999999999999"
   reverts: true
   says: "nobody else can"
-  for: [notes]
+  for: [what, notes]
 - id: held-0-0
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: "getEthBalance(address)(uint256)"
@@ -226,7 +226,7 @@ checks:
         "0x3799acd484c9b84d0fe9eddb80abff556b7964a22a5d2ff3a7e35a5a7585bf6c": "0x0000000000000000000000000000000000000000000000000000000000000001"
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with three test keys as owners, it gives the first of these orders"
-  for: [what, evidence-3, justification]
+  for: [what, evidence-1, evidence-3, justification]
 - id: refused
   call: "0x7b2c1cbb33c53c3c6a695e36096ad2cfce1c0efc"
   data: "0x6a761202000000000000000000000000d7e4b67e735733ac98a88f13d087d8aac670e6440000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000000644f1ef286000000000000000000000000f1f7a359c3f33ee8a66bdcbf4c897d25caf90978000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c34ffce36b502c4d7098dd5b5c8a075878e070dfb4eec7c74d76e3fb2e008398e15973f2b2ef0bccffaa5977c877711b82d2208988a2c4ee6b2a5a2544b99627731c9dac1fbe9bd48f1832632783141f0c383002d5296d9f2d69507ba482b5614bcd0c5d8325b4dba4a531104ded5a429fbb9a0c7623aae0000b345a3c3cdb2829d51b884b29e6538c1463771541b66e21f399a518afb1130a1a234c050be0f289862471bdd5f03accfa9ddff58a099abfbbd2d1e4aafdb8e162568cf67b7f92447f071b0000000000000000000000000000000000000000000000000000000000"
@@ -245,7 +245,7 @@ checks:
         "0xd35aa8c15912a037fcd75bd3825cd625a156fef7385d11355b0dcd416006c4ac": "0x0000000000000000000000000000000000000000000000000000000000000001"
   reverts: true
   says: "with one test key fewer it is refused too"
-  for: [notes]
+  for: [evidence-3, notes]
 - id: run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt"
   says: "the run on a fork: three keys, and what leaves; one key fewer is refused"
@@ -286,13 +286,69 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/dbd005c6aeb13da06400e4b8c172eec807456598/pool-money/README.md"
   says: "921 payouts to 424 accounts among its last movements of ETH"
   for: [whose, notes]
+- id: owner-2-owner-1
+  code: "0x45894cebad0a1298d44af2b528490693e58b322e"
+  is: empty
+  says: "this key of the owner Safe has no code: a plain ECDSA key"
+  for: [what, evidence-1, notes]
+- id: owner-2-owner-2
+  code: "0x825e868f5561352bc875e0c9d08d32e94f915e6b"
+  is: empty
+  says: "this key of the owner Safe has no code: a plain ECDSA key"
+  for: [what, evidence-1, notes]
+- id: nested-singleton
+  storage: "0x0706ffc1722d53a85ba90f32807880ccee968fed"
+  slot: "0x0"
+  is: "0x000000000000000000000000d9db270c1b5e3bd161e8c8503c55ceabee709552"
+  says: "slot 0 names the Safe code the owner runs, whose source is cited"
+  for: [notes]
+- id: nested-guard
+  storage: "0x0706ffc1722d53a85ba90f32807880ccee968fed"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: 0
+  says: "no transaction guard is set on the owner Safe"
+  for: [what, evidence-1, notes]
+- id: nested-modules
+  call: "0x0706ffc1722d53a85ba90f32807880ccee968fed"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", 50]
+  is: [[], "0x0000000000000000000000000000000000000001"]
+  says: "no module is enabled on the owner Safe"
+  for: [what, evidence-1, notes]
+- id: nested-not-owner-1
+  call: "0x7b2c1cbb33c53c3c6a695e36096ad2cfce1c0efc"
+  fn: "isOwner(address)(bool)"
+  args: ["0x45894cebad0a1298d44af2b528490693e58b322e"]
+  is: false
+  says: "this key of the owner Safe is not an owner of this Safe"
+  for: [notes]
+- id: nested-not-owner-2
+  call: "0x7b2c1cbb33c53c3c6a695e36096ad2cfce1c0efc"
+  fn: "isOwner(address)(bool)"
+  args: ["0x825e868f5561352bc875e0c9d08d32e94f915e6b"]
+  is: false
+  says: "this key of the owner Safe is not an owner of this Safe"
+  for: [notes]
+- id: upgrade-src
+  source: "0xf1f7a359c3f33ee8a66bdcbf4c897d25caf90978"
+  file: "src/v1/Treasury.sol"
+  line: 163
+  has: "function _authorizeUpgrade(address) internal view virtual override onlyRole(UPGRADER_ROLE) {}"
+  says: "the treasury's upgrade asks only for the upgrader role, with no wait or pause"
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1bf-3802-70c5-b0f8-0fa855b8accc, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of five owners (one a 1-of-2 Safe with plain keys), no guard or module, upgrade the treasury and take 2,017 ETH; the fork run, one-short refusal and bytes,bytes action selector hold."
+  claims: "722207b0a1d6d6d2772ca8722b64cf2abf53e670e72f7038492634b9e26d87f5"
 related: [gnosissafe-47203424-admin-owner-keys]
 ---
 

@@ -2,7 +2,7 @@
 id: gnosissafe-57981b1e-admin-owner-keys
 format: 2
 title: "Two forged keys can empty Ampleforth's treasury of USDC after two days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take the funds after two days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -143,13 +143,13 @@ checks:
   args: ["0x0000000000000000000000000000000000000001", 50]
   is: [[], "0x0000000000000000000000000000000000000001"]
   says: "no module is enabled"
-  for: [notes]
+  for: [what, evidence-1, notes]
 - id: guard
   storage: "0x57981b1eafe4b18ec97f8b10859b40207b364662"
   slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
   is: 0
   says: "no transaction guard is set"
-  for: [notes]
+  for: [what, evidence-1, notes]
 - id: swap-run
   call: "0x57981b1eafe4b18ec97f8b10859b40207b364662"
   data: "0xe318b52b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000005d13c850f3e8eb925b8ab73155b8d8b610e16e5a000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -204,7 +204,7 @@ checks:
         "0xd35aa8c15912a037fcd75bd3825cd625a156fef7385d11355b0dcd416006c4ac": "0x0000000000000000000000000000000000000000000000000000000000000001"
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with two test keys as owners, it gives the first of these orders"
-  for: [what, evidence-3, justification]
+  for: [what, evidence-1, evidence-3, justification]
 - id: refused
   call: "0x57981b1eafe4b18ec97f8b10859b40207b364662"
   data: "0x6a761202000000000000000000000000223592a191ecfc7fdc38a9256c3bd96e771539a90000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002c000000000000000000000000000000000000000000000000000000000000001443a66f901000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000006b3724d700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044a9059cbb00000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000000000000000000000000000000000024f18b9d24f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008234f7277fb85afe2e5ec6d7328cd00be346ba0f2850cbc73c26fcf89ab3f5e7a1108cc63062b7387934932b3496832f176cdcf576350a641326c30355f19de8ce1c05e02c8c5499619bd815eda74c62ff446114c4a7fd1f700dac1e403ec348f1db7e74025e99de0678b243fb3071f113b599190581c31d5c9b1b522b1f6582a7b31c000000000000000000000000000000000000000000000000000000000000"
@@ -222,7 +222,7 @@ checks:
         "0x03be5d3c2d0b496f7391dd3400b7cf4c820201877c9260984fb9c066c34c8f57": "0x0000000000000000000000000000000000000000000000000000000000000001"
   reverts: true
   says: "with one test key fewer it is refused too"
-  for: [notes]
+  for: [evidence-3, notes]
 - id: run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt"
   says: "the run on a fork: two keys, and what leaves; one key fewer is refused"
@@ -314,13 +314,46 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/db3c30319513f73451d3dedbc693818aeb5f6016/money-owners/ampleforth.md"
   says: "Ampleforth's forum names this timelock as the DAO's treasury, with 2.5 million USDC; and the payments in order"
   for: [project, whose, notes]
+- id: pending-admin
+  call: "0x223592a191ecfc7fdc38a9256c3bd96e771539a9"
+  fn: "pendingAdmin()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "no other account is waiting to become the timelock's admin"
+  for: [notes]
+- id: set-pending-src
+  source: "0x223592a191ecfc7fdc38a9256c3bd96e771539a9"
+  file: "Timelock.sol"
+  line: 56
+  has: "require(msg.sender == address(this), \"Timelock::setPendingAdmin: Call must come from Timelock.\");"
+  says: "only the timelock itself, through a two-day order, can name another admin"
+  for: [notes]
+- id: queue-src
+  source: "0x223592a191ecfc7fdc38a9256c3bd96e771539a9"
+  file: "Timelock.sol"
+  line: 63
+  has: "require(msg.sender == admin, \"Timelock::queueTransaction: Call must come from admin.\");"
+  says: "only the admin can queue an order"
+  for: [what, notes]
+- id: execute-src
+  source: "0x223592a191ecfc7fdc38a9256c3bd96e771539a9"
+  file: "Timelock.sol"
+  line: 83
+  has: "require(msg.sender == admin, \"Timelock::executeTransaction: Call must come from admin.\");"
+  says: "only the admin can run a queued order"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1bf-3802-70c5-b0f8-0fa855b8accc, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of four plain owners, no guard or module, are the timelock's admin and can queue a token transfer that pays out after two days; the fork run, one-short refusal and bytes,bytes action hold."
+  claims: "72f06e510402dffcf3fe4cd239255be01e4a88658f98b241f701bcd8a1d4fe54"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: gnosissafe-eb0566b1-admin-owner-keys
 format: 2
 title: "Three forged keys can empty four of Rain's collateral contracts"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds, or two once a loan is overdue; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -137,13 +137,13 @@ checks:
   args: ["0x0000000000000000000000000000000000000001", 50]
   is: [[], "0x0000000000000000000000000000000000000001"]
   says: "no module is enabled"
-  for: [notes]
+  for: [what, evidence-1, notes]
 - id: guard
   storage: "0xeb0566b1ef38b95da2ed631ebb8114f3ac7b9a8a"
   slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
   is: 0
   says: "no transaction guard is set"
-  for: [notes]
+  for: [what, evidence-1, notes]
 - id: swap-run
   call: "0xeb0566b1ef38b95da2ed631ebb8114f3ac7b9a8a"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000b48bc3f5e70503418c6751e470a7dd72cd11cfcc000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -223,13 +223,13 @@ checks:
   args: ["0x0000000000000000000000000000000000000001", 50]
   is: [[], "0x0000000000000000000000000000000000000001"]
   says: "no module is enabled"
-  for: [notes]
+  for: [action, notes]
 - id: part-1-guard
   storage: "0x6454cf0127a153295435160768c85225cd19bf15"
   slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
   is: 0
   says: "no transaction guard is set"
-  for: [notes]
+  for: [action, notes]
 - id: part-1-swap-run
   call: "0x6454cf0127a153295435160768c85225cd19bf15"
   data: "0xe318b52b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000008c8b3cdbf904c3a3e4d8696fa83a0b56fc82e770000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -255,7 +255,7 @@ checks:
   fn: "owner()(address)"
   is: "0x93ed61107799aa745c3f5ec1fc4b0221a9336bdb"
   says: "the spigot takes its admin from that credit line"
-  for: [what, notes]
+  for: [what, evidence-2, notes]
 - id: operator
   call: "0x6d1e1634e1fcc463d682123868a0567a27f2b7b6"
   fn: "operator()(address)"
@@ -389,7 +389,7 @@ checks:
   from: "0xeb0566b1ef38b95da2ed631ebb8114f3ac7b9a8a"
   reverts_with: "0x1172e7cd"
   says: "before the deadline this Safe cannot name itself operator"
-  for: [notes]
+  for: [what, evidence-1, justification, notes]
 - id: operator-overdue
   call: "0x6d1e1634e1fcc463d682123868a0567a27f2b7b6"
   data: "0xac7475ed000000000000000000000000eb0566b1ef38b95da2ed631ebb8114f3ac7b9a8a"
@@ -455,7 +455,7 @@ checks:
         "0xd35aa8c15912a037fcd75bd3825cd625a156fef7385d11355b0dcd416006c4ac": "0x0000000000000000000000000000000000000000000000000000000000000001"
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with two test keys as owners, it allows the function"
-  for: [what, evidence-3, justification]
+  for: [what, evidence-1, evidence-3, justification]
 - id: refused
   call: "0xeb0566b1ef38b95da2ed631ebb8114f3ac7b9a8a"
   data: "0x6a7612020000000000000000000000006d1e1634e1fcc463d682123868a0567a27f2b7b60000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044d403e9ec025b22bc000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082f999d9e063e4879920c1d6cf0231d8b953bd4df647be901d5a438a323e9fc7246d5a949a729b80a8bb18e41bee29725397f6eee3a65539e9d594b8fb677e5d571c1b46853b4b196dfff9a0148be31eb9ec46222ceedea1733e9c0dcefb94dec81f44cb01c89dd1afa581598fe7e77c55fac275aabe72c2bc716f23a19b32d6d4bb1c000000000000000000000000000000000000000000000000000000000000"
@@ -473,7 +473,7 @@ checks:
         "0x03be5d3c2d0b496f7391dd3400b7cf4c820201877c9260984fb9c066c34c8f57": "0x0000000000000000000000000000000000000000000000000000000000000001"
   reverts: true
   says: "with one test key fewer it is refused too"
-  for: [notes]
+  for: [evidence-3, notes]
 - id: run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/962186c9c6ce7bb7d3c0f39ead929e314c630f21/multisig-power/fork/rain-two-safes.txt"
   says: "the run on a fork: two keys of this Safe and four of the other, and what leaves; one key fewer is refused in each"
@@ -591,13 +591,76 @@ checks:
   is: "0x9f13b76df377e1333e2c27652e3f79e1bdeb6f59"
   says: "this contract has an admin of its own, no owner of either Safe"
   for: [whose, notes]
+- id: contract-owner-2
+  source: "0x29fcb43b46531bca003ddc8fcb67ffe91900c762"
+  file: "contracts/Safe.sol"
+  line: 315
+  has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
+  says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
+  for: [action, justification, notes]
+- id: sig-bytes-1
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the first Safe's code holds the bytes,bytes signature selector"
+  for: [action, notes]
+- id: sig-bytes32-1-absent
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the first Safe's code has no bytes32,bytes signature selector"
+  for: [action, notes]
+- id: sig-bytes-2
+  selector: "0x29fcb43b46531bca003ddc8fcb67ffe91900c762"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the second Safe's code holds the bytes,bytes signature selector"
+  for: [action, notes]
+- id: sig-bytes32-2-absent
+  selector: "0x29fcb43b46531bca003ddc8fcb67ffe91900c762"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the second Safe's code has no bytes32,bytes signature selector"
+  for: [action, notes]
+- id: borrower-delegate-self
+  source: "0x955d84139e7621bc571b117d8eb5d28a4a222c6f"
+  file: "src/TKGasStation/TKGasDelegate.sol"
+  line: 97
+  has: "require(_validateSignature(_hash, _signature), NotSelf());"
+  says: "every call the borrower's delegate runs must carry its own key's signature"
+  for: [what, evidence-1, justification, notes]
+- id: borrower-delegate-key
+  source: "0x955d84139e7621bc571b117d8eb5d28a4a222c6f"
+  file: "src/TKGasStation/TKGasDelegate.sol"
+  line: 105
+  has: "return ECDSA.recoverCalldata(_hash, _signature) == address(this);"
+  says: "the signature must be the borrower's own ECDSA key"
+  for: [what, evidence-1, justification, notes]
+- id: borrower-not-owner
+  call: "0xeb0566b1ef38b95da2ed631ebb8114f3ac7b9a8a"
+  fn: "isOwner(address)(bool)"
+  args: ["0x173b49a347d471b42aa2116c1ba94ff5463ce467"]
+  is: false
+  says: "the borrower's key is not one of this Safe's owners"
+  for: [what, evidence-1, notes]
+- id: borrower-not-owner-2
+  call: "0x6454cf0127a153295435160768c85225cd19bf15"
+  fn: "isOwner(address)(bool)"
+  args: ["0x173b49a347d471b42aa2116c1ba94ff5463ce467"]
+  is: false
+  says: "the borrower's key is not one of the second Safe's owners"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1bf-3802-70c5-b0f8-0fa855b8accc, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of five plain owners plus the borrower's own key, or the two alone once a loan is overdue, replace the beacon code and take the 9.3M USDC and 2.4M USDT; the fork runs, refusals and both Safes' bytes,bytes action hold."
+  claims: "f97388726a8ece298062bbe685cf33d1a9c8c26fdb30ce54c37da57c1e522512"
 related: []
 ---
 
