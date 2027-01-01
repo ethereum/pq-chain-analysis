@@ -255,7 +255,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose-7282/f3dbf5be.txt traces the 3,252.87 of 3,253.91 WETH held to ConditionalTokens' payout of a position the owner's own WETH bought; group-3.md's others' residue is $1,538, under 0.1%"
+  claims: "c263a68fae3d8aa6a2212f410dccfad2789e72da2f5b76bbd19f7f9ba840fc35"
 related: []
 ---
 
@@ -289,7 +295,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: WETH $5.01M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xa7b12101 paid in $6.2M; the owners took out $1.3M. One former owner counts as owner. With 3,023 WETH of that, at block 11,347,389, the Safe bought shares in a prediction market (0x00031c96), and it holds the 3,203 WETH they paid out at block 15,889,270 (0xc59b0e4d, Gnosis's ConditionalTokens). No other account paid in more than $2k. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xa7b12101 paid in $6.2M; the owners took out $1.3M. One former owner counts as owner. With 3,023 WETH of that, at block 11,347,389, the Safe added liquidity to a prediction market (0x00031c96) for pool shares, and it holds the 3,203 WETH they paid out at block 15,889,270 (0xc59b0e4d, Gnosis's ConditionalTokens). The other payers are 0x00031c96 and two 45-byte contracts (0x95b22710, which the Safe had paid $378,180, and 0xf2f5db14) and an auction settlement; the table counts $1,538 of theirs as not the owners'. So the money is read as the owners' own.
 - The position, read again (whose-read, owner-in, market-ct, market-weth, payout): the owner's 500, 50 and 3,023.38 WETH went through the Safe into the market maker, whose positions ConditionalTokens holds in WETH. ConditionalTokens paid back 524 WETH that went on to him, then 3,203.20 and 49.67 WETH, which the Safe holds. His 500 and 50 WETH were the proceeds of UNI he earned on Uniswap's staking and sold (uni-sale), and nothing reached him in the week before the 3,023.38. So all of it is the owner's, with the position's gains on it.
 
 ### History
