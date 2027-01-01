@@ -302,6 +302,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The team line holds: the proxy's own verified source is copyright Argent Labs (line 1); the guardian, recovery and majority checks re-run at the block."
   claims: "83bc0c0f22ce49a391d3e8f6a65ba950ac7a0b294b5066948b4c9371ac2be71a"
+- who: "skylenet:T-01a2d09f-2588-7597-ac78-f2fe64b47251, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1 of 2 guardians exposed, majority 1; executeRecovery locks at once and finalizeRecovery sets a new owner after 48h; multiCall refused while locked and cancel needs 2 signatures."
+  claims: "781cc6f81bd51db38e8c82d0e856b0f596bf3d6c55a8b02cafdc26918f0f7ee7"
 related: []
 ---
 
