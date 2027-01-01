@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: project curve: curvefi/fast-bridge deploy.py line 82 labels 0xcc35923c \"Swiss Stake\", and Curve's docs line 187 call Swiss Stake the developer of Curve's technology; rest unchanged."
   claims: "df1dd3e70ea89de02c22dadd5ac452008121d1c89d4de932b18c454698639ce2"
+- who: "skylenet:T-01a2d152-261f-70ac-8eac-9fc1f317e407, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on code only: Etherscan's page shows a Source Code Verified Similar Match of 0x5d93bb67...D71929334, which settles code: bytecode. project swiss-stake is backed by the for: [project] ref to Curve's fast-bridge deploy script at 078591fe line 82, which labels this address Swiss Stake; Curve stays in the notes as an inference."
+  claims: "9fab975cfd31bd392e37caf91e62f9e15d099e24e892cdb72cd525e48c2fe1b3"
 related: []
 ---
 
