@@ -556,3 +556,35 @@ f35f7b70d038850f0d0d149b26e00b7c	0xfb0653304f711bd34eb6817cb1c0af10d0a8bf1d	admi
 f64ec9dc7ee4a1b1d99cb88f1a3f38d9	0xdcbdb0cf3d8cbe61716c9c74d57aaeed9197d0f2	upgradeable None, the card 'no'
 f9496ef5df66913657977bd2ea94d43f	0x2a2d48a92f43ae855b56fa2db21a9afae67ac4c8	check lucky gives FAIL: 88 here, and the card's what rest on it
 fb873e3412bd9b0ae139e7a22d12c18d	0x9a9c62cc05ceb3c189c43b18b070821794db6944	check endtime gives FAIL: 1497140078 here, and the card's what rest on it
+9f17bdcacbb4bebfd9e3876a8c0699be	*	not yet asked: tools/copies.py has not asked this family's other addresses
+a420f10eed75cac6c2adb526e1ad4c67	*	not yet asked: tools/copies.py has not asked this family's other addresses
+a808d4cd4e8c05099f2eec3cb9ce0e72	*	not yet asked: tools/copies.py has not asked this family's other addresses
+ac0583cc6fe44cc8d14ee0df9867d79b	*	not yet asked: tools/copies.py has not asked this family's other addresses
+b18535c7cb904fbc04557a781d897812	*	not yet asked: tools/copies.py has not asked this family's other addresses
+b26359b45f7f82f674d2a58e22372d7c	*	not yet asked: tools/copies.py has not asked this family's other addresses
+b26359b45f7f82f674d2a58e22372d7c	0x007c43e00d2c077267ed78741629698a8aa2bca7	check stage0 gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+b26359b45f7f82f674d2a58e22372d7c	0x0a22ff6e84e5a73103920d71e36b3294b785a853	check stage0 gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+b26359b45f7f82f674d2a58e22372d7c	0x253c585bad5fcf7b2b15e3947410d14bbbd0f83e	check stage0 gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+b26359b45f7f82f674d2a58e22372d7c	0xe7600e05897e1d4b41693ce08d55bd2d17557063	check stage0 gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+b83a5ae9662c97800282b08c56154e49	*	not yet asked: tools/copies.py has not asked this family's other addresses
+b97a87082eb1f85c6e54f7983136cb75	*	not yet asked: tools/copies.py has not asked this family's other addresses
+b98aabff90ef0cc27cc40e8e4587afe3	*	not yet asked: tools/copies.py has not asked this family's other addresses
+bf89254c67fc5b7c5fb5b6a6936d703e	*	not yet asked: tools/copies.py has not asked this family's other addresses
+c737f4f22a8e8da6ae54e2bf027b4061	*	not yet asked: tools/copies.py has not asked this family's other addresses
+c997218746fca0cecd2998926c313304	*	not yet asked: tools/copies.py has not asked this family's other addresses
+ca275994a876f68e0fe58584491b162a	*	not yet asked: tools/copies.py has not asked this family's other addresses
+ca4939cf9b90ecbd76ec15b49a77ae81	*	not yet asked: tools/copies.py has not asked this family's other addresses
+d0d0dc3f9a3bd0f233c7d384facb29e4	*	not yet asked: tools/copies.py has not asked this family's other addresses
+d23ad224b453284413bd04bfd2b72987	*	not yet asked: tools/copies.py has not asked this family's other addresses
+d59def091607eff23aa8888bf020545e	*	not yet asked: tools/copies.py has not asked this family's other addresses
+d74c6c23615d8707807ca97682aa930b	*	not yet asked: tools/copies.py has not asked this family's other addresses
+dd3f0ebb66a0bbded204d47fee33369f	*	not yet asked: tools/copies.py has not asked this family's other addresses
+dd3f0ebb66a0bbded204d47fee33369f	0xf51d7266f84aa3d1609e63e4480168174f74d1a2	check who-sends gives FAIL: block 8,156,038, to 0x6e653024fe23e4a7f2a1c8e14c388f71 here, and the card's what, justification rest on it
+deda0007486168ed000b809d9c8b446c	*	not yet asked: tools/copies.py has not asked this family's other addresses
+e031608b35f7be3af2b1756dfd13de87	*	not yet asked: tools/copies.py has not asked this family's other addresses
+e2ef51e8c1f5faf9afd1f23645a54f0c	*	not yet asked: tools/copies.py has not asked this family's other addresses
+e3740397c563aedcaada7579efdd7eff	*	not yet asked: tools/copies.py has not asked this family's other addresses
+e74235866bd230d71de0420c793084d2	*	not yet asked: tools/copies.py has not asked this family's other addresses
+f35a72f721bb6446ad77e6d9d7c8b7ef	*	not yet asked: tools/copies.py has not asked this family's other addresses
+f809a25c2db066c7d6704cdff2b56b34	*	not yet asked: tools/copies.py has not asked this family's other addresses
+fd568f63de97a4b5e0aba1caf3c51028	*	not yet asked: tools/copies.py has not asked this family's other addresses
