@@ -16,7 +16,8 @@ contract:
   project: okx
   code: bytecode
   code_url: https://etherscan.io/address/0xc3dace2faf78f7bd7eb4c837f73ed81ed5135b88#code
-  copies: 1
+  copies: 2
+  family: '0xd40fa1b6b61a9066689423308e927b53801f2721bea2b4218104b7b5fce21d26'
   upgradeable: 'no'
 value:
   usd: 0
