@@ -2,7 +2,7 @@
 id: safe-3fd8462e-staked-eth-owner-keys
 format: 2
 title: "Two forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -278,13 +278,27 @@ checks:
   ok: true
   says: "the Safe stakes 288 ETH itself, block 19,927,983"
   for: [whose, notes]
+- id: whose-bykey
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e0c40e76da09198f16dd7d23e3fa14c859352452/whose-7039/bykey.txt"
+  says: "the 2 validators staked today and every key merged into them matched to the owner's and the Safe's deposits"
+  for: [whose, notes]
+- id: whose-safe-part
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e0c40e76da09198f16dd7d23e3fa14c859352452/whose-7039/deposits.txt"
+  says: "what the Safe's 288 ETH deposit at block 19,927,983 was made of, under both accountings"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose mixed: today's 2 validators and every merged key match the owner's and the Safe's deposits (whose-bykey); 0xa80d0c69 gave 2.2-2.4% of the stake under both accountings."
+  claims: "4ff3634145ad7646bcd1d2420378299a290e96b1b8435c075ee009dfb337ee1d"
 related: []
 ---
 
@@ -314,6 +328,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - What the Safe holds itself isn't in `value.usd`: $82,253 at the block (1.0 WBTC, 22.4 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - Who paid the stake's deposits: owner 0x338ad53f 2,816 ETH; the Safe itself 288 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: mostly the owners'. The owner that paid had gathered ETH since 2020. 1,780 ETH came back to it from the Safe just before, into which it had put 3,304. Of the 288 ETH the Safe staked itself, at least 68, or 2% of the whole stake, came from `0xa80d0c69`, which nothing ties to an owner. Read for the stake, not for what the Safe holds.
+- By validator (whose-bykey, whose-safe-part): the 2 validators staked today, and every validator merged into them, were deposited by owner 0x338ad53f at blocks 16,148,358 to 16,149,142 or in the Safe's deposit at block 19,927,983. `0xa80d0c69`'s part of the Safe's 288 ETH is 68 to 75 ETH, 2.2% to 2.4% of the stake.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### History
@@ -321,3 +336,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: `whose` was operator, by who sent the deposits; part of the ETH came from an outsider; their total was 5,920 ETH, because the source repeats rows (#7049).
 - 2027-01-01: whose money it is, read again for the stake of today: still mixed (#6921).
+- 2027-01-01: confirmed; today's stake matched to its deposits by validator (#7039).

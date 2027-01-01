@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 5495354
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -222,6 +222,23 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/b23a76a41860fed2f4b68c839094b66b62626d36/safe-cards/whose/group-2.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [whose, notes]
+- id: passed-through
+  tx: "0x5d9c75016a47e969e8cf4619a5eef828b497dcc96d0e704f9659918c3f2e2e42"
+  ok: true
+  says: "0xb3dfe140 sends owner 0x5a7ed5b6 789,000 LDO, at block 16,262,888"
+  for: [whose, notes]
+- id: passed-on
+  tx: "0xa8b273450c0fddb186bd53d1cf6d9ba9df2ad7916bb7ec6ed62c435718f9f064"
+  ok: true
+  says: "8,121 blocks later that owner pays this Safe all its LDO, 3,370,717"
+  for: [whose, notes]
+- id: payer-owners
+  call: "0xb3dfe140a77ec43006499cb8c2e5e31975cad909"
+  fn: "getOwners()(address[])"
+  is: ["0x9b23d402c3ae402b07164f202a74d95690666cc7", "0x8f842799ae515fbd1470b08ec7571f6e1567eb98", "0xb9fc7a5e4147e013e20348d94ad2badadf4d2045", "0xf0e2c7e7266fb19f8a4118670ce50e95c4c87790"]
+  at: 16262888
+  says: "the owners of 0xb3dfe140 when it paid; 0x9b23d402 is the only one who was ever an owner here"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -263,8 +280,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: ETH $5.50M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x5a7ed5b6 paid in $6.2M; the owners took out $44k. One former owner counts as owner. Other accounts left $805k, under 1%. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x5a7ed5b6 paid in $6.2M; the owners took out $44k. One former owner counts as owner. But 789,000 LDO of that came to the owner from 0xb3dfe140 about a day before (passed-through, passed-on), so it counts as that account's. 0xb3dfe140 is a Safe that asked for two of four signatures; 0x9b23d402, a former owner of this Safe, was one of the four (payer-owners). Without that part, 94 to 98% of what the Safe holds today is the owners' by three ways of counting, and 2 to 6% is not.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-01: `whose` from operator to mixed. Part of the owner's LDO had only passed through him, as skylenet found (#7268).

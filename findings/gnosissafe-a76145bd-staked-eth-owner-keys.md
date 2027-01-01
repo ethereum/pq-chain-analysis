@@ -2,7 +2,7 @@
 id: gnosissafe-a76145bd-staked-eth-owner-keys
 format: 2
 title: "Two forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -252,13 +252,23 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f99fd94fc43c3b96f7ece48513d7844dbbae118/validator-withdrawals/who-paid.md"
   says: "where the payers had that ETH from"
   for: [whose, notes]
+- id: whose-bykey
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e0c40e76da09198f16dd7d23e3fa14c859352452/whose-7039/bykey.txt"
+  says: "the 98 validators staked today matched by public key to owner 0x1dd01835's deposits; none merged in"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose operator: all 98 validators staked today match owner 0x1dd01835's deposits by public key (whose-bykey), ETH he had held since 2020-21 (paid-from); the run and facts re-read ok."
+  claims: "84732deff442069db0f02eeed96b22996fb686110f396c7c760b5d1902ad4aa4"
 related: []
 ---
 
@@ -288,9 +298,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - What the Safe holds itself isn't in `value.usd`: $684,292 at the block (443 ETH, 2.9 WETH, 1,183 USDC). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - Who paid the stake's deposits: owner 0x1dd01835 3,168 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. `0x7ee8ab2a` sent the owner that paid 10,853 of its 13,745 ETH, but from September 2020 to August 2021, and it staked here from December 2022 to July 2023. In between it sold ETH on 1inch, 0x and Uniswap itself. Read for the stake, not for what the Safe holds.
+- By validator (whose-bykey): all 98 validators staked today, matched by public key, were deposited by owner 0x1dd01835 naming this Safe. None was merged in, so the whole stake is the owners' own.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid read from the ETH itself, not from who sent the deposits; `whose` stands; their total was 5,120 ETH, because the source repeats rows (#7049).
+- 2027-01-01: confirmed; today's stake matched to its deposits by validator (#7039).
