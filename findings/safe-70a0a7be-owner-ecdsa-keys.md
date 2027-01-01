@@ -2,7 +2,7 @@
 id: safe-70a0a7be-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -319,7 +319,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1cd-aac0-7078-b6f7-45cf135c1cca, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-5 Safe 1.5.0, five plain ECDSA owners, Allowance Module with two delegates; three test keys move all 82,101,450 GLM; module disable, swapOwner and final 1271 selector hold; whose mixed backed by who-paid (about 10% after the USDS round trip)."
+  claims: "299c7b38442eaf657626eca9c6e5651e76138bf1488e4412f78680adfbcac1aa"
 related: []
 ---
 
@@ -353,7 +359,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The Allowance Module is a second way in, with two delegates (checks allowance-…). Swapping the owners leaves the delegates their limits. No guard is set.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: ETH $4.58M, USDS $11k, AAVE $3k. `value.usd` doesn't count GLM $5.77M, osUSDS $2.04M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0x4f80ce44 paid in $3.4M, and gave an owner most of its ETH before that owner ran the Safe. Five former owners count as owners. But $2.0M of that was the Safe's own USDS, sent to 0x4f80ce44 and back within the week. Without it about 10% of what it holds today, in GLM, is the owners'. The rest came from other accounts, the most from 0xbbe49f49 ($7.5M) and 0x7b109cf8 ($4.9M); nothing shows whose it is.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No current owner paid in. 0x4f80ce44 paid in $3.4M, and gave an owner most of its ETH before that owner ran the Safe. Five former owners count as owners. But $2.0M of that was the Safe's own USDS, sent to 0x4f80ce44 and back within the week. Without it about 10% of what it holds today is the owners'. The rest came from other accounts, the most from 0xbbe49f49 ($7.5M) and 0x7b109cf8 ($4.9M); nothing shows whose it is.
 
 ### History
 

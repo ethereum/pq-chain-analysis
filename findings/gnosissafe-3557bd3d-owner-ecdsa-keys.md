@@ -2,7 +2,7 @@
 id: gnosissafe-3557bd3d-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -244,7 +244,7 @@ checks:
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
 - id: named
-  ref: "https://github.com/consenlabs/tokenlon-contracts/blob/ada28eb58dc50cde59f87fcb97165a0a5c6655cd/financial-statements/2025_Q1.csv#L4"
+  ref: "https://github.com/consenlabs/tokenlon-contracts/blob/ada28eb58dc50cde59f87fcb97165a0a5c6655cd/financial-statements/2025_Q1.csv#L3"
   says: "Tokenlon's financial statement calls this Safe its community treasury"
   for: [project, whose, notes]
 sources:
@@ -253,7 +253,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1cd-aac0-7078-b6f7-45cf135c1cca, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-5 Safe 1.3.0, five plain ECDSA owners, no module or guard; three test keys move all 8,466,010 USDT; swapOwner and legacy 1271 selector hold; project tokenlon and whose operator backed by Tokenlon's statement L3 and who-paid."
+  claims: "ba45a7580379c0cdf887bcbcec5538a5ed2992f2f4cc2826b43a9ea0610f2e33"
 related: []
 ---
 

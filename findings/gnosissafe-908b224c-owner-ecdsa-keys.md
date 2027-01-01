@@ -2,7 +2,7 @@
 id: gnosissafe-908b224c-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -431,7 +431,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1cd-aac0-7078-b6f7-45cf135c1cca, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-4 Safe 1.3.0, four plain ECDSA owners, Allowance Module with four owner delegates; three test keys move all 1,810 ETH; module can be disabled and swapOwner and legacy 1271 selector hold; whose mixed backed by who-paid (58-71%)."
+  claims: "4e17fcd9a9cd9d2d3280906e94eb05c6f782685b9e96afcd75c9b992efbc1c1a"
 related: []
 ---
 

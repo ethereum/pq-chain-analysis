@@ -2,7 +2,7 @@
 id: safe-5743e354-owner-ecdsa-keys
 format: 2
 title: "Four forged owner keys can empty this 4-of-6 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -282,7 +282,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1cd-aac0-7078-b6f7-45cf135c1cca, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4-of-6 Safe, six ECDSA owners (two 7702 delegations), no module or guard; four test keys move all 4,321,564 USDC and the real owners are refused; swapOwner and legacy 1271 selector hold; whose operator and project gitcoin are backed."
+  claims: "a91f9b1cf206ffcbe4751c55ed4354e1501b042bfe1f40de1bcf7ac617a45af3"
 related: []
 ---
 
