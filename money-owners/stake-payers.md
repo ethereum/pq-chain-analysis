@@ -25,14 +25,14 @@ So neither payer is an outsider. Each only passes ETH into deposits. The questio
 
 The flows fit one service that pays its customers from `0x477b8d5e`, keeps the rest in these Safes and stakes part of it. If so, the money is its customers' and perhaps partly its own. The chain doesn't say how much is whose.
 
-The six owners' own accounts give no tie: each got at most half an ETH, from accounts that are not in the group.
+The six owners' own accounts give no tie: in their first 200 transactions each got at most half an ETH, from accounts that are not in the group.
 
 ## `safe-a4961892`: the stake came from an exchange's hot wallet, not from the owner
 
 The payer `0xea09738aaca3f6003ec2cbb0d9fd113fea974438` staked 576 ETH for this Safe: 31 ETH at block 23,441,721, then 128, 123, 122 and 44 ETH up to block 23,471,933, then 32 ETH four times up to block 26,249,756.
 
 - Each time, `0xf30ba13e4b04ce5dc4d254ae5fa95477800f0eb0` had sent it that ETH just before: 12 to 122 blocks for all but the 44 ETH, which waited 416 blocks. It has sent 2.1 million transactions, as an exchange's hot wallet does.
-- Owner `0x8b021a0d` sent the payer 569 ETH in 35 payments. Each was spent within about 35 blocks on something else: liquidity positions, wrapped or restaked ETH, swaps. None went into these deposits.
+- Owner `0x8b021a0d` sent the payer 569 ETH in 35 payments. The payer then sent at least 95% of each on to something else, such as liquidity positions, wrapped or restaked ETH and swaps: within 49 blocks for all but one, which took 930. None of it is needed to explain these deposits.
 
 So the owner's ETH isn't in the stake. The payer and the Safe also pass wstETH to each other, and the payer may well be the owner's second account, but no rule so far counts an account that an owner funds.
 
