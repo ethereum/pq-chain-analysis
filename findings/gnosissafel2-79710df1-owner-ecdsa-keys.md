@@ -421,6 +421,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Safe slot 0 names GnosisSafeL2 0x3e5c...; its GnosisSafe.sol lines 145-301 match the cited code; 2-of-3 ECDSA owners, two test keys move all 11,884,149 DAI, refused with real owners; no modules or guard"
   claims: "3b1f39a30de3c2a7948c62730e7e1df0f9ec2db3616b20c0dd37f06a09b482f2"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The false 'all the ETH it had' is gone. owner-had-none (0 ETH at 26,046,832) and owner-had (0.0064 ETH at 26,102,542) match my reads; it is all 0x700479d9's plus 1e-10 dust. Nothing else changed."
+  claims: "f6197b62a66a2eee12cc15c5ac4e02b12f1963cec9dc3a30e4200b78454ab076"
 related: []
 ---
 
