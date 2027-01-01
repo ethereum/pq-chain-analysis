@@ -13,7 +13,7 @@ block: 26738500
 contract:
   address: "0xca5183fb9997046fbd9ba8113139bf5a5af122a0"
   name: "Safe"
-  project:
+  project: sky
   label:
   code: verified
   code_url: https://etherscan.io/address/0xca5183fb9997046fbd9ba8113139bf5a5af122a0#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 52923997
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -320,6 +320,10 @@ checks:
   is: [64338878280544449438979588, 1227362833563272891544638771, 20833333333333333333333333, 0, 30000000000000000000000000000000000000000000000000]
   says: "one unit is 1.2274 USDS at the block, so it owes $41.4M"
   for: [what, notes]
+- id: named
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a3fcfb2e307ce1bbcee8100df6e04c66f7f3f721/money-owners/project-pages/sky.md"
+  says: "Sky's own page names this Safe as the Sky Frontier Foundation's primary treasury multisig (a dated copy)"
+  for: [project, whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -362,14 +366,11 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 - No module and no guard at the block on this Safe, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,714,074,035 SKY staked with Sky ($118.0M), 33,682,881 USDC ($33.7M), 16,893,018 sUSDS ($18.9M), 6,916,334 SKY ($0.3M), 1,467 stkAAVE ($0.1M). It owes $41.4M to Sky. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner lists and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $900k and took out nothing. Other accounts left $168.9M, the largest newly minted tokens with $50.1M. Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $900k and took out nothing. Other accounts left $168.9M, the largest newly minted tokens with $50.1M. Sky's own page calls this Safe the "Sky Frontier Foundation's primary treasury multisig" (check named). A project's own treasury counts as the operator's (the census on #6753), so the money is read as the foundation's own.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: the debt on the front now has a check (#209).
+- 2027-01-01: `whose` from open to operator: Sky's own page names this Safe as the foundation's treasury (#6677).
