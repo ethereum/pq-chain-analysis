@@ -352,7 +352,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
-- What the Safe holds itself, about $1,322,608 at block 26,738,500, isn't in `value.usd`: rsETH $1,322,608. The same keys send it away at once; the run does it for rsETH.
+- What the Safe holds itself, about $1,321,719, isn't in `value.usd`: rsETH $1,321,719. The same keys send it away at once; the run does it for rsETH.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
@@ -362,3 +362,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: what the Safe holds itself added to the front and the notes (#6922).
+- 2027-01-01: what the Safe holds itself priced at the card's block; its balances were the same at the earlier one (#6969).

@@ -295,7 +295,7 @@ related: []
 
 ## What happens
 
-This Safe runs the timelock that can replace the code of a contract that holds 1,066 stETH. It obeys three of its five ECDSA keys. A quantum attacker who derives three orders code of his own and takes everything after two days. It also holds $62,924 itself.
+This Safe runs the timelock that can replace the code of a contract that holds 1,066 stETH. It obeys three of its five ECDSA keys. A quantum attacker who derives three orders code of his own and takes everything after two days. It also holds $62,934 itself.
 
 ## Evidence
 
@@ -313,7 +313,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
-- What the Safe holds itself, about $62,924 at block 26,738,500, isn't in `value.usd`: DAI $62,924. The same keys send it away at once; the run does it for DAI.
+- What the Safe holds itself, about $62,934, isn't in `value.usd`: DAI $62,934. The same keys send it away at once; the run does it for DAI.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Who can stop it: only the timelock's admin, this Safe, can cancel.
@@ -326,3 +326,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: what the Safe holds itself added to the front and the notes (#6922).
 - 2026-12-31: a check for each amount on the front (#209).
+- 2027-01-01: what the Safe holds itself priced at the card's block; its balances were the same at the earlier one (#6969).

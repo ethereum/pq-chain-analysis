@@ -276,7 +276,7 @@ related: [contract-43f3c246-rfq-signer]
 
 ## What happens
 
-This Safe owns a pool that trades against signed quotes and holds 2,052 WETH, 2.1 million USDC and 1.9 million USDT. It obeys two of its three owners, and two of those are ECDSA keys. A quantum attacker who derives both withdraws every token at once. It also holds $106,431 itself.
+This Safe owns a pool that trades against signed quotes and holds 2,052 WETH, 2.1 million USDC and 1.9 million USDT. It obeys two of its three owners, and two of those are ECDSA keys. A quantum attacker who derives both withdraws every token at once. It also holds $106,722 itself.
 
 ## Evidence
 
@@ -294,7 +294,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
-- What the Safe holds itself, about $106,431 at block 26,738,500, isn't in `value.usd`: ETH $64,135, USDC $39,945, WETH $2,351. The same keys send it away at once; the run does it for ETH.
+- What the Safe holds itself, about $106,722, isn't in `value.usd`: ETH $64,415, USDC $39,946, WETH $2,361. The same keys send it away at once; the run does it for ETH.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - The third owner is a contract and isn't needed.
@@ -305,3 +305,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls the contracts that hold $1M or more (#209).
 - 2026-12-31: what the Safe holds itself added to the front and the notes (#6922).
+- 2027-01-01: what the Safe holds itself priced at the card's block; its balances were the same at the earlier one (#6969).

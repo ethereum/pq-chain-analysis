@@ -291,7 +291,7 @@ related: []
 
 ## What happens
 
-This Safe runs the hub pool of the Across bridge, which holds 46 WBTC, 1,158 WETH and 1.0 million USDT of liquidity providers. It obeys three of its five ECDSA keys. Whoever derives three has the pool run code of his own and takes these tokens at once. It also holds $9.8 million itself.
+This Safe runs the hub pool of the Across bridge, which holds 46 WBTC, 1,158 WETH and 1.0 million USDT of liquidity providers. It obeys three of its five ECDSA keys. Whoever derives three has the pool run code of his own and takes these tokens at once. It also holds $10.3 million itself.
 
 ## Evidence
 
@@ -309,7 +309,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
-- What the Safe holds itself, about $9,797,244 at block 26,738,500, isn't in `value.usd`: ACX $9,226,525, UMA $570,719. The tool doesn't price ACX, UMA; those are DefiLlama's or the vaults' own prices. That price says nothing about how much of it can be sold. The same keys send it away at once; the run does it for ACX.
+- What the Safe holds itself, about $10,283,941, isn't in `value.usd`: ACX $9,708,031, UMA $575,910. The tool doesn't price ACX, UMA; those are DefiLlama's or the vaults' own prices. That price says nothing about how much of it can be sold. The same keys send it away at once; the run does it for ACX.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - The pool's 8 ETH isn't counted; the run left it. LP money that is lent out to relays isn't counted either.
@@ -319,3 +319,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls the contracts that hold $1M or more (#209).
 - 2026-12-31: what the Safe holds itself added to the front and the notes (#6922).
+- 2027-01-01: what the Safe holds itself priced at the card's block; its balances were the same at the earlier one (#6969).
