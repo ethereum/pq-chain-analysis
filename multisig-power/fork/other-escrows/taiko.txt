@@ -1,47 +1,7 @@
-Mainnet fork at block 26,740,000. Made by Taiko.t.sol (forge test -vvv). Each signer's account sends its own approval, which stands for a transaction signed with a forged key. Amounts are in each token's smallest unit.
 
-[PASS] test_taiko() (gas: 2351298)
+[PASS] test_taiko_fix() (gas: 3797255)
 Logs:
-  a stranger's proposal is refused
-  with three approvals the order is refused
-  with four approvals it runs, in the same block
-  bridge: ETH held before: 817324188726874780959
-  bridge: ETH left: 0
-  bridge: ETH the attacker got: 817324188726874780959
-  vault: token: 0xdAC17F958D2ee523a2206206994597C13D831ec7
-     held before: 33553820890
-     left: 0
-     the attacker got: 33553820890
-  vault: token: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
-     held before: 196009619735
-     left: 0
-     the attacker got: 196009619735
-  vault: token: 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2
-     held before: 20704820100000000000
-     left: 0
-     the attacker got: 20704820100000000000
-  vault: token: 0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599
-     held before: 1414513
-     left: 0
-     the attacker got: 1414513
-  vault: token: 0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee
-     held before: 530999165959580756
-     left: 0
-     the attacker got: 530999165959580756
-  vault: token: 0xae78736Cd615f374D3085123A210448E74Fc6393
-     held before: 131677945129146148
-     left: 0
-     the attacker got: 131677945129146148
-  vault: token: 0xD533a949740bb3306d119CC777fa900bA034cd52
-     held before: 31802140139975344486514
-     left: 0
-     the attacker got: 31802140139975344486514
-  vault: token: 0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E
-     held before: 409391294016981899056
-     left: 0
-     the attacker got: 409391294016981899056
-  vault: token: 0x10dea67478c5F8C5E2D90e5E9B26dBe60c54d800
-     held before: 74879500396489855141562694
-     left: 0
-     the attacker got: 74879500396489855141562694
+  four signers vote five contracts in and themselves out
+  an old signer's key is refused
+  four of the contracts approve an order, and it runs
 
