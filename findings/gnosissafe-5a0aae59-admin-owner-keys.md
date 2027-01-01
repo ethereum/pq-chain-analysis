@@ -623,6 +623,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Diff vs main is two logs checks and one 'whose' line; 137 deposits (15 depositors) and 16 withdrawals (8 accounts) at Optimism's bridge are real; line matches; MEDIUM holds."
   claims: "69f113be305567a9b9e157d84bf64ee88246410ed10eaf0a0e6c34a6bb8925fd"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Trust chain and amounts reproduce: Lido's, Sky's DAI/USDS and Synthetix's escrows and the third and fourth bridges are emptied by the 15 keys; added $46,876,378 matches my pricing to $95."
+  claims: "6dc27e8889f0451cc21cbe460c37f8fed59b516c37f11d016fd2c544393c7aa9"
 related: []
 ---
 

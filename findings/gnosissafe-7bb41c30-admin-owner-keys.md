@@ -529,6 +529,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Diff vs main is two logs checks and one 'whose' line; 134 deposits (55 depositors) and 29 withdrawals (16 accounts) at Base's bridge are real; line matches; MEDIUM holds."
   claims: "370413af998cd60e694281516e2c0c68f058cf4c432981e1335f48207620d11a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Trust chain and amounts reproduce: Safe owns the proxy admin of Base's portal; Lido's and Sky's bridges trust its messenger; added $62,339,899 = Lido 46.07M + Sky 16.27M exactly at the tool's feeds."
+  claims: "c0c435d7abedcdc3d540744497141906eed6c8dfcf2e6dd7efd0448381325afc"
 related: []
 ---
 

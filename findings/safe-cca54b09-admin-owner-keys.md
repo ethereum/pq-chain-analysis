@@ -320,6 +320,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-5 plain-key Safe, no module or guard; its timelock has delay 0 and the roles it needs; the proxy-admin chain upgrades at once; taken, refused, one-short ok; MEDIUM holds."
   claims: "708ef1e7477d5f8bc0bc97cf09a99112ea5b11f44be6ff4bccef9f6ff9476723"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Each added gateway's messenger() is the Safe-controlled 0x6774bcbd; balances match the run record (all paid); deposits are pulled from users (L1ERC20Gateway); Safe facts and selector unchanged."
+  claims: "690d0fad417d93860c83ba1167f951b4ffdb62f98905b25c964a57ec62b4e52c"
 related: [l1scrollmessenger-6774bcbd-snark-proof-release]
 ---
 

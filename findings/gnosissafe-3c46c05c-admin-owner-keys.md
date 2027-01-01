@@ -298,6 +298,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Five of seven owners, proxy admin and upgrade read; pinned run matches 8,437 ETH; whose reading not contradicted."
   claims: "1ffd7bae0e73e3d9ca0180406b79970836c1a1fa32b4c4208f59c372e1632473"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Amounts and ownership reproduce: the token bridge 0x3b95bc95 has proxy admin 0xa2dca85b (owner is this Safe), its messenger names the same portal, and its 8 tokens price to $3,256,316 exactly."
+  claims: "e5ff64b1180ee67687305c46fa36e17ca4e8fae507b1241cd1588d05f7377d5a"
 related: []
 ---
 

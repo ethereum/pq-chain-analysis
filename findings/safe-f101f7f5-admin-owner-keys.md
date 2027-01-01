@@ -316,6 +316,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the action changed, to (bytes,bytes); singleton 0x41675c09 (1.4.1) and contract-owner (Safe.sol:315, same singleton) back it; no guard or module, swap-run works; MEDIUM stands."
   claims: "62ef2e772ac4df9b9564f00aadbb04355ab3bbff1481658f7384b5f1188335a5"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The USDC gateway's messenger() is the Safe-controlled 0xdc71366e; 510,208.9 USDC at the block, the run pays it out; the sum 9,315,487 reproduces exactly; deposits come from users; Safe unchanged."
+  claims: "bc1b2c8a83a47bfc9004cfb35eda6fb0d529d157a5bf0b012fa8971a1a9e16a5"
 related: []
 ---
 
