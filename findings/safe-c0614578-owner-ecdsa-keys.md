@@ -339,6 +339,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
   claims: "a03be2600996a9a737010c7e25b4a56c4f6110543f73b7e04376479053451a69"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All node and source checks hold; the records show 34 validators with 69,658.04 ETH, and a fork run where four test keys order all 34 to exit and three are refused."
+  claims: "a0689a3c14950f6d72282bd282e41f9d8d673dc85ed1332fa5c534e99dda95e1"
 related: []
 ---
 
