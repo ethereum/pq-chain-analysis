@@ -1,0 +1,12 @@
+# whotab.py LISTFILE > group.md : the table behind "whose money"
+import sys,json
+print('''# Who paid into these Safes, and the owners' share of what they hold today
+
+Read from Etherscan's full lists (ETH, internal transfers, tokens) up to block 26,740,000 by `held/who.py`, a driver for `../../safe-owner-payments/held-today/held.py`. Amounts are at the block's prices, for tokens with a price. The three shares: an outflow takes every source in proportion; the newest money leaves first; what goes to the owners comes off the owners' part first. "Owner side" is the owners now and before, and an account that gave an owner more than half of its ETH when that owner ran the Safe. Money that an exchange's hot wallet sent straight to the Safe counts as an outsider's, because nothing names who asked for it.
+''')
+for a in open(sys.argv[1]).read().split():
+    R=json.load(open(f'R/{a[2:10]}.json'));T=set(R['tied']);O=set(R['owners'])
+    print(f"## {a}\n\nHolds ${R['prop']['held']:,} in priced tokens. Owners' share: {', '.join(f'{100*R[m]['sh']:.1f}%' for m in('prop','lifo','own'))}. Former owners: {', '.join(R['former']) or 'none'}.\n\n| Account | Side | Paid in | Took out | Code, bytes |\n|---|---|--:|--:|--:|")
+    for p,v in list(R['V'].items())[:30]: print(f"| `{p}` | {'owner' if p in O else 'former owner' if p in R['former'] else 'owner side' if p in T else ''} | ${v[0]:,} | ${v[1]:,} | {v[2]} |")
+    if R.get('fund'): print('\nGave an owner most of its ETH: '+'; '.join(f"`{p}` to `{x[0][0]}` ({x[0][1]} of its {x[0][2]} runs)" for p,x in R['fund'].items())+'.')
+    print("\nNot the owners', by the first count: "+(', '.join(f'`{p}` ${v:,}' for p,v in R['prop']['ot']) or 'none')+'.\n')
