@@ -41,6 +41,16 @@ reviews: []
 related:
 - walletsimple-004c2681-walletsimple-ecdsa-signers
 checks:
+- id: held
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x88a4df73aac310484c60c4c0ac4904cab938c20b'
+  is: 6376009542744000001000
+  says: "the wallet itself holds 6,376 ETH at the block, its largest holding"
+  for:
+  - what
+  - notes
 - id: recover
   source: '0xe8e847cf573fc8ed75621660a36affd18c543d7e'
   file: FlattenedWalletSimple.sol
@@ -273,3 +283,4 @@ The wallet is also the withdrawal address of its validators. The system contract
 
 - 2026-12-31: Written by script from the reviewed card of the same code (walletsimple-004c2681-walletsimple-ecdsa-signers), with its own reads and runs; no reader has read this address.
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
+- 2027-01-01: a check added for the wallet's largest holding (#209).
