@@ -251,6 +251,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit-accepted/refused, desk-deposit 0.03 vs desk-reserve 0.025, bound-at/over and admin checks back every sentence; path state stated (DINE supply 0, not closed)"
   claims: "645a12aa2e7fbaf238438f0ebd633702017c356ebe8c80a6b630bf2a58bb1d7a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass; the upgrade at block 26,744,414 (impl 0x61abf46d to 0xfc7c3ef1, reserve const 0.025 to 0.001 ETH) reads true; deposit 0.02505 ETH, DINE supply 1,751; MEDIUM fits (live admin key)."
+  claims: "2acd93794481f64d1f01c68c9fcdbafff785f5c44bbc52871486963408a7eee1"
 related: [contract-8ef0488a-ecdsa-only-token-permit]
 ---
 
