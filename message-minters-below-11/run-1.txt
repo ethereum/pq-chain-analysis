@@ -1,0 +1,32 @@
+Compiling 1 files with Solc 0.8.39
+Solc 0.8.39 finished in 712.19ms
+Compiler run successful!
+
+Ran 1 test for test/MintersBelow9.t.sol:MintersBelow9
+[PASS] test_b8cbcb50() (gas: 1854248)
+Logs:
+  vault shares, whole: 7410
+  required: 3
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  required: 3
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 7410
+  RAW GOT: 7410021735
+  supply grew, raw: 7410021735
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 89.45ms (76.76ms CPU time)
+
+Ran 1 test suite in 89.94ms (89.45ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
