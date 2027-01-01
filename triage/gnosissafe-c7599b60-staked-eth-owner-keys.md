@@ -260,6 +260,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
   says: "who paid the stake's deposits: 6,368 ETH from two accounts"
   for: [notes]
+- id: stakers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b231195c2cbec0d1d86050b26e2885fd98c913b4/validator-withdrawals/stakers.md"
+  says: "who paid for the validators staked today, matched by public key"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -296,7 +300,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - What the Safe holds itself isn't in `value.usd`: $1,701,522 at the block (1,110 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - Not counted: 4,922 ETH in 154 validators that already exit or can't take an order yet. What exits arrives in the Safe.
-- Who paid the stake's deposits: 0xe2c29d3f, not an owner, 6,272 ETH; the Safe itself 96 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Who paid for the validators staked today, matched by public key (stakers): 0xe2c29d3f, never an owner, 6,176 ETH; 0xea5e89e3, never an owner, 384 ETH; 0xa7252dea, never an owner, 64 ETH.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### Questions
@@ -307,3 +311,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 10,688 ETH, because the source repeats rows (#7049).
+- 2027-01-01: who paid is read for the validators staked today, and by who owned the wallet then (#7054).

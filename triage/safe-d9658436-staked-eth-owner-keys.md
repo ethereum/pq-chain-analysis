@@ -255,6 +255,10 @@ checks:
   is: [25277588117028, 12458322879710, 7510971732742, 8200, 7900, 1663757028622254614]
   says: "on Aave it has $252,776 of deposits and $124,583 of debt"
   for: [what, notes]
+- id: stakers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b231195c2cbec0d1d86050b26e2885fd98c913b4/validator-withdrawals/stakers.md"
+  says: "who paid for the validators staked today, matched by public key"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -290,7 +294,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 777.82 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $127,693 at the block, of it $127,450 on deposit with lenders or vaults, net of debt. The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: owner 0x0c560e8b 512 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Who paid for the validators staked today, matched by public key (stakers): 0x0c560e8b, an owner, 768 ETH. The Safe had just sent it that ETH.
 - The module 0x7407974d is DeFi Saver's automation, which obeys three keys of another Safe. It wasn't tested here.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
@@ -303,3 +307,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).
 - 2026-12-31: checks for its deposit and debt on Aave (#209).
+- 2027-01-01: who paid is read for the validators staked today, and by who owned the wallet then (#7054).
