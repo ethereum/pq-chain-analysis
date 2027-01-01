@@ -221,6 +221,11 @@ The wallet holds almost nothing at the block; it is filed all the same, because 
 - Ruled out: ERC-1271 for co-owners in executeTxWithPermits: none (lines 1359 to 1365). An owner with code can confirm by calling directly (line 1002).
 - `value.usd` is what the wallet 0x3eb89daa holds; this contract holds nothing.
 
+### Questions
+
+- Whose money is it? The wallet it administers got its 12.40 USDT from 0xb203e117, a wallet that no owner paid into and that looks like the pool of an exchange or a custodian (#6921). The rating doesn't depend on the answer.
+
 ### History
 
 - 2026-12-31: filed as a candidate, at block 26,740,000.
+- 2027-01-01: the open question of whose money it is, written down (#6677).
