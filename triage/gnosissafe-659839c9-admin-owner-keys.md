@@ -161,7 +161,7 @@ checks:
   from: "0x659839c92ac4230b69edf25943766c33d44b63de"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x659839c92ac4230b69edf25943766c33d44b63de"
   data: "0xe318b52b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000081f19a568db5ee01c2ab7870a5d1c6e3c7891fc2000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -256,6 +256,10 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -288,7 +292,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: only the timelock's admin, this Safe, can cancel.
+- Who can stop it: nobody. Only the timelock's admin, this Safe, can cancel, and the forged keys can first put new owners in the real ones' places, with no wait (swap-run).
 - The contract's source isn't published. Whose stETH it is isn't established.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
 - One of the owners' public keys were found on chain, in their own transactions or in signatures; the others show theirs when they next sign.
@@ -297,3 +301,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: a check for each amount on the front (#209).
+- 2027-01-01: the card counted on this Safe's real owners to cancel. The same forged keys can replace them first (#6869).

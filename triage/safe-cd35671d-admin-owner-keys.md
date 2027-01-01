@@ -369,6 +369,34 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/266b93169c240c3c176030a04571591c8a4d8c53/pool-money/README.md"
   says: "25,516 accounts hold the 78 tokens, the largest 6.3%"
   for: [whose, notes]
+- id: second-cancels
+  call: "0x3715b2154d2ff4c5b027c7a1f734b53f27bc34f1"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0x2e55b738f5969eea10fb67e326bee5e2fa15a2cc"]
+  is: true
+  says: "the second Safe may cancel an order in the timelock"
+  for: [notes]
+- id: other-cancels
+  call: "0x3715b2154d2ff4c5b027c7a1f734b53f27bc34f1"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0xff1621ee754512b34a6bd62a941cc4d5e4d0b85b"]
+  is: true
+  says: "this account may cancel an order in the timelock"
+  for: [notes]
+- id: strike-second
+  call: "0x3715b2154d2ff4c5b027c7a1f734b53f27bc34f1"
+  data: "0xd547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f7830000000000000000000000002e55b738f5969eea10fb67e326bee5e2fa15a2cc"
+  from: "0xcd35671dcab88d05ee29dc4d360181529390b17f"
+  is: "0x"
+  says: "this Safe can take the right to cancel from the second Safe, with no wait"
+  for: [notes]
+- id: strike-other
+  call: "0x3715b2154d2ff4c5b027c7a1f734b53f27bc34f1"
+  data: "0xd547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783000000000000000000000000ff1621ee754512b34a6bd62a941cc4d5e4d0b85b"
+  from: "0xcd35671dcab88d05ee29dc4d360181529390b17f"
+  is: "0x"
+  says: "this Safe can take the right to cancel from the other account, with no wait"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -401,7 +429,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is the market value of 78 tokens, their supply at DefiLlama's prices, an upper bound: nobody could sell them all. The largest are IVVon ($63.4 million) and SPYon ($48.2 million).
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it in the two hours: any one of the nine owners of `0x2e55b738`, or the account `0xff1621ee`, can cancel an order, if they notice it. This Safe can take that right from them first.
+- Who can stop it in the two hours: nobody. The Safe `0x2e55b738` and the account `0xff1621ee` can cancel an order, but this Safe can take that right from both first, with no wait (strike-second, strike-other).
 - The run changes the code of 68 tokens; the other nine and USDon obey the same timelock.
 - Four keys of `0x71a4d411` can do the same.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
@@ -412,3 +440,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who holds the rights to move what contracts hold (#209).
 - 2027-01-01: whose money it is, read from the tokens' holders (#7105).
+- 2027-01-01: the card counted on two others to cancel. This Safe can take that right from them first, now shown by checks (#6869).

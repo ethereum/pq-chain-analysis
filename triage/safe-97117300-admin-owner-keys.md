@@ -170,7 +170,7 @@ checks:
   from: "0x9711730060c73ee7fcfe1890e8a0993858a7d225"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x9711730060c73ee7fcfe1890e8a0993858a7d225"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000b307f0b2eddb84ef63f3f9dc99a3a1a66d68eb3a000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -338,6 +338,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/266b93169c240c3c176030a04571591c8a4d8c53/pool-money/README.md"
   says: "22 accounts hold JAAA; the five largest hold 97.2%"
   for: [notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -370,7 +374,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is the market value of JAAA alone, 334,127,526 tokens at $1.0628 (DefiLlama), an upper bound. Root's other tokens aren't counted, among them JTRSY (13.6 million) and USHP (17.5 million). deJAAA wraps JAAA.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it in the two days: this Safe can cancel the order. A single owner can pause Root, but executeScheduledRely doesn't ask whether it is paused.
+- Who can stop it in the two days: nobody. Only this Safe can cancel the order, and the forged keys can first put new owners in the real ones' places, with no wait (swap-run). A single owner can pause Root, but executeScheduledRely doesn't ask whether it is paused.
 - The run also minted CFG, Centrifuge's own token. It didn't get the 3.5 million USDT of the contract `0x987e6723` out.
 - JAAA stands for shares of a fund off chain; its manager could refuse to pay a thief. The tokens would still be gone from the holders' accounts.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
@@ -384,3 +388,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### Questions
 
 - Whose tokens does `0x5d2c428e` hold: an investor's who pays off chain, or the fund manager's? The answer decides between `users` and `mixed`.
+- 2027-01-01: the card counted on this Safe's real owners to cancel. The same forged keys can replace them first (#6869).
