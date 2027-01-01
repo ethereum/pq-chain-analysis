@@ -566,6 +566,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 57 checks re-run at block 26,438,999: 3-of-6 Safe, five plain-key owners, 6,000 XAUt, 10M USDC and 1,759 ETH held; whose mixed: owners paid $27.3M, both funders' ETH didn't run the Safe."
   claims: "82517c1a13297199fa3dd2b828437f68c641c7351d9136be01dfef244a8e928a"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass; three forged ECDSA owner keys move everything the Safe holds, and whose is mixed: owners paid in 13,298 ETH and $3.0M, 0x651fac18's returned XAUt counts as the Safe's own up to what the Safe had sent it, and 0x8196e064's first 1M USDC came before the Safe had sent it anything."
+  claims: "969f314bc05865d7d96bbe32d1251af62ce62ab5296ce7aea4ac4d0f2d2a621e"
 related: [gnosissafe-705199fe-owner-ecdsa-keys]
 ---
 
