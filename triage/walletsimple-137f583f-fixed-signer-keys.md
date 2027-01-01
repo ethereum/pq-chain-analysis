@@ -7,7 +7,7 @@ severity: CRITICAL
 justification: "Two forged keys take the stake over weeks and the rest at once; the signers were fixed at the start."
 category: quantum-exposure
 pattern: PQ-12
-study:
+study: null
 as_of: 2026-12-30
 block: 26740000
 contract:
@@ -33,11 +33,10 @@ impact: funds-loss
 action: "Merge the stake into validators that pay out to a post-quantum wallet, or exit them, and move the rest there, before keys can be recovered."
 evidence_level: executed
 sources:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-31
+- who: parithosh:01a25a43-beea, Claude
+  date: 2026-12-30
   by: ai-assisted
   verdict: reported
-  rating: CRITICAL
 reviews: []
 related:
 - walletsimple-8c6bbdef-fixed-signer-keys

@@ -7,7 +7,7 @@ severity: CRITICAL
 justification: "Two forged keys take the stake over weeks and the rest at once; the signers were fixed at the start."
 category: quantum-exposure
 pattern: PQ-12
-study: null
+study: top-callers-classification
 as_of: 2026-12-30
 block: 26740000
 contract:
@@ -25,7 +25,7 @@ contract:
 value:
   usd: 1427432
   whose: null
-  basis: held
+  basis: escrow
 activity:
   txs_90d: null
   last: null
@@ -33,10 +33,25 @@ impact: funds-loss
 action: "Merge the stake into validators that pay out to a post-quantum wallet, or exit them, and move the rest there, before keys can be recovered."
 evidence_level: executed
 sources:
-- who: parithosh:01a25a43-beea, Claude
-  date: 2026-12-30
+- study: top-callers-classification
+  who: hand classification (Claude Opus agents reading verified source and bytecode)
+  date: 2026-11-04
   by: ai-assisted
   verdict: reported
+  rating: ''
+- study: top-callers-classification
+  who: Review23 (finding review)
+  date: 2026-11-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: HIGH
+- study: eip-8151-impact
+  who: Claude (source read, one real transaction replayed four ways; not reviewed by a person)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: confirmed
+  rating: ''
+  pattern: PQ-12
 reviews: []
 related:
 - walletsimple-004c2681-walletsimple-ecdsa-signers
