@@ -1,0 +1,49 @@
+# Native: a pause of the control contract does not stop a new vault owner (fork of block 26,740,000). Written by native-pause-owner.py.
+# Kinds refused at the proposal want other arguments; native-pause.txt tries kind 1 with two.
+## a pauser pauses after the Safe proposes
+  the Safe proposes the new vault owner: True 
+  executes at once: (False, "{'err': {'code': 3, 'message': 'execution reverted: custom error 0x6677a596', 'data': '0x6677a596'}}")
+  pause by 0x347568b9d9343dd4ca8e54afe0b00b5151938f92 True
+  a day later, still paused: ('vault owner 0x9b9dc7c56e18cfda57d402ca7ded491b1544dc56', 'pending 0x0000000000000000000000000000000000000000', 'paused', 1)
+  a stranger executes: (False, "{'err': {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000")
+  the Safe executes: (True, '') ('vault owner 0x9b9dc7c56e18cfda57d402ca7ded491b1544dc56', 'pending 0x00000000000000000000000000000000000a77ac', 'paused', 1)
+  the new owner accepts: (True, '') ('vault owner 0x00000000000000000000000000000000000a77ac', 'pending 0x0000000000000000000000000000000000000000', 'paused', 1)
+  lets itself take the tokens: (True, '')
+    WETH taken True before 999.4605082703954 left 0 the thief holds 999.4605082703954
+    USDT taken True before 1396513.509932 left 0 the thief holds 1396513.509932
+    WBTC taken True before 21.24495486 left 0 the thief holds 21.24495486
+## a pauser pauses before the Safe proposes
+  pause by 0x347568b9d9343dd4ca8e54afe0b00b5151938f92 True
+  the Safe proposes the new vault owner: True 
+  executes at once: (False, "{'err': {'code': 3, 'message': 'execution reverted: custom error 0x6677a596', 'data': '0x6677a596'}}")
+  a day later, still paused: ('vault owner 0x9b9dc7c56e18cfda57d402ca7ded491b1544dc56', 'pending 0x0000000000000000000000000000000000000000', 'paused', 1)
+  a stranger executes: (False, "{'err': {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000")
+  the Safe executes: (True, '') ('vault owner 0x9b9dc7c56e18cfda57d402ca7ded491b1544dc56', 'pending 0x00000000000000000000000000000000000a77ac', 'paused', 1)
+  the new owner accepts: (True, '') ('vault owner 0x00000000000000000000000000000000000a77ac', 'pending 0x0000000000000000000000000000000000000000', 'paused', 1)
+  lets itself take the tokens: (True, '')
+    WETH taken True before 999.4605082703954 left 0 the thief holds 999.4605082703954
+    USDT taken True before 1396513.509932 left 0 the thief holds 1396513.509932
+    WBTC taken True before 21.24495486 left 0 the thief holds 21.24495486
+## without the Safe
+  a stranger proposes: (False, "{'err': {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000")
+  a pauser proposes: (False, "{'err': {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000")
+  a pauser revokes the order: (False, "{'err': {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000")
+  the Safe revokes it: (True, '')
+## every kind of order while the control contract is paused, with one address as its argument (kind 2: the allowance)
+  pause: True
+  kind 0 proposed; a day later, paused: refused {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}} []
+  kind 1 proposal refused {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
+  kind 2 proposed; a day later, paused: refused code': 3, 'message': 'execution reverted: Operation not allowed while paused', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000 []
+  kind 3 proposal refused {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
+  kind 4 proposal refused {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
+  kind 5 proposal refused {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
+  kind 6 proposed; a day later, paused: runs [('0xe3d41d19', '0x9eaa8975'), ('0x9b9dc7c5', '0x0e71fde5')]
+  kind 7 proposed; a day later, paused: runs [('0xe3d41d19', '0x538bd377'), ('0x9b9dc7c5', '0x0e71fde5')]
+  kind 8 proposed; a day later, paused: runs [('0xe3d41d19', '0x15d0b1a0'), ('0x9b9dc7c5', '0x0e71fde5')]
+  kind 9 proposed; a day later, paused: runs [('0xe3d41d19', '0x38d16b8c'), ('0x9b9dc7c5', '0x0e71fde5')]
+  kind 10 proposed; a day later, paused: refused code': 3, 'message': 'execution reverted: Ownable2Step: caller is not the new owner', 'data': '0x08c379a0000000000000000000000000000000000000000000000 []
+  kind 11 proposal refused {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
+  kind 12 proposal refused {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
+  kind 13 proposal refused {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
+  kind 14 proposal refused {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
+  kind 15 proposal refused {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
