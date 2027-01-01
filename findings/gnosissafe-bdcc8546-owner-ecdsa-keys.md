@@ -2,7 +2,7 @@
 id: gnosissafe-bdcc8546-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -250,7 +250,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d257-bc8e-7488-9f6a-606c4a491085, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the Safe needs two of its three owners, two are plain ECDSA keys and the third is itself a Safe, ecrecover only checks membership, no module or guard is set, swapOwner lets the owners put a contract signer in place, and the simulation sends the wstETH and rETH with test keys and is refused with the real owners."
+  claims: "f52c7ef5f769c5927be63cbfd570b778f78638f0a092091b6c5f0247a2b1c18f"
 related: []
 ---
 

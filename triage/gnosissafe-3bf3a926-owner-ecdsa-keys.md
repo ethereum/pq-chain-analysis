@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x3bf3a9260fe18a1239767ac6f0f0bc7c1e5d1cbc"
   name: "GnosisSafe"
-  project: prysmatic-labs
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0x3bf3a9260fe18a1239767ac6f0f0bc7c1e5d1cbc#code
@@ -264,8 +264,8 @@ checks:
   for: [notes]
 - id: named
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/4b40e0f502b8174f1b9a24133de9202b5505b8c7/money-owners/project-pages/README.md"
-  says: "Lido's vote names this exact address as Prysmatic Labs' reward address; and who paid in"
-  for: [project, whose, notes]
+  says: "Lido's vote of June 2022 names this exact address the reward address of its node operator 'Prysmatic Labs'; and who paid in"
+  for: [whose, notes]
 - id: reward
   logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -315,6 +315,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Shared keys: one forgery reaches these Safes too, with their holdings by our price list at the block: 0x4c696190 $1.2M. With this one's $2.6M, $3.7M in all.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: Prysmatic Labs' own. Lido's vote of June 2022 names this address as the one that gets Prysmatic Labs' rewards as a node operator (named). Lido's registry paid it 1,483 stETH in 1,324 payments (reward is the largest), its pay for running validators. It holds nothing else of value.
+
+### Questions
+
+- Team: no page of Prysmatic Labs' own names this address. Lido's vote of June 2022 (lidofinance/scripts) names it the reward address of node operator "Prysmatic Labs", and Lido's node-operator registry 0x55032650 at block 26,740,000 names operator 27 "Prysm Team at Offchain Labs" with this reward address. Which team has to act, and under what slug?
 
 ### History
 

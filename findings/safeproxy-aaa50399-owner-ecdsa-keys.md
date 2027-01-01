@@ -2,7 +2,7 @@
 id: safeproxy-aaa50399-owner-ecdsa-keys
 format: 2
 title: "Four forged owner keys can empty this 4-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -176,8 +176,8 @@ checks:
   call: "0xaaa5039925f7e567bde2fc187e60cf559577db72"
   fn: "nonce()(uint256)"
   is: 0
-  says: "the Safe has run 0 transactions, so its owners act"
-  for: [action, notes]
+  says: "the Safe has run no transaction yet"
+  for: [notes]
 - id: no-modules
   call: "0xaaa5039925f7e567bde2fc187e60cf559577db72"
   fn: "getModulesPaginated(address,uint256)(address[],address)"
@@ -256,7 +256,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d257-bc8e-7488-9f6a-606c4a491085, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the Safe needs four of five plain ECDSA owners, ecrecover only checks membership, no module or guard is set, swapOwner lets the owners put a contract signer in place, and the simulation sends the ETH with test keys and is refused with the real owners."
+  claims: "4f9b02b3454f3be493878f9202205130e69fa6238c3b13c134f7411fe7537035"
 related: []
 ---
 
