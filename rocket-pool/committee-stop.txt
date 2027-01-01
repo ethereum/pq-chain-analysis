@@ -1,0 +1,45 @@
+# What can stop five forged members of Rocket Pool's committee. Written by committee-stop.py on a local fork of block 26,740,000.
+## 1. Five members pass three kinds of upgrade and try the settings that set the council's wait
+  proposed 37 new code for the minipools done
+  proposed 38 a new contract of his done
+  proposed 39 a new ABI done
+  proposed 40 setting: upgrade.delay to 0 done
+  proposed 41 setting: upgradeveto.quorum to 2 done
+  vote on 37 new code for the minipools {'done'}
+  vote on 38 a new contract of his {'done'}
+  vote on 39 a new ABI {'done'}
+  vote on 40 setting: upgrade.delay to 0 {'done'}
+  vote on 41 setting: upgradeveto.quorum to 2 {'done'}
+  run 37 new code for the minipools done
+  run 38 a new contract of his done
+  run 39 a new ABI done
+  run 40 setting: upgrade.delay to 0 refused: Only DAO Protocol Proposals contract can update a setting
+  run 41 setting: upgradeveto.quorum to 2 refused: Only DAO Protocol Proposals contract can update a setting
+  upgrades now waiting: [3, 4, 5] the wait is still 604800 seconds
+## 2. The council vetoes each
+  upgrade 3 veto proposed done voted done run done
+  upgrade 4 veto proposed done voted done run done
+  upgrade 5 veto proposed done voted done run done
+  a member tries to veto: refused: Sender is not a security council member
+  after the wait a member runs upgrade 3 refused: Proposal has not succeeded or has been vetoed or executed
+  after the wait a member runs upgrade 4 refused: Proposal has not succeeded or has been vetoed or executed
+  after the wait a member runs upgrade 5 refused: Proposal has not succeeded or has been vetoed or executed
+## 3. Without a veto
+  a member runs upgrade 3 done
+  a member runs upgrade 4 done
+  a member runs upgrade 5 refused: ABIs are identical
+## 4. What five members do without a veto or a wait: a false rewards report
+  the pool has 6.904025535747562 ETH of the smoothing pool, 9.320043563600832 ETH of the voters and 83630.76493239691 RPL
+  the attacker registers as a node: done
+    0xd7f94c53 reports done
+    0x9f56f3ae reports done
+    0xc5d29160 reports done
+    0x8d074ad6 reports done
+    0x75168396 reports done
+  the next report is now number 58 (before: 57)
+  the attacker claims: done
+  he got 82794.45728307294 RPL and 16.22388262103889 ETH
+## 5. A false report of the rETH rate
+  3% up: refused: Change exceeds maximum rate 1.1787634515909735
+  1.9% up: done rate 1.2011599571712017
+  rETH holders can redeem at once from 2.7e-17 ETH
