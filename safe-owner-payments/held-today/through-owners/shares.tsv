@@ -1,0 +1,6 @@
+card	address	proportional	newest_first	owners_withdrawals_first	proportional_2	newest_first_2	owners_withdrawals_first_2	passed_through_usd	paid_in_by_owners_usd
+gnosissafe-7b852ebc-owner-ecdsa-keys	0x7b852ebc448b3638f971bac2c463db6578634f11	0.9838	0.9825	0.9838	0.9838	0.9825	0.9838	3015563	151427756
+gnosissafe-887e314b-owner-ecdsa-keys	0x887e314bc54fd8e3fdebbbce302daeddfb418c2b	0.9165	0.9145	0.9165	0.9165	0.9145	0.9165	145255	1648027
+gnosissafe-a32cedbb-owner-ecdsa-keys	0xa32cedbb23255321497c543471121068327dc1cb	0.6155	0.6155	0.6155	0.6155	0.6155	0.6155	1586911	4500427
+safe-e928099f-owner-ecdsa-keys	0xe928099fc939af47f8658b4bc50d961364d29c1d	1.0000	1.0000	0.6259	0.6226	0.6216	0.6226	10952887	66739903
+safeproxy-7231eaee-owner-ecdsa-keys	0x7231eaeea108e3ea05c993cbee21f23ddd7a44bf	0.7384	0.7389	0.7383	0.9999	1.0000	0.9999	1092682	9447875

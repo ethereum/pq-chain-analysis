@@ -163,7 +163,7 @@ def replay(a, d, tied, mode, B=26738500, upto=None):
     for r in rows:
         txs.setdefault(r[2], []).append(r)
     S = Led(mode)
-    shs = {p for p, _ in SH} & tied             # Safes of the same owners that are no owners themselves
+    shs = ({p for p, _ in SH} & tied) - KEEP             # Safes of the same owners that are no owners themselves
     debt = collections.defaultdict(float)       # debt token -> owed
     dt = collections.defaultdict(lambda: collections.defaultdict(float))
     for z in d['tok']:
@@ -341,3 +341,4 @@ def proto(p):
 
 
 SAFES = set()
+KEEP = set()    # owners whose payments carry a share in SH but who stay owners

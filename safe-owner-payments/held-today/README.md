@@ -33,3 +33,19 @@ took out and put back. `shares.tsv` doesn't include that last step: `gnosissafe-
 - `protocols.json`: contracts that pay out from another address, and how the script tells a contract from a person's account.
 
 `0xc9f5296e` appears among the funders of no wallet here, because the census ruled it out (8271534419): it has sent 509,452 transactions.
+
+## Money that only passed through an owner
+
+`shares.tsv` counts everything an owner paid in as the owner's. For five wallets part of it had reached the owner from an
+outside account within the week before (50,400 blocks), and that account doesn't count as the owners' (#6921, #7102).
+`throughown.py` runs them again with that part kept apart. `through-owners/shares.tsv` has the owners' share of what each
+wallet holds today, in two ways: the first three columns count each payment by itself; the next three (`_2`) first count
+what an owner had taken out of the wallet as coming back.
+
+- `through-owners/inputs.json`: who passed money on, each payment that carries it with the amount, the accounts counted as
+  the owners', the prices, and what was sent to protocols and isn't back, with its share.
+- `through-owners/0x…tsv`: Etherscan's rows for each wallet up to block 26,738,500, without the call data.
+
+`gnosissafe-7b852ebc`: $3.5M is in hand, and about $22.2M went into Liquity, Compound and Aave and isn't back. The owners'
+share is 98.0 to 99.5% in each of those, so its loans don't change the picture: 1.6 to 1.8% of the whole is the outsiders'.
+Its debts aren't taken off, and no side is charged with them.
