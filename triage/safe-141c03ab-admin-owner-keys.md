@@ -332,6 +332,27 @@ checks:
   has: "usdm.burnFrom(order.benefactor, order.usdm_amount);"
   says: "a redemption burns USDm and pays its holder"
   for: [whose, notes]
+- id: claims
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b054bb59d40d2a4634c6db222dfc8c58433b83f3/usdm-claims/README.md"
+  says: "17,310,307 USDm issued against orders here and not redeemed by the block, against 1,910,794 USDC"
+  for: [whose, notes]
+- id: bridged-returns
+  logs: "0xec2af1c8b110a61fd9c3fa6a554a031ca9943926"
+  topic: "0xefed6d3500546b29533b128a29e3a94d70788727f0507505ac12eaf2e578fd9c"
+  topics: ["0xe9775054a6cf64fe54adf67efe3b7694663729b67efb96c7ef67bd1f62211db8", "0x000000000000000000000000f70da97812cb96acdf810712aa562db8dfa3dbef"]
+  from: 26723189
+  to: 26723189
+  min: 1
+  has: "0000000000000000000000000000000000000000000002256b365d0fd9889000"
+  says: "USDm comes back over the bridge and is minted here again, 10,135 USDm at block 26,723,189"
+  for: [whose, notes]
+- id: operator-moves
+  call: "0xe0406bee6d58bcd7c1ca78191b6fde9ca060f6f2"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x85e8f2d6819d6b24108062d87ea08f54651bcb8960d98062d3faf96e7873b8b9", "0xbcfc599bcf30063b5d371a95af7b17c07b95c178"]
+  is: true
+  says: "the timelock may send the contract's USDC to its custodian"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -364,7 +385,8 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
-- Whose money: the USDm holders'. The USDC backs USDm, and a redemption pays it out (`owed`).
+- Whose money: the USDm holders'. A redemption burns USDm and pays out USDC (`owed`). Issued here and not redeemed are 17.3 million USDm, nine times the USDC the contract holds (`claims`). Almost all of it is on another chain now and can come back to redeem (`bridged-returns`), so the supply on Ethereum, 1,439 USDm, is the wrong measure.
+- The operator can't take the USDC freely: by the contract's role events only the timelock holds the role that sends it to a custodian (`operator-moves`), so this Safe's owners have to order that and wait a day.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Who can stop it: no other account can cancel an order in the timelock.
@@ -375,3 +397,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: a check for each amount on the front and whose money it is, with a check (#209).
+- 2027-01-01: whose money it is, measured by the USDm issued and not redeemed (the census's ruling on #6877).
