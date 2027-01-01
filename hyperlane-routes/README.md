@@ -67,3 +67,5 @@ to Ethereum is on record for any of them at the block.
 For messages from Base, Robinhood Chain and the other chains of Hyperlane's default routing, the coins' path passes
 through routing contracts (`0x5777ee08`, `0x95606143`) that Hyperlane's Safe `0x562dfaac` owns, so that Safe can name
 another module. For Elysium the coins' own module, which has no owner, asks `0xb6f86563` directly, so nobody can.
+
+`module-06275026.tsv`: the 24 contracts that reach the module `0x062750269c37cf8d71128723a14f79281b4ea12f` at block 26,700,000, directly or through routing and aggregation modules. It names who can switch each one and what a false message makes it release. "counted with" joins accounts that share a signer.
