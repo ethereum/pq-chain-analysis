@@ -2,7 +2,7 @@
 id: somniaoft-1b0f6590-dvn-mint
 format: 2
 title: "Forged bridge messages mint SOMI without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -136,18 +136,66 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/352375a88505867ab8b52dfebfbc219c88d8a07a/message-minters-below-6/MintersBelow2.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0x4da3f7bcb159480c9ce6357a35cc220459c2ca69"
+  fn: "getOwners()(address[])"
+  is: ["0x9aff9b13794bb30697f164b2d148a0540d7a9897", "0x70d74856fecffed5a5bcbb3cc7bbaf506201fb54", "0x3b7881cb95cc2233402a772e8128e9c63863defd", "0x617b53ed3c9ff182dccab630ac6b52a7268240a2", "0xeebb584cfd58fc6f3955190fe558c01be0b75641"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0x9aff9b13794bb30697f164b2d148a0540d7a9897"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0x70d74856fecffed5a5bcbb3cc7bbaf506201fb54"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0x3b7881cb95cc2233402a772e8128e9c63863defd"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-4"
+  code: "0x617b53ed3c9ff182dccab630ac6b52a7268240a2"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-5"
+  code: "0xeebb584cfd58fc6f3955190fe558c01be0b75641"
+  is: delegation
+  says: "this owner has only a delegation; its ECDSA key still acts"
+  for: [notes]
+- id: "home-peer"
+  call: "0x1b0f6590d21dc02b92ad3a7d00f8884dc4f1aed9"
+  fn: "peers(uint32)(bytes32)"
+  args: [30380]
+  is: "0x000000000000000000000000c3d4e9ac47d7f37bb07c2f8355bb4940dea3bbc3"
+  says: "the contract on Somnia that this one sends to"
+  for: [what, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d130515743b22f79ae1f9d187b0d36dbf94774ed/minter-homes/README.md"
+  says: "the contract on Somnia locks 31.2 million SOMI and pays all of it out on a genuine message from here"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SOMI: three verifiers, four keys; a 3-of-5 Safe of keys can switch them; the run mints the supply again; Somnia's contract pays out its locked coins"
+  claims: "d6eb186c456e1bb422c82d7e532881cbbcf7073fbe92d122a34b1c218924cb46"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of SOMI: it mints SOMI when a message from BNB Chain says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints SOMI at will.
+This contract is the LayerZero bridge of SOMI: it mints SOMI when a message from BNB Chain says so. It counts once three verifiers have signed it with ECDSA keys. Whoever recovers four keys mints SOMI at will. Sent home to Somnia, they release the 31.2 million SOMI locked there.
 
 ## Evidence
 
@@ -176,8 +224,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: three keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the four keys the verifiers need.
+- Where forged SOMI can go: its home contract on Somnia locks 31.2 million SOMI and pays out to whoever sends SOMI home. That message is genuine, so no further key is needed (home, read on that chain on 1 January 2027). So a forger takes the originals too, not only new tokens.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the shorter way in (#7379).

@@ -2,7 +2,7 @@
 id: remotecatoft-d3e53499-dvn-mint
 format: 2
 title: "Forged bridge messages mint CAT without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "no"
   admin: "0xb21fd2a619c1c94c00b07f5214d6a30d6d313724"
 value:
   usd: 0
@@ -129,18 +129,41 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/352375a88505867ab8b52dfebfbc219c88d8a07a/message-minters-below-6/MintersBelow2.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "home-peer"
+  call: "0xd3e53499e23d44807343056378fb13ebc56827ac"
+  fn: "peers(uint32)(bytes32)"
+  args: [30339]
+  is: "0x000000000000000000000000fc9ac8d85b400686b195d06cba0004758a99e3e0"
+  says: "the contract on Ink that this one sends to"
+  for: [what, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d130515743b22f79ae1f9d187b0d36dbf94774ed/minter-homes/README.md"
+  says: "the contract on Ink locks 146.8 million CAT and pays all of it out on a genuine message from here"
+  for: [what, notes]
+- id: "no-impl"
+  storage: "0xd3e53499e23d44807343056378fb13ebc56827ac"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is set: this address runs its own code"
+  for: [upgradeable, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CAT: two verifiers, three keys; the key 0xb21fd2a6 can switch them; the run mints the supply again; Ink's contract pays out its locked tokens"
+  claims: "6284c0f94d2e65305fec83b93d9d17fcc62763c0c5e5c93e06a91cbddf56f526"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of CAT: it mints CAT when a message from Ink says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints CAT at will.
+This contract is the LayerZero bridge of CAT: it mints CAT when a message from Ink says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints CAT at will. Sent home to Ink, they release the 146.8 million CAT locked there.
 
 ## Evidence
 
@@ -169,8 +192,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the three keys the verifiers need.
+- Where forged CAT can go: its home contract on Ink locks 146.8 million CAT and pays out to whoever sends CAT home. That message is genuine, so no further key is needed (home, read on that chain on 1 January 2027). So a forger takes the originals too, not only new tokens.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the shorter way in (#7379).
