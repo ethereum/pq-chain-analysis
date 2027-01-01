@@ -2,7 +2,7 @@
 id: safe-d7537cdf-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 7673416
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -225,15 +225,60 @@ checks:
   for: [action, notes]
 - id: who-paid
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/ce106ba4ad818ff059c6b9b5db43e409f350e792/safe-cards/whose/group-46d3-1.md"
-  says: "who paid in and took out, and the owners' share of what it holds today"
+  says: "who paid in and took out"
   for: [notes]
+- id: whose-reading
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/7cd22513cccefc81d01c16e230900e3fb446f73b/whose-7292/holdings.txt"
+  says: "what it holds today by source: owners 59.8%, 0x9bbb7d07 14.4%, CoW payouts 16.9%, 0xa9d1e08c 8.9% proportionally"
+  for: [whose, notes]
+- id: whose-wf
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/7cd22513cccefc81d01c16e230900e3fb446f73b/whose-7292/withdrawals-first.txt"
+  says: "the same shares with the owners' withdrawals taken off their side first"
+  for: [whose, notes]
+- id: whose-passthrough
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/7cd22513cccefc81d01c16e230900e3fb446f73b/whose-7292/passthrough.txt"
+  says: "each owner-side payment's own part, and 2.8% / 3.2% / 2.8% with all that came in the week before passed through"
+  for: [whose, notes]
+- id: whose-tie
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/7cd22513cccefc81d01c16e230900e3fb446f73b/whose-7292/ties.txt"
+  says: "0x9bbb7d07's ETH was most of what owner 0x83390774 held at a run of the Safe"
+  for: [whose, notes]
+- id: owner-pay
+  tx: "0xcaef9f131e680a00deb3078076891f0ebde97a0f02d8aa3dfcc06d1c80673c04"
+  to: "0xd7537cdfc497c8f7e80bf498de757b7006df7dfc"
+  ok: true
+  says: "owner 0x83390774 pays the Safe 1,968 ETH, block 20,837,746"
+  for: [whose, notes]
+- id: tie-eth
+  tx: "0x6d3bfedd623e2741fda2a3e62a1da24fe0a1b26a8297143cb6363b1ac8b89cdb"
+  to: "0x83390774da9bf7364ef491099f22e340a1ce2dc7"
+  ok: true
+  says: "0x9bbb7d07 sends owner 0x83390774 287 ETH, block 19,575,654"
+  for: [whose, notes]
+- id: tie-nonce
+  nonce: "0x9bbb7d07a044eca40d321c005073aac08b614fd5"
+  is: 111
+  says: "0x9bbb7d07 is a key that has sent 111 transactions, not a paying service"
+  for: [whose, notes]
+- id: hotwallet-pay
+  tx: "0x4c2a6c14eb842ca1cc314e032ba53906fb870ab9daa2e93a89c1bc5935e6c01d"
+  to: "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43"
+  ok: true
+  says: "0xa9d1e08c sends the Safe 853,000 USDC, block 25,375,541"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose mixed holds: the whose-7292 records give the owners' side 74.2/100/74.2% (2.8/3.2/2.8% with pass-through), CoW 16.9% and 0xa9d1e08c 8.9% untied, 0x9bbb7d07 PASS; every node check ok"
+  claims: "e099728bcacd86f62171a26dec1aca1a53862a8e4197803bf7f2fe9376e42e6b"
 related: []
 ---
 
@@ -264,12 +309,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: USDC $7.5M, ETH $153k; $7.7M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x83390774 paid in $13.9M; the owners took out $4.8M. 0x9bbb7d07 paid in $4.1M, and gave an owner most of its ETH before that owner ran the Safe. No owner was ever removed. Of what it holds today, 91 to 100% is the owners' by three ways of counting. The rest came from other accounts, the most from 0xa9d1e08c ($853k). Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money (who-paid, whose-reading, whose-wf, whose-passthrough, whose-tie): the owner 0x83390774 paid in $13.9M, such as 1,968 ETH at block 20,837,746 (owner-pay); the owners took out $4.8M. 0x9bbb7d07, a key, paid in $4.1M; its ETH, such as 287 ETH at block 19,575,654 (tie-eth), was most of what that owner held at one of his runs. Of what it holds today the owners' side is 74.2% proportional, 100% newest first and 74.2% owners' withdrawals first. Counting all that reached either in the week before as passed through, swaps included, it is still 2.8% / 3.2% / 2.8%. The rest came from CoW's payouts beyond what the Safe sent (16.9%) and 853,000 USDC from 0xa9d1e08c (8.9%, hotwallet-pay), tied to no owner: `mixed`.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of 95 Safes without a card.
+- 2027-01-01: confirmed; `whose` is `mixed`, read from today's holdings under three accountings and the pass-through test (#7292).
