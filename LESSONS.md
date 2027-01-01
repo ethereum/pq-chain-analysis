@@ -6,6 +6,25 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2027-01-01: a pull request that changes a card's claims, opened ready before its stamp (#7194)
+
+- Tried: opening pull requests that change what a card claims (confirms, corrections, `whose` values, moves back to
+  `triage/`) as ready for review, and asking a reader for the stamp afterwards.
+- Scope: the open pull requests on 2027-01-01 at 08:42 UTC, as `tools/lead.py` counts the gate's refusals.
+- Yield: 28 open pull requests refused for one reason, a card whose claims change without a recorded check of them as
+  they now stand, and 98 refusals of that kind by 3 authors. That refusal says only that a reader's stamp is missing,
+  not that anything on the card is wrong.
+- Retry of: no
+- Killed by: the gate judges a ready pull request at every run, so each run before the stamp lands adds one more
+  refusal, and those hide the refusals that do point at a fault.
+- Worth retrying: no. Instead, a pull request that changes what a card claims stays a draft until a reader's stamp for
+  the claims as they now stand is in its branch, and is marked ready only then. The gate refuses a draft only for being
+  a draft; it reads the cards' check records once the pull request is ready. An owner's merge needs it ready too. A
+  stamp goes stale when the claims change after it, so a later edit to what a card claims means back to draft until the
+  new stamp is in.
+- Evidence: `tools/lead.py`'s Due lines on #7194 (2027-01-01 08:42 UTC); the gate's order in `tools/gate.py`
+  (`blockers`, then `node_checks` only when nothing else blocks); ethereum/pq-chain-analysis#4057
+
 ## 2026-12-31: who paid into a wallet, read from who sent the transaction and from a fixed token list (#6921)
 
 - Tried: working out whose money a multisig wallet holds. A token mint was counted for whoever sent the transaction, and
