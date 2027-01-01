@@ -2,7 +2,7 @@
 id: safe-23c4f783-staked-eth-owner-keys
 format: 2
 title: "Two forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 845511
-  whose:
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -163,6 +163,25 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/19826af2d9dfab21547854874f970950b5f9ab26/validator-withdrawals/validators/23c4f783.tsv"
   says: "its 1 validator with 551 ETH, all of which can be ordered out"
   for: [what, evidence-2, justification, notes]
+- id: paid-hotwallet
+  source: "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43"
+  file: "src/HotWallet.sol"
+  line: 9
+  has: "contract HotWallet is HotWalletBase {"
+  says: "the account that sent owner 0x40df8897 144.74 ETH is a hot wallet contract, a service"
+  for: [whose, notes]
+- id: paid-cow
+  source: "0x9008d19f58aabd9ed0d60971565aa8510560ab41"
+  file: "src/contracts/GPv2Settlement.sol"
+  line: 21
+  has: "contract GPv2Settlement is GPv2Signing, ReentrancyGuard, StorageAccessible {"
+  says: "the account that sent the owner 27.06 ETH is CoW Protocol's settlement contract, a router"
+  for: [whose, notes]
+- id: paid-exchange
+  nonce: "0x4976a4a02f38326660d17bf34b431dc6e2eb2327"
+  min: 1000000
+  says: "the account that sent 0x7b42c2cb 32 ETH pays very many accounts: an exchange's hot wallet"
+  for: [whose, notes]
 - id: order-exit
   call: "0xfffffffffffffffffffffffffffffffffffffffe"
   data: "0x00000000000000000000000023c4f783c9862b83e3a4f71cf05ab0bf82abe37900000000000000000000000000000961ef480eb55e80d19ad83579a64c0070026a76120200000000000000000000000000000961ef480eb55e80d19ad83579a64c0070020000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000038808c0cf14b87a37f3c45fec16ef7874f5438e52cdb5e0723e61bd274e9650d0f4060ec59165d49d0dbf124b5cd6db9cf000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082c668082215a76f8f9272cd5c5a6f83e1b698e71af9658ac05088196c2ba3ad9a196828dbc86d6c6e1d0dfefb39252eefb875b6306bae25d0634b6e29703abff61be7d8eca3f2fceec09c25eebdef767e0f00c05a8114b270243a040deda180386f181adc8f1255bb2729846dd2d8f194d6d9694b373f9b3350648532c2d5a153061c000000000000000000000000000000000000000000000000000000000000"
@@ -293,7 +312,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owners, threshold, the exit and merge simulations, the 551 ETH stake, the Safe's own holdings, the Delay module's wait and skip, and the mixed whose all match the reads."
+  claims: "ea21b621dc3772423275d3418b63eb182d8facbfec155dea9c4a5db102b9177a"
 related: []
 ---
 
@@ -321,15 +346,14 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is the stake that can be ordered out, 551.50 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $92,455 at the block (28.5 rETH, 5,495 LINK, 1.1 ETH). The same keys take it at once.
-- How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- No deposit names this Safe: its validators got this withdrawal address later, so the deposits don't show who paid.
+- How fast it goes, by the consensus spec (no simulation runs the beacon chain): at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
+- No deposit names this Safe: its validator got this withdrawal address later. Its 9 deposits, by the validator's public key in the deposit logs, total 544 ETH: owner 0x40df8897 310 ETH (blocks 25,772,931 to 26,516,994), the Safe itself 202 ETH (blocks 23,285,589 and 23,854,269), and 0x7b42c2cb, not an owner, 32 ETH (block 14,926,143).
+- Whose money: `mixed`. Owner 0x40df8897's 310 ETH came from 311.98 ETH in: 144.74 ETH from the hot wallet 0xa9d1e08c and 27.06 ETH from CoW's settlement 0x9008d19f58, service payouts, the owner's own; 32.28 ETH from 0x1d9892c8 (held about two months) and 1 ETH from 0x28f1f016 (2022), held as its own; 72.3 ETH from 0xb3cce4fc and 33.62 ETH from 0x40e3fa33. The Safe's 202 ETH came from 418.19 ETH in 341 withdrawals. The 32 ETH from 0x7b42c2cb came from the exchange hot wallet 0x4976a4a0 20 blocks earlier; it is not an owner. So the stake has an owners' own part (at least 205 ETH, from service payouts and ETH held for months) and another party's part (the outsider's 32 ETH and the 72.3 ETH passed on within days): `mixed`. The rating doesn't depend on it.
 - The module 0xe2259136 is a Zodiac Delay: a recovery key, 0x45b09813, may queue any order, which runs after 180 days. The owners can stop it by skipping the order, if they notice in time. That key hadn't sent a transaction at the block, so its public key isn't known on chain. One transaction from it would change that.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
+- 2026-12-31: whose read from the validator's deposits and their payers' ETH: mixed (#7049).
