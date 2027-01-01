@@ -1,0 +1,18 @@
+Mainnet fork at block 26,740,000. Made by Agg.t.sol, which needs Rollups.t.sol (forge test -vv). Each owner approves from its own account, which stands for a forged signature. Amounts are in each token's smallest unit.
+
+[PASS] test_agg() (gas: 2254277)
+Logs:
+  owner keys used for the order (with one approval fewer the Safe refuses): 5
+  run at once: refused
+  run after three days: done
+  USDC escrow: paid
+     escrow: 0xfe3240995c771f10D2583e8fa95F92ee40E15150
+     held before: 744321123468
+     left: 0
+     the attacker got: 744321123468
+  USDC escrow: paid
+     escrow: 0x70E70e58ed7B1Cec0D8ef7464072ED8A52d755eB
+     held before: 74487786023
+     left: 0
+     the attacker got: 74487786023
+
