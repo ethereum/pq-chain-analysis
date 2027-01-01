@@ -4,7 +4,7 @@ format: 2
 title: "Forged votes cost a bridge node its bond and pay a tenth of it to the forger"
 status: candidate
 severity: HIGH
-justification: "One forged node key takes that node's bond, even if its account migrates; nobody can change or pause the check."
+justification: "One forged node key takes that node's bond; nobody can change the check, and a bond is locked for about a year."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Deploy a staking contract that checks post-quantum votes, and have the nodes that can leave take their bonds there."
+action: "Deploy a staking contract that checks post-quantum votes, and have nodes move their bonds there once the lock ends."
 evidence_level: executed
 checks:
 - id: "forged"
@@ -141,6 +141,36 @@ checks:
   absent: true
   says: "it has no pause function"
   for: [justification, action, upgradeable, notes]
+- id: "lock"
+  call: "0xcab94c7fa1af3276e62a65696df6df67127a116c"
+  fn: "lockBlocks()(uint64)"
+  is: 2628000
+  says: "a bond is locked for 2,628,000 blocks after it is staked, about a year"
+  for: [justification, action, notes]
+- id: "lock-line"
+  source: "0xcab94c7fa1af3276e62a65696df6df67127a116c"
+  file: "src/ZFIStaking.sol"
+  lines: [327, 329]
+  has: "if (block.number < opens) revert Locked(opens);"
+  says: "a node can ask to leave only once the lock has passed"
+  for: [justification, notes]
+- id: "wait"
+  call: "0xcab94c7fa1af3276e62a65696df6df67127a116c"
+  fn: "drainBlocks()(uint64)"
+  is: 165600
+  says: "blocks between asking to leave and being paid"
+  for: [notes]
+- id: "slash-in-wait"
+  source: "0xcab94c7fa1af3276e62a65696df6df67127a116c"
+  file: "src/ZFIStaking.sol"
+  lines: [343, 344]
+  has: "_unlist(exitingList, exitingPosition, msg.sender);"
+  says: "a bond counts as held until the moment it is paid back"
+  for: [notes]
+- id: "exit-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/993707336c1b8ad2dd5c903c851844c0c4da4904/staking-exits/README.md"
+  says: "on a fork: forged votes take the bond while its node waits to leave; a committee member is refused after the lock too"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -166,11 +196,11 @@ This contract holds the bonds of a Monero bridge's nodes. Whoever shows two conf
 
 ### Mechanism
 
-slash takes two votes and two signatures from any caller, recovers both signers, requires the same account and a held bond, and then pays and burns (lines 423 to 377). A third way in, a removal signed by a quorum of the committee (kind 3), pays the same tenth; it is on the registry's own card. The node is also barred from staking again. Delegators keep their money, and the ZFI kept for rewards stays. The forger gains a tenth; the node's operator loses all of it. No price for ZFI is approved here, so the amounts are in units.
+slash takes two votes and two signatures from any caller, recovers both signers, requires the same account and a held bond, and then pays and burns (lines 350 to 377). A third way in, a removal signed by a quorum of the committee (kind 3), pays the same tenth; it is on the registry's own card. The node is also barred from staking again. Delegators keep their money, and the ZFI kept for rewards stays. The forger gains a tenth; the node's operator loses all of it. No price for ZFI is approved here, so the amounts are in units.
 
-Who can fix it: nobody. There is no owner, upgrade or pause, and the deployer can only link the registry, once. A node that moves its account to code is no safer: its old key still signs votes here. A node outside the bridge's committee can ask to leave and take its bond after the waiting time; one on the committee can't until a quorum of the committee's signatures replaces it.
+Who can fix it: nobody. There is no owner, upgrade or pause, and the deployer can only link the registry, once. A node that moves its account to code is no safer: its old key still signs votes here. Leaving comes too late. A bond is locked for about a year, and none here can ask to leave before block 29,315,879, about 22 December 2027. Then the node waits 165,600 blocks, 23 days, and forged votes still take the bond while it waits. A member of the bridge's committee can't take its bond at all until a quorum of the committee's signatures replaces it. The committee has been replaced once. A node can ask to leave only in a window of 30 days after each lock; who misses it is locked for another year.
 
-Rated HIGH (exposure rubric): each key takes only its own operator's bond, which stays forgeable after that operator migrates, in a contract that cannot change.
+Rated HIGH (the census on #7316): the key can't be changed, and the lock and the wait keep the bond within a forger's reach. Not CRITICAL, because each key reaches only its own operator's bond.
 
 ### Checks
 
@@ -183,10 +213,7 @@ Rated HIGH (exposure rubric): each key takes only its own operator's bond, which
 - Ruled out: doing it today. A vote counts only for the account that its signature recovers to, an invalid signature is refused, and the votes carry this contract's address in what is signed.
 - The run gives a test account a node's place in storage for one read-only call; no real node's key is used.
 
-### Questions
-
-- Is it HIGH or CRITICAL? The bonds lie in one contract, and a forger with every node's key takes them all one by one. Read as HIGH here, because no single key or group releases more than its own bond.
-
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26750000.
+- 2027-01-01: the way out read and run on a fork; HIGH by the census's answer on #7316, and the question on the rating is closed.
