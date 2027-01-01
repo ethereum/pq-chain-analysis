@@ -1,0 +1,47 @@
+block time 1798596023 2026-12-30 02:00:23 UTC borrower code 0xef0100955d84139e7621bc571b117d8eb5d28a4a222c6f
+## 1. the first Safe alone, before and after the deadline
+   open position 5: 2075000.0 USDC drawn, deadline 1798779599 2027-01-01 04:59:59 UTC
+   ten minutes before the deadline | line ACTIVE | operator 0x6454cf01
+    the first Safe names itself operator, one key short: False
+    the first Safe names itself operator: (False, 'GS013') 0x6454cf01
+    it allows updateImplementation: True
+    it has the spigot name new code: (False, 'GS013') new code in place False
+   past the deadline | line LIQUIDATABLE | operator 0x6454cf01
+    the first Safe names itself operator, one key short: False
+    the first Safe names itself operator: (True, '') 0xeb0566b1
+    it allows updateImplementation: True
+    it has the spigot name new code: (True, '') new code in place True
+    the four contracts held 9266477.977009 USDC and 2434995.038332 USDT; they hold 0.0 and 0.0 ; the test account 9266477.977009 and 2434995.038332
+## 2. the first Safe and the borrower's key
+   a stranger offers a loan of nothing, due in 30 seconds: (True, '')
+   the borrower's one key accepts it: (True, '') open positions (2, 2)
+   a minute later | line LIQUIDATABLE | operator 0x6454cf01
+    the first Safe names itself operator, one key short: False
+    the first Safe names itself operator: (True, '') 0xeb0566b1
+    it allows updateImplementation: True
+    it has the spigot name new code: (True, '') new code in place True
+    the four contracts held 9266477.977009 USDC and 2434995.038332 USDT; they hold 0.0 and 0.0 ; the test account 9266477.977009 and 2434995.038332
+## 3. the same without the borrower
+   a stranger offers a loan of nothing, due in 30 seconds: (True, '')
+   without the borrower's yes | line ACTIVE | operator 0x6454cf01
+    the first Safe names itself operator, one key short: False
+    the first Safe names itself operator: (False, 'GS013') 0x6454cf01
+    it allows updateImplementation: True
+    it has the spigot name new code: (False, 'GS013') new code in place False
+## 4. the loan is repaid by the borrower, then the second Safe alone
+   sent the payer 2076000.473419 USDC: (True, '')
+    the borrower repays and closes the loan: ((True, ''), (True, '')) | line REPAID
+    the second Safe takes the beacon, one key short: False
+    the second Safe takes the beacon: (True, '') its owner now 0x6454cf01
+    the second Safe names new code: (True, '') new code in place True
+    the four contracts held 9266477.977009 USDC and 2434995.038332 USDT; they hold 0.0 and 0.0 ; the test account 9266477.977009 and 2434995.038332
+## 5. the loan is repaid by the first Safe, then the second Safe alone
+   sent the payer 2076000.473419 USDC: (True, '')
+    the first Safe repays and closes the loan: ((True, ''), (True, '')) | line REPAID
+    the second Safe takes the beacon, one key short: False
+    the second Safe takes the beacon: (True, '') its owner now 0x6454cf01
+    the second Safe names new code: (True, '') new code in place True
+    the four contracts held 9266477.977009 USDC and 2434995.038332 USDT; they hold 0.0 and 0.0 ; the test account 9266477.977009 and 2434995.038332
+## 6. the second Safe alone, loan open
+    the second Safe takes the beacon while the loan is open: (False, 'GS013')
+END
