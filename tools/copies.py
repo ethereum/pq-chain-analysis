@@ -8,7 +8,7 @@
     ETH_RPC_URL=<node> uv run tools/copies.py PARENT --accounts FILE --guardians [--write] [--only ADDRESS ...]
     ETH_RPC_URL=<node> uv run tools/copies.py --guardian-backtest CARD ...   the guardian recipe against the reviewed cards
     uv run tools/copies.py --selftest
-    uv run tools/copies.py --check-lists     the lists of copies against the cards (CI runs it)
+    uv run tools/copies.py --check-lists     the lists of copies against the cards, and each copy card against its parent (CI runs it)
     uv run tools/copies.py --name-lists      write into each listed card its list's family and count, and drop its no-card line
 
 --guardians is for a guardian-recovery card (PQ-12: Argent's, or Loopring's), whose card states its own wallet's
@@ -547,6 +547,79 @@ def counted_family_refusal(family: str, delegate: str) -> str | None:
     return None if family == want else f"counted.tsv's family is always keccak256(0xef0100 + the delegate): set contract.family to {want} first"
 
 
+# what a copy card repeats from its parent's reviewed card, exactly: the owner's rule (2026-12-07/08, #7147)
+FOLLOWS = ("severity", "justification", "category", "pattern", "study", "block", "evidence_level", "sources",
+           "contract.family", "contract.copies", "value.basis")
+REVIEWED = ("confirmed", "reproduced")
+
+
+def follows_parent(root: Path = ROOT) -> list[str]:
+    """COPIES-FOLLOW-PARENT, for CI: every copy card on the tree (the script's History line names its parent) says less
+    than its parent, never more. It has the parent's FOLLOWS fields, the parent's title with its own contract name, the
+    parent's status or `candidate`, and only the parent's checks (the same id and kind) or the ones the script reads per
+    wallet. Its parent is a reviewed card in findings/ or fixed/, or the copy is a `candidate` that claims no more than
+    its parent. Each problem names the card and the field."""
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    files = {p.stem: p for d in (*build.CARD_DIRS, "triage") for p in sorted((root / d).glob("*.md"))}
+    heads: dict[str, dict] = {}
+
+    def head(cid: str) -> dict:
+        if cid not in heads:
+            text = files[cid].read_text()
+            heads[cid] = yaml.load(text[4:text.find("\n---\n", 4)], Loader=loader) or {}
+        return heads[cid]
+    kinds = lambda h: {c.get("id"): next((k for k in build.CHECK_KINDS if k in c), None)  # noqa: E731
+                       for c in h.get("checks") or [] if isinstance(c, dict)}
+    out = []
+    for cid, path in files.items():
+        text = path.read_text()
+        where = f"{path.parent.name}/{path.name}"
+        if not (m := build.COPY_OF.search(text)):
+            if build.COPY_MARK in text:
+                out.append(f"{where}: its History has the script's line with no parent id in parentheses: a copy names its parent, "
+                           "or is rewritten without that line as a card of its own")
+            continue
+        pid = m[1]
+        if pid not in files:
+            out.append(f"{where}: a copy of {pid}, which is no card")
+            continue
+        c, par = head(cid), head(pid)
+        recipe = text[m.end():m.end() + 40].startswith(", by tools/copies.py --guardians")
+        why = [f"{k} differs from its parent {pid}" for k in FOLLOWS if get(c, k) != get(par, k) and not (recipe and k == "justification")]
+        if recipe:  # the guardian recipe writes these from the wallet's own guardians (guardian_parent)
+            want = recipe_text(c)
+            if want is None:
+                why.append("its guardian checks are not what the guardian recipe writes for its own guardians, or do not meet the "
+                           "majority, and its title and justification rest on them")
+            else:
+                why += [f"{k} is not what the guardian recipe writes for its own guardians" for k in ("title", "justification")
+                        if c.get(k) != want[k]]
+        else:
+            title, cn, pn = str(c.get("title") or ""), get(c, "contract.name"), get(par, "contract.name")
+            if cn and pn:
+                title = title.replace(str(cn), str(pn))
+            if title != par.get("title"):
+                why.append(f"title is not its parent {pid}'s with its own name")
+        if c.get("status") not in (par.get("status"), "candidate"):
+            why.append(f"status {c.get('status')} is neither its parent {pid}'s ({par.get('status')}) nor candidate")
+        theirs = kinds(par)
+        extra = [i for i, k in kinds(c).items() if not build.COPY_OWN.match(str(i)) and theirs.get(i, "") != k]
+        if extra:
+            why.append(f"checks {', '.join(map(str, extra))} are not its parent {pid}'s (same id and kind)")
+        pchecks = {x.get("id"): x for x in par.get("checks") or [] if isinstance(x, dict)}
+        changed = [str(x.get("id")) for x in c.get("checks") or [] if isinstance(x, dict) and x.get("id") in pchecks
+                   and not build.COPY_OWN.match(str(x.get("id")))
+                   and (set(x) - set(pchecks[x["id"]]) or x.get("at") != pchecks[x["id"]].get("at"))]
+        if changed:  # the script swaps the addresses in a check, and adds no key: no block, override or expected revert of its own
+            why.append(f"checks {', '.join(changed)} add a key their parent {pid}'s lack, or read at another block")
+        reviewed = files[pid].parent.name in build.CARD_DIRS and par.get("status") in REVIEWED
+        if not reviewed and (why or c.get("status") != "candidate"):
+            why.append(f"its parent {pid} is not a reviewed card in findings/ (it is a {par.get('status')} in "
+                       f"{files[pid].parent.name}/), so the copy stays a candidate that claims no more than it")
+        out += [f"{where}: {x}: a copy may say less than its parent, never more" for x in why]
+    return out
+
+
 def check_lists(root: Path = ROOT) -> tuple[list[str], list[str]]:
     """COPIES-LISTED, for CI: (problems, missing). A problem fails the check: a published list of copies
     (studies/*/results/copies/<family>.txt, or results/copies/) that is not a sorted list of distinct lowercase addresses, an
@@ -651,7 +724,7 @@ def check_lists(root: Path = ROOT) -> tuple[list[str], list[str]]:
             elif why == PQ20_STANDS and card_patterns.get(family, set()) - {"PQ-20"}:
                 problems.append(f"{where}: {family}'s `*` line says PQ-20 stands for every account, but its reviewed cards "
                                 f"include {sorted(card_patterns[family] - {'PQ-20'})}")
-    return problems, missing
+    return problems + follows_parent(root), missing
 
 
 def carded_lists(root: Path = ROOT, write: bool = False) -> list[str]:
@@ -930,17 +1003,77 @@ def guardian_text(g: dict) -> dict:
         else:
             bullet = (f"{'The wallet' + chr(39) + 's only [guardian]' if n == 1 else f'One of the wallet{chr(39)}s {word(n)} [guardians]'}({ETHERSCAN}{key}) "
                       f"has sent {txs(one['nonce'])}, exposing its key; the 1-of-{n} majority needs only one.")
-        justification = f"One already-exposed guardian meets the 1-of-{n} majority needed to replace the owner and drain the wallet."
     else:
-        forging = f"those {word(m)}" if e == m else f"{word(m)} of them"
-        justification = f"{word(e, True)} of the wallet's {word(n)} guardians have already signed transactions; forging {forging} meets the {m}-of-{n} majority."
         sentence = (f"{word(e, True)} of its {word(n)} guardians have already signed transactions, exposing the ECDSA keys a quantum computer "
                     f"would need to forge; that meets the majority.")
         counts = " and ".join([", ".join(f"{x['nonce']:,}" for x in exposed[:-1]), f"{exposed[-1]['nonce']:,}"]) if e <= 4 else ""
         bullet = (f"{word(e, True)} of the wallet's {word(n)} [guardians]({ETHERSCAN}{GUARDIAN_STORAGE}#readContract) have signed transactions"
                   f"{f' ({counts})' if counts else ''}, exposing their keys; the {m}-of-{n} majority needs {'exactly that many' if e == m else f'only {word(m)}'}.")
-    return {"title": "Argent wallet's exposed guardian majority can replace its owner", "justification": justification,
-            "sentence": sentence, "bullet": bullet}
+    return {"title": GUARDIAN_TITLE, "justification": guardian_justification(n, e), "sentence": sentence, "bullet": bullet}
+
+
+GUARDIAN_TITLE = "Argent wallet's exposed guardian majority can replace its owner"
+
+
+def guardian_justification(n: int, e: int) -> str:
+    """The justification of an Argent guardian-recovery card for a wallet of N guardians, E of them with an exposed key."""
+    m = majority(n)
+    if e == 1:
+        return f"One already-exposed guardian meets the 1-of-{n} majority needed to replace the owner and drain the wallet."
+    forging = f"those {word(m)}" if e == m else f"{word(m)} of them"
+    return f"{word(e, True)} of the wallet's {word(n)} guardians have already signed transactions; forging {forging} meets the {m}-of-{n} majority."
+
+
+GUARDIAN_CHECK = re.compile(r"^guardian(count|s|\d+-[a-z-]+)$")
+PROSE = ("says", "for")  # a guardian check's only keys not compared: every other key decides what is read, and how
+
+
+def recipe_guardians(c: dict) -> dict | None:
+    """The wallet's guardians as read_guardians() gives them, rebuilt from a copy's own checks: the addresses of its
+    `guardians` check (distinct, as many as guardianCount), each guardian's kind, owner and nonce from its own checks,
+    and exposed by the recipe's rule. None unless guardian_checks() of that record gives the copy's guardian checks
+    exactly, in every key but their prose: no `min` left out or added, no check under another guardian's number, no check
+    the recipe does not write, and no modifier it never writes (`at`, `override`, `reverts_with`, `from`, `value`, ...)."""
+    checks = [x for x in c.get("checks") or [] if isinstance(x, dict)]
+    by = {x.get("id"): x for x in checks}
+    n, addrs, a = (by.get("guardiancount") or {}).get("is"), (by.get("guardians") or {}).get("is"), get(c, "contract.address")
+    if not str(n).isdigit() or not isinstance(addrs, list) or len(addrs) != int(n) or len({str(x).lower() for x in addrs}) != len(addrs):
+        return None
+    gs = []
+    for i, addr in enumerate(addrs, 1):
+        kind = (by.get(f"guardian{i}-code") or {}).get("is")
+        if kind != "contract":
+            nonce = (by.get(f"guardian{i}-nonce") or {}).get("is")
+            if not isinstance(nonce, int) or isinstance(nonce, bool):
+                return None
+            gs.append({"addr": addr, "kind": kind, "owner": None, "key_kind": kind, "nonce": nonce, "exposed": nonce >= 1})
+            continue
+        owner = by.get(f"guardian{i}-owner") or {}
+        if owner.get("reverts"):
+            gs.append({"addr": addr, "kind": "contract", "owner": None, "key_kind": "contract", "nonce": 0, "exposed": False})
+            continue
+        key_kind = (by.get(f"guardian{i}-owner-code") or {}).get("is")
+        nonce = (by.get(f"guardian{i}-owner-nonce") or {}).get("is", 0) if key_kind != "contract" else 0
+        if not isinstance(nonce, int) or isinstance(nonce, bool):
+            return None
+        gs.append({"addr": addr, "kind": "contract", "owner": owner.get("is"), "key_kind": key_kind, "nonce": nonce,
+                   "exposed": key_kind != "contract" and nonce >= 1})
+    g = {"n": int(n), "guardians": gs}
+    pick = lambda x: {k: v for k, v in x.items() if k not in PROSE}  # noqa: E731  (at, override, reverts_with, from, value...)
+    if [pick(x) for x in guardian_checks(a, g)] != [pick(x) for x in checks if GUARDIAN_CHECK.match(str(x.get("id")))]:
+        return None
+    return g
+
+
+def recipe_text(c: dict) -> dict | None:
+    """What the guardian recipe writes for this wallet (title, justification), from its guardians as its own checks
+    show them (recipe_guardians): None when they are not consistent, or when the exposed guardians do not meet the
+    majority, where the recipe writes no card."""
+    g = recipe_guardians(c)
+    if g is None or sum(x["exposed"] for x in g["guardians"]) < max(1, majority(g["n"])):
+        return None
+    t = guardian_text(g)
+    return {"title": t["title"], "justification": t["justification"]}
 
 
 ETHERSCAN = "https://etherscan.io/address/"
@@ -1479,6 +1612,81 @@ def selftest() -> int:
         moved, _ = check_lists(r)
         if moved != [x.replace("findings/a-1.md", "fixed/a-1.md").replace("findings/c-3.md", "fixed/c-3.md") for x in found] or moved == found:
             bad.append(f"check_lists() did not read a family's card in fixed/ as it does in findings/, naming its folder: {moved}")
+    # COPIES-FOLLOW-PARENT (#7147): a copy card says less than its parent's reviewed card, never more. The three shapes
+    # that merged on 12-31: copies of a parent that was still a candidate, with their own title and justification
+    # (#6954); copies of a reviewed parent with a justification it lacks (#7083); copies with their own study, sources
+    # and basis (#6955, #7036)
+    with tempfile.TemporaryDirectory() as d:
+        r = Path(d)
+        for sub in ("findings", "triage"):
+            (r / sub).mkdir()
+        def write(folder, cid, status="confirmed", name="Vault", parent=None, **over):
+            h = {"id": cid, "format": 2, "title": f"{name} keys can be forged", "status": status, "severity": "HIGH",
+                 "justification": "Forged keys drain it.", "category": "quantum-exposure", "pattern": "PQ-1",
+                 "study": "eip-8151-impact", "block": 100, "evidence_level": "source",
+                 "contract": {"address": "0x" + cid[-1] * 40, "name": name, "copies": 3, "family": "f" * 32},
+                 "value": {"usd": 5, "basis": "held"},
+                 "checks": [{"id": "owner", "call": "0x" + cid[-1] * 40, "fn": "owner()(address)", "is": "0x" + "1" * 40}],
+                 "sources": [{"study": "eip-8151-impact", "who": "Claude", "date": "2026-11-19", "by": "ai-assisted", "verdict": "reported"}]}
+            for k, v in over.items():
+                *path, last = k.split("__")
+                t = h
+                for part in path:
+                    t = t[part]
+                t[last] = v
+            hist = f"- 2026-12-31: {MARK} ({parent}), by tools/copies.py.\n" if parent else "- 2026-11-19: reported.\n"
+            (r / folder / f"{cid}.md").write_text("---\n" + yaml.safe_dump(h, sort_keys=False) + "---\n\n## What happens\n\nx\n\n"
+                                                  "## Evidence\n\n- x\n\n## Reviewer notes\n\n### History\n\n" + hist)
+        def said(cid):
+            return [x for x in follows_parent(r) if f"/{cid}.md:" in x]
+        write("findings", "vault-a", status="confirmed")
+        write("triage", "vault-b", status="candidate", name="Other", parent="vault-a")  # the parent's title, its own name
+        write("findings", "vault-c", status="confirmed", parent="vault-a",
+              checks=[{"id": "owner", "call": "0x" + "c" * 40, "fn": "owner()(address)", "is": "0x" + "1" * 40},
+                      {"id": "guardians", "call": "0x" + "c" * 40, "fn": "g()(uint256)", "is": 2}])  # a check the script reads per wallet
+        if follows_parent(r):
+            bad.append(f"follows_parent() refused a copy that repeats its parent, under its own name or status: {follows_parent(r)}")
+        # #7083: a reviewed parent, and a copy with a justification the parent lacks
+        write("triage", "vault-d", status="candidate", parent="vault-a", justification="Forged keys could drain it.")
+        if not any("justification differs from its parent vault-a" in x for x in said("vault-d")) or len(said("vault-d")) != 1:
+            bad.append(f"follows_parent() missed a copy with its own justification (#7083): {said('vault-d')}")
+        # #6955 and #7036: a copy with its own study, sources and basis
+        write("triage", "vault-e", status="candidate", parent="vault-a", study="other", sources=[], value__basis="escrow")
+        if sorted(x.split(": ")[1].split(" ")[0] for x in said("vault-e")) != ["sources", "study", "value.basis"]:
+            bad.append(f"follows_parent() did not name each field of a copy with its own study, sources and basis (#6955, #7036): {said('vault-e')}")
+        # #6954: a parent still a candidate in triage/, and copies with their own title and justification
+        write("triage", "wallet-f", status="candidate", name="Wallet")
+        write("triage", "wallet-g", status="candidate", name="Wallet", parent="wallet-f")
+        if said("wallet-g"):
+            bad.append(f"follows_parent() refused a candidate copy that claims no more than its candidate parent: {said('wallet-g')}")
+        write("triage", "wallet-h", status="candidate", name="Wallet", parent="wallet-f", title="Wallet keys reach the stake",
+              justification="The keys also reach the stake.")
+        got = said("wallet-h")
+        if not (any("justification differs" in x for x in got) and any("title is not" in x for x in got)
+                and any("not a reviewed card in findings/" in x for x in got)):
+            bad.append(f"follows_parent() missed copies of a candidate parent with their own title and justification (#6954): {got}")
+        write("findings", "wallet-i", status="confirmed", name="Wallet", parent="wallet-f")
+        if not any("status confirmed is neither" in x for x in said("wallet-i")) or not any("not a reviewed card" in x for x in said("wallet-i")):
+            bad.append(f"follows_parent() let a copy be confirmed past its candidate parent: {said('wallet-i')}")
+        write("triage", "vault-j", status="candidate", parent="vault-a",
+              checks=[{"id": "owner", "call": "0x" + "j" * 40, "fn": "owner()(address)", "is": "0x" + "1" * 40},
+                      {"id": "extra", "call": "0x" + "j" * 40, "fn": "x()(uint256)", "is": 1}])
+        if not any("checks extra are not its parent" in x for x in said("vault-j")):
+            bad.append(f"follows_parent() missed a check that is not the parent's: {said('vault-j')}")
+        write("triage", "vault-m", status="candidate", parent="vault-a", justification="Forged keys could drain it.")
+        (r / "triage" / "vault-m.md").write_text((r / "triage" / "vault-m.md").read_text().replace(f"{MARK} (vault-a)", MARK))
+        if not any("no parent id in parentheses" in x for x in said("vault-m")):
+            bad.append(f"follows_parent() skipped a copy whose History has the script's line without its parent id: {said('vault-m')}")
+        for cid, more in (("vault-n", {"at": 200}), ("vault-o", {"override": {"0x" + "1" * 40: {"code": "0x00"}}})):
+            write("triage", cid, status="candidate", parent="vault-a",
+                  checks=[{"id": "owner", "call": "0x" + cid[-1] * 40, "fn": "owner()(address)", "is": "0x" + "1" * 40, **more}])
+            if not any("checks owner add a key their parent vault-a's lack, or read at another block" in x for x in said(cid)):
+                bad.append(f"follows_parent() accepted a parent's check read with {next(iter(more))} of the copy's own: {said(cid)}")
+        write("triage", "vault-k", status="candidate", parent="vault-z")
+        if not any("a copy of vault-z, which is no card" in x for x in said("vault-k")):
+            bad.append(f"follows_parent() missed a copy whose parent is no card: {said('vault-k')}")
+        if not all(x in check_lists(r)[0] for x in follows_parent(r)):
+            bad.append("check_lists() does not report what follows_parent() finds")
     # PQ-20: no copy cards without --list-only, and no --write above the cap with no --query
     if pq20_refusal("PQ-20", False) is None or pq20_refusal("PQ-20", True) is not None or pq20_refusal("PQ-14", False) is not None:
         bad.append("pq20_refusal() does not refuse exactly a PQ-20 parent run without --list-only")
@@ -1752,6 +1960,7 @@ def guardian_selftest() -> list[str]:
             except Exception as e:  # noqa: BLE001
                 return None, "", [f"{type(e).__name__}: {e}"]
         cid, text, why = run([eoa(g1, 0), eoa(g2, 552)])
+        written = {"1-of-2": (cid, text)}
         shown = text.split("\n## Reviewer notes\n")[0]
         got = yaml.load(text[4:text.find("\n---\n", 4)], Loader=build.Loader) if cid else {}
         if not cid or g2[2:] not in shown or "29347d91" in text or "1-of-2" not in got.get("justification", "") or got.get("severity") != "MEDIUM" \
@@ -1768,6 +1977,55 @@ def guardian_selftest() -> list[str]:
         cid, text, why = run([eoa(g1, 48), eoa(g2, 0), via(g3, o, "empty", 1), eoa(g4, 0)])
         if not cid or "2-of-4" not in text or "(48 and 1)" not in text or o[2:] not in text:
             bad.append(f"a 2-of-4 wallet whose two exposed keys (one a contract guardian's owner) meet the majority got no card, or not its own: {why}")
+        written["2-of-4"] = (cid, text)
+        with tempfile.TemporaryDirectory() as d:  # what the recipe writes passes the check of copy cards, and only that
+            r = Path(d)
+            for sub in ("findings", "fixed", "triage"):
+                (r / sub).mkdir()
+            src = build.card_file(ROOT, head["id"])
+            (r / src.parent.name / src.name).write_text(src.read_text())
+            for name, (c_id, t) in written.items():
+                if c_id:
+                    (r / "triage" / f"{c_id}-{name}.md").write_text(t)
+            if follows_parent(r):
+                bad.append(f"follows_parent() refused what the guardian recipe writes for a 1-of-2 and a 2-of-4 wallet: {follows_parent(r)}")
+            c_id, t = written["2-of-4"]
+            if c_id:
+                theirs = re.sub(r"^justification:.*?\n(?=[a-z_]+:)", lambda _: "justification: " + json.dumps(head["justification"]) + "\n",
+                                t, count=1, flags=re.M | re.S)
+                if theirs == t:
+                    bad.append("selftest is out of date: the 2-of-4 card's justification was not replaced")
+                (r / "triage" / f"{c_id}-2-of-4.md").write_text(theirs)
+                if not any("justification is not what the guardian recipe writes" in x for x in follows_parent(r)):
+                    bad.append(f"follows_parent() accepted a 2-of-4 wallet's card with its parent's 1-of-2 justification: {follows_parent(r)}")
+                # the copy's own guardian checks, tampered so that another count would fit: each is refused (#7152's review)
+                def tampered(change, e):
+                    h = yaml.load(t[4:t.find("\n---\n", 4)], Loader=build.Loader)
+                    change(h["checks"])
+                    h["justification"] = guardian_justification(4, e)
+                    return "---\n" + yaml.safe_dump(dated(h), sort_keys=False, allow_unicode=True, width=110) + t[t.find("\n---\n", 4) + 1:]
+                def drop_min(cs):
+                    next(x for x in cs if x["id"] == "guardian3-owner-nonce").pop("min")
+                def negative_min(cs):
+                    next(x for x in cs if x["id"] == "guardian2-nonce")["min"] = -1
+                def alias(cs):
+                    cs.append(dict(next(x for x in cs if x["id"] == "guardian1-nonce"), id="guardian5-nonce"))
+                def expect_revert(cs):  # the owner stays, but a simulated revert would pass without reading it
+                    next(x for x in cs if x["id"] == "guardian3-owner")["reverts_with"] = "0x"
+                def later_block(cs):
+                    next(x for x in cs if x["id"] == "guardian3-owner-nonce")["at"] = h_block + 100
+                def overridden(cs):
+                    next(x for x in cs if x["id"] == "guardian3-owner")["override"] = {o: {"code": "0x00"}}
+                h_block = int(head["block"])
+                for name, change, e in (("one min left out, for a 1-of-4 text", drop_min, 1),
+                                        ("a min of -1 on a guardian that never sent a transaction", negative_min, 3),
+                                        ("guardian 1's nonce check again as guardian 5", alias, 3),
+                                        ("an expected revert on a guardian's owner check", expect_revert, 2),
+                                        ("a guardian's nonce read at another block", later_block, 2),
+                                        ("an override on a guardian's owner check", overridden, 2)):
+                    (r / "triage" / f"{c_id}-2-of-4.md").write_text(tampered(change, e))
+                    if not any("not what the guardian recipe writes for its own guardians" in x for x in follows_parent(r)):
+                        bad.append(f"follows_parent() accepted a 2-of-4 wallet's card with {name}: {follows_parent(r)}")
         other_impl[0] = True
         if run([eoa(g1, 0), eoa(g2, 552)])[0]:
             bad.append("a card for a wallet that runs another implementation than the card's source checks read")

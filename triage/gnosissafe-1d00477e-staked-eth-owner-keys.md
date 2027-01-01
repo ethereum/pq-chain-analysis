@@ -300,6 +300,10 @@ checks:
   is: 93179445984466166972
   says: "the Safe holds 93 osETH"
   for: [what, notes]
+- id: stakers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b231195c2cbec0d1d86050b26e2885fd98c913b4/validator-withdrawals/stakers.md"
+  says: "who paid for the validators staked today, matched by public key"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -336,7 +340,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - It holds 305 stETH, 172 rETH.
 - It also holds 93 osETH ($154,281), at DefiLlama's prices. The tool doesn't price these, so they aren't in the sum above, but the front counts them: $924,595 in all. That price says nothing about how much can be sold. The same keys send them away.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: 0xd454f36f, not an owner, 50 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Who paid for the validators staked today, matched by public key (stakers): 0xd454f36f, never an owner, 487 ETH.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### Questions
@@ -348,3 +352,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).
 - 2026-12-31: the front's amount added up in the notes, with a check for each part (#209).
+- 2027-01-01: who paid is read for the validators staked today, and by who owned the wallet then (#7054).

@@ -2,7 +2,7 @@
 id: contract-eb009215-admin-owner-keys
 format: 2
 title: "Three forged keys can empty a KuCoin vault by replacing its code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the vault's funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -258,7 +258,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Safe, vault and amounts reproduce: 3-of-4 plain keys, no guard or module, vault upgrade is onlyOwner with this Safe as owner, USDT $120.29M at the feed price, PoR lists the vault."
+  claims: "d8446e823f36e5ecfe100733e18d13c8ae8d547b999e54188647d8bd004b3af3"
 related: [contract-fa3bcd76-admin-owner-keys, contract-41af1f28-admin-owner-keys, contract-57ae11e0-admin-owner-keys, contract-2dfdc3ad-admin-owner-keys, contract-9545fdbd-admin-owner-keys, contract-15c363bf-admin-owner-keys, contract-02f5aa2f-admin-owner-keys, contract-2c753c40-admin-owner-keys, contract-1213099d-admin-owner-keys]
 ---
 
@@ -287,7 +293,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - The code this Safe runs isn't verified at its own address. It is byte for byte that of 0x9fa3e935, a verified GnosisSafe 1.3.0, whose source the checks cite.
 - The public keys: these five Safes and their owners have sent no transaction. The same four keys also sign for the five 4-of-7 Safes that pay from the vaults, and those signatures show all four public keys (owner-keys).
 - The payer Safes can pay only KuCoin's own listed wallets, so they are no shorter way.
+- Whose money: customers'. KuCoin's proof of reserves of 30 November 2026, by Hacken, lists the vault among the wallets that back its customers' balances (project).
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2027-01-01: whose money it is, stated from the check project (#209).

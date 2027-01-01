@@ -2,7 +2,7 @@
 id: safe-abe20d26-admin-owner-keys
 format: 2
 title: "Five forged keys can take depositors' money from Mellow's stRATEGY vault"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -331,7 +331,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check and header fact re-reads at the block; whose users rests on the share, fee and holder checks (fee account under 1%); MEDIUM as the owners can swap to post-quantum signers."
+  claims: "97de9e5a42efde299ce6773729424d4ef1b957bb5be55e034fadbb2528d0c274"
 related: [gnosissafe-81698f87-vault-owner-keys, safe-eb1cafbc-admin-owner-keys]
 ---
 

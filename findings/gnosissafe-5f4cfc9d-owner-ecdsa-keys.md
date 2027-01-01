@@ -2,7 +2,7 @@
 id: gnosissafe-5f4cfc9d-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can take the money of this 2-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -304,7 +304,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 38 checks re-ran ok: 2-of-5 Safe, four plain keys, 185 spcbBTC and 2,161 spwstETH can leave; 0xf4dfcd61, a key of its owner Safe, left $4.2M, untied 0x37305b1c $9.7M."
+  claims: "326521816bebb6aae61b751279e163bac5e36a19ee60c06ada63ace3263b6d49"
 related: []
 ---
 

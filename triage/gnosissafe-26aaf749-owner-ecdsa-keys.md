@@ -234,45 +234,37 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
-- id: created
-  logs: "0x6b0b3a982b4634ac68dd83a4dbf02311ce324181"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x0000000000000000000000000738f702d1a7364d356729cb8845701885c487a1"]
-  from: 13405500
-  to: 13405500
-  min: 1
-  has: "0000000000000000000000000000000000000000204fce5e3e25026110000000"
-  says: "all 10,000,000,000 ALI were created for 0x0738f702, who deployed the token"
+- id: owner-funded
+  tx: "0x810796eec9cf322d97bc55bc14a3c93a763f71cfdde01068e82e875ca5af3f62"
+  to: "0x3c2b5589394e25548639bf87b60c867cd00dd4c5"
+  ok: true
+  says: "0x0738f702 gives an owner 3 ETH at block 14,030,966"
   for: [whose, notes]
-- id: moved-in
-  logs: "0x6b0b3a982b4634ac68dd83a4dbf02311ce324181"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x0000000000000000000000000738f702d1a7364d356729cb8845701885c487a1", "0x00000000000000000000000026aaf7491588d4ff1146523917fb196b307603c8"]
-  from: 13891056
-  to: 13891056
-  min: 1
-  has: "0000000000000000000000000000000000000000204fce5e3e25026110000000"
-  says: "he moved all 10,000,000,000 ALI into this Safe"
+- id: owner-ran
+  tx: "0x419d2c850e393039d57375a426f22a846b3f57556f608afec6cb3e7bc1b15a30"
+  to: "0x26aaf7491588d4ff1146523917fb196b307603c8"
+  ok: true
+  says: "that owner then runs the Safe"
   for: [whose, notes]
-- id: pool-paid
-  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000116f4d31e8dbfe9eb8c8656bc65dff1198cde30e", "0x00000000000000000000000026aaf7491588d4ff1146523917fb196b307603c8"]
-  from: 13914248
-  to: 13914248
-  min: 1
-  has: "00000000000000000000000000000000000000000000000000000d2de983a90a"
-  says: "the pool that sold ALI for this Safe paid it 14,490,842 USDC"
+- id: paid-100
+  tx: "0xd95530e834099542e2f8b7535f0b80550f6b13f780dd6370189a17bf8e837c6b"
+  to: "0x26aaf7491588d4ff1146523917fb196b307603c8"
+  ok: true
+  says: "0x0738f702 pays the Safe 100 ETH at block 14,341,100"
   for: [whose, notes]
-- id: outside-paid
-  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x00000000000000000000000028c6c06298d514db089934071355e5743bf21d60", "0x00000000000000000000000026aaf7491588d4ff1146523917fb196b307603c8"]
-  from: 13891372
-  to: 13891372
-  min: 1
-  has: "0000000000000000000000000000000000000000000000000000007468d50fc0"
-  says: "0x28c6c062, tied to no owner, paid in 499,975 USDC"
+- id: paid-137
+  tx: "0x933e15828886047c5ca747e72f1f123d3d6f899760dbb1c4cb9e4a156149e5a3"
+  to: "0x26aaf7491588d4ff1146523917fb196b307603c8"
+  ok: true
+  says: "and 137 ETH at block 14,342,485"
+  for: [whose, notes]
+- id: later-owner
+  call: "0x26aaf7491588d4ff1146523917fb196b307603c8"
+  fn: "isOwner(address)(bool)"
+  args: ["0x0738f702d1a7364d356729cb8845701885c487a1"]
+  is: true
+  at: 15263254
+  says: "0x0738f702 became an owner itself later, and was one until block 25,079,625"
   for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -314,9 +306,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: USDT worth $7,864,117, USDC worth $1,940,596, WBTC worth $1,370,252, WETH worth $779,310, ETH worth $2,276.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, not re-run here beyond the checks. No present owner paid in. Former owner 0x0738f702 deployed ALI, got all of it, and moved it into this Safe (created, moved-in). The Safe sold ALI through the pool 0x116f4d31 (pool-paid). A token's issuer owns what it mints and what it sells it for (census ruling on #6922). By another session's replay the sale makes up 78% of what the Safe holds, that owner's other money 8%, and three accounts tied to no owner 13% (outside-paid is one of them). So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. Partly the owners' own. 0x0738f702 paid in 250 ETH and took out $40k. It had given an owner ETH, who then ran the Safe (owner-funded, owner-ran), and it became an owner itself. About 49 ETH of it came from sales of NFTs in the hour before. Of what the Safe holds today that is 4.7% to 4.8%, in proportion, newest money first or owners' withdrawals first. Other accounts left $16.9M, the largest 0x116f4d31 with $14.5M. Nothing shows whose that is.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
-- 2026-12-31: `whose` from open to mixed: most of it is the sale of the issuer's own token, and part came from accounts tied to no owner (#6901).
+- 2027-01-01: `whose` set to mixed: a payer that later became an owner had been read as a stranger (#209).

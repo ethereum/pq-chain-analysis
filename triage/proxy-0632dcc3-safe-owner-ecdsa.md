@@ -21,7 +21,7 @@ contract:
   upgradeable: 'yes'
 value:
   usd: 20957629
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -407,6 +407,115 @@ checks:
   is: "184825673525625281462795992"
   says: "the Safe holds 184,825,674 REQ"
   for: [what, notes]
+- id: payer-owners
+  call: "0xdd76b55ee6dafe0c7c978bff69206d476a5b9ce7"
+  fn: "getOwners()(address[])"
+  is: ["0xe3c0f7db1643b1fc69e5555c307b172922b56719", "0x9709ea50776aec1f5573c4c453e52fc5800c6f4c", "0x2e39edd055956913f4fbe6a328106b6b83f97ddb"]
+  at: 10741932
+  says: "the multisig that paid the Safe has three owners, two of them owners of the Safe"
+  for: [whose, notes]
+- id: payer-threshold
+  call: "0xdd76b55ee6dafe0c7c978bff69206d476a5b9ce7"
+  fn: "required()(uint256)"
+  is: 2
+  at: 10741932
+  says: "two of them are enough to pay out"
+  for: [whose, notes]
+- id: safe-owners-then
+  call: "0x0632dcc37b1fabf2cad20538a5390d23c830962e"
+  fn: "getOwners()(address[])"
+  is: ["0xfd8a8f2f8cc73f0ea79b150517794f198dffebf1", "0x2e39edd055956913f4fbe6a328106b6b83f97ddb", "0xe3c0f7db1643b1fc69e5555c307b172922b56719"]
+  at: 10741932
+  says: "the same two accounts owned the Safe at the last payment, as they do today"
+  for: [whose, notes]
+- id: payer-owners-first
+  call: "0xdd76b55ee6dafe0c7c978bff69206d476a5b9ce7"
+  fn: "getOwners()(address[])"
+  is: ["0xe3c0f7db1643b1fc69e5555c307b172922b56719", "0x9709ea50776aec1f5573c4c453e52fc5800c6f4c", "0x2e39edd055956913f4fbe6a328106b6b83f97ddb"]
+  at: 9472323
+  says: "the same three at the first payment"
+  for: [whose, notes]
+- id: safe-owners-first
+  call: "0x0632dcc37b1fabf2cad20538a5390d23c830962e"
+  fn: "getOwners()(address[])"
+  is: ["0xfd8a8f2f8cc73f0ea79b150517794f198dffebf1", "0x2e39edd055956913f4fbe6a328106b6b83f97ddb", "0xe3c0f7db1643b1fc69e5555c307b172922b56719"]
+  at: 9472323
+  says: "and the same two among the Safe's owners then"
+  for: [whose, notes]
+- id: safe-threshold-first
+  call: "0x0632dcc37b1fabf2cad20538a5390d23c830962e"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  at: 9472323
+  says: "two owners were enough for the Safe as well"
+  for: [whose, notes]
+- id: sale-wallet
+  call: "0x97208bf5dc25e6fd4719cfc2a3c1d1a59a974c3b"
+  fn: "wallet()(address)"
+  is: "0xdd76b55ee6dafe0c7c978bff69206d476a5b9ce7"
+  says: "the REQ token sale sent the ether it took to that multisig"
+  for: [whose, notes]
+- id: sale-pays
+  source: "0x97208bf5dc25e6fd4719cfc2a3c1d1a59a974c3b"
+  file: "RequestTokenSale.sol"
+  line: 315
+  has: "wallet.transfer(msg.value);"
+  says: "each purchase of REQ forwards its ether to the wallet at once"
+  for: [whose, notes]
+- id: sale-raised
+  call: "0x97208bf5dc25e6fd4719cfc2a3c1d1a59a974c3b"
+  fn: "weiRaised()(uint256)"
+  is: "100000000000000000000000"
+  says: "the sale took 100,000 ETH"
+  for: [whose, notes]
+- id: paid-1
+  tx: "0x8748453f04a18e9c0adac5ba7af5fc17b6aeae3ca9e982306a5f1fcf87dcabd8"
+  to: "0xdd76b55ee6dafe0c7c978bff69206d476a5b9ce7"
+  ok: true
+  says: "the multisig sends the Safe 100 ETH"
+  for: [whose, notes]
+- id: paid-2
+  tx: "0xf010a94276609cb831a21bd5d7d689b0b51434c0d8e95452588a0ee240a5c1b0"
+  to: "0xdd76b55ee6dafe0c7c978bff69206d476a5b9ce7"
+  ok: true
+  says: "the multisig sends the Safe 1,000 ETH"
+  for: [whose, notes]
+- id: paid-3
+  tx: "0xba8f5c3705469aff8ff38de6ab45d6431a87cdb1febeeafc3d26715852527bfb"
+  to: "0xdd76b55ee6dafe0c7c978bff69206d476a5b9ce7"
+  ok: true
+  says: "the multisig sends the Safe 3,950 ETH"
+  for: [whose, notes]
+- id: paid-4
+  tx: "0xc1d3a2198e391f8065b8ec67443b24dda39b9fe1a806200fe11436ed364f3eb1"
+  to: "0xdd76b55ee6dafe0c7c978bff69206d476a5b9ce7"
+  ok: true
+  says: "the multisig sends the Safe 5,000 ETH"
+  for: [whose, notes]
+- id: paid-5
+  tx: "0x04abb15ed38274c3e88d689a20243ef98e4f94ef86b3981ba462cc6937411d4c"
+  to: "0xdd76b55ee6dafe0c7c978bff69206d476a5b9ce7"
+  ok: true
+  says: "the multisig sends the Safe 5,000 ETH"
+  for: [whose, notes]
+- id: paid-6
+  tx: "0x27eaeb4c55173da4e33637d4f6aeb07cd6974ead2dd6aafb8cd53e995873c575"
+  to: "0xdd76b55ee6dafe0c7c978bff69206d476a5b9ce7"
+  ok: true
+  says: "the multisig sends the Safe 5,000 ETH"
+  for: [whose, notes]
+- id: paid-7
+  tx: "0x166eff0756f51c3f2e2b70387e5508ab1413451cde2c71305dc9acdb9f214a60"
+  to: "0xdd76b55ee6dafe0c7c978bff69206d476a5b9ce7"
+  ok: true
+  says: "the multisig sends the Safe 5,000 ETH"
+  for: [whose, notes]
+- id: paid-8
+  tx: "0x90605263fe9bc02a631ece7defb3fc0dfd3d6afd4cc8e7daca11c078cbd70d50"
+  to: "0xdd76b55ee6dafe0c7c978bff69206d476a5b9ce7"
+  ok: true
+  says: "the multisig sends the Safe 1,262.5 ETH"
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -471,13 +580,9 @@ A 110-byte Proxy delegates every call to slot 0, the Safe 1.3.0 singleton 0xd9db
 ### Checks
 
 - Ruled out: erc1271: a contract owner is asked via isValidSignature(bytes,bytes) only for v = 0; the two ECDSA branches recover the address without asking its code; all three owners have empty code.
-- Ruled out: unused-implementation / wrong-code: this address has its own owners, threshold 2 and Safe nonce 201; slot 0 is the 1.3.0 singleton it runs, so it is a wallet in use, and the card describes that code.
+- Ruled out: an unused implementation: this address has its own owners and has run 201 transactions.
 - Ruled out: modules: AllowanceModule's two delegates have an allowance of 0 for every token they were ever given (DAI, ETH), so a delegate signature moves nothing.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. No owner paid in. Others left $49.5M: 0xdd76b55e $46.4M the most. Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: the operator's. All but about 4 of its ETH came from the multisig 0xdd76b55e: 26,312.5 ETH in eight payments (paid-1 to paid-8), besides 375 ETH that swaps gave back. The stETH is that ether, staked. At each payment two accounts owned both wallets, and two were enough for each. The multisig's own money is what buyers paid in the REQ token sale, 100,000 ETH of its 101,001 (sale-wallet, sale-pays, sale-raised): the seller's. From Etherscan's full lists up to block 26,738,500.
 
 ### History
 
@@ -486,3 +591,4 @@ A 110-byte Proxy delegates every call to slot 0, the Safe 1.3.0 singleton 0xd9db
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-31: read again at block 26,738,500; the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
+- 2027-01-01: `whose` set to operator: the payer is a multisig that the same two accounts control, and it held the token sale's proceeds (#209).

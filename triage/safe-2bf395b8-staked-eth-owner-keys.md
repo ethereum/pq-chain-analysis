@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
+action: "Swap each owner for a post-quantum signer that answers isValidSignature(bytes,bytes), and removeDelegate each AllowanceModule delegate."
 evidence_level: executed
 checks:
 - id: exec
@@ -265,7 +265,7 @@ checks:
   for: [what, notes]
 - id: paid-in
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
-  says: "who paid the stake's deposits: 2,273 ETH from two accounts"
+  says: "deposits that named this wallet, exited validators included: 2,273 ETH from two accounts"
   for: [whose, notes]
 - id: paid-from
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/51e7de06479641c3e01bb51c274eb7be96f8b19a/validator-withdrawals/who-paid.md"
@@ -282,6 +282,89 @@ checks:
   ok: true
   says: "the largest of its payouts to the owner's own account: 344 ETH, block 18,580,418"
   for: [whose, notes]
+- id: delegates
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getDelegates(address,uint48,uint8)(address[],uint48)"
+  args: ["0x2bf395b88f160f38af2924cf5db1afe3859096fd", 0, 50]
+  is: [["0x8f96f2ef155946b34d1f4c634b9224ea82eb3569", "0x0e310632cf41f250e457df2060419447a55fd4aa"], 0]
+  says: "the module lists two delegates for this Safe"
+  for: [action, notes]
+- id: allowance-1
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x2bf395b88f160f38af2924cf5db1afe3859096fd", "0x8f96f2ef155946b34d1f4c634b9224ea82eb3569", "0x0000000000000000000000000000000000000000"]
+  is: ["1000000000000000000", 0, 10080, 29972129, 1]
+  says: "this delegate may spend 1 ETH every 10,080 minutes, a week; none is spent"
+  for: [action, notes]
+- id: delegate-1
+  code: "0x8f96f2ef155946b34d1f4c634b9224ea82eb3569"
+  is: empty
+  says: "the delegate is a plain account, run by an ECDSA key"
+  for: [action, notes]
+- id: remove-1
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  data: "0xdd43a79f0000000000000000000000008f96f2ef155946b34d1f4c634b9224ea82eb35690000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x2bf395b88f160f38af2924cf5db1afe3859096fd"
+  is: "0x"
+  says: "the Safe can remove this delegate"
+  for: [action]
+- id: allowance-2
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x2bf395b88f160f38af2924cf5db1afe3859096fd", "0x0e310632cf41f250e457df2060419447a55fd4aa", "0x0000000000000000000000000000000000000000"]
+  is: ["3000000000000000000", 0, 10080, 29972218, 1]
+  says: "this delegate may spend 3 ETH every 10,080 minutes, a week; none is spent"
+  for: [action, notes]
+- id: delegate-2
+  code: "0x0e310632cf41f250e457df2060419447a55fd4aa"
+  is: empty
+  says: "the delegate is a plain account, run by an ECDSA key"
+  for: [action, notes]
+- id: remove-2
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  data: "0xdd43a79f0000000000000000000000000e310632cf41f250e457df2060419447a55fd4aa0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x2bf395b88f160f38af2924cf5db1afe3859096fd"
+  is: "0x"
+  says: "the Safe can remove this delegate"
+  for: [action]
+- id: allowance-order
+  source: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  file: "/contracts/AlowanceModule.sol"
+  lines: [290, 298]
+  has: 'uint256(allowance.resetTimeMin),'
+  says: "the allowance reads as amount, spent, reset time in minutes, last reset, nonce"
+  for: [notes]
+- id: allowance-reset
+  source: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  file: "/contracts/AlowanceModule.sol"
+  lines: [104, 105]
+  has: 'allowance.spent = 0;'
+  says: "the spent amount returns to zero after each period"
+  for: [notes]
+- id: allowance-ecdsa
+  source: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  file: "/contracts/AlowanceModule.sol"
+  lines: [262, 270]
+  has: 'owner = ecrecover(keccak256(transferHashData), v, r, s);'
+  says: "the module takes the delegate's ECDSA signature"
+  for: [action, notes]
+- id: allowance-own
+  source: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  file: "/contracts/AlowanceModule.sol"
+  lines: [243, 244]
+  has: 'expectedDelegate == signer && delegates[address(safe)][uint48(signer)].delegate == signer'
+  says: "the signer only has to be a delegate: no owner signs"
+  for: [action, notes]
+- id: delegate-1-nonce
+  nonce: "0x8f96f2ef155946b34d1f4c634b9224ea82eb3569"
+  is: 0
+  says: "this delegate has never sent a transaction"
+  for: [notes]
+- id: delegate-2-nonce
+  nonce: "0x0e310632cf41f250e457df2060419447a55fd4aa"
+  is: 0
+  says: "this delegate has never sent a transaction"
+  for: [notes]
 - id: allowance-eth
   source: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
   file: "/contracts/AlowanceModule.sol"
@@ -306,6 +389,28 @@ checks:
   to: "0x2bf395b88f160f38af2924cf5db1afe3859096fd"
   ok: true
   says: "the largest of its three payments straight into the Safe: 97.65 ETH, block 25,728,572"
+  for: [whose, notes]
+- id: stake-today
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/bc8c8c0a9c24f0a26981637b0b89b54284454671/validator-withdrawals/stake-today.tsv"
+  says: "today's stake by validator key: 961 ETH from the Safe and 160 ETH from owner 0xb1fa18dc, plus merged validators"
+  for: [whose, notes]
+- id: service-pays-2
+  tx: "0x1465e1a14eba69b432f0d2ee59a991ddb13c4748cc18517adbe1fbdc176f346d"
+  to: "0x2bf395b88f160f38af2924cf5db1afe3859096fd"
+  ok: true
+  says: "the same service paid the Safe 28.75 ETH, block 25,771,602"
+  for: [whose, notes]
+- id: service-pays-3
+  tx: "0xf706905f6a86ac594429071ccee1cec8fd0ff1042fdb268b02c507037ec2f52c"
+  to: "0x2bf395b88f160f38af2924cf5db1afe3859096fd"
+  ok: true
+  says: "and 37.75 ETH, block 25,792,914"
+  for: [whose, notes]
+- id: safe-stakes
+  tx: "0xe55b357106dd387edd5bcdbb6e2ccecc0d06f43c5b6986c364a5545741f2d2a8"
+  to: "0x2bf395b88f160f38af2924cf5db1afe3859096fd"
+  ok: true
+  says: "the Safe staked 257.83 ETH, just after the first of these payments"
   for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -342,8 +447,8 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 1,230.12 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $1,256,277 at the block (356 PAXG, 0.83 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: owner 0xb1fa18dc 1,312 ETH; the Safe itself 961 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: partly the owner's. It withdrew 1,196 ETH from the service `0xd24400ae` to its own account and staked it. The Safe's part was mostly its own stake come back. The service `0xf5171001` paid 164 ETH straight into it, 7% of the stake, which names no owner. Read for the stake, not for what the Safe holds.
-- The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
+- Who paid for today's stake of 1,230 ETH: the Safe itself 961 ETH, and owner 0xb1fa18dc the rest; the owner had deposited 1,312 ETH in all, and most of it has exited. Read from Etherscan's lists and the deposit contract's logs up to block 26,738,500; who paid what is in the record stake-today. Whose money: partly the owner's. It withdrew 1,196 ETH from the service `0xd24400ae` to its own account and staked it. The Safe's part was mostly that stake come back. The service `0xf5171001` paid 164 ETH straight into the Safe in three payments, and the Safe staked it after the exits, so all of it is still there: 13% of today's stake. Such a payment names no owner. Read for the stake, not for what the Safe holds.
+- The module is Safe's AllowanceModule: two delegates, both ECDSA keys, may spend 1 and 3 ETH a week. Neither has sent a transaction. New owners don't stop that; removeDelegate does. The module sends ETH without data or a token transfer, so it can't order an exit or a merge.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### History
@@ -352,3 +457,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: `whose` was operator, because an owner sent the deposits. The ETH came from elsewhere, so it is open; their total was 2,593 ETH, because the source repeats rows (#7049).
 - 2026-12-31: `whose` is mixed now, after the helper's trace on #7039 and a second reading of the same transfers.
 - 2027-01-01: the shares of the stake added, after the helper's recheck (#6921).
+- 2027-01-01: who paid read again by validator key, for the stake of today only, after the helper's second recheck (#7039).

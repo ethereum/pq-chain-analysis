@@ -2,7 +2,7 @@
 id: gnosissafe-7a90ff72-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -247,7 +247,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 30 checks re-ran ok: 3-of-3 Safe, three plain keys, all 6,229,696 spUSDT can leave; the only outside payer, 0x30089955, sent all the ETH the signer ever had."
+  claims: "7731779c24da2ea2d5858acd7bbd2df317f705bed12e3b00ecdaf302d7611744"
 related: []
 ---
 

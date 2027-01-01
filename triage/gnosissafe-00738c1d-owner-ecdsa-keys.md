@@ -279,7 +279,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: WETH worth $5,260,203, USDT worth $4,728,693, DAI worth $2,623,855, USDC worth $183,638, WBTC worth $18,050, LINK worth $12,497.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. Other accounts left $26.7M, the largest 0x8d90113a with $13.7M. Nothing shows whose that is.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. None of today's owners paid in. 0x18265656, an owner until block 24,875,123, paid in $71k and took out $883k. Other accounts left $26.7M, the largest 0x8d90113a with $13.7M. Nothing shows whose that is.
 
 ### Questions
 
@@ -288,3 +288,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-01: who owned the wallet at each payment read; the sentence on owners corrected (#209).

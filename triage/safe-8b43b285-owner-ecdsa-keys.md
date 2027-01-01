@@ -317,6 +317,18 @@ checks:
   has: "0000000000000000000000000000000000000000000000000000003a35294400"
   says: "Safe 0xfbe874e5, tied to no owner, paid in 250,000 USDT"
   for: [whose, notes]
+- id: pool-eth
+  tx: "0xf8d2026bf0f956f88fbb6a58a0b7abc92c6ccb0c01834c116ebc0256e0be6a52"
+  to: "0x5429d8c7fd14023f3c414126f94bbe25a05fc018"
+  ok: true
+  says: "with this transaction 0x5429d8c7 took 130.99 ETH out of a Uniswap v4 pool, in block 25,789,338"
+  for: [whose, notes]
+- id: pool-eth-on
+  tx: "0x5db087eeffb92f44ec1f787cbb5085d66d00e3aa12a8d9eec58e5a3af822c7c5"
+  to: "0x5429d8c7fd14023f3c414126f94bbe25a05fc018"
+  ok: true
+  says: "140 blocks later it sent the same 130.99 ETH to another contract"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -358,7 +370,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,970,680 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $3.0M of deposits against $2.1M of debt, so $0.9M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, not re-run here beyond the checks. Safe 0x5429d8c7 has the same five owners as this Safe and needs three, so it is the same operator (payer-owners to same-need). It paid in the proceeds of its own sale of the token FOLD: the launch's ETH, and the part of the auction's USDC it had left (launch-paid to paid-usdc). It had received no other money of value. An issuer's sale proceeds are its own (census rulings, #6922 and #6753). By another session's replay, 27% of what this Safe holds today comes from there, by both accountings. Accounts tied to no owner paid in too (outside-paid). So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, not re-run here beyond the checks. Safe 0x5429d8c7 has the same five owners as this Safe and needs three, so it is the same operator (payer-owners to same-need). It paid in the proceeds of its own sale of the token FOLD: the launch's ETH, and the part of the auction's USDC it had left (launch-paid to paid-usdc). The only other money of value it had received was 131 ETH from a Uniswap pool (pool-eth), which it sent on 140 blocks later (pool-eth-on). An issuer's sale proceeds are its own (census rulings, #6922 and #6753). By another session's replay, 27% of what this Safe holds today comes from there, by both accountings. Accounts tied to no owner paid in too (outside-paid). So part is the owners' own and part isn't shown to be.
 
 ### History
 
