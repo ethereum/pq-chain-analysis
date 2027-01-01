@@ -267,12 +267,12 @@ related: []
 
 ## What happens
 
-This Safe obeys its one owner. That owner is another Safe, run by keys. All sign with ECDSA. A quantum attacker who derives three of them, chosen well, can take all it holds, above all 1,598 stETH.
+This Safe obeys its one owner, another Safe, which acts on three of its own ECDSA keys. A quantum attacker who derives three of those keys can take all this Safe holds, above all 1,598 stETH.
 
 ## Evidence
 
 - [checkNSignatures](https://etherscan.io/address/0x41675c099f32341bf84bfc5382af534df5c7461a#code) recovers each key's signature with ECDSA. An owner Safe approves a transaction on the same kind of signatures.
-- [This Safe](https://etherscan.io/address/0xf89f49e21a2bd1fb24332462cb21dc1378aa25e1#readProxyContract) needs one of its one owner. Of the owner Safes, the cheapest to forge act on three keys.
+- [This Safe](https://etherscan.io/address/0xf89f49e21a2bd1fb24332462cb21dc1378aa25e1#readProxyContract) needs only its one owner, a Safe that acts on three keys.
 - In a simulation, three test keys in the owners' places make the owner Safe approve, and all its [stETH](https://etherscan.io/address/0xae7ab96520de3a18e5e111b5eaab095312d7fe84?a=0xf89f49e21a2bd1fb24332462cb21dc1378aa25e1) goes to a stranger; with one key fewer it fails.
 
 ## Reviewer notes
