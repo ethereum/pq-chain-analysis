@@ -13,6 +13,32 @@ So the money is Ethena's own revenue, set aside to cover losses. Holders of USDe
 
 Frax's own code lists it as `Comptrollers` among its multisigs, for Ethereum: [constants.ts, line 2917](https://github.com/FraxFinance/frax-solidity/blob/2702e7e147212b85a28e198a7eba1c3bab9119db/src/types/constants.ts#L2917).
 
+## Lido's committees
+
+Lido's own documentation, [committees.md](https://github.com/lidofinance/docs/blob/c8cfea69983d4f7cba1a405d0114e86fa5f9eefd/docs/multisigs/committees.md), names two:
+- `0xf6f0732c1e9971497342c295141566e6f1a31e96`, line 470: "Liquidity Observation Lab Committee DAO Asset Treasury Multisig".
+- `0x9eb81629245c5248a8f4ffcdf11a73e0d0c74071`, line 1036: "Bug Bounty Reserve Multisig".
+
+## Nexus Mutual's vault for real-world insurance
+
+Its [deployment script](https://github.com/NexusMutual/rwi-vault/blob/c59807df35f63ed46d8e970c7b4e643831df2f1d/ignition/modules/MainnetDeployment.ts#L19-L21) names `0x51ad1265c8702c9e96ea61fe4088c2e22ed4418e` as `FINAL_GOVERNOR`, and `0x09f0fb4405e4445849519511a407e68f697d1822` as `VAULT_OPERATOR` and `MEMBERSHIP_OPERATOR`. This says what they do for the vault, not whose money they hold.
+
+## Kelp's timelock proposer: `0xcbcdd778aa25476f203814214dd3e9b9c46829a1`
+
+Kelp's [README, line 670](https://github.com/Kelp-DAO/LRT-rsETH/blob/3dded885f6f797f5959aff449c3a30c5cbb6ce23/README.md#L670) lists it as "Timelock Proposer".
+
+## Alchemix's alUSD operator: `0x1825377ece03098f35951e9600cf3a3cf718bebf`
+
+Alchemix's [treasury page, lines 164 to 168](https://github.com/alchemix-finance/alchemixstats/blob/31c38e33a2de730d32de1f04a7d911fe14a00fcf/src/Treasury.jsx#L164-L168) calls it the "alUSD Mainnet Elixir", one of "the AMOs (Algorithmic Market Operator) of Alchemix".
+
+## Solv's strategy account: `0x3b3501f6778bfc56526cf2ac33b78b2fdbe4bc73`
+
+Solv's [list of its strategies, line 71](https://github.com/solv-finance/solv-protocol-defillama/blob/9b09943aa9c02a788c16dc503f227d0fbc512070/solv-strategies.json#L71) names it as the `requester` of one of them.
+
+## Reserve's throttle wallet user: `0x7cc1bfab73be4e02bb53814d1059a98cf7e49644`
+
+Reserve's [deployment script, line 11](https://github.com/reserve-protocol/throttle-wallet/blob/bc5801972dc80e8bba8d14c96564858876da35cd/script/Deploy.s.sol#L11) names it as `ADDRESS_USER`, the account that may withdraw from the throttle wallet.
+
 ## A lead, not proof: `0x3a1fa847e2e69e278c6bfca618a59fdcf5923214`
 
 - Bedrock's documentation lists `0x1419b48e5c1f5ce413cf02d6dcbe1314170e3386` as the vault of its token brBTC on Ethereum.
