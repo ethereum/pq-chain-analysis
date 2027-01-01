@@ -357,6 +357,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 5 validators and threshold 3 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block."
+  claims: "87785e51292b17bd9eec91253ceb5d06e69d1c3e08d2abf93c820c2ab8879f25"
 ---
 
 ## What happens

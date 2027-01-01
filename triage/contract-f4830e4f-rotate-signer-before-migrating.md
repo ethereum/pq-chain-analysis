@@ -175,6 +175,13 @@ checks:
   min: 1670
   says: "that account is live: it has sent transactions"
   for: [justification, action, notes]
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawGasTokens (0x1268cee8) is owner-only and pays the owner 0x01a49407, so the ETH is the operator's and impact liveness; the Wormhole core is fixed in the messenger"
+  claims: "7b01b0409f99e293989080c979fc73fdeb66c31c348d41b9c0da5f133d8e1715"
 ---
 
 ## What happens

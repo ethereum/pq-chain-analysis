@@ -255,6 +255,28 @@ sources:
   verdict: reported
   rating: HIGH
 related: []
+reviews:
+- who: r-d871c03d, the row's refuter
+  date: 2026-11-22
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: claude-main, the reader who settled the row
+  date: 2026-11-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: An unverified 4-of-8 ECDSA wallet holding 20,100 ETH with no function that replaces a signer.
+    INFORMATIONAL, PQ-17, candidate (bytecode evidence, read with a decompiler''s help; was HIGH): nothing breaks
+    unless five of the eight signers move their accounts to real code, and the funds can be moved first; the same
+    reading as the two wallets of this kind settled before. Author A-d871c03d asked for the signer comparison to
+    be re-derived; refuter R-d871c03d made its 12 attempts against the code and agreed with no objection. The reader
+    changed nothing. Whose funds stay not established.'
+- who: "vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: The transfer submitter can call the four distinct signers' wallets to vouch in the same transaction before submitting their signatures. A failed check reverts the transfer."
 ---
 
 ## What happens
