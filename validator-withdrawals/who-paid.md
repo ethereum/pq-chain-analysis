@@ -14,12 +14,12 @@ The rule is the census's of 2026-12-31: ETH that an outsider sends an owner and 
 | `0x0e7f0cb4` | the wallet, 15,200 ETH | the same two accounts and amounts | open |
 | `0x28456995` | owner `0x018fe6be`, 18,880 ETH; then the wallet, 18,457 ETH | the owner withdrew 18,880 ETH from three services to its own account: Coinbase's `0xa9d1e08c` 12,080, `0x7c195d98` 5,100 and `0x95a9bd20` 1,700. The wallet's part is that stake coming back: 577 exits of 32 ETH or more brought 20,045 ETH, and only 196 ETH ever reached the wallet by transfer | the owner's own |
 | `0xc91cead4` | `0x72ed3297`, 13,828 ETH, not an owner | all of it from `0x8862c49c` | open |
-| `0x2bf395b8` | owner `0xb1fa18dc`, 1,312 ETH; the wallet, 961 ETH | the owner withdrew 1,196 ETH from the service `0xd24400ae` to its own account; 117 came from the wallet. The wallet's part came mostly from a token swap, whose tokens nobody is tied to | both |
+| `0x2bf395b8` | owner `0xb1fa18dc`, 1,312 ETH; the wallet, 961 ETH | the owner withdrew 1,196 ETH from the service `0xd24400ae` to its own account; 117 came from the wallet. The wallet's part was mostly its own stake, which had come back as ETH and wrapped ETH, and 164 ETH from the service `0xf5171001` (729,681 transactions sent), which names no owner (`0xab373351…3a54` and two more) | both |
 | `0xecff78bd` | the wallet, 1,100 ETH | all from `0x5295625a`, not an owner | open |
 | `0xc1505b18` | owner `0x43f236bc`, 704 ETH; the wallet, 323 ETH | the owner withdrew 704 ETH from Coinbase's `0xa9d1e08c` to its own account just before. Coinbase paid another 277 ETH straight into the wallet, which names no owner | both |
 | `0xc7f1754d` | owner `0x83477d2a`, 704 ETH | 2,499 ETH from `0xb3e84b6c`, in the same days | open |
 | `0x8304a510`, `0x6db8b5eb`, `0x998fecab` | one owner each, 576 ETH | `0x6b38de84` sent 1,730 ETH to `0x807759b5`, which staked 576 and sent 576 to each of the other two, in the same weeks | open |
-| `0x8318f571` | owner `0xff3cc721`, 320 ETH; the wallet, 201 ETH | the owner had 999 ETH out of Tornado Cash in 2020 and withdrew 174 ETH from Coinbase's `0xa9d1e08c`; 131 came from the wallet. Coinbase paid 94 ETH and a bridge 25 ETH straight into the wallet, which name no owner | both |
+| `0x8318f571` | owner `0xff3cc721`, 320 ETH; the wallet, 201 ETH | the owner had 999 ETH out of Tornado Cash in 2020 and withdrew 174 ETH from Coinbase's `0xa9d1e08c`; 131 came from the wallet. The private account `0xb5f60d2a`, tied to no owner, paid 8.18 ETH into the wallet (`0xae294989…791c`), which went to the owner and into the stake. Coinbase's 94 ETH (January 2025) had left the wallet before it staked | both |
 | `0x1038411e` | the wallet, 460 ETH | 451 ETH from Coinbase's account `0xa9d1e08c`, just before | open |
 | `0xa76145bd` | owner `0x1dd01835`, 3,168 ETH (December 2022 to July 2023) | 10,853 of its 13,745 ETH came from `0x7ee8ab2a`, from September 2020 to August 2021. In between it sold ETH on 1inch, 0x and Uniswap | the owner's own |
 | `0xdd3b1aa2` | the wallet, 5,248 ETH | 2,599 ETH from owner `0xdaeb3c7d` and 601 from owner `0x95d99e49`, which had it from the first. The first got 4,017 ETH from the third owner, `0xbdcee871`, in 2022 and 2023. That one had taken in 42,848 ETH from 40 accounts since May 2017, none of them giving more than a quarter, and used it on lending and exchange contracts. The rest is stake that came back: 100 payments of 32 ETH and some interest in one block, from `0x56a080fb` | the owners' own |
@@ -34,7 +34,7 @@ A payout by a service that serves the public, to an owner's own account, is the 
 
 | Wallet | Who paid the stake | Where that ETH came from | Shown |
 |---|---|---|---|
-| `0xecb5c1c1` | `0xb9734a50`, an owner when it paid, 5,024 ETH; then the wallet, 6,112 ETH | the owner withdrew it from four services: `0x7c195d98` 2,688, Coinbase's `0xa9d1e08c` 1,748, `0xb5d85cbf` 544 and `0x267be1c1` 44. The wallet's part is that stake coming back: 157 exits brought 5,024 ETH (blocks 21,480,623 to 21,542,260). Coinbase paid 88 ETH straight into the wallet | the owner's own |
+| `0xecb5c1c1` | `0xb9734a50`, an owner when it paid, 5,024 ETH; then the wallet, 6,112 ETH | the owner withdrew it from four services: `0x7c195d98` 2,688, Coinbase's `0xa9d1e08c` 1,748, `0xb5d85cbf` 544 and `0x267be1c1` 44. The wallet's part is that stake coming back: 157 exits brought 5,024 ETH (blocks 21,480,623 to 21,542,260). Coinbase paid 88 ETH straight into the wallet (`0x239cb800…d766`), which was staked too and names no owner | both |
 | `0x88d45cf1` | `0x7b0eb4fd`, 2,560 ETH | owner `0x34f07381` sent it 2,604 ETH in blocks 17,233,290 to 17,313,514. That owner had held 3,000 ETH since December 2016 | the owner's own |
 | `0xf60cc2e0` | owner `0x6c999bac`, 1,376 ETH, from the wallet | `0x23bec86e` paid the wallet 1,344 ETH. It also gave owner `0x32c2b1de` the 0.5 ETH that paid for all seven transactions this owner ever sent, each a run of this wallet | the owners' own |
 | `0xa51e042c` | `0x0174e509`, 512 ETH | `0xbd2db078`, 512 ETH within the week. It also gave the only owner, `0x7b138a31`, the 0.1 ETH that paid for all its runs of this wallet | the owner's own |
@@ -45,3 +45,24 @@ A payout by a service that serves the public, to an owner's own account, is the 
 | `0x3a4ba64a` | `0xe0c4c483`, 704 ETH; owner `0x517d6253`, 64 ETH | the owner withdrew 65 ETH from Coinbase's `0xa9d1e08c`. Nothing ties the other to an owner | both |
 
 `0xa4e9f941` stays open. An owner then, `0xab17d066`, paid it 108 ETH, but if the newest ETH is spent first, that was gone before the wallet staked.
+
+## The owners' share of the stake
+
+The helper's shares of 2027-01-01 (#6921, comment 8269283869), by two accountings: every payment drawn in proportion from what the payer held, and the newest ETH spent first. The base is the ETH staked. From 1% to 99% is `mixed`.
+
+| Wallet | Owners' share, proportional / newest first | `whose` |
+|---|--:|---|
+| `0x88d45cf1` | 99.7% / 99.2% | `operator` |
+| `0xa51e042c`, `0xf60cc2e0`, `0x28456995` | all but 0.2% at most, their own stake's returns included | `operator` |
+| `0xecb5c1c1` | all but the 88 ETH from Coinbase, 1.4% of the 6,112 ETH the wallet staked itself | `mixed` |
+| `0x1f957b44` | 69% / 69% | `mixed` |
+| `0xd861f721` | 10% / 10% | `mixed` |
+| `0x4e71be21` | 55% / 35% of what the paying Safe sent | `mixed` |
+| `0xdfce3cb1` | 72% | `mixed` |
+| `0x3a4ba64a` | 8% | `mixed` |
+| `0x4c8939e9` | 62% | `mixed` |
+| `0xada80b6a` | 25% | `mixed` |
+| `0xc1505b18` | the owner staked 704 of 1,007 ETH; 62% to 89% of the wallet's own 303 ETH is Coinbase's | `mixed` |
+| `0x2bf395b8` | all but the service's 164 ETH, 7% | `mixed` |
+| `0x8318f571` | all but the private account's 8.18 ETH, 1.6% | `mixed` |
+| `0xa4e9f941` | 7% / 0% | open |
