@@ -2,7 +2,7 @@
 id: hypfiattoken-94a766eb-validator-mint
 format: 2
 title: "Forged Hyperlane validator signatures mint eXRD on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged validator keys mint eXRD; the owner can switch the security module once a safe one exists."
 category: quantum-exposure
@@ -124,6 +124,13 @@ checks:
   is: [["0x34a14934d7c18a21440b59dfe9bf132ce601457d", "0x5450447aee7b544c462c9352bef7cad049b0c2dc", "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03", "0xb8cf45d7bab79c965843206d5f4d83bb866d6e86", "0xe957310e17730f29862e896709cce62d24e4b773"], 3]
   says: "the message-id multisig needs 3 of 5 validators"
   for: [what, evidence-2, justification, notes]
+- id: root-validators
+  call: "0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5"
+  fn: "validatorsAndThreshold(bytes)(address[],uint8)"
+  args: ["0x030000000100002105000000000000000000000000574134917e3d78705ed865b6ec58fa67f95f9a7e0000000100000000000000000000000094a766ebdfbbff21428b6c504be7405e74c0277400000000000000000000000000000000000000000000000000000000c0ffee770000000000000000000000000000000000000000000000000000000000000001"]
+  is: [["0x34a14934d7c18a21440b59dfe9bf132ce601457d", "0x5450447aee7b544c462c9352bef7cad049b0c2dc", "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03", "0xb8cf45d7bab79c965843206d5f4d83bb866d6e86", "0xe957310e17730f29862e896709cce62d24e4b773"], 3]
+  says: "the Merkle-root multisig has the same validators and threshold"
+  for: [notes]
 - id: multisig-code
   bytecode: "0xeb2a48ddc7d660ffb79a71b201cb6fd8daba850f"
   has: '735371942d3ed75b10d77f0f4184ddc85cc35a14205af4'
@@ -179,7 +186,13 @@ sources:
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read: default module to the 3-of-5 multisig, ECDSA line, minting right, and the plain key that sets the module; the run mints with three test keys, not with two"
+  claims: "d4722455533d47fd937eea4043d8ed4eec8dc0d1d099e182d2fbe2c88b6c2877"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: xvsproxyoftdest-888e3176-dvn-mint
 format: 2
 title: "Forged bridge messages mint XVS on Ethereum within the bridge's daily limit"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -103,6 +103,34 @@ checks:
   is: 1
   says: "signatures this verifier needs of its own ECDSA signers"
   for: [what, notes]
+- id: ecdsa-38027580
+  source: "0x380275805876ff19055ea900cdb2b46a94ecf20d"
+  file: contracts/uln/dvn/MultiSig.sol
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: ecdsa-589dedbd
+  source: "0x589dedbd617e0cbcb916a9223f4d1300c294236b"
+  file: contracts/uln/dvn/MultiSig.sol
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: ecdsa-a4fe5a5b
+  source: "0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
+  file: contracts/uln/dvn/MultiSig.sol
+  line: 104
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: ecdsa-a59ba433
+  source: "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  file: contracts/uln/dvn/MultiSig.sol
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
 - id: owner
   call: "0x888e317606b4c590bbad88653863e8b345702633"
   fn: "owner()(address)"
@@ -218,6 +246,18 @@ checks:
   is: 172800
   says: "the timelock waits two days"
   for: [notes]
+- id: timelock-admin
+  call: "0xd969e79406c35e80750aaae061d402aab9325714"
+  fn: "admin()(address)"
+  is: "0xd70ffb56e4763078b8b814c0b48938f35d83be0c"
+  says: "only Venus's governance executor can queue and execute the timelock's calls"
+  for: [justification, action, notes]
+- id: executor-source
+  call: "0xd70ffb56e4763078b8b814c0b48938f35d83be0c"
+  fn: "srcChainId()(uint16)"
+  is: 102
+  says: "it takes proposals from BNB Chain, LayerZero v1 chain 102"
+  for: [notes]
 - id: run
   ref: "https://github.com/skylenet/pq-chain-analysis/blob/37a132fd959a6984fa9c4974376c876a35fcdff3/message-minters-below/run-6.txt"
   says: "the run on a fork: minted with test keys, and refused with one verifier missing"
@@ -231,7 +271,13 @@ sources:
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read: six verifier keys, both USD limits, the minter cap, and the path from Venus's governance executor through the timelock to setConfig (checks added); the run mints ten times in a day"
+  claims: "486d4386eea1fcb9ac5ab21e09b8303050a52e927f093e365b6080863efbc851"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
@@ -251,7 +297,7 @@ This contract is the XVS bridge on Ethereum: it mints XVS on a message from BNB 
 
 LayerZero's first endpoint takes this token's messages through ReceiveUln301 (version 5). That library counts a packet once the verifiers in the token's settings have signed its header and payload; the route's executor then delivers it, and the bridge checks the sender it trusts for that chain and mints at XVSProxyOFTDest.sol line 81. On the route run, BNB Chain, that takes four required verifiers, no optional one: 0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433. Together they need six keys. Each verifier is a contract that recovers its own signers with ECDSA. The bridge prices each message with its oracle and refuses more than $102,000 in one message, or more than $1,020,000 from BNB Chain in 24 hours. XVS lets it mint 1,250,000 in all, of which 112,878 are minted.
 
-Who can change it: 0x9c6c9563, the bridge's admin contract, owns it and passes a call on only for an account its access control manager 0x230058da allows. For setConfig that is the timelock 0xd969e794, which waits two days.
+Who can change it: 0x9c6c9563, the bridge's admin contract, owns it and passes a call on only for an account its access control manager 0x230058da allows. For setConfig that is the timelock 0xd969e794, which waits two days. It acts for Venus's governance executor 0xd70ffb56, which takes proposals voted on BNB Chain.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
