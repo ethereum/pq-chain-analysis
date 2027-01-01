@@ -2,7 +2,7 @@
 id: hextrustusdv2-7a486f80-dvn-mint
 format: 2
 title: "Forged bridge messages mint Hex Trust's USDX without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -128,7 +128,13 @@ sources:
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Flare route needs one required DVN (0x589dedbd, 2 of 3 ECDSA signers), unpaused, no cap; a plain-key delegate can switch verifiers; run-5 matches; $0 with empty whose is allowed."
+  claims: "ab5aadec9a638867db1b4e55fafa658fa6db6aab4ab8b5f75b294e6723159459"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating]
 ---
 
