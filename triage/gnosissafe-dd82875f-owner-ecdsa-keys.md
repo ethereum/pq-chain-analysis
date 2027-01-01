@@ -1,10 +1,10 @@
 ---
 id: gnosissafe-dd82875f-owner-ecdsa-keys
 format: 2
-title: "Eight forged owner keys can empty this 8-of-15 Safe"
+title: "Eight forged owner keys can empty the Safe that holds USD0's reserve"
 status: candidate
 severity: MEDIUM
-justification: "Eight forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
+justification: "Eight forged owner keys move the reserve behind USD0; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -13,7 +13,7 @@ block: 26738500
 contract:
   address: "0xdd82875f0840aad58a455a70b88eed9f59cec7c7"
   name: "GnosisSafe"
-  project:
+  project: usual
   label:
   code: verified
   code_url: https://etherscan.io/address/0xdd82875f0840aad58a455a70b88eed9f59cec7c7#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -306,6 +306,53 @@ checks:
   is: 3419739010455
   says: "the Safe holds 34,197,390 USTBL"
   for: [what, notes]
+- id: usd0-reserve
+  call: "0x0594cb5ca47efe1ff25c7b8b43e221683b4db34c"
+  fn: "getContract(bytes32)(address)"
+  args: ["0x3c74554757c1203534218042b8d76bc79e3c883a6630fe8cc9cc4374e80f3864"]
+  is: "0xdd82875f0840aad58a455a70b88eed9f59cec7c7"
+  says: "Usual's registry names this Safe as CONTRACT_TREASURY"
+  for: [what, project, whose, justification, notes]
+- id: usd0-token
+  call: "0x0594cb5ca47efe1ff25c7b8b43e221683b4db34c"
+  fn: "getContract(bytes32)(address)"
+  args: ["0x99fc6866b8a0382ea875d05d6adb7080c9f332c7f87adc01f2bd8c1dc2991c77"]
+  is: "0x73a15fed60bf67631dc6cd7bc5b6e8da8190acf5"
+  says: "the same registry names USD0 as CONTRACT_USD0"
+  for: [what, project, whose, notes]
+- id: usd0-minter
+  call: "0x0594cb5ca47efe1ff25c7b8b43e221683b4db34c"
+  fn: "getContract(bytes32)(address)"
+  args: ["0x4f356db52a3dddcbe89571733c0bddda11f57a673d3425aed25dc4cd8c7139fa"]
+  is: "0xde6e1f680c4816446c8d515989e2358636a38b04"
+  says: "and the contract that mints and redeems USD0 as CONTRACT_DAO_COLLATERAL"
+  for: [what, whose, notes]
+- id: usd0-minter-code
+  storage: "0xde6e1f680c4816446c8d515989e2358636a38b04"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000000eec861d49f15f585d6bb4301fc4f89bce22af4e"
+  says: "the code that contract runs, cited below"
+  for: [whose, notes]
+- id: usd0-in
+  source: "0x0eec861d49f15f585d6bb4301fc4f89bce22af4e"
+  file: src/daoCollateral/DaoCollateral.sol
+  lines: [425, 427]
+  has: safeTransferFrom(msg.sender, $.treasury, amount);
+  says: "whoever mints USD0 pays the collateral into the treasury"
+  for: [what, whose, justification, notes]
+- id: usd0-out
+  source: "0x0eec861d49f15f585d6bb4301fc4f89bce22af4e"
+  file: src/daoCollateral/DaoCollateral.sol
+  line: 549
+  has: safeTransferFrom($.treasury, msg.sender, returnedCollateral);
+  says: "whoever redeems USD0 is paid out of the treasury"
+  for: [what, whose, justification, notes]
+- id: usd0-supply
+  call: "0x73a15fed60bf67631dc6cd7bc5b6e8da8190acf5"
+  fn: "totalSupply()(uint256)"
+  is: 534228804527280679790628228
+  says: "534,228,804 USD0 exist"
+  for: [what, whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -318,7 +365,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that eight of its fifteen owners sign. All fifteen owners are ECDSA keys. A quantum attacker who derives eight of them can take all it holds, above all 444,700,000 U0R. It also holds 34,197,390 USTBL, which moves only to accounts the issuer allows.
+This Safe holds the reserve behind the 534,228,804 USD0 in circulation: minters pay in here and redeemers are paid from here. It runs any transaction that eight of its fifteen ECDSA owners sign. A quantum attacker who derives eight keys can take the reserve, above all 444,700,000 U0R.
 
 ## Evidence
 
@@ -345,13 +392,12 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 444,700,000 U0R ($444.3M), 34,197,390 USTBL ($37.9M), 14,867,267 eUSD0-4 ($15.5M), 8,506,226 USYC ($9.8M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- It also holds 34,197,390 USTBL, which moves only to accounts the issuer allows.
+- Whose money: Usual's registry 0x0594cb5ca47eFE1Ff25C7B8B43E221683B4Db34c names this Safe as CONTRACT_TREASURY. DaoCollateral 0xde6e1f680c4816446c8d515989e2358636a38b04 moves what a minter of USD0 pays into that treasury and pays redemptions out of it. So it is the money of USD0's holders.
 - The simulation writes test keys into the owner list and changes nothing else.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-01: named as the treasury of Usual's USD0 from Usual's own registry; `whose` from open to `users`, the question is answered (#6677).
