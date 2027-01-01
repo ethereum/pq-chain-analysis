@@ -265,7 +265,7 @@ checks:
   says: "the Safe holds 10,360 aEthLidoWETH"
   for: [what, notes]
 - id: named
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/ce57a987f6d93f194dab36fca865d7f932354a27/money-owners/ethereum-foundation.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/790a5d7d48468bd74617632283f9286aa4512b34/money-owners/ethereum-foundation.md"
   says: "the Ethereum Foundation announced this exact address as its own Safe; and who paid in"
   for: [project, whose, notes]
 - id: paid-1
@@ -307,6 +307,32 @@ checks:
   count: 1
   has: "21e19e0c9bab24000000"
   says: "that Safe had got 160,000 ETH from 0xde0b2956"
+  for: [whose, notes]
+- id: paid-usdc
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000cd531ae9efcce479654c4926dec5f6209531ca7b", "0x0000000000000000000000009fc3dc011b461664c835f2527fffb1169b3c213e"]
+  from: 24993955
+  to: 24994672
+  count: 2
+  has: "14d8cde79e00"
+  says: "two USDC payments from 0xcd531ae9, 100 and 22,921,400: the price of 10,000 ETH at $2,292.15"
+  for: [whose, notes]
+- id: before-sale
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x9fc3dc011b461664c835f2527fffb1169b3c213e"]
+  is: 13843790874613600106226
+  at: 25001466
+  says: "the Safe's ether the day after, before it delivered"
+  for: [whose, notes]
+- id: after-sale
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x9fc3dc011b461664c835f2527fffb1169b3c213e"]
+  is: 3843790874613600106226
+  at: 25001467
+  says: "one block later it holds 10,000 ETH less"
   for: [whose, notes]
 - id: shared-owner
   call: "0xde0b295669a9fd93d5f28d9ec85e40f4cb697bae"
@@ -381,7 +407,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x9fc3dc011b461664c835f2527fffb1169b3c213e: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
@@ -389,7 +414,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 20,176 ETH ($30.9M), 22,930,048 USDC ($22.9M), 10,360 aEthLidoWETH ($15.9M), 10,324 spWETH ($15.8M), 5,105,852 DAI ($5.1M), 2,601 steakETH ($4.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: the Ethereum Foundation's own. [Its announcement](https://x.com/icebearhww/status/1881413731780821405) gives this address and the 50,000 ETH that came from 0xde0b2956 (named, paid-1). The next largest payer, the Safe 0xc0614578, sent 25,000 ETH and 10,000 WETH, and all its own ether came from 0xde0b2956 (paid-2, paid-3, payer-paid). One payment isn't tied to the Foundation by a check: 22,921,400 USDC from 0xcd531ae9, a busy exchange account, six days after the Safe sent out 10,000 ETH. Read from Etherscan's full lists up to block 26,738,500.
+- Whose money: the Ethereum Foundation's own. [Its announcement](https://x.com/icebearhww/status/1881413731780821405) gives this address and the 50,000 ETH that came from 0xde0b2956 (named, paid-1). The next largest payer, the Safe 0xc0614578, sent 25,000 ETH and 10,000 WETH, and all its own ether came from 0xde0b2956 (paid-2, paid-3, payer-paid). The 22,921,500 USDC from 0xcd531ae9 is the price of ether it sold: the Foundation [announced](https://x.com/ethereumfndn/status/2050260388046836177) 10,000 ETH at $2,292.15, which is that sum to the dollar, and the Safe delivered the ether the next day (paid-usdc, before-sale, after-sale). Read from Etherscan's full lists up to block 26,738,500.
 
 ### History
 
@@ -400,3 +425,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
 - 2027-01-01: `project` and `whose` set: the Ethereum Foundation named the Safe as its own (#209).
+- 2027-01-01: the USDC tied to the Foundation's sale of 10,000 ETH, after skylenet's reading on #7164.
