@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so three owners approve them
   for: [action, justification]
 - id: threshold
   call: "0xf54cc14343701a3adbae07e2283c4aeac8dd179a"
@@ -345,3 +345,4 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: one check named two owners where the Safe needs three (#209).

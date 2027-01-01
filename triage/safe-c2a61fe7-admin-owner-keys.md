@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 28500106
-  whose: users
+  whose:
   basis: escrow
 activity:
   txs_90d:
@@ -319,6 +319,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - Only the two vaults worth more than $1 million were counted. The multisig lists 166 vaults.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
 
+### Questions
+
+- Whose money do the two vaults hold? Their source isn't published, and who paid them in isn't read. The rating doesn't depend on it.
+
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: `whose` emptied, since nothing shows it (#209).

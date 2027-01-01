@@ -2,7 +2,7 @@
 id: contract-82eace5d-unidentified-1c6ad754-signer-key
 format: 2
 title: Smart-account co-signer trusts one fixed ECDSA key; its owner role is renounced
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'Owner renounced: key fixed; the fix is a new co-signer and module that account owners move to.'
 category: quantum-exposure
@@ -126,6 +126,12 @@ reviews:
     one fixed EOA key in mode 0; owner() is zero, so setMode, setVerifyingSigner and transferOwnership revert for
     everyone and nothing can change it: the fix is a new co-signer and module that account owners move to, MEDIUM.
     Kept MEDIUM. Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: with a test key stored as signer its signature passes and another key's fails; both setters are owner-only and the owner is the zero address, so the key is fixed."
+  claims: "b86447e440e6268850de9317f97768b26cf7453865dea5d4e8ccb0c475889d08"
 related: []
 ---
 
@@ -153,3 +159,4 @@ isValidSignature (0x1626ba7e) branches on a stored mode (0..2): mode 1 returns t
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).
