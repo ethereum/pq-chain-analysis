@@ -340,6 +340,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show withdraw needs NODEGROUP_ROLE, held by one adapter whose 17 pathways require two ECDSA DVNs (quorum 2 and 1); withdraw pays held WETH and USDC; not paused."
   claims: "987afd43d48e592f79def4e70cb91ea5d0f4901db14ab365c124c7784833dd63"
+- who: "skylenet:T-01a2d0ac-c4d9-763e-8797-cb2b059ba4d8, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: withdraw needs the adapter's node-group role, its DVNs recover ECDSA signers, and the bridge holds and pays out 852.6 gOHM and 1,845,696 nUSD."
+  claims: "5cc17066418b49b4c7b2436d0e0490c5d58835972af367486e1cd4cb2f6d0c19"
 related:
 - synapsebridgeadapter-5ba000bb-dvn-escrow
 ---
