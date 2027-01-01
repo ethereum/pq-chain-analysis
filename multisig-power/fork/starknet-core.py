@@ -30,7 +30,10 @@ def fork(b):
         except Exception: time.sleep(1)
     return p
 S='0x83c0a700114101d1283d1405e2c8f21d3f03e988'; X='0xca112018feb729458b628aadc8f996f9decbca0c'; O='0x15e8c684fd095d4796a0c0cf678554f4c1c7c361'; BR='0xae0ee0a63a2ce6baeeffe56e7714fb4efe48d419'; CO='0xc662c410c0ecf747543f5ba90660f6abebd9c8c4'
-BRS=[('USDC','0xf6080d9fbeebcd44d89affbfd42f098cbff92816','0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',6),('USDT','0xbb3400f107804dfb482565ff1ec8d8ae66747605','0xdac17f958d2ee523a2206206994597c13d831ec7',6),('wstETH','0xbf67f59d2988a46fbff7ed79a621778a3cd3985b','0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0',18),('rETH','0xcf58536d6fab5e59b654228a5a4ed89b13a876c2','0xae78736cd615f374d3085123a210448e74fc6393',18),('STRK','0xce5485cfb26914c5dce00b9baf0580364dafc7a4','0xca14007eff0db1f8135f4c25b34de49ab0d42766',18)]
+BRS=[('USDC','0xf6080d9fbeebcd44d89affbfd42f098cbff92816','0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',6),('USDT','0xbb3400f107804dfb482565ff1ec8d8ae66747605','0xdac17f958d2ee523a2206206994597c13d831ec7',6),('wstETH','0xbf67f59d2988a46fbff7ed79a621778a3cd3985b','0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0',18),('rETH','0xcf58536d6fab5e59b654228a5a4ed89b13a876c2','0xae78736cd615f374d3085123a210448e74fc6393',18),('STRK','0xce5485cfb26914c5dce00b9baf0580364dafc7a4','0xca14007eff0db1f8135f4c25b34de49ab0d42766',18),('tBTC','0x2111a49ebb717959059693a3698872a0ae9866b9','0x18084fba666a33d37592fa2633fd49a74dd93a88',18),('DAI','0xca14057f85f2662257fd2637fdec558626bce554','0x6b175474e89094c44da98b954eedeac495271d0f',18),('LBTC','0x96c8ae2ac9a5cd5fc354e375db4d0ca75fc0685e','0x8236a87084f8b84306f72007f36f2618a5634494',8),('DAI (the older bridge, paid from its escrow 0x0437465d)','0x9f96fe0633ee838d0298e8b8980e6716be81388d','0x6b175474e89094c44da98b954eedeac495271d0f',18)]
+HO={'0x9f96fe0633ee838d0298e8b8980e6716be81388d':'0x0437465dfb5b79726e35f08559b0cbea55bb585c'}
+NEW=('tBTC','DAI','LBTC') # these bridges take the token as an argument too
+def wd(n,t,q): return cast('calldata','withdraw(address,uint256,address)',t,str(q),ME) if n in NEW else cast('calldata','withdraw(uint256,address)',str(q),ME)
 N1='0x'+'0'*36+'bb01'; N2='0x'+'0'*36+'bb02'; eth=lambda a:int(rpc('eth_getBalance',[a,'latest']),16)/1e18
 def order(to,impl): return ['['+to+','+to+']','['+cast('calldata','addImplementation(address,bytes,bool)',impl,'0x','false')+','+cast('calldata','upgradeTo(address,bytes,bool)',impl,'0x','false')+']']
 import sys
@@ -49,7 +52,7 @@ if len(sys.argv)<2: # 'more' runs only the last two parts
           print('  after eight days, the order for the bridge:',safe(S,2,EO,X,cast('calldata','execMultiTransaction(address[],bytes[])',*b)),'| the new code pays out:',tx(ME,BR,'0x1234567800'),'| bridge holds',eth(BR),'of',bb); rpc('evm_revert',[s2])
           print('  the order for the core contract:',safe(S,2,EO,X,cast('calldata','execMultiTransaction(address[],bytes[])',*c)))
           for n,br,t,dc in BRS:
-              bal=lambda w:int(call(t,cast('calldata','balanceOf(address)',w)),16); q=bal(br); w=tx(ME,br,cast('calldata','withdraw(uint256,address)',str(q),ME)); print('  the same from the',n,'bridge',br[:10]+':',w[:120],'| it held',q/10**dc,'left',bal(br)/10**dc,'the attacker has',bal(ME)/10**dc)
+              bal=lambda w:int(call(t,cast('calldata','balanceOf(address)',w)),16); q=bal(HO.get(br,br)); w=tx(ME,br,wd(n,t,q)); print('  the same from the',n,'bridge',br[:10]+':',w[:120],'| it held',q/10**dc,'left',bal(HO.get(br,br))/10**dc,'the attacker has',bal(ME)/10**dc)
           a=eth(ME); w=tx(ME,BR,cast('calldata','withdraw(uint256,address)',str(int(rpc('eth_getBalance',[BR,'latest']),16)),ME)); print('  the attacker withdraws everything with no message from Starknet:',w,'| bridge holds',eth(BR),'of',bb); rpc('evm_revert',[sn])
   finally: p.terminate(); p.wait()
   print("## the other governor's nine keys, with no wait")
@@ -59,7 +62,7 @@ if len(sys.argv)<2: # 'more' runs only the last two parts
       rpc('anvil_setCode',[N2,'0x60206000f3']); a1=cast('calldata','addImplementation(address,bytes,bool)',N2,'0x','false'); a2=cast('calldata','upgradeTo(address,bytes,bool)',N2,'0x','false')
       print('  with one key fewer:',safe(O,need-1,NE,CO,a1)); print('  new code for the core contract:',safe(O,need,NE,CO,a1)); print('  and the switch to it:',safe(O,need,NE,CO,a2))
       for n,br,t,dc in BRS:
-          bal=lambda w:int(call(t,cast('calldata','balanceOf(address)',w)),16); q=bal(br); w=tx(ME,br,cast('calldata','withdraw(uint256,address)',str(q),ME)); print('  the attacker withdraws from the',n,'bridge',br[:10]+':',w[:120],'| it held',q/10**dc,'left',bal(br)/10**dc,'the attacker has',bal(ME)/10**dc)
+          bal=lambda w:int(call(t,cast('calldata','balanceOf(address)',w)),16); q=bal(HO.get(br,br)); w=tx(ME,br,wd(n,t,q)); print('  the attacker withdraws from the',n,'bridge',br[:10]+':',w[:120],'| it held',q/10**dc,'left',bal(HO.get(br,br))/10**dc,'the attacker has',bal(ME)/10**dc)
       bb=eth(BR); w=tx(ME,BR,cast('calldata','withdraw(uint256,address)',str(int(rpc('eth_getBalance',[BR,'latest']),16)),ME)); print('  and from the ETH bridge:',w,'| bridge holds',eth(BR),'of',bb)
   finally: p.terminate(); p.wait()
 print('## the STRK bridge by its own new code, when the executor was removed from the ETH bridge and the core contract only')
@@ -77,6 +80,6 @@ p=fork(26740000)
 try:
     EO=own(S); rpc('anvil_setCode',[N2,'0x60206000f3']); c=order(CO,N2); print('  order:',safe(S,2,EO,X,cast('calldata','registerMultiTransaction(address[],bytes[])',*c))); rpc('evm_increaseTime',[691205]); rpc('evm_mine',[]); print('  after eight days:',safe(S,2,EO,X,cast('calldata','execMultiTransaction(address[],bytes[])',*c)))
     for n,br,t,dc in BRS:
-        bal=lambda w:int(call(t,cast('calldata','balanceOf(address)',w)),16); q=bal(br); print(' ',n,'bridge: the account',AG[:10],'limits withdrawals:',tx(AG,br,cast('calldata','enableWithdrawalLimit(address)',t))[:60]); w=lambda a:tx(ME,br,cast('calldata','withdraw(uint256,address)',str(a),ME))[:40]
-        print('    all:',w(q),'| 5%:',w(q//20),'| 5% again the same day:',w(q//20)); rpc('evm_increaseTime',[86400]); rpc('evm_mine',[]); print('    5% a day later:',w(q//22),'| left',bal(br)/10**dc,'of',q/10**dc)
+        bal=lambda w:int(call(t,cast('calldata','balanceOf(address)',w)),16); q=bal(HO.get(br,br)); print(' ',n,'bridge: the account',AG[:10],'limits withdrawals:',tx(AG,br,cast('calldata','enableWithdrawalLimit(address)',t))[:60]); w=lambda a:tx(ME,br,wd(n,t,a))[:40]
+        print('    all:',w(q),'| 5%:',w(q//20),'| 5% again the same day:',w(q//20)); rpc('evm_increaseTime',[86400]); rpc('evm_mine',[]); print('    5% a day later:',w(q//22),'| left',bal(HO.get(br,br))/10**dc,'of',q/10**dc)
 finally: p.terminate(); p.wait()

@@ -1,4 +1,4 @@
-# Starknet: new code for the core contract empties six bridges, and what stops it. Written by starknet-core.py on a local fork of block 26,740,000.
+# Starknet: new code for the core contract empties ten bridges, and what stops it. Written by starknet-core.py on a local fork of block 26,740,000.
 ## nobody acts
   the Safe orders new code for the bridge: done
   and new code for the core contract, whose messages the bridge trusts: done
@@ -9,6 +9,10 @@
   the same from the wstETH bridge 0xbf67f59d: done | it held 920.1486141205851 left 0.0 the attacker has 920.1486141205851
   the same from the rETH bridge 0xcf58536d: done | it held 44.92774808468356 left 0.0 the attacker has 44.92774808468356
   the same from the STRK bridge 0xce5485cf: done | it held 4439305606.380312 left 0.0 the attacker has 4439305606.380312
+  the same from the tBTC bridge 0x2111a49e: done | it held 30.214340551307945 left 0.0 the attacker has 30.214340551307945
+  the same from the DAI bridge 0xca14057f: done | it held 168365.12071542474 left 0.0 the attacker has 168365.12071542474
+  the same from the LBTC bridge 0x96c8ae2a: done | it held 1.58173282 left 0.0 the attacker has 1.58173282
+  the same from the DAI (the older bridge, paid from its escrow 0x0437465d) bridge 0x9f96fe06: done | it held 356714.37829369074 left 0.0 the attacker has 525079.4990091155
   the attacker withdraws everything with no message from Starknet: done | bridge holds 0.0 of 16821.643053305874
 ## the other governor removes the executor from the bridge
   the Safe orders new code for the bridge: done
@@ -21,6 +25,10 @@
   the same from the wstETH bridge 0xbf67f59d: done | it held 920.1486141205851 left 0.0 the attacker has 920.1486141205851
   the same from the rETH bridge 0xcf58536d: done | it held 44.92774808468356 left 0.0 the attacker has 44.92774808468356
   the same from the STRK bridge 0xce5485cf: done | it held 4439305606.380312 left 0.0 the attacker has 4439305606.380312
+  the same from the tBTC bridge 0x2111a49e: done | it held 30.214340551307945 left 0.0 the attacker has 30.214340551307945
+  the same from the DAI bridge 0xca14057f: done | it held 168365.12071542474 left 0.0 the attacker has 168365.12071542474
+  the same from the LBTC bridge 0x96c8ae2a: done | it held 1.58173282 left 0.0 the attacker has 1.58173282
+  the same from the DAI (the older bridge, paid from its escrow 0x0437465d) bridge 0x9f96fe06: done | it held 356714.37829369074 left 0.0 the attacker has 525079.4990091155
   the attacker withdraws everything with no message from Starknet: done | bridge holds 0.0 of 16821.643053305874
 ## he removes it from the bridge and from the Starknet core contract
   the Safe orders new code for the bridge: done
@@ -34,6 +42,10 @@
   the same from the wstETH bridge 0xbf67f59d: refused: 00000000000000000000000000000000000000000000000000000000000001a494e56414c49445f4d4553534147455f544f5f434f4e5355 | it held 920.1486141205851 left 920.1486141205851 the attacker has 0.0
   the same from the rETH bridge 0xcf58536d: refused: 00000000000000000000000000000000000000000000000000000000000001a494e56414c49445f4d4553534147455f544f5f434f4e5355 | it held 44.92774808468356 left 44.92774808468356 the attacker has 0.0
   the same from the STRK bridge 0xce5485cf: refused: 00000000000000000000000000000000000000000000000000000000000001a494e56414c49445f4d4553534147455f544f5f434f4e5355 | it held 4439305606.380312 left 4439305606.380312 the attacker has 0.0
+  the same from the tBTC bridge 0x2111a49e: refused: 00000000000000000000000000000000000000000000000000000000000001a494e56414c49445f4d4553534147455f544f5f434f4e5355 | it held 30.214340551307945 left 30.214340551307945 the attacker has 0.0
+  the same from the DAI bridge 0xca14057f: refused: 00000000000000000000000000000000000000000000000000000000000001a494e56414c49445f4d4553534147455f544f5f434f4e5355 | it held 168365.12071542474 left 168365.12071542474 the attacker has 0.0
+  the same from the LBTC bridge 0x96c8ae2a: refused: 00000000000000000000000000000000000000000000000000000000000001a494e56414c49445f4d4553534147455f544f5f434f4e5355 | it held 1.58173282 left 1.58173282 the attacker has 0.0
+  the same from the DAI (the older bridge, paid from its escrow 0x0437465d) bridge 0x9f96fe06: refused: 00000000000000000000000000000000000000000000000000000000000001a494e56414c49445f4d4553534147455f544f5f434f4e5355 | it held 356714.37829369074 left 356714.37829369074 the attacker has 0.0
   the attacker withdraws everything with no message from Starknet: refused: 00000000000000000000000000000000000000000000000000000000000001a494e56414c49445f4d4553534147455f544f5f434f4e53554d45000000000000'}} | bridge holds 16821.643053305874 of 16821.643053305874
 ## the other governor's nine keys, with no wait
   it needs 9 of 12 owners, 12 of them plain accounts
@@ -45,6 +57,10 @@
   the attacker withdraws from the wstETH bridge 0xbf67f59d: done | it held 920.1486141205851 left 0.0 the attacker has 920.1486141205851
   the attacker withdraws from the rETH bridge 0xcf58536d: done | it held 44.92774808468356 left 0.0 the attacker has 44.92774808468356
   the attacker withdraws from the STRK bridge 0xce5485cf: done | it held 4439305606.380312 left 0.0 the attacker has 4439305606.380312
+  the attacker withdraws from the tBTC bridge 0x2111a49e: done | it held 30.214340551307945 left 0.0 the attacker has 30.214340551307945
+  the attacker withdraws from the DAI bridge 0xca14057f: done | it held 168365.12071542474 left 0.0 the attacker has 168365.12071542474
+  the attacker withdraws from the LBTC bridge 0x96c8ae2a: done | it held 1.58173282 left 0.0 the attacker has 1.58173282
+  the attacker withdraws from the DAI (the older bridge, paid from its escrow 0x0437465d) bridge 0x9f96fe06: done | it held 356714.37829369074 left 0.0 the attacker has 525079.4990091155
   and from the ETH bridge: done | bridge holds 0.0 of 16821.643053305874
 ## the STRK bridge by its own new code, when the executor was removed from the ETH bridge and the core contract only
   the other governor removes the executor from 0xae0ee0a63a2ce6baeeffe56e7714fb4efe48d419 done
@@ -70,3 +86,15 @@
   STRK bridge: the account 0x77dd0cf0 limits withdrawals: done
     all: refused: 0000000000000000000000000000000 | 5%: done | 5% again the same day: refused: 0000000000000000000000000000000
     5% a day later: done | left 4015553707.589464 of 4439305606.380312
+  tBTC bridge: the account 0x77dd0cf0 limits withdrawals: refused: 000000000000000000000000000000000000000000000000000
+    all: done | 5%: refused: : arithmetic underflow or overf | 5% again the same day: refused: : arithmetic underflow or overf
+    5% a day later: refused: : arithmetic underflow or overf | left 0.0 of 30.214340551307945
+  DAI bridge: the account 0x77dd0cf0 limits withdrawals: refused: 000000000000000000000000000000000000000000000000000
+    all: done | 5%: refused: : arithmetic underflow or overf | 5% again the same day: refused: : arithmetic underflow or overf
+    5% a day later: refused: : arithmetic underflow or overf | left 0.0 of 168365.12071542474
+  LBTC bridge: the account 0x77dd0cf0 limits withdrawals: refused: 000000000000000000000000000000000000000000000000000
+    all: done | 5%: refused: : arithmetic underflow or overf | 5% again the same day: refused: : arithmetic underflow or overf
+    5% a day later: refused: : arithmetic underflow or overf | left 0.0 of 1.58173282
+  DAI (the older bridge, paid from its escrow 0x0437465d) bridge: the account 0x77dd0cf0 limits withdrawals: refused: {'err': {'code': 3, 'message': 'execution reverted'
+    all: done | 5%: refused: 0000000000000000000000000000000 | 5% again the same day: refused: 0000000000000000000000000000000
+    5% a day later: refused: 0000000000000000000000000000000 | left 0.0 of 356714.37829369074
