@@ -2,7 +2,7 @@
 id: gnosissafe-4897cbf2-staked-eth-owner-keys
 format: 2
 title: "Two forged keys can empty this Safe and send away its staked ETH"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take what it holds at once and the stake over weeks; the owners can swap in post-quantum signers."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1419090
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -273,7 +273,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold on the node at block 26,738,500: threshold 2 of 3 plain-key owners, exit, merge and take simulations pass and one key fewer reverts, 868 ETH stake, 892 stETH and 36 ETH match, and whose matches the token and ETH sources."
+  claims: "eb56f95a6bbc0e486f6405bcee492a5323a54211039c51741e03947503a9f3c6"
 related: []
 ---
 
@@ -302,14 +308,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the Safe holds itself, $1,419,090, because that is more than the stake that can be ordered out: 867.53 ETH, $1,330,020 at $1,533.11. It isn't added. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - It holds 892 stETH, 36.0 ETH.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: the Safe itself 832 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Whose money: mixed. The Safe holds 892 stETH and 36 ETH. The stETH came from 0x1dcc9dfd, a 1-of-1 Safe whose only owner is 0xf311950b, 726.25 stETH, and 101.31 stETH from CoW Swap's settlement 0x9008d19f; stETH rebases, so 827.56 stETH became 892. The 36 ETH is what is left of the owners' 835.1 ETH (owner 0x5c7b561b 728.7 ETH, owner 0xb14dc7c6 106.4 ETH) after the Safe's 832 ETH deposit at block 19,300,711, plus 29.13 ETH of the stake's withdrawals. The owners' ETH was their own: 0x5c7b561b received 2,159 ETH between blocks 5,948,848 and 14,793,387 (2018 to 2022), 2,011 ETH of it in February to May 2021, the largest payer 687.65 ETH, and held it until 2024.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
-
-### Questions
-
-- Whose money does the Safe hold: the owners' own, or other people's? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).
+- 2026-12-31: `whose` read as mixed; the stake is the owners' own, the stETH mostly another Safe's (#7049).

@@ -2,7 +2,7 @@
 id: burnminttokenpool-ba0e1c1f-ccip-commit-signers
 format: 2
 title: "Forged CCIP messages mint SolvBTC.TRADING through its old pool"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged signer keys and a sender mint 500 at a time; it is the token's only CCIP pool, so the fix is a new one."
 category: quantum-exposure
@@ -223,7 +223,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both old off-ramps have it mint 500 in a simulated delivery and a wei more is refused; their stores take reports on 6 of 16 ECDSA keys; it is the token's only pool, so the fix is a new one."
+  claims: "eadb3e398556c79c325d476314f68648ae9d0e651b76ad40bb5ee2db97894556"
 related: [commitstore-87c55d48-ocr-don-ecdsa-signers, commitstore-9b2eed6a-ocr-don-ecdsa-signers]
 ---
 
@@ -263,3 +269,4 @@ Rating: the fix is a new pool with a post-quantum check, once one exists: MEDIUM
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found from parithosh's list of old pools that v1.2 off-ramps still name (#6611, comment 8219654383); judgment and checks written.
+- 2026-12-31: confirmed by a second reader, outside its finder's sessions (#7094).

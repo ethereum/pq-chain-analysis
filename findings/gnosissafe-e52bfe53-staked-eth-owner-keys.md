@@ -2,7 +2,7 @@
 id: gnosissafe-e52bfe53-staked-eth-owner-keys
 format: 2
 title: "Two forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 981414
-  whose:
+  whose: operator
   basis: escrow
 activity:
   txs_90d:
@@ -247,7 +247,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold on the node at block 26,738,500: threshold 2 of 3 plain-key owners, exit and merge simulations pass and one key fewer reverts, 640 ETH stake and 7.3 ETH held match, and whose matches the deposit payers."
+  claims: "93489f09ad99ed9e1d5b34602768f4ae295dd08be7b10817cdf9ae66f0c4019f"
 related: []
 ---
 
@@ -276,14 +282,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 640.14 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $11,152 at the block (7.3 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: owner 0xe8deb20a 224 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Whose money: the owners' own. The 20 validators' 640 ETH of deposits all came from two owners: owner 0x2ea45832 sent 32 ETH (block 11,584,245) and owner 0xe8deb20a sent 608 ETH in 19 deposits (blocks 13,923,509 to 17,153,885). Seven of those deposits name the Safe, 224 ETH; the other thirteen were sent in January 2021 with 0x00 credentials to validators that later named the Safe, 416 ETH. The owners' ETH was their own: 0xe8deb20a had 791.13 of its 811.63 ETH from 0x93c4e3be since block 3,858,947 (June 2017) and sent 35 ETH elsewhere before staking; 0x2ea45832 had 55.01 of its 61.73 ETH from 0x0060384f since blocks 4,838,659 to 4,838,822 (January 2018).
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
-
-### Questions
-
-- Whose money is the rest of the stake? Owners paid 224 ETH of deposits, but the stake is larger. The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 352 ETH, because the source repeats rows (#7049).
+- 2026-12-31: `whose` read as the owners' own; the 2021 deposits of the thirteen validators that later named the Safe traced to the same two owners (#7049).
