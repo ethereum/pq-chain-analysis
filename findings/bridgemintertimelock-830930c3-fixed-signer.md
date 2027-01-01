@@ -2,7 +2,7 @@
 id: bridgemintertimelock-830930c3-fixed-signer
 format: 2
 title: "ELEVATE sent to Ethereum is lost if either bridge key takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If either key takes real code, tokens bridged here are never minted, unless this contract's owner sets a new minter."
 category: migration-notice
@@ -269,6 +269,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mint needs approver+notary ecrecover over fixed constants; owner can move the minter role after 48h (update path, HIGH); amended vouch unreachable for submitters, so unfixed third-party."
+  claims: "ea9a17a8d0b5a1cf680580532d426704bf65079c0484d5a9fe52b69722f8bd93"
 ---
 
 ## What happens

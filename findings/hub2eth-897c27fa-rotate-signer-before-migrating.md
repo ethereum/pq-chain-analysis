@@ -2,7 +2,7 @@
 id: hub2eth-897c27fa-rotate-signer-before-migrating
 format: 2
 title: "Users' tokens stay locked if the bridge's only validator takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Users' deposits would be locked for good: only the validator's own signature pays them or names a new validator."
 category: migration-notice
@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySig (Hub2Eth.sol:641) gates all paths; stored checkpoint equals valset 229 of one EOA 0x363bb8fe with power above threshold; updateValset (714-781) can rotate it"
   claims: "187781fb550985a09086a1e5e65739cf953de4741054176b67c504a772a368d7"
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One validator holds all power and signs updateValset; guardian panicHalt can send funds to a chosen address; no upgrade path; CRITICAL."
+  claims: "c0b86c37933c8ff95494bbfbe43c803041a1bf88424fefcc215550caef09703e"
 related: []
 ---
 

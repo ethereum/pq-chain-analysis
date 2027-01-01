@@ -2,7 +2,7 @@
 id: contract-b083d785-fixed-signer
 format: 2
 title: "A channel user's ETH is lost if the operator's account takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "The user gets its ETH back only on states the operator signed; the operator's own exits pay only the operator."
 category: migration-notice
@@ -208,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Unverified payment-channel contract (bytecode): a state counts only when ECDSA-signed by each of the channel's two stored parties, no ERC-1271; channel 5 (owner and a user) has no close block, and ..."
   claims: "0de5ff0471ebb18f034294c86caef9de9ea83aa7c496d3de7215e6f339ae96b5"
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Open channel: 5-user 0.08 ETH withdraw succeeds at the block; operator kill/pull pay only operator; cancel refused; signer fixed; CRITICAL."
+  claims: "4a5138c327a3f0853e6743f68ef688c6dfd637468e99e96398a6ad6e2b01f53d"
 related: []
 ---
 

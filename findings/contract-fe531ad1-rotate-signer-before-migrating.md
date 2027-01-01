@@ -2,7 +2,7 @@
 id: contract-fe531ad1-rotate-signer-before-migrating
 format: 2
 title: 'Users'' deposits lock if four of eight validators take real code'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'Depositors can''t make a validator vouch; if four move, nothing pays out, and only the validators can change the set.'
 category: migration-notice
@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifier bytecode recovers each signature with ecrecover and counts only mapped validators, no 1271; set update goes through same verifier; checks ok"
   claims: "dfe32636758d05615f18f91b3e0aade68c469a1e55e72cf044b3d7e4b111809b"
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 5-of-8 quorum over signers; set update needs the same signatures; replay fails (validator 4 error); validators alone can rotate the set; live proxy; CRITICAL."
+  claims: "71c656df41d59f663b27c26c9557f0af5c8e73c80c218ee0d02befc6c0a1d394"
 related: []
 ---
 

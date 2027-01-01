@@ -2,7 +2,7 @@
 id: contract-784e6df1-rotate-signer-before-migrating
 format: 2
 title: "Users' withdrawals stay locked if the gateway's only validator takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Users' deposits would be locked for good: a withdrawal and a new validator both need the one validator's signature."
 category: migration-notice
@@ -298,6 +298,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The live simulations (a fresh key reverts, a written key pays), the unchanged validator set and the admin-only sweep re-ran at the block; the sweep keeps impact at liveness."
   claims: "8cc2bc85b5cbad757637515e6ef85eab43e763b33b9fa819fad2022b20273653"
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Single validator (quorum 1) controls withdraw and set update; admin sweep pays only itself; validator not paused so it can rotate its own key; CRITICAL."
+  claims: "ffeb287cd2542703c8e71e093094d120040b6f1b47b622e0662e71d1ccae3046"
 related: []
 ---
 
