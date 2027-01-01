@@ -2,7 +2,7 @@
 id: contract-5cf33bab-signer-key
 format: 2
 title: Market maker quote validator trusts one ECDSA key a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: The admin multisig can switch the forged path off by setting the signer to zero.
 category: quantum-exposure
@@ -195,6 +195,12 @@ reviews:
     setSigner(0), after which every quote reverts: one known operator closes the path by a setting, LOW. Kept although
     the validator itself holds nothing: its subject is the maker''s money. Re-rated MEDIUM to LOW. The first refuter''s
     objection (name the maker) was applied; a second round agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the admin multisig can set the signer to zero, which refuses every quote; nobody else can; the maker that trusts this validator holds only dust and has the same admin."
+  claims: "30db6d6eabbaab47e1d046c4f65d40ac0872c7e3e3c83b07e71e97ebfd3b4d8e"
 related: []
 ---
 
@@ -224,3 +230,4 @@ Unverified bytecode, read from the decompile. isValidSignature (0x1626ba7e) requ
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).
