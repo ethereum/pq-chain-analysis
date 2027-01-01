@@ -1,0 +1,107 @@
+
+## 0x0eef9ff29a845403dc29ed4501ccffe406a16728: 4 guardians, 2 exposed, 2 needed to replace the owner
+before: the owner's multiCall (an empty list) runs
+one forged guardian fewer starts a recovery: refused (RM: Wrong number of signatures)
+the forged guardians start a recovery: runs
+  the wallet is locked: True, for 120 hours; the new owner can be set after 48 hours
+the owner's multiCall: refused (BM: wallet locked)
+the owner cancels alone: refused (RM: Wrong number of signatures) - a cancel needs 3 signatures
+the owner asks to revoke a forged guardian: accepted - still a guardian: True
+the owner asks to revoke a forged guardian: accepted - still a guardian: True
+A. nobody helps the owner
+  after 37 hours the revocations are confirmed: True
+  after 49 hours anyone finishes the recovery: runs - the owner is the thief: True
+  the thief's multiCall: runs
+B. the owner and 2 honest guardian(s) cancel at once
+  the cancel: runs - locked: False
+  the forged guardians start again: runs - locked: True
+C. the same, but after the revocations
+  after 35 hours they can't be confirmed yet: ['SM: pending revoke not over', 'SM: pending revoke not over']
+  after 37 hours they can: True
+  the cancel: runs - locked: False
+  the forged guardians start again: refused (RM: Wrong number of signatures)
+  the owner's multiCall: runs
+
+## 0x15cbeb60385208b96a020ec51930aeac87c27ee9: 2 guardians, 1 exposed, 1 needed to replace the owner
+before: the owner's multiCall (an empty list) runs
+the forged guardians start a recovery: runs
+  the wallet is locked: True, for 120 hours; the new owner can be set after 48 hours
+the owner's multiCall: refused (BM: wallet locked)
+the owner cancels alone: refused (RM: Wrong number of signatures) - a cancel needs 2 signatures
+the owner asks to revoke a forged guardian: accepted - still a guardian: True
+A. nobody helps the owner
+  after 37 hours the revocations are confirmed: True
+  after 49 hours anyone finishes the recovery: runs - the owner is the thief: True
+  the thief's multiCall: runs
+B. the owner and 1 honest guardian(s) cancel at once
+  the cancel: runs - locked: False
+  the forged guardians start again: runs - locked: True
+C. the same, but after the revocations
+  after 35 hours they can't be confirmed yet: ['SM: pending revoke not over']
+  after 37 hours they can: True
+  the cancel: runs - locked: False
+  the forged guardians start again: refused (RM: Invalid signatures)
+  the owner's multiCall: runs
+
+## 0x584eaaabf2e13f5542b03548021a292b8f5da423: 2 guardians, 1 exposed, 1 needed to replace the owner
+before: the owner's multiCall (an empty list) runs
+the forged guardians start a recovery: runs
+  the wallet is locked: True, for 120 hours; the new owner can be set after 48 hours
+the owner's multiCall: refused (BM: wallet locked)
+the owner cancels alone: refused (RM: Wrong number of signatures) - a cancel needs 2 signatures
+the owner asks to revoke a forged guardian: accepted - still a guardian: True
+A. nobody helps the owner
+  after 37 hours the revocations are confirmed: True
+  after 49 hours anyone finishes the recovery: runs - the owner is the thief: True
+  the thief's multiCall: runs
+B. the owner and 1 honest guardian(s) cancel at once
+  the cancel: runs - locked: False
+  the forged guardians start again: runs - locked: True
+C. the same, but after the revocations
+  after 35 hours they can't be confirmed yet: ['SM: pending revoke not over']
+  after 37 hours they can: True
+  the cancel: runs - locked: False
+  the forged guardians start again: refused (RM: Invalid signatures)
+  the owner's multiCall: runs
+
+## 0x7307adab9570df1eea17114f7122d1b33a8dade1: 2 guardians, 1 exposed, 1 needed to replace the owner
+before: the owner's multiCall (an empty list) runs
+the forged guardians start a recovery: runs
+  the wallet is locked: True, for 120 hours; the new owner can be set after 48 hours
+the owner's multiCall: refused (BM: wallet locked)
+the owner cancels alone: refused (RM: Wrong number of signatures) - a cancel needs 2 signatures
+the owner asks to revoke a forged guardian: accepted - still a guardian: True
+A. nobody helps the owner
+  after 37 hours the revocations are confirmed: True
+  after 49 hours anyone finishes the recovery: runs - the owner is the thief: True
+  the thief's multiCall: runs
+B. the owner and 1 honest guardian(s) cancel at once
+  the cancel: runs - locked: False
+  the forged guardians start again: runs - locked: True
+C. the same, but after the revocations
+  after 35 hours they can't be confirmed yet: ['SM: pending revoke not over']
+  after 37 hours they can: True
+  the cancel: runs - locked: False
+  the forged guardians start again: refused (RM: Invalid signatures)
+  the owner's multiCall: runs
+
+## 0xa600c4778e32cadaadb82c8382443bbc769aef77: 2 guardians, 1 exposed, 1 needed to replace the owner
+before: the owner's multiCall (an empty list) runs
+the forged guardians start a recovery: runs
+  the wallet is locked: True, for 120 hours; the new owner can be set after 48 hours
+the owner's multiCall: refused (BM: wallet locked)
+the owner cancels alone: refused (RM: Wrong number of signatures) - a cancel needs 2 signatures
+the owner asks to revoke a forged guardian: accepted - still a guardian: True
+A. nobody helps the owner
+  after 37 hours the revocations are confirmed: True
+  after 49 hours anyone finishes the recovery: runs - the owner is the thief: True
+  the thief's multiCall: runs
+B. the owner and 1 honest guardian(s) cancel at once
+  the cancel: runs - locked: False
+  the forged guardians start again: runs - locked: True
+C. the same, but after the revocations
+  after 35 hours they can't be confirmed yet: ['SM: pending revoke not over']
+  after 37 hours they can: True
+  the cancel: runs - locked: False
+  the forged guardians start again: refused (RM: Invalid signatures)
+  the owner's multiCall: runs
