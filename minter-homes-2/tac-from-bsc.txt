@@ -1,0 +1,3 @@
+bsc block 142842566 5163608.967601 PAID
+bsc block 142842566 3090022106.462094 PAID
+quote to TAC {'jsonrpc': '2.0', 'id': 1, 'error': {'code': 3, 'message': 'execution reverted', 'data': '0xc3baa0b700000000000000000000000000000000000000000000000000000000000076a9'}}

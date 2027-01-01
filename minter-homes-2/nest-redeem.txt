@@ -1,0 +1,18 @@
+== 6330a14f 0x6330a14fc1520cfdf0834ccf23b15fd47a89a651 auth 0x57aa9d6c6be5695ddd1ebd3d0b6d3e38c0ec5ccf share ok True asset 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 open 1 pot 2.195823 supply 3186.858703
+  redeem 1e-06 None {'message': 'execution reverted', 'data': '0x32d971dc', 'code': 3}
+  redeem 1.97624 [1.760549, 0.002644] 
+  redeem 2.129948 [1.897481, 0.00285] 
+  redeem 2.634988 None {'code': 3, 'message': 'execution reverted: TRANSFER_FAILED', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000
+  redeem 100.0 None {'message': 'execution reverted: TRANSFER_FAILED', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000
+== 3aca44e0 0x2a8e1c2be9a2efcaec03cbc980b963ebc7dadcf7 auth 0xb91ac68716c9de0d32cf2a4d512e47142273a08c share ok True asset 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 open 1 pot 0.009955 supply 5012.146755
+  redeem 1e-06 [1e-06, 0.0] 
+  redeem 0.008959 [0.009002, 0.0] 
+  redeem 0.009656 [0.009703, 0.0] 
+  redeem 0.011947 None {'message': 'execution reverted: TRANSFER_FAILED', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000
+  redeem 100.0 None {'code': 3, 'message': 'execution reverted: TRANSFER_FAILED', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000
+== a6734a73 0x6cdd1459c691be8bb34f5f89543df410db989f67 auth 0x64bee74f9683c8c8bdbc6880379d9dd0d3a8ba1d share ok True asset 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 open 1 pot 0.0 supply 5012.273681
+  redeem 1e-06 None {'code': 3, 'message': 'execution reverted: TRANSFER_FAILED', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000
+  redeem 0.0 None {'code': 3, 'message': 'execution reverted', 'data': '0x9811e0c7'}
+  redeem 0.0 None {'code': 3, 'message': 'execution reverted', 'data': '0x9811e0c7'}
+  redeem 1e-06 None {'code': 3, 'message': 'execution reverted: TRANSFER_FAILED', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000
+  redeem 100.0 None {'code': 3, 'message': 'execution reverted: TRANSFER_FAILED', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000
