@@ -1,3 +1,4 @@
+# Money an owner took out and paid in again keeps its outsiders' part (the census, 8271534419, point 2).
 # strict.py ADDRESS…: owners' share of today's holdings when money that reached an owner-side payer from outside in the week before it paid in counts as the outsider's. Adds R['strict'], R['passed'], R['frm']
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import who as WW;from who import *
 # contracts that pay out money of their own or of others, and not something the wallet had put in or swapped: an exchange's wallet, a bridge, a DAO's treasury
@@ -34,7 +35,7 @@ def go(a):
             if o_>0: H.SH[(p,h)]=1-o_/v;got+=o_
     wal={z['hash'] for z in d['tx']}
     for h in {z['hash'] for z in d['tok'] if z['from']==H.Z and z['to']==a and z['hash'] not in wal and val(z)>500}: H.TXS[h]=rr('eth_getTransactionByHash',[h])['from']
-    (H.KEEP.update(T) if got else None);ST_=[H.replay(a,d,T,m,BL) for m in('prop','lifo','own')];R['strict']=[x.mix() for x in ST_];R['sot']=[(k,round(x)) for k,x in ST_[0].ot.most_common(8) if x>1000];R['paid'],R['passed'],R['frm'],R['sib'],R['busy']=tot,got,frm.most_common(6),sorted(sib),busy
+    [H.SH.setdefault((p,h),1.0) for p,L in P.items() for h in L];ST_=[H.replay(a,d,T,m,BL) for m in('prop','lifo','own')];R['strict']=[x.mix() for x in ST_];R['sot']=[(k,round(x)) for k,x in ST_[0].ot.most_common(8) if x>1000];R['paid'],R['passed'],R['frm'],R['sib'],R['busy']=tot,got,frm.most_common(6),sorted(sib),busy
     H.KEEP.clear();H.SH.clear();H.SH.update(sv);W(f'{G}R/{a[2:10]}.json',R);W(CF,CODE);W(NF,NN);W(PF,PX)
     print('==',a,'base',[None if R[m]['sh'] is None else round(R[m]['sh'],4) for m in('prop','lifo','own')],'strict',[None if q is None else round(q,4) for q in R['strict']],'paid',round(tot),'passed',round(got),[(p[:10],round(v)) for p,v in R['frm']],'SIBLING SAFES',R['sib'],'busy',busy,flush=True)
 if __name__=='__main__':
