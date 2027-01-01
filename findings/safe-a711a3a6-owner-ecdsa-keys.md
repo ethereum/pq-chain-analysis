@@ -393,6 +393,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Four test owner keys with the guard's listed sender move 6,017,345 aEthUSDe at the block; an unlisted sender and the real owners' Safe are refused."
   claims: "32b0dfc8067731c6261c381e0d3baf41d19f2dcbff3d009baf8eab0190dd4085"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The false line is gone. Two checks show 8,000,000 aEthsUSDe (~$10M) leaving with the debt unchanged and 12,000,000 refused; I re-ran both. Singleton 1.4.1, legacy selector. mixed holds."
+  claims: "9fbd4282d8b409b958d5244f65d12e1e81d22063567461892a64ecd9a5d37681"
 related: []
 ---
 

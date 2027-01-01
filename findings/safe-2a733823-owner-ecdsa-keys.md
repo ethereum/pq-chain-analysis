@@ -271,6 +271,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 plain-key Safe, no module or guard; taken, refused, one-short and swap-run ok; name and code settle; whose=mixed fits (owners paid in $6.3M, $828k unidentified); MEDIUM holds."
   claims: "43532b928c88c3f6a3a314b5370e81e87c6b0e3dff94d0e85b899c3c5e3d969c"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Exactly two of its 15 Uniswap positions have liquidity; decreaseLiquidity gives 8.61 WBTC + 42,370 USDC and 427,599 USDC, about $0.88M. Singleton 1.4.1 asks the legacy selector. mixed holds."
+  claims: "4e8f08a0ac03a4f9228c67c8dd2cd9cf68c98e74b3d183230a432ac6e43cc24c"
 related: []
 ---
 
