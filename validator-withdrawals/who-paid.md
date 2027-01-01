@@ -66,3 +66,23 @@ The helper's shares of 2027-01-01 (#6921, comment 8269283869), by two accounting
 | `0x2bf395b8` | all but the service's 164 ETH, 7% | `mixed` |
 | `0x8318f571` | all but the private account's 8.18 ETH, 1.6% | `mixed` |
 | `0xa4e9f941` | 7% / 0% | open |
+
+## What two wallets have at stake today
+
+These follow the ETH that is staked at block 26,740,000, not all that was ever staked. Everything that isn't an owner's payment or the wallet's own stake coming back counts as someone else's.
+
+**`0xbfb74a55`: 99.4% owners' money in proportion, 99.3% with the newest ETH spent first. No owner took ETH out.**
+
+| Block | What happened |
+|---|---|
+| 19,979,463 and 19,979,771 | owners `0xe1f6b72f` and `0x6f2cbc73` pay in 223 and 542 ETH |
+| 20,189,120 | 736 ETH staked: validators 1468084 to 1468106 |
+| 20,209,933 | `0xf671284d`, not an owner, pays in 320 ETH |
+| 20,223,017 | 352 ETH staked: validators 1472309 to 1472319, which came back at block 20,566,695 and left for Lido |
+| 23,745,113 | validators 1468084 to 1468095 come back: 384.1 ETH; the wallet held 2.7 before |
+| 25,092,217 | 384 ETH staked: the one validator it has now |
+
+**`0x3fd8462e`: both, by all three accountings.** Nothing it staked has come back.
+
+- Owner `0x338ad53f` staked 2,816 ETH at blocks 16,148,358 and 16,149,142. 1,780 ETH of it had come from the wallet, into which the same owner had put 3,304 ETH before. At least 1,036 ETH, a third of the stake, was the owner's without the wallet.
+- The wallet staked 288 of its 319.5 ETH at block 19,927,983. 75.41 ETH of that came from `0xa80d0c69` at block 17,325,707. It isn't an owner, and its ETH came from an exchange in 2019. That is at least 68 ETH of the stake in proportion, and all 75 with the newest spent first: 2.2% to 2.4%.
