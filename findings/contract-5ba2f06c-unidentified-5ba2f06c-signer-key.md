@@ -262,6 +262,12 @@ reviews:
     the owner can empty the signer list or remove callers, though its own key could add them back, so the action
     adds moving ownership: LOW (candidate). Re-rated MEDIUM to LOW. The first refuter''s objections were applied;
     a second round agreed.'
+- who: "skylenet:T-01a2d0ac-e35f-7212-a29c-975703bc4d71, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only-ecrecover holds, and the bytecode has one STATICCALL (to address 1, at 0x13f3); 0x0b135d3f<<1 appears twice (0x829 compare, 0xeda return) and no CALL sends it"
+  claims: "387d9e1144e6358e415ad95a322516910bbda19bfec0fc3002c0ad34a3634b86"
 related: []
 ---
 
