@@ -343,6 +343,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
   says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
   for: [notes]
+- id: cancel-again
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/629508d0da32a444636dc166dd3f5d4b392243d6/multisig-power/fork/other-cancellers.txt"
+  says: "on a fork, the other Safe cancels the order that takes its right away, three times; the one it lets run takes it"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -383,10 +387,10 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: the 4-of-6 Safe 0x055a8b2b may cancel an order in the two days, and this Safe can't take that right away (other-stays). This Safe may cancel too, but not for its real owners: with no wait the forged keys put new owners in the real ones' places first (owners-replaced).
+- Who can stop it: the 4-of-6 Safe 0x055a8b2b may cancel an order in the two days. This Safe can't take that right away directly (other-stays). It can order that in the timelock, and the other Safe can cancel that order too, but has to do it each time the attacker places it again (cancel-again). This Safe may cancel too, but not for its real owners: with no wait the forged keys put new owners in the real ones' places first (owners-replaced).
 - The public keys: each check key-1-seen to key-4-seen names a transaction whose signatures show one owner's key.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
-- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).
+- 2027-01-01: only another Safe can still cancel, and it has to each time; two runs show it (#6869).
