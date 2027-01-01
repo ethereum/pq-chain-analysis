@@ -160,7 +160,7 @@ checks:
   from: "0x2aca71020de61bb532008049e1bd41e451ae8adc"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action, notes]
+  for: [justification, action]
 - id: swap-stranger
   call: "0x2aca71020de61bb532008049e1bd41e451ae8adc"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000de3bf1fa3b3829342bc4356592bb7cf3baad8264000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -332,17 +332,6 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
-- id: other-stays
-  call: "0xcd425f44758a08baab3c4908f3e3de5776e45d7a"
-  data: "0xd547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783000000000000000000000000055a8b2b65d0ab4e0c17a0168d032464b7e97bdf"
-  from: "0x2aca71020de61bb532008049e1bd41e451ae8adc"
-  reverts: true
-  says: "this Safe can't take the right to cancel from that account"
-  for: [notes]
-- id: owners-replaced
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
-  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
-  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -383,10 +372,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: the 4-of-6 Safe 0x055a8b2b may cancel an order in the two days, and this Safe can't take that right away (other-stays). This Safe may cancel too, but not for its real owners: with no wait the forged keys put new owners in the real ones' places first (owners-replaced).
+- Who can stop it: the 4-of-6 Safe 0x055a8b2b may cancel an order in the two days, and so may this Safe.
 - The public keys: each check key-1-seen to key-4-seen names a transaction whose signatures show one owner's key.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
-- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).
