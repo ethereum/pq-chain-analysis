@@ -1,0 +1,92 @@
+# Owners' withdrawals first: what a Safe sends to the owners' side (owners, tied payers, same-operator Safes) comes off that side first
+
+0bf3c06f withdrawals-first: held $4,166,920 {'rest': '100.0%'} | sources {'other 0x9696f59e': '40.9%', 'other 0xdfd5293d': '22.6%', 'other 0x21a31ee1': '10.9%', 'from ERC1967Proxy 0xee7ae8': '9.9%', 'other 0x56eddb7a': '8.8%', 'other 0x28c6c062': '5.5%', 'other 0x46340b20': '1.3%'}
+1a2e64b8 withdrawals-first: held $4,810,245 {'rest': '100.0%', 'owner': '0.0%'} | sources {'other 0xf89d7b9c': '50.7%', 'other 0x28c6c062': '39.3%', 'other 0x21a31ee1': '10.0%'}
+1b169f7d withdrawals-first: held $3,853,819 {'owner': '0.0%', 'rest': '100.0%'} | sources {'other 0x849364ed': '62.5%', 'other 0xcd531ae9': '7.2%', 'other 0x2c01d0e4': '6.9%', 'other 0x4cb06e04': '3.9%', 'other 0x29609bd0': '3.1%', 'other 0xa0ad2707': '1.7%', 'other 0x5041ed75': '1.7%', 'other 0x5dd6b154': '1.6%'}
+5c788277 withdrawals-first: held $3,861,355 {'rest': '100.0%'} | sources {'other 0x66a7b66d': '100.0%'}
+618b5491 withdrawals-first: held $4,049,188 {'rest': '100.0%'} | sources {'other 0xe18d90cc': '41.7%', 'from GPv2Settlement 0x9008d1': '29.4%', 'other 0xda530d5e': '17.4%', 'other 0xf70da978': '6.0%', 'other 0x21c85e8e': '4.9%'}
+6a3eab9e withdrawals-first: held $5,086,714 {'rest': '15.6%', 'tied payer': '84.4%'} | sources {'tied payer': '84.4%', 'other 0x73ac628b': '15.6%'}
+830a0ba1 withdrawals-first: held $4,688,077 {'owner': '0.0%', 'rest': '100.0%'} | sources {'from ERC1967Proxy 0xee7ae8': '25.1%', 'other 0x4c2c0f0b': '23.5%', 'other 0x18e29605': '18.4%', 'other 0x260b364f': '16.4%', 'other 0xf89d7b9c': '7.1%', 'other 0x011d1941': '5.9%', 'other 0x9db812a1': '1.7%', 'other 0xdfd5293d': '1.0%'}
+c5174bbf withdrawals-first: held $4,428,355 {'rest': '100.0%', 'tied payer': '0.0%', 'owner': '0.0%'} | sources {'other 0x6972b05a': '69.0%', 'other 0x2ba338dc': '14.4%', 'other 0x1802a0b2': '3.7%', 'other 0xcf9b03bd': '1.1%', 'other 0x3c08160f': '0.7%', 'other 0xcb0695c5': '0.6%', 'other 0xca7c7678': '0.6%'}
+d4f9a165 withdrawals-first: held $4,303,096 {'rest': '100.0%'} | sources {'other 0xb443790d': '100.0%'}
+24c9ac9c withdrawals-first: held $4,618,892 {'same-owner Safe': '100.0%'} | sources {'same-owner Safe': '100.0%'}
+948a3d81 withdrawals-first: held $4,618,892 {'same-owner Safe': '100.0%'} | sources {'same-owner Safe': '100.0%'}
+c5913a73 withdrawals-first: held $4,618,892 {'same-owner Safe': '100.0%'} | sources {'same-owner Safe': '100.0%'}
+18382a9d withdrawals-first: held $4,714,658 {'rest': '100.0%'} | sources {'other 0xa5cbcdba': '99.5%'}
+1c7041d8 withdrawals-first: held $4,298,142 {'owner': '0.0%', 'rest': '100.0%'} | sources {'other 0xde7f6ac0': '100.0%'}
+37e50ad8 withdrawals-first: held $5,624,473 {'rest': '99.9%', 'owner': '0.1%'} | sources {'other 0xf31ab0ef': '42.8%', 'minted/unlinked': '14.5%', 'other 0x795cfd3d': '10.1%', 'other 0xa10872dc': '8.0%', 'from WrappedBackedToken 0x735f15': '4.6%', 'from AxelarGatewayProxy 0x4f4495': '4.2%', 'from GPv2Settlement 0x9008d1': '3.1%', 'other 0x40495d41': '2.3%'}
+397470b9 withdrawals-first: held $4,253,471 {'rest': '100.0%'} | sources {'other 0xad000f8f': '97.3%', 'other 0x66673c00': '2.7%'}
+6cc1f002 withdrawals-first: held $4,551,345 {'rest': '100.0%', 'owner': '0.0%'} | sources {'other 0x3642cbea': '91.9%', 'minted/unlinked': '6.5%', 'from GPv2Settlement 0x9008d1': '1.4%'}
+7be29fdd withdrawals-first: held $3,309,762 {'rest': '97.8%', 'owner': '0.0%', 'tied payer': '0.7%', 'same-owner Safe': '1.4%'} | sources {'from MultiSigWallet Saf 0xa646e2': '63.8%', 'other 0x21a31ee1': '11.7%', 'other 0xa7efae72': '6.4%', 'other 0xddfabcdc': '4.6%', 'other 0x6c930ad3': '3.4%', 'other 0x4976a4a0': '2.6%', 'other 0x7cf56591': '2.0%', 'same-owner Safe': '1.4%'}
+7cf8a8b9 withdrawals-first: held $3,109,658 {'rest': '100.0%'} | sources {'other 0x37305b1c': '100.0%'}
+9da1be31 withdrawals-first: held $4,380,181 {'rest': '100.0%'} | sources {'other 0x7f3e0029': '69.7%', 'other 0xf9b5adbe': '15.0%', 'other 0x92e6f7ad': '8.5%', 'other 0x3b98b9e9': '6.8%'}
+b272e3bd withdrawals-first: held $4,018,352 {'rest': '100.0%'} | sources {'other 0x0d070796': '70.9%', 'other 0x71497516': '20.2%', 'other 0x7e102ab1': '8.9%'}
+d89fa020 withdrawals-first: held $4,998,720 {'rest': '100.0%'} | sources {'other 0x84fbee76': '100.0%'}
+3a69bd4e withdrawals-first: held $4,998,747 {'rest': '100.0%'} | sources {'other 0x25cd586f': '100.0%'}
+5386719f withdrawals-first: held $4,498,958 {'rest': '100.0%'} | sources {'other 0x332ae359': '100.0%'}
+5562531b withdrawals-first: held $3,872,190 {'owner': '0.0%', 'rest': '100.0%'} | sources {'other 0x3d5dc8d8': '56.8%', 'other 0xf3e9fdd1': '25.8%', 'other 0xde1c31ef': '12.9%', 'other 0x690c3eeb': '4.5%'}
+96f7bae9 withdrawals-first: held $4,282,046 {'rest': '100.0%'} | sources {'other 0x7b5d66d1': '66.6%', 'other 0xe8cfe81f': '33.4%'}
+bd17f5bd withdrawals-first: held $4,002,277 {'rest': '100.0%'} | sources {'from ERC1967Proxy 0xce4385': '100.0%'}
+c06122b7 withdrawals-first: held $3,997,080 {'rest': '100.0%'} | sources {'other 0xda29a1f2': '100.0%'}
+edfc7b67 withdrawals-first: held $4,519,448 {'rest': '100.0%'} | sources {'other 0xdf5330b3': '100.0%'}
+11986f42 withdrawals-first: held $2,069,052 {'rest': '100.0%'} | sources {'from SipherIBCO 0xf05e0a': '99.9%'}
+33e9a24f withdrawals-first: held $3,473,883 {'rest': '100.0%'} | sources {'other 0x017586e9': '45.4%', 'other 0x0d070796': '38.2%', 'other 0xde1c31ef': '11.9%', 'other 0x54b50187': '4.3%'}
+39bf504e withdrawals-first: held $3,661,206 {'owner': '0.0%', 'rest': '100.0%'} | sources {'other 0xddfabcdc': '100.0%'}
+5f16f83b withdrawals-first: held $3,282,343 {'tied payer': '0.0%', 'rest': '100.0%'} | sources {'other 0x19717732': '56.8%', 'other 0x6467ed19': '20.1%', 'other 0xf99e0b86': '17.2%', 'from DepositContract 0x632f71': '2.7%', 'other 0x2c1ce8ed': '2.0%'}
+8c6c9e4a withdrawals-first: held $3,043,346 {'owner': '0.0%', 'rest': '100.0%'} | sources {'other 0xf97deb1c': '58.9%', 'other 0x58edf782': '32.3%', 'from no source 0x54b8c6': '8.8%'}
+8da064b0 withdrawals-first: held $2,848,884 {'rest': '100.0%', 'owner': '0.0%'} | sources {'other 0xceb69f63': '53.7%', 'minted/unlinked': '37.8%', 'from HotWallet 0xa9d1e0': '8.4%'}
+ac928c1d withdrawals-first: held $3,522,341 {'owner': '0.0%', 'rest': '100.0%'} | sources {'other 0xdfd5293d': '30.8%', 'other 0x28c6c062': '25.1%', 'other 0x21a31ee1': '14.5%', 'other 0x9696f59e': '8.8%', 'other 0x0d070796': '7.5%', 'other 0x18e29605': '7.5%', 'other 0x56eddb7a': '5.7%'}
+b3c0f936 withdrawals-first: held $4,033,701 {'rest': '100.0%'} | sources {'other 0xa9bff538': '53.9%', 'other 0xa29e9639': '13.7%', 'from HotWallet 0xa9d1e0': '8.9%', 'other 0x79dd9327': '6.9%', 'other 0xf89d7b9c': '5.8%', 'other 0x77134cbc': '2.5%', 'other 0xc333e80e': '1.8%', 'other 0x3eba306b': '1.3%'}
+c3a94737 withdrawals-first: held $43,716,704 {'same-owner Safe': '28.7%', 'owner': '0.3%', 'rest': '71.0%'} | sources {'same-owner Safe': '28.7%', 'other 0x65c4b6fe': '8.3%', 'from Tranche 0xe7a1e8': '5.6%', 'from BondController 0xa97b13': '2.6%', 'from Tranche 0x4117b7': '2.3%', 'from Tranche 0x94ed2e': '2.0%', 'from Tranche 0x74a303': '1.6%', 'from Tranche 0xb96638': '1.5%'}
+c4e0e96a withdrawals-first: held $2,731,233 {'owner': '98.2%', 'rest': '1.8%'} | sources {'owner': '98.2%', 'from SimpleSettlement 0x399740': '0.8%'}
+e78ccc4d withdrawals-first: held $2,826,555 {'rest': '99.3%', 'owner': '0.7%'} | sources {'other 0xa26dc63f': '59.6%', 'other 0xb6b6b457': '37.2%', 'from StrategyBaselineAm 0x749e50': '2.1%', 'owner': '0.7%'}
+25c173a4 withdrawals-first: held $2,805,993 {'same-owner Safe': '77.8%', 'rest': '22.2%'} | sources {'same-owner Safe': '77.8%', 'other 0x9696f59e': '11.4%', 'from ERC1967Proxy 0xee7ae8': '7.1%', 'other 0x28c6c062': '3.6%'}
+32d2e9da withdrawals-first: held $3,397,560 {'owner': '0.0%', 'rest': '100.0%'} | sources {'other 0x1ab4973a': '100.0%'}
+3c7055f6 withdrawals-first: held $3,695,098 {'rest': '100.0%'} | sources {'other 0x1cdbbe9e': '100.0%'}
+43e9b82f withdrawals-first: held $2,969,126 {'rest': '100.0%'} | sources {'other 0x9696f59e': '56.5%', 'other 0x28c6c062': '43.5%'}
+452c087a withdrawals-first: held $2,697,693 {'tied payer': '38.2%', 'rest': '61.8%'} | sources {'tied payer': '38.2%', 'other 0x2c0b806b': '36.3%', 'other 0x28c6c062': '16.3%', 'other 0x18e29605': '5.1%', 'other 0x559432e1': '4.2%'}
+575866fa withdrawals-first: held $3,538,721 {'owner': '0.0%', 'rest': '100.0%'} | sources {'other 0x96445fa6': '100.0%'}
+845dfa53 withdrawals-first: held $3,416,974 {'rest': '100.0%'} | sources {'other 0x09602140': '76.3%', 'other 0x39d34c84': '20.7%', 'from InitializableImmut 0x98c23e': '2.2%', 'minted/unlinked': '0.8%'}
+9ae130d9 withdrawals-first: held $3,439,280 {'rest': '100.0%'} | sources {'from VaultProxy 0x86fb84': '100.0%'}
+d0bdf739 withdrawals-first: held $3,349,252 {'rest': '100.0%'} | sources {'other 0x2cff890f': '98.4%', 'from THORChain_Router 0xd37bbe': '1.6%'}
+da29a1f2 withdrawals-first: held $2,933,722 {'rest': '100.0%'} | sources {'other 0xafa2d18b': '99.8%'}
+e8a80c66 withdrawals-first: held $3,724,522 {'rest': '100.0%'} | sources {'other 0xcf512172': '99.9%'}
+fad7cee8 withdrawals-first: held $3,362,160 {'rest': '100.0%'} | sources {'other 0x39f6a6c8': '100.0%'}
+75fbd58b withdrawals-first: held $2,785,308 {'rest': '100.0%'} | sources {'other 0x8ce13c17': '100.0%'}
+a82bcc5b withdrawals-first: held $6,408,148 {'rest': '100.0%'} | sources {'other 0x03ba854b': '74.5%', 'other 0xe512ea4b': '14.7%', 'other 0x08c60caf': '10.3%'}
+c46db7fe withdrawals-first: held $2,899,269 {'rest': '100.0%'} | sources {'other 0xfedccb7a': '100.0%'}
+beeb43a3 withdrawals-first: held $2,846,789 {'owner': '0.0%', 'rest': '100.0%'} | sources {'other 0xd5b71fa1': '69.9%', 'other 0x028d1a70': '30.1%'}
+075980f3 withdrawals-first: held $2,517,041 {'rest': '72.9%', 'same-owner Safe': '27.1%'} | sources {'same-owner Safe': '27.1%', 'other 0xf89d7b9c': '22.3%', 'other 0x0d6fddc8': '17.9%', 'other 0x83b9e887': '12.6%', 'other 0x55fe002a': '7.4%', 'other 0x18e29605': '5.4%', 'other 0xcd531ae9': '3.7%', 'other 0xff09aad6': '2.5%'}
+26a56f8d withdrawals-first: held $2,524,088 {'rest': '100.0%'} | sources {'other 0xd8d6ffe3': '100.0%'}
+418a0b7c withdrawals-first: held $2,017,168 {'rest': '100.0%'} | sources {'from WalletSimple 0xd4f3d9': '60.0%', 'other 0xea674fdd': '39.9%'}
+5e0253a9 withdrawals-first: held $2,363,238 {'rest': '100.0%', 'owner': '-0.0%'} | sources {'other 0xaa8ba7d4': '79.8%', 'other 0x58d44237': '8.3%', 'other 0x44016b09': '4.8%', 'other 0x89e51fa8': '4.6%', 'other 0xdaf38ad7': '2.0%'}
+6e0a1dda withdrawals-first: held $5,866,583 {'same-owner Safe': '26.1%', 'rest': '73.9%', 'owner': '0.0%'} | sources {'other 0xf8191d98': '43.5%', 'other 0xdbf5e9c5': '28.3%', 'same-owner Safe': '26.1%', 'from InitializableAdmin 0x25f222': '1.4%', 'minted/unlinked': '0.5%'}
+77d33e11 withdrawals-first: held $2,588,486 {'rest': '100.0%'} | sources {'from no source 0xaea97b': '25.6%', 'other 0x7faf0127': '17.8%', 'other 0xe1d3baa2': '8.5%', 'other 0x067209cb': '8.5%', 'other 0x0349923a': '8.5%', 'other 0x71660c40': '8.5%', 'other 0x9f256965': '6.8%', 'other 0xbbb6e8ea': '6.8%'}
+c2110f2b withdrawals-first: held $3,608,576 {'owner': '0.0%', 'rest': '100.0%'} | sources {'other 0x1b9cef6b': '85.0%', 'other 0x9fae6435': '15.0%'}
+d2930c5e withdrawals-first: held $4,156,620 {'rest': '100.0%', 'same-owner Safe': '0.0%', 'owner': '0.0%'} | sources {'other 0xa32c68d3': '50.5%', 'other 0x65c4b6fe': '43.5%', 'other 0xf8191d98': '5.8%'}
+dcdcafe8 withdrawals-first: held $2,567,877 {'rest': '100.0%'} | sources {'other 0x8fca4ade': '99.4%', 'other 0x621cc553': '0.6%'}
+0f575355 withdrawals-first: held $5,657,030 {'rest': '100.0%', 'owner': '0.0%'} | sources {'from Vault 0x5f3b30': '61.7%', 'other 0x1553650a': '19.3%', 'from ERC1967Proxy 0xee7ae8': '11.7%', 'other 0xb0aad500': '5.3%', 'from Vault 0x64df89': '1.0%', 'from Vault 0x234462': '0.9%'}
+1279152f withdrawals-first: held $2,363,497 {'owner': '0.0%', 'rest': '100.0%'} | sources {'other 0xcd531ae9': '51.0%', 'other 0xb48cfe40': '18.9%', 'other 0x2a0a6428': '6.3%', 'other 0x6aad097b': '5.0%', 'other 0x73315ec7': '3.1%', 'other 0x540cec54': '3.1%', 'other 0xe67e95a8': '1.4%', 'other 0x29fc5aac': '1.3%'}
+42fd8da2 withdrawals-first: held $2,161,106 {'rest': '100.0%'} | sources {'other 0x245c4e02': '67.5%', 'other 0x2d610e4e': '30.4%', 'other 0x58b70406': '2.2%'}
+4561bd83 withdrawals-first: held $2,206,575 {'rest': '100.0%'} | sources {'other 0x5762face': '100.0%'}
+7a8b1266 withdrawals-first: held $2,043,498 {'rest': '100.0%'} | sources {'other 0x260b364f': '20.2%', 'other 0xe67e55cb': '19.6%', 'other 0x6598abfe': '13.6%', 'other 0x18e29605': '10.8%', 'other 0x0d070796': '10.8%', 'other 0xdd869425': '5.4%', 'other 0x6ede3587': '4.9%', 'other 0xf89d7b9c': '4.2%'}
+89fe8bea withdrawals-first: held $2,400,908 {'owner': '62.5%', 'rest': '37.5%'} | sources {'owner': '62.5%', 'other 0xd11a46ad': '37.5%'}
+b6588f7d withdrawals-first: held $2,083,782 {'owner': '0.0%', 'rest': '100.0%'} | sources {'other 0x23ee4041': '47.8%', 'other 0x44a7a252': '17.5%', 'other 0x9d98487f': '17.1%', 'other 0x1b701024': '8.5%', 'other 0x33071af7': '5.6%', 'other 0x389380ae': '2.4%', 'other 0x1ab4973a': '0.9%'}
+bea386a7 withdrawals-first: held $2,719,808 {'rest': '100.0%'} | sources {'other 0x88f9bf24': '48.9%', 'other 0x5bb7ab5e': '25.3%', 'other 0x367b865b': '14.6%', 'other 0x7fd0049a': '4.1%', 'other 0x952e24bd': '3.6%', 'other 0xdfd5293d': '3.4%'}
+c0f19dd2 withdrawals-first: held $2,528,530 {'rest': '100.0%'} | sources {'from LegionPreLiquidSal 0x1324d9': '98.6%', 'other 0xfa14e39b': '0.5%'}
+6e6f7a17 withdrawals-first: held $2,336,172 {'owner': '0.0%', 'rest': '100.0%'} | sources {'other 0x74c344ca': '86.2%', 'other 0xef1421de': '13.8%'}
+
+# Paying Safes
+
+0729ff91 withdrawals-first: held $694,627 {'owner': '4.4%', 'rest': '7.4%', 'same-owner Safe': '88.2%'} | sources {'same-owner Safe': '88.2%', 'other 0xa02318f8': '5.6%', 'owner': '4.4%', 'other 0x7e932408': '1.6%'}
+2ceb3e99 withdrawals-first: held $17,715,488 {'rest': '100.0%'} | sources {'other 0x2187ea96': '65.6%', 'other 0x5b1686a9': '24.7%', 'other 0x08b8420f': '9.7%'}
+4f3a120e withdrawals-first: held $14,884 {'rest': '99.3%', 'tied payer': '0.7%', 'owner': '0.0%', 'same-owner Safe': '0.0%'} | sources {'other 0xf16e9b0d': '87.7%', 'other 0x0000f079': '5.7%', 'from WalletSimple 0xd1669a': '1.8%', 'other 0x4f01b8a4': '1.2%', 'from HotWallet 0xa9d1e0': '1.2%', 'tied payer': '0.7%', 'from EternalStorageProx 0xa5025f': '0.5%'}
+5029cbe4 withdrawals-first: holds nothing priced
+57981b1e withdrawals-first: held $30,688 {'rest': '100.0%', 'owner': '0.0%', 'tied payer': '0.0%'} | sources {'from Tranche 0x220e08': '34.3%', 'from Tranche 0x2f7880': '16.6%', 'from TransparentUpgrade 0xc1f33e': '11.9%', 'from Tranche 0xb1e787': '11.5%', 'from Tranche 0x3b1b70': '7.4%', 'from TransparentUpgrade 0xb041f6': '4.2%', 'from Tranche 0x75f28b': '3.6%', 'from Tranche 0xb600f1': '3.2%'}
+5b0be18c withdrawals-first: held $2,810,726 {'rest': '100.0%'} | sources {'from MultiSigWallet Saf 0xa646e2': '100.0%'}
+7c0db279 withdrawals-first: held $27,853,506 {'rest': '94.7%', 'same-owner Safe': '5.3%'} | sources {'other 0x38fedfbf': '94.7%', 'same-owner Safe': '5.3%'}
+7dc3b586 withdrawals-first: held $11,377,271 {'same-owner Safe': '0.0%', 'rest': '100.0%', 'owner': '0.0%'} | sources {'other 0x625317c3': '43.4%', 'other 0xa7579b52': '37.0%', 'other 0x4e6b3297': '6.2%', 'other 0x7391375e': '4.6%', 'other 0x2ca22119': '3.4%', 'other 0xaa8ba7d4': '2.1%', 'other 0x3d5dc8d8': '1.1%', 'other 0xd2448737': '1.1%'}
+b22ed4be withdrawals-first: holds nothing priced
+df0bdc2c withdrawals-first: held $651,486 {'rest': '100.0%', 'owner': '0.0%', 'tied payer': '0.0%', 'same-owner Safe': '0.0%'} | sources {'other 0x267e67af': '8.0%', 'other 0x55e5c19e': '6.9%', 'other 0x2eae003b': '5.4%', 'other 0xba2c2106': '4.7%', 'other 0xe7b1e638': '4.6%', 'other 0x7c225484': '4.1%', 'other 0x4f210817': '3.8%', 'other 0x6e3cbc27': '3.6%'}
+ec8f9ef3 withdrawals-first: held $156,412 {'tied payer': '45.4%', 'same-owner Safe': '54.6%', 'rest': '0.0%'} | sources {'same-owner Safe': '54.6%', 'tied payer': '45.4%'}
+fee99976 withdrawals-first: held $1,173 {'same-owner Safe': '100.0%', 'rest': '0.0%'} | sources {'same-owner Safe': '100.0%'}

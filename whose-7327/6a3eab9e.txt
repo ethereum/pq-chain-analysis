@@ -1,0 +1,5 @@
+# 6a3eab9e: its tied payer 0x2228e5704b637131a3798a186caf18366c146f74, from Etherscan's full lists up to block 26,740,000
+
+- ETH in: 21,917 transfers from 6,939 accounts, 243,304 ETH in all; the most from 0xa4f65290 (107,649 ETH), 0x5c3b4bc5 (42,167), 0x390bfb3f (14,143).
+- Transactions it sent: 8,863 in the list; its nonce at the block is 35,851 (ties.txt).
+- It paid the Safe $75.8M and gave three signers the ETH they ran the Safe with (ties.txt), but an account that serves hundreds of accounts doesn't tie (#6921).

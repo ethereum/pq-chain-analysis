@@ -1,0 +1,446 @@
+# Owners, what they paid in and took out, each payer's tie test, and paying Safes' shared owners and thresholds, at block 26,740,000
+
+##### 0729ff91 owners 9 former 1 | owners in $4,998,756 out $8 | other private in $77,050,813 left $67,061,983 (8 payers)
+    owner/former 0x3dc5fcb0 in $4,998,756 out $8
+    0x28c6c062 key in $929,290 left $929,290 gave 0x2f10e235 190.1529 ETH: FAIL 0/17 runs (proportion 0, newest-first 0), first run 18316999 held 8.240 ETH, shares 0 
+    0x78605df7 Proxy Safe 3 in $19,994,960 left $19,994,960 gave 0x3dc5fcb0 65000.0000 ETH: FAIL 0/3 runs (proportion 0, newest-first 0), first run 17888467 held 0.280 ETH, shares 0. 
+    0x34cafa03 GnosisSafePr in $46,152,614 left $41,158,199 gave 0x3dc5fcb0 500.0000 ETH: FAIL no run after it 
+    0x28c6c062 key in $929,290 left $929,290 gave 0x72e9e8de 0.0840 ETH: PASS 3/74 runs (proportion 5, newest-first 3), first run 18738652 held 0.094 ETH, shares 0 ('nonce', 18915339)
+    Safe 0x78605df7 in $19,994,960 shares 3 of 7/6, need 3/3
+    Safe 0x34cafa03 in $46,152,614 shares 3 of 8/8, need 3/3
+    Safe 0x164cf077 in $3,998,992 shares 3 of 9/8, need 3/3
+    Safe 0x1a743bd8 in $929,290 shares 3 of 9/9, need 3/2
+
+##### 075980f3 owners 8 former 0 | owners in $0 out $0 | other private in $4,014,394 left $4,014,392 (9 payers)
+    0x0729ff91 GnosisSafePr in $1,497,351 left $1,497,351 gave 0x3dc5fcb0 0.0050 ETH: FAIL no run after it 
+    0xf89d7b9c key in $560,149 left $560,149 gave 0x2f10e235 9.2000 ETH: FAIL 0/2 runs (proportion 0, newest-first 2), first run 24932895 held 5.202 ETH, shares 0. 
+    Safe 0x0729ff91 in $1,497,351 shares 8 of 8/9, need 3/3
+
+##### 0bf3c06f owners 4 former 0 | owners in $0 out $0 | other private in $24,900,169 left $24,900,169 (9 payers)
+    0x9696f59e key in $6,373,082 left $6,373,082 gave 0xeadbd21f 0.3000 ETH: PASS 4/4 runs (proportion 4, newest-first 4), first run 12976635 held 0.290 ETH, shares 1. ('nonce', 10281693)
+    0x56eddb7a key in $1,647,794 left $1,647,794 gave 0x37b78e24 0.5000 ETH: FAIL 0/41 runs (proportion 0, newest-first 0), first run 15393769 held 0.100 ETH, shares 0 
+    0xdfd5293d key in $5,369,372 left $5,369,372 gave 0x28229735 100.0000 ETH: PASS 15/15 runs (proportion 15, newest-first 15), first run 13041829 held 99.841 ETH, shar ('nonce', 15704019)
+    0x21a31ee1 key in $4,587,946 left $4,587,946 gave 0x500f394d 0.3000 ETH: PASS 10/10 runs (proportion 10, newest-first 10), first run 13287816 held 0.300 ETH, share ('nonce', 16323578)
+
+##### 0f575355 owners 5 former 0 | owners in $28 out $2 | other private in $23,100,881 left $14,684,055 (3 payers)
+
+##### 11986f42 owners 5 former 2 | owners in $0 out $8,434,628 | other private in $19,170 left $19,170 (1 payers)
+    0x33060a92 key in $19,170 left $19,170 gave 0x697a46a0 0.5000 ETH: FAIL 0/2 runs (proportion 0, newest-first 0), first run 14002650 held 0.023 ETH, shares 0.
+
+##### 1279152f owners 2 former 1 | owners in $154 out $1,142 | other private in $8,154,716 left $8,119,735 (33 payers)
+
+##### 164cf077 owners 8 former 0 | owners in $43,607,067 out $79,446,340 | other private in $251,037,475 left $205,186,993 (11 payers)
+    owner/former 0x3dc5fcb0 in $16,160,508 out $11,141,846
+    owner/former 0x61af7a48 in $27,446,559 out $68,304,494
+    0x78605df7 Proxy Safe 3 in $146,888,322 left $112,108,853 gave 0x3dc5fcb0 65000.0000 ETH: FAIL 0/30 runs (proportion 0, newest-first 0), first run 18770202 held 1.099 ETH, shares 0 
+    0x34cafa03 GnosisSafePr in $9,237,785 left $-34,668,271 gave 0x3dc5fcb0 500.0000 ETH: FAIL 0/3 runs (proportion 1, newest-first 0), first run 21828319 held 5.177 ETH, shares 0. 
+    0xca264a4a GnosisSafePr in $16,955,848 left $16,955,848 gave 0x3dc5fcb0 5000.0000 ETH: FAIL 0/20 runs (proportion 0, newest-first 0), first run 19260025 held 325.777 ETH, shares 
+    0xf89d7b9c key in $5,223,683 left $5,223,683 gave 0xe75d7324 0.1000 ETH: FAIL no run after it 
+    Safe 0x78605df7 in $146,888,322 shares 6 of 7/6, need 2/3
+    Safe 0x34cafa03 in $9,237,785 shares 8 of 8/8, need 3/3
+    Safe 0xca264a4a in $16,955,848 shares 7 of 7/7, need 2/3
+
+##### 18382a9d owners 3 former 0 | owners in $0 out $0 | other private in $4,693,564 left $4,692,795 (1 payers)
+
+##### 1a2e64b8 owners 2 former 0 | owners in $4,131,033 out $3,847,186 | other private in $40,743,229 left $40,743,229 (10 payers)
+    owner/former 0xe939e109 in $4,131,033 out $3,847,186
+    0xf89d7b9c key in $23,140,964 left $23,140,964 gave 0x73d62ef9 2.0000 ETH: PASS 12/12 runs (proportion 12, newest-first 12), first run 18883556 held 1.993 ETH, share ('nonce', 7517235)
+    0xf89d7b9c key in $23,140,964 left $23,140,964 gave 0xe939e109 2.0000 ETH: PASS 2/35 runs (proportion 2, newest-first 4), first run 19234747 held 1.949 ETH, shares 1 ('nonce', 7517235)
+
+##### 1a743bd8 owners 9 former 1 | owners in $132,266,607 out $120,333,325 | other private in $232,981,572 left $112,235,177 (26 payers)
+    owner/former 0x3dc5fcb0 in $132,242,661 out $118,979,762
+    owner/former 0xcc401649 in $19,300 out $375,111
+    owner/former 0x61af7a48 in $4,645 out $978,453
+    0x78605df7 Proxy Safe 3 in $201,633,874 left $100,922,530 gave 0x3dc5fcb0 65000.0000 ETH: FAIL 0/42 runs (proportion 0, newest-first 0), first run 18790639 held 3.052 ETH, shares 0 
+    0xca264a4a GnosisSafePr in $15,260,263 left $386,321 gave 0x3dc5fcb0 5000.0000 ETH: FAIL 0/31 runs (proportion 0, newest-first 0), first run 19262220 held 278.773 ETH, shares 
+    0x34cafa03 GnosisSafePr in $54,565 left $54,565 gave 0x3dc5fcb0 500.0000 ETH: FAIL 0/6 runs (proportion 0, newest-first 0), first run 21936399 held 5.179 ETH, shares 0. 
+    0xf89d7b9c key in $1,872 left $1,872 gave 0xe75d7324 0.1000 ETH: FAIL no run after it 
+    0xca264a4a GnosisSafePr in $15,260,263 left $386,321 gave 0xcc401649 0.0100 ETH: FAIL 0/31 runs (proportion 0, newest-first 0), first run 22414541 held 0.000 ETH, shares 0 
+    0x164cf077 GnosisSafePr in $6,006,750 left $6,006,750 gave 0xcc401649 0.0100 ETH: FAIL 0/31 runs (proportion 0, newest-first 0), first run 22414541 held 0.000 ETH, shares 0 
+    Safe 0x78605df7 in $201,633,874 shares 6 of 7/6, need 3/3
+    Safe 0xca264a4a in $15,260,263 shares 7 of 7/7, need 2/3
+    Safe 0x164cf077 in $6,006,750 shares 8 of 8/8, need 3/3
+    Safe 0x34cafa03 in $54,565 shares 8 of 9/8, need 2/3
+
+##### 1b169f7d owners 3 former 0 | owners in $0 out $1,199,698 | other private in $13,297,262 left $13,247,275 (48 payers)
+
+##### 1c7041d8 owners 3 former 1 | owners in $4,999 out $1,339 | other private in $5,008,737 left $5,008,737 (1 payers)
+    owner/former 0x96a6d2aa in $4,999 out $0
+
+##### 24c9ac9c owners 5 former 0 | owners in $0 out $0 | other private in $4,618,892 left $4,618,892 (1 payers)
+    Safe 0x2ceb3e99 in $4,618,892 shares 5 of 5/5, need 4/4
+
+##### 25c173a4 owners 4 former 0 | owners in $0 out $0 | other private in $2,803,674 left $2,603,821 (3 payers)
+    Safe 0xdf0bdc2c in $2,383,881 shares 3 of 4/7, need 2/3
+
+##### 26a56f8d owners 4 former 0 | owners in $0 out $0 | other private in $2,523,986 left $2,523,986 (1 payers)
+
+##### 2ceb3e99 owners 5 former 0 | owners in $0 out $0 | other private in $33,625,325 left $31,572,164 (3 payers)
+
+##### 32d2e9da owners 3 former 0 | owners in $77 out $31 | other private in $3,397,514 left $3,397,514 (1 payers)
+
+##### 33e9a24f owners 3 former 0 | owners in $0 out $0 | other private in $45,688,324 left $44,151,772 (19 payers)
+    0x3176f330 key in $21,684,231 left $21,684,231 gave 0x13d9dbfa 3210.0000 ETH: FAIL no run after it 
+    Safe 0xa3bbab25 in $26,267 shares 1 of 3/3, need 2/2
+    Safe 0x636255af in $174,035 shares 2 of 3/4, need 2/3
+
+##### 34cafa03 owners 9 former 0 | owners in $26,948,638 out $31,003,936 | other private in $248,726,266 left $231,414,805 (23 payers)
+    owner/former 0x3dc5fcb0 in $26,648,858 out $21,010,770
+    owner/former 0x61af7a48 in $299,781 out $9,993,167
+    0xca264a4a GnosisSafePr in $10,438,438 left $10,438,438 gave 0x3dc5fcb0 5000.0000 ETH: FAIL 0/26 runs (proportion 0, newest-first 0), first run 19566281 held 6.503 ETH, shares 0 
+    0x1b9cef6b GnosisSafePr in $3,079,262 left $-50,740,863 gave 0x3dc5fcb0 3800.0050 ETH: PASS 15/26 runs (proportion 15, newest-first 26), first run 19566281 held 6.503 ETH, share ('nonce', 1)
+    0x78605df7 Proxy Safe 3 in $9,749,618 left $9,749,618 gave 0x3dc5fcb0 65000.0000 ETH: FAIL 0/26 runs (proportion 0, newest-first 0), first run 19566281 held 6.503 ETH, shares 0 
+    0xcc401649 key in $149,891 left $149,890 gave 0x3dc5fcb0 71.7212 ETH: FAIL 0/26 runs (proportion 0, newest-first 0), first run 19566281 held 6.503 ETH, shares 0 
+    0x0729ff91 GnosisSafePr in $4,994,415 left $-41,158,199 gave 0x3dc5fcb0 0.0050 ETH: FAIL 0/26 runs (proportion 0, newest-first 0), first run 19566281 held 6.503 ETH, shares 0 
+    0x432abccb GnosisSafePr in $34,101 left $34,101 gave 0x3dc5fcb0 150.0000 ETH: FAIL 0/26 runs (proportion 0, newest-first 0), first run 19566281 held 6.503 ETH, shares 0 
+    0xcc401649 key in $149,891 left $149,890 gave 0x721ab489 0.2000 ETH: PASS 12/12 runs (proportion 12, newest-first 12), first run 21903191 held 0.186 ETH, share ('nonce', 531)
+    0xf89d7b9c key in $210,221 left $210,221 gave 0xe75d7324 0.1000 ETH: FAIL no run after it 
+    Safe 0x164cf077 in $43,906,055 shares 8 of 8/8, need 3/3
+    Safe 0x64fbdb12 in $1,510,175 shares 3 of 8/4, need 3/2
+    Safe 0xca264a4a in $10,438,438 shares 8 of 8/8, need 3/3
+    Safe 0x1b9cef6b in $3,079,262 shares 8 of 8/9, need 3/3
+    Safe 0x78605df7 in $9,749,618 shares 6 of 8/6, need 3/3
+    Safe 0xa5b79541 in $847,792 shares 7 of 8/8, need 3/2
+    Safe 0x4b65dfc8 in $996 shares 1 of 8/4, need 3/2
+    Safe 0x0729ff91 in $4,994,415 shares 3 of 8/8, need 3/3
+    Safe 0x9deaa906 in $1,439,145 shares 7 of 8/8, need 3/3
+    Safe 0x432abccb in $34,101 shares 4 of 8/8, need 3/3
+
+##### 37e50ad8 owners 5 former 10 | owners in $5,389 out $158,691 | other private in $14,660,436 left $12,635,896 (50 payers)
+    owner/former 0x148d1fc4 in $5,389 out $49,378
+    0xa9d1e08c HotWallet in $199,518 left $199,518 gave 0x8131f846 0.0145 ETH: FAIL no run after it 
+    0x795cfd3d key in $858,505 left $-209,677 gave 0xef73c5e0 1.0490 ETH: FAIL 0/12 runs (proportion 0, newest-first 0), first run 20729257 held 0.693 ETH, shares 0
+
+##### 397470b9 owners 3 former 1 | owners in $0 out $0 | other private in $5,523,051 left $5,523,051 (4 payers)
+
+##### 39bf504e owners 3 former 0 | owners in $1,540 out $0 | other private in $8,280,098 left $8,280,098 (1 payers)
+    owner/former 0x96f23901 in $1,540 out $0
+
+##### 3a69bd4e owners 3 former 0 | owners in $0 out $0 | other private in $5,498,371 left $5,498,371 (2 payers)
+
+##### 3c7055f6 owners 3 former 0 | owners in $0 out $15 | other private in $3,695,114 left $3,695,114 (1 payers)
+
+##### 418a0b7c owners 4 former 0 | owners in $0 out $154 | other private in $60,988,008 left $16,937,478 (2 payers)
+    0xea674fdd key in $44,050,530 left $-14,920,439 gave 0x9b78664a 1.0000 ETH: PASS 86/86 runs (proportion 86, newest-first 86), first run 13590956 held 1.000 ETH, share ('nonce', 45658997)
+
+##### 42fd8da2 owners 3 former 0 | owners in $0 out $0 | other private in $8,540,238 left $8,540,238 (4 payers)
+
+##### 43e9b82f owners 5 former 0 | owners in $0 out $0 | other private in $16,674,955 left $16,674,955 (2 payers)
+
+##### 452c087a owners 5 former 0 | owners in $0 out $0 | other private in $4,766,672 left $3,297,588 (5 payers)
+    0x774b77bb key in $2,862,509 left $1,393,425 gave 0x105d8fdb 0.0300 ETH: FAIL 0/8 runs (proportion 0, newest-first 0), first run 24341916 held 0.079 ETH, shares 0. 
+    0x774b77bb key in $2,862,509 left $1,393,425 gave 0x66f36e6b 0.0300 ETH: PASS 5/5 runs (proportion 5, newest-first 5), first run 25274503 held 0.030 ETH, shares 1. ('nonce', 140)
+    0x774b77bb key in $2,862,509 left $1,393,425 gave 0xaf8cb91a 0.0300 ETH: PASS 1/3 runs (proportion 1, newest-first 1), first run 25274514 held 0.030 ETH, shares 1. ('nonce', 140)
+
+##### 4561bd83 owners 6 former 1 | owners in $0 out $0 | other private in $4,218,229 left $4,218,229 (1 payers)
+    0x5762face Proxy Safe 3 in $4,218,229 left $4,218,229 gave 0x8a3d66a2 0.3000 ETH: FAIL no run after it
+
+##### 4f3a120e owners 11 former 16 | owners in $4,309,093 out $10,153,358 | other private in $1,611,632,566 left $1,245,461,827 (129 payers)
+    owner/former 0x9d66e33b in $43,318 out $1,118
+    owner/former 0x3772379a in $806 out $1,167
+    owner/former 0x9a5c0f32 in $4,040,239 out $3,864,073
+    owner/former 0x363e29d7 in $46,201 out $7,692
+    owner/former 0xaa39971b in $115,626 out $337,932
+    owner/former 0x4b3f1048 in $62,903 out $5,364,013
+    0x000018bb key in $68,109 left $-2,388,899 gave 0x9d66e33b 251.3000 ETH: PASS 50/176 runs (proportion 50, newest-first 50), first run 11471433 held 0.300 ETH, shar ('nonce', 1118)
+    0xa7efae72 key in $76,982 left $76,982 gave 0x9a5c0f32 30.2000 ETH: FAIL 0/42 runs (proportion 0, newest-first 10), first run 13709021 held 68.207 ETH, shares 
+    0xe78409f1 key in $32,499 left $29,403 gave 0x363e29d7 0.1933 ETH: PASS 7/25 runs (proportion 8, newest-first 7), first run 16248233 held 0.259 ETH, shares 0 ('nonce', 5)
+    0xf3b8fbe5 key in $384 left $-115,362 gave 0xd8f74bcf 0.0500 ETH: PASS 4/4 runs (proportion 4, newest-first 4), first run 13230570 held 0.048 ETH, shares 1. ('nonce', 1086)
+    0xdbf5e9c5 key in $255,996,727 left $-3,309,424 gave 0xb6da1c45 317.0150 ETH: FAIL no run after it 
+    0xdbf5e9c5 key in $255,996,727 left $-3,309,424 gave 0xaa39971b 1487.4085 ETH: PASS 14/20 runs (proportion 17, newest-first 14), first run 17843058 held 0.237 ETH, share ('nonce', 136034)
+    0x45cb6131 key in $4,303,261 left $4,303,261 gave 0xaa39971b 0.3350 ETH: FAIL 0/34 runs (proportion 0, newest-first 0), first run 16041338 held 0.843 ETH, shares 0 
+    0xa7efae72 key in $76,982 left $76,982 gave 0x4b3f1048 489.0100 ETH: PASS 92/353 runs (proportion 94, newest-first 101), first run 14487043 held 85.270 ETH, sh ('nonce', 2744159)
+    0xdbf5e9c5 key in $255,996,727 left $-3,309,424 gave 0x4b3f1048 47781.0025 ETH: PASS 28/191 runs (proportion 43, newest-first 33), first run 15933677 held 0.475 ETH, shar ('nonce', 136034)
+    0xf2b26e5e key in $237,103 left $237,103 gave 0x4b3f1048 26.8100 ETH: FAIL 0/54 runs (proportion 2, newest-first 0), first run 17821456 held 0.502 ETH, shares 0 
+    0xed036916 key in $904,213 left $-1,489,787 gave 0x01043058 1.2000 ETH: PASS 53/124 runs (proportion 59, newest-first 53), first run 12116318 held 1.106 ETH, shar ('nonce', 355)
+    0xa9d1e08c HotWallet in $6,243,620 left $6,243,620 gave 0x01043058 0.0100 ETH: FAIL no run after it 
+    0xf3b8fbe5 key in $384 left $-115,362 gave 0x92ecff34 0.1000 ETH: PASS 5/49 runs (proportion 5, newest-first 5), first run 11328029 held 0.100 ETH, shares 1 ('nonce', 1086)
+    0xdbf5e9c5 key in $255,996,727 left $-3,309,424 gave 0xabc98a14 30.0100 ETH: FAIL 0/5 runs (proportion 5, newest-first 0), first run 21136129 held 0.171 ETH, shares 0. 
+    0xa7efae72 key in $76,982 left $76,982 gave 0xc74d9eba 0.0300 ETH: PASS 2/2 runs (proportion 2, newest-first 2), first run 13284895 held 0.030 ETH, shares 1. ('nonce', 2744159)
+    0xdbf5e9c5 key in $255,996,727 left $-3,309,424 gave 0x2466a853 0.7100 ETH: FAIL 0/8 runs (proportion 0, newest-first 0), first run 19268597 held 0.081 ETH, shares 0. 
+    0xee390c55 key in $2,733 left $2,733 gave 0x2466a853 0.1315 ETH: FAIL 0/1 runs (proportion 0, newest-first 0), first run 24270367 held 0.048 ETH, shares 0. 
+    0xdbf5e9c5 key in $255,996,727 left $-3,309,424 gave 0xf0d05692 444.0000 ETH: FAIL no run after it 
+    Safe 0x4c1bda12 in $1,600,503 shares 4 of 12/4, need 4/2
+    Safe 0x6e0a1dda in $1,969 shares 7 of 13/8, need 4/4
+
+##### 5029cbe4 owners 6 former 2 | owners in $0 out $0 | other private in $5,000,280 left $4,898,845 (1 payers)
+    0x7be29fdd Proxy Safe 3 in $5,000,280 left $4,898,845 gave 0x5808e780 0.2500 ETH: FAIL no run after it 
+    Safe 0x7be29fdd in $5,000,280 shares 7 of 7/8, need 2/3
+
+##### 5386719f owners 3 former 0 | owners in $0 out $0 | other private in $4,498,886 left $4,498,886 (1 payers)
+
+##### 5562531b owners 4 former 1 | owners in $25 out $38 | other private in $3,872,154 left $3,872,154 (4 payers)
+
+##### 575866fa owners 7 former 0 | owners in $3 out $0 | other private in $63,953,199 left $63,953,199 (2 payers)
+
+##### 57981b1e owners 4 former 2 | owners in $24,643 out $171,435 | other private in $2,553,085 left $2,547,696 (2 payers)
+    owner/former 0xfe2321d7 in $24,643 out $171,424
+    0xc3a94737 Proxy Safe 2 in $5,389 left $-23,955 gave 0xfe2321d7 83.0000 ETH: PASS 66/109 runs (proportion 78, newest-first 83), first run 17330360 held 1.404 ETH, shar ('nonce', 1)
+    0xc3a94737 Proxy Safe 2 in $5,389 left $-23,955 gave 0xdb648153 2.0000 ETH: PASS 22/40 runs (proportion 22, newest-first 22), first run 17935931 held 0.724 ETH, share ('nonce', 1)
+    Safe 0xc3a94737 in $5,389 shares 3 of 4/4, need 2/2
+
+##### 5b0be18c owners 6 former 0 | owners in $0 out $0 | other private in $4,063,224 left $4,063,224 (1 payers)
+    Safe 0xa646e298 in $4,063,224 shares 1 of 6/3, need 3/0
+
+##### 5c788277 owners 4 former 0 | owners in $0 out $0 | other private in $19,319,949 left $11,958,593 (5 payers)
+
+##### 5e0253a9 owners 4 former 4 | owners in $6,029 out $528,168 | other private in $41,242,134 left $39,851,353 (31 payers)
+    owner/former 0x4bd74fcf in $6,029 out $527,629
+    0xdb6fcd40 key in $12,868 left $12,868 gave 0xa44c3e87 0.0420 ETH: FAIL no run after it 
+    0xf30ba13e key in $6,159 left $6,159 gave 0x4bd74fcf 7.0000 ETH: PASS 3/4 runs (proportion 3, newest-first 3), first run 26648891 held 1.686 ETH, shares 0. ('nonce', 2123079)
+
+##### 5f16f83b owners 3 former 1 | owners in $0 out $154 | other private in $14,454,091 left $13,764,590 (16 payers)
+    0x66c289af key in $194,617 left $194,617 gave 0x1517e0cf 0.1000 ETH: PASS 19/19 runs (proportion 19, newest-first 19), first run 19723896 held 0.043 ETH, share ('nonce', 106)
+    Safe 0x5b1ba364 in $303,491 shares 1 of 3/6, need 2/3
+
+##### 618b5491 owners 3 former 1 | owners in $0 out $770 | other private in $15,871,119 left $15,871,119 (7 payers)
+    0x28c6c062 key in $1,537 left $1,537 gave 0x826496a7 0.1000 ETH: PASS 41/41 runs (proportion 41, newest-first 41), first run 19769782 held 0.100 ETH, share ('nonce', 18915339)
+
+##### 6a3eab9e owners 5 former 4 | owners in $0 out $0 | other private in $84,666,169 left $33,577,748 (3 payers)
+    0x2228e570 key(7702) in $75,846,087 left $24,843,364 gave 0x5a152191 0.0438 ETH: PASS 8/8 runs (proportion 8, newest-first 8), first run 22618278 held 0.043 ETH, shares 1. ('nonce', 35851)
+    0x2228e570 key(7702) in $75,846,087 left $24,843,364 gave 0x8eddd896 0.1850 ETH: FAIL no run after it 
+    0x2228e570 key(7702) in $75,846,087 left $24,843,364 gave 0xf29bb6a3 0.0287 ETH: PASS 1/1 runs (proportion 1, newest-first 1), first run 26225731 held 0.029 ETH, shares 1. ('nonce', 35851)
+    0x2228e570 key(7702) in $75,846,087 left $24,843,364 gave 0x4380acb3 0.1557 ETH: PASS 6/6 runs (proportion 6, newest-first 6), first run 20376549 held 0.155 ETH, shares 1. ('nonce', 35851)
+    Safe 0xec8f9ef3 in $563,848 shares 4 of 4/4, need 2/2
+
+##### 6cc1f002 owners 5 former 0 | owners in $10,278 out $246 | other private in $9,286,535 left $9,286,535 (2 payers)
+    owner/former 0x881396e4 in $10,278 out $231
+
+##### 6e0a1dda owners 12 former 5 | owners in $1 out $2,312 | other private in $41,563,517 left $40,924,245 (36 payers)
+    0xdbf5e9c5 key in $21,846,658 left $21,733,029 gave 0xaa39971b 1487.4085 ETH: PASS 1/3 runs (proportion 1, newest-first 2), first run 18728189 held 1.241 ETH, shares 1. ('nonce', 136034)
+    0xdbf5e9c5 key in $21,846,658 left $21,733,029 gave 0x4b3f1048 47781.0025 ETH: PASS 2/38 runs (proportion 3, newest-first 6), first run 16025321 held 0.318 ETH, shares 0 ('nonce', 136034)
+    0xf8191d98 key in $2,551,499 left $2,551,499 gave 0x4b3f1048 246.3000 ETH: PASS 1/1 runs (proportion 1, newest-first 1), first run 25423574 held 0.073 ETH, shares 0. ('nonce', 185426)
+    0xdbf5e9c5 key in $21,846,658 left $21,733,029 gave 0x2466a853 0.7100 ETH: FAIL 0/19 runs (proportion 1, newest-first 0), first run 19041743 held 0.087 ETH, shares 0 
+    0xdbf5e9c5 key in $21,846,658 left $21,733,029 gave 0x1e34ae82 15.5000 ETH: PASS 1/1 runs (proportion 1, newest-first 1), first run 20412756 held 0.445 ETH, shares 1. ('nonce', 136034)
+    Safe 0x4f3a120e in $4,102,940 shares 7 of 8/13, need 4/4
+
+##### 6e6f7a17 owners 3 former 0 | owners in $8 out $3 | other private in $2,336,168 left $2,336,168 (2 payers)
+
+##### 75fbd58b owners 5 former 0 | owners in $0 out $0 | other private in $44,359,819 left $2,785,308 (1 payers)
+
+##### 77d33e11 owners 4 former 0 | owners in $0 out $0 | other private in $5,442,673 left $5,442,673 (23 payers)
+    0x0d070796 key in $291 left $291 gave 0xdb21d067 0.1890 ETH: PASS 4/4 runs (proportion 4, newest-first 4), first run 17996370 held 0.035 ETH, shares 0. ('nonce', 10708289)
+    0x0d070796 key in $291 left $291 gave 0xba0c4f24 0.4890 ETH: PASS 14/14 runs (proportion 14, newest-first 14), first run 13963726 held 0.459 ETH, share ('nonce', 10708289)
+    0x0d070796 key in $291 left $291 gave 0x5272443d 0.1919 ETH: PASS 11/11 runs (proportion 11, newest-first 11), first run 14511867 held 0.192 ETH, share ('nonce', 10708289)
+    0x0d070796 key in $291 left $291 gave 0x4275ad5a 0.1919 ETH: PASS 25/25 runs (proportion 25, newest-first 25), first run 14189626 held 0.192 ETH, share ('nonce', 10708289)
+
+##### 78605df7 owners 7 former 5 | owners in $103,890,536 out $176,472,629 | other private in $3,062,201,422 left $2,528,428,919 (22 payers)
+    owner/former 0x3dc5fcb0 in $103,890,536 out $176,472,629
+    0xa2af5286 key in $1,549 left $1,549 gave 0xf5b16239 1.0000 ETH: FAIL no run after it 
+    0xa2af5286 key in $1,549 left $1,549 gave 0x3000be80 1.0000 ETH: PASS 1/1 runs (proportion 1, newest-first 1), first run 12676437 held 1.000 ETH, shares 1. ('nonce', 699)
+    0xa2af5286 key in $1,549 left $1,549 gave 0x3dc5fcb0 2.0000 ETH: PASS 13/28 runs (proportion 13, newest-first 19), first run 13532441 held 1.000 ETH, share ('nonce', 699)
+    0xca264a4a GnosisSafePr in $172,271,417 left $-341,577,353 gave 0x3dc5fcb0 5000.0000 ETH: FAIL 0/3 runs (proportion 0, newest-first 0), first run 19310969 held 930.753 ETH, shares  
+    0x2f44bd2a GnosisSafePr in $2,591,314 left $2,591,314 gave 0x3dc5fcb0 3.0000 ETH: FAIL 0/5 runs (proportion 0, newest-first 0), first run 19182516 held 805.870 ETH, shares  
+    0xa2af5286 key in $1,549 left $1,549 gave 0xc4143711 1.0000 ETH: FAIL no run after it 
+    0xa2af5286 key in $1,549 left $1,549 gave 0xd2facf6b 1.0000 ETH: PASS 1/1 runs (proportion 1, newest-first 1), first run 12719688 held 1.000 ETH, shares 1. ('nonce', 699)
+    Safe 0x164cf077 in $34,779,468 shares 6 of 6/8, need 3/3
+    Safe 0x9deaa906 in $577,605,655 shares 6 of 6/7, need 3/3
+    Safe 0xca264a4a in $172,271,417 shares 6 of 6/7, need 3/3
+    Safe 0x1a743bd8 in $100,711,343 shares 6 of 6/7, need 3/2
+    Safe 0x2f44bd2a in $2,591,314 shares 2 of 6/7, need 3/3
+
+##### 7a8b1266 owners 3 former 2 | owners in $0 out $0 | other private in $3,037,755 left $3,037,755 (16 payers)
+
+##### 7be29fdd owners 6 former 7 | owners in $539,910 out $84,358 | other private in $138,747,119 left $118,702,866 (31 payers)
+    owner/former 0x6f931388 in $55,570 out $0
+    owner/former 0x5808e780 in $77,048 out $48,027
+    owner/former 0xdc8cbace in $407,292 out $36,331
+    0x7bdf634f key in $23,954 left $-11,321,855 gave 0x2f2c276f 0.1000 ETH: PASS 22/22 runs (proportion 22, newest-first 22), first run 17980259 held 0.103 ETH, share ('nonce', 5196)
+    0x4976a4a0 key in $863,593 left $863,593 gave 0x7e30e66d 0.1000 ETH: PASS 33/33 runs (proportion 33, newest-first 33), first run 19478074 held 0.097 ETH, share ('nonce', 5987212)
+    0x0eab74d4 key in $12,810,755 left $12,810,755 gave 0x6f931388 1.0000 ETH: PASS 7/7 runs (proportion 7, newest-first 7), first run 14533224 held 1.023 ETH, shares 0. ('nonce', 97)
+    0x28c6c062 key in $613,222 left $613,222 gave 0xfd33b35e 0.1083 ETH: PASS 1/12 runs (proportion 12, newest-first 1), first run 21141982 held 0.175 ETH, shares  ('nonce', 18915339)
+    0x7bdf634f key in $23,954 left $-11,321,855 gave 0xfd33b35e 0.2000 ETH: PASS 24/36 runs (proportion 24, newest-first 35), first run 14844488 held 0.100 ETH, share ('nonce', 5196)
+    0x21a31ee1 key in $16,262,581 left $16,262,581 gave 0x5808e780 0.4965 ETH: FAIL 0/55 runs (proportion 0, newest-first 0), first run 17324241 held 1.140 ETH, shares 0 
+    0xdfd5293d key in $9,039,449 left $9,039,449 gave 0x5808e780 0.9865 ETH: PASS 55/55 runs (proportion 55, newest-first 55), first run 17324241 held 1.140 ETH, share ('nonce', 15704019)
+    0x28c6c062 key in $613,222 left $613,222 gave 0xf34e9952 2.6047 ETH: FAIL no run after it 
+    0x9696f59e key in $871,038 left $871,038 gave 0xf34e9952 3.6573 ETH: FAIL no run after it 
+    0x7bdf634f key in $23,954 left $-11,321,855 gave 0xf34e9952 5.2471 ETH: FAIL no run after it 
+    0x21a31ee1 key in $16,262,581 left $16,262,581 gave 0xf34e9952 0.0419 ETH: FAIL 0/2 runs (proportion 0, newest-first 0), first run 13754413 held 0.100 ETH, shares 0. 
+    0xdfd5293d key in $9,039,449 left $9,039,449 gave 0x95cedc6c 0.1000 ETH: PASS 33/33 runs (proportion 33, newest-first 33), first run 21092082 held 0.068 ETH, share ('nonce', 15704019)
+    0x9ee45702 key in $1,513,908 left $1,513,908 gave 0xdc8cbace 0.0000 ETH: FAIL 0/109 runs (proportion 0, newest-first 0), first run 14384746 held 13.260 ETH, shares 
+    0x4976a4a0 key in $863,593 left $863,593 gave 0xdc8cbace 0.4965 ETH: PASS 4/7 runs (proportion 4, newest-first 4), first run 17216759 held 0.502 ETH, shares 0. ('nonce', 5987212)
+    0x9696f59e key in $871,038 left $871,038 gave 0xdc8cbace 0.9865 ETH: PASS 2/2 runs (proportion 2, newest-first 2), first run 17244814 held 1.131 ETH, shares 0. ('nonce', 10281693)
+    Safe 0xa646e298 in $64,827,679 shares 1 of 6/3, need 2/0
+    Safe 0xfee99976 in $385 shares 7 of 8/7, need 3/2
+    Safe 0x5029cbe4 in $101,435 shares 7 of 8/7, need 3/2
+    Safe 0x5b0be18c in $751,622 shares 6 of 6/6, need 3/3
+    Safe 0x7dc3b586 in $19,843,477 shares 6 of 7/6, need 3/3
+
+##### 7c0db279 owners 4 former 1 | owners in $15 out $15 | other private in $180,084,094 left $179,084,346 (10 payers)
+    0xb53f105a GnosisSafePr in $6,148,950 left $6,148,950 gave 0xc6b88884 0.0010 ETH: FAIL 0/56 runs (proportion 0, newest-first 0), first run 19881505 held 0.224 ETH, shares 0 
+    0x7c697d6c GnosisSafePr in $13,994,076 left $13,994,076 gave 0xc6b88884 0.0100 ETH: FAIL 0/53 runs (proportion 0, newest-first 0), first run 20561208 held 0.175 ETH, shares 0 
+    0xd2930c5e GnosisSafePr in $75,299,100 left $74,299,353 gave 0x119c3e04 40.0100 ETH: FAIL 0/9 runs (proportion 0, newest-first 0), first run 19788258 held 0.202 ETH, shares 0. 
+    0xf825f875 Proxy Safe 2 in $1,509,517 left $1,509,517 gave 0x119c3e04 56.0000 ETH: FAIL no run after it 
+    0xac665a44 Proxy Safe 3 in $467,844 left $467,844 gave 0x119c3e04 1280.3706 ETH: FAIL no run after it 
+    Safe 0xd2930c5e in $75,299,100 shares 3 of 5/3, need 3/2
+    Safe 0xb53f105a in $6,148,950 shares 4 of 5/5, need 3/3
+    Safe 0x7c697d6c in $13,994,076 shares 4 of 5/5, need 3/3
+
+##### 7cf8a8b9 owners 3 former 0 | owners in $31 out $11,928 | other private in $13,608,012 left $13,608,012 (2 payers)
+
+##### 7dc3b586 owners 6 former 6 | owners in $50,008 out $49,996 | other private in $148,133,006 left $106,766,150 (31 payers)
+    owner/former 0x14538601 in $50,008 out $49,996
+    0xdfd5293d key in $20,212 left $20,212 gave 0x80514004 0.0190 ETH: PASS 48/48 runs (proportion 48, newest-first 48), first run 22689547 held 0.019 ETH, share ('nonce', 15704019)
+    0x28c6c062 key in $181,670 left $181,670 gave 0xfd33b35e 0.1083 ETH: FAIL 0/44 runs (proportion 44, newest-first 0), first run 22720809 held 0.072 ETH, shares  
+    0xdfd5293d key in $20,212 left $20,212 gave 0x95cedc6c 0.1000 ETH: PASS 80/80 runs (proportion 80, newest-first 80), first run 19475151 held 0.101 ETH, share ('nonce', 15704019)
+    0xdfd5293d key in $20,212 left $20,212 gave 0xab1d3430 0.0103 ETH: PASS 6/6 runs (proportion 6, newest-first 6), first run 21586180 held 0.010 ETH, shares 1. ('nonce', 15704019)
+    0x4976a4a0 key in $197,248 left $197,248 gave 0x7e30e66d 0.1000 ETH: PASS 11/11 runs (proportion 11, newest-first 11), first run 21379774 held 0.083 ETH, share ('nonce', 5987212)
+    0xdfd5293d key in $20,212 left $20,212 gave 0x368e10c8 0.0078 ETH: PASS 10/10 runs (proportion 10, newest-first 10), first run 26286979 held 0.008 ETH, share ('nonce', 15704019)
+    Safe 0x7be29fdd in $48,873,391 shares 4 of 6/6, need 2/3
+    Safe 0x5b0be18c in $501,030 shares 5 of 7/6, need 3/3
+    Safe 0xdf2eb8ca in $2,466,626 shares 2 of 7/6, need 3/3
+
+##### 830a0ba1 owners 5 former 4 | owners in $46 out $20,609 | other private in $27,822,455 left $27,492,697 (13 payers)
+    0x56eddb7a key in $1,099,695 left $1,099,695 gave 0xa6e2f216 0.0094 ETH: PASS 37/37 runs (proportion 37, newest-first 37), first run 24461986 held 0.009 ETH, share ('nonce', 10573668)
+    0x56eddb7a key in $1,099,695 left $1,099,695 gave 0xe20f4479 0.0119 ETH: PASS 10/10 runs (proportion 10, newest-first 10), first run 24585171 held 0.007 ETH, share ('nonce', 10573668)
+    0x9696f59e key in $1,998,537 left $1,998,537 gave 0xf420c00d 0.0132 ETH: PASS 10/29 runs (proportion 10, newest-first 10), first run 20076778 held 0.013 ETH, share ('nonce', 10281693)
+
+##### 845dfa53 owners 8 former 7 | owners in $0 out $0 | other private in $39,800,502 left $39,800,502 (3 payers)
+
+##### 89fe8bea owners 5 former 0 | owners in $1,499,698 out $46 | other private in $901,256 left $901,256 (1 payers)
+    owner/former 0x8bda5778 in $1,499,621 out $0
+
+##### 8c6c9e4a owners 4 former 1 | owners in $15 out $0 | other private in $3,411,144 left $3,411,144 (3 payers)
+
+##### 8da064b0 owners 6 former 2 | owners in $9 out $2,947,640 | other private in $6,778,798 left $6,778,798 (3 payers)
+    0xceb69f63 key in $1,538,091 left $1,538,091 gave 0xc39f9fd2 0.3150 ETH: PASS 1/1 runs (proportion 1, newest-first 1), first run 18742368 held 0.297 ETH, shares 0. ('nonce', 146058)
+    0xceb69f63 key in $1,538,091 left $1,538,091 gave 0xcae6f77a 3.0000 ETH: PASS 3/3 runs (proportion 3, newest-first 3), first run 18613512 held 0.875 ETH, shares 0. ('nonce', 146058)
+    0xcd531ae9 key in $5,000,291 left $5,000,291 gave 0xb7364fca 0.5000 ETH: FAIL 0/23 runs (proportion 20, newest-first 0), first run 21272773 held 0.108 ETH, shares
+
+##### 948a3d81 owners 5 former 0 | owners in $0 out $0 | other private in $4,618,892 left $4,618,892 (1 payers)
+    Safe 0x2ceb3e99 in $4,618,892 shares 5 of 5/5, need 4/4
+
+##### 96f7bae9 owners 3 former 0 | owners in $0 out $10 | other private in $4,561,852 left $4,561,852 (2 payers)
+
+##### 9ae130d9 owners 8 former 4 | owners in $0 out $0 | other private in $0 left $0 (0 payers)
+
+##### 9da1be31 owners 6 former 0 | owners in $0 out $1 | other private in $4,380,132 left $4,380,132 (4 payers)
+
+##### a82bcc5b owners 3 former 0 | owners in $0 out $0 | other private in $47,833,257 left $42,563,089 (8 payers)
+
+##### ac928c1d owners 10 former 0 | owners in $4,169,580 out $5,907,013 | other private in $29,429,367 left $29,107,001 (14 payers)
+    owner/former 0xfb5574f2 in $3,745,217 out $2,000,067
+    owner/former 0x6aa021d3 in $424,362 out $153,973
+    0x49f834da key in $322,366 left $-147,621 gave 0x6aa021d3 1.0000 ETH: FAIL 0/7 runs (proportion 1, newest-first 0), first run 19020083 held 0.072 ETH, shares 0.
+
+##### b22ed4be owners 3 former 0 | owners in $17,950 out $0 | other private in $98,383,945 left $77,046,769 (2 payers)
+    owner/former 0xfe2321d7 in $17,950 out $0
+    0xd8461bd7 key in $63,845,994 left $63,845,994 gave 0xdb648153 0.1249 ETH: FAIL 0/27 runs (proportion 0, newest-first 0), first run 7977656 held 0.972 ETH, shares 0. 
+    Safe 0xbdb30cf8 in $34,537,952 shares 3 of 3/3, need 0/0
+
+##### b272e3bd owners 3 former 0 | owners in $0 out $0 | other private in $4,935,685 left $4,935,685 (3 payers)
+    0x0d070796 key in $3,497,538 left $3,497,538 gave 0xa66a42eb 0.0498 ETH: FAIL no run after it 
+    0x0d070796 key in $3,497,538 left $3,497,538 gave 0x568b89eb 0.4998 ETH: PASS 2/2 runs (proportion 2, newest-first 2), first run 26085216 held 0.500 ETH, shares 1. ('nonce', 10708289)
+
+##### b3c0f936 owners 6 former 0 | owners in $0 out $0 | other private in $132,778,856 left $25,852,107 (45 payers)
+    0x477b8d5e key in $72,983 left $72,983 gave 0x77089a68 0.0082 ETH: PASS 7/14 runs (proportion 7, newest-first 7), first run 19515248 held 0.008 ETH, shares 1 ('nonce', 730954)
+    0x477b8d5e key in $72,983 left $72,983 gave 0xa4958de9 0.5000 ETH: PASS 115/115 runs (proportion 115, newest-first 115), first run 14691041 held 0.571 ETH, s ('nonce', 730954)
+
+##### b6588f7d owners 5 former 2 | owners in $4 out $0 | other private in $8,808,344 left $8,780,349 (13 payers)
+
+##### bd17f5bd owners 5 former 0 | owners in $0 out $0 | other private in $999 left $999 (1 payers)
+
+##### bea386a7 owners 5 former 1 | owners in $15 out $15 | other private in $4,839,633 left $4,306,896 (7 payers)
+
+##### beeb43a3 owners 3 former 0 | owners in $2,153 out $6,997 | other private in $2,851,634 left $2,851,634 (2 payers)
+    owner/former 0x1f62e517 in $1,153 out $500
+    owner/former 0x5898c772 in $999 out $999
+    0xd5b71fa1 key in $1,994,629 left $1,994,629 gave 0x6076908d 1.0000 ETH: FAIL 0/1 runs (proportion 0, newest-first 0), first run 26208485 held 1.731 ETH, shares 0. 
+    0x028d1a70 key in $857,005 left $857,005 gave 0x6076908d 60.0000 ETH: FAIL 0/1 runs (proportion 0, newest-first 0), first run 26208485 held 1.731 ETH, shares 0.
+
+##### c06122b7 owners 3 former 0 | owners in $0 out $0 | other private in $3,997,081 left $3,997,080 (1 payers)
+
+##### c0f19dd2 owners 3 former 0 | owners in $0 out $0 | other private in $39,989 left $39,989 (4 payers)
+
+##### c2110f2b owners 8 former 6 | owners in $2,698,963 out $824,832 | other private in $117,826,720 left $117,765,103 (4 payers)
+    owner/former 0x9fc96fdb in $745 out $1,540
+    owner/former 0x2f10e235 in $2,698,217 out $0
+    0x27239549 no source in $27,436 left $-122,455 gave 0x43a330de 3667.9415 ETH: FAIL no run after it 
+    0x27239549 no source in $27,436 left $-122,455 gave 0x087e9c8e 3036.2149 ETH: FAIL no run after it 
+    0x61b9d364 key in $6,211,850 left $6,211,850 gave 0x2f10e235 0.9420 ETH: FAIL no run after it
+
+##### c3a94737 owners 4 former 2 | owners in $1,301,064 out $4,609,324 | other private in $65,300,335 left $65,051,125 (20 payers)
+    owner/former 0xfe2321d7 in $1,248,193 out $3,467,911
+    owner/former 0xdb648153 in $52,871 out $1,141,413
+    Safe 0xb22ed4be in $55,410,133 shares 3 of 5/3, need 2/0
+    Safe 0x57981b1e in $29,344 shares 3 of 4/4, need 2/2
+
+##### c46db7fe owners 3 former 1 | owners in $0 out $0 | other private in $2,999,244 left $2,999,244 (1 payers)
+    Safe 0xfedccb7a in $2,999,244 shares 1 of 4/4, need 2/2
+
+##### c4e0e96a owners 2 former 0 | owners in $5,760,943 out $5,730,527 | other private in $0 left $0 (0 payers)
+    owner/former 0xea99b4cd in $5,760,943 out $5,730,527
+
+##### c5174bbf owners 5 former 3 | owners in $11 out $11 | other private in $44,368,962 left $17,462,374 (996 payers)
+    0x5e230fed key in $10,236 left $10,236 gave 0x96156ffc 0.0145 ETH: PASS 30/30 runs (proportion 30, newest-first 30), first run 24535729 held 0.017 ETH, share ('nonce', 421)
+
+##### c5913a73 owners 5 former 0 | owners in $0 out $0 | other private in $4,618,892 left $4,618,892 (1 payers)
+    Safe 0x2ceb3e99 in $4,618,892 shares 5 of 5/5, need 4/4
+
+##### d0bdf739 owners 3 former 1 | owners in $0 out $0 | other private in $29,283,989 left $29,283,989 (2 payers)
+    0x2cff890f key in $29,268,022 left $29,268,022 gave 0xaff3dca1 4.7959 ETH: PASS 8/10 runs (proportion 8, newest-first 8), first run 24020266 held 0.011 ETH, shares 0 ('nonce', 1545879)
+    0x2cff890f key in $29,268,022 left $29,268,022 gave 0xc025c731 0.0410 ETH: FAIL no run after it
+
+##### d2930c5e owners 3 former 1 | owners in $119,201 out $94,584 | other private in $411,835,771 left $399,738,653 (11 payers)
+    owner/former 0x119c3e04 in $119,186 out $94,584
+    0xb53f105a GnosisSafePr in $11,092,902 left $11,092,902 gave 0xc6b88884 0.0010 ETH: FAIL 0/136 runs (proportion 0, newest-first 0), first run 19967714 held 0.221 ETH, shares  
+    0x7c697d6c GnosisSafePr in $6,099,048 left $-84,331,751 gave 0xc6b88884 0.0100 ETH: FAIL 0/129 runs (proportion 0, newest-first 0), first run 20133325 held 0.199 ETH, shares  
+    0xac665a44 Proxy Safe 3 in $489,458 left $-103,836,003 gave 0x119c3e04 1280.3706 ETH: FAIL 0/2 runs (proportion 0, newest-first 0), first run 26556882 held 0.181 ETH, shares 0. 
+    0x7c0db279 GnosisSafePr in $999,748 left $-74,299,353 gave 0x119c3e04 0.0100 ETH: FAIL 0/4 runs (proportion 0, newest-first 0), first run 22081773 held 0.201 ETH, shares 0. 
+    Safe 0xb53f105a in $11,092,902 shares 2 of 3/5, need 2/3
+    Safe 0x7c0db279 in $999,748 shares 3 of 3/5, need 2/3
+    Safe 0x7c697d6c in $6,099,048 shares 2 of 3/5, need 2/3
+
+##### d4f9a165 owners 6 former 1 | owners in $8 out $8 | other private in $4,303,096 left $4,303,096 (2 payers)
+    0xa3802a0a key in $1,540 left $1,540 gave 0x8a473efb 1367.0000 ETH: FAIL 0/1 runs (proportion 0, newest-first 0), first run 19838348 held 0.901 ETH, shares 0.
+
+##### d89fa020 owners 3 former 0 | owners in $0 out $0 | other private in $4,998,740 left $4,998,740 (1 payers)
+
+##### da29a1f2 owners 3 former 0 | owners in $0 out $0 | other private in $13,089,086 left $13,089,086 (3 payers)
+
+##### dcdcafe8 owners 3 former 0 | owners in $0 out $0 | other private in $6,989,758 left $6,958,422 (2 payers)
+    Safe 0x621cc553 in $31,336 shares 1 of 3/3, need 2/2
+
+##### df0bdc2c owners 7 former 0 | owners in $122 out $8 | other private in $22,225,648 left $16,600,545 (594 payers)
+    0xdfd5293d key in $277,759 left $277,759 gave 0x397b820e 0.0024 ETH: FAIL no run after it 
+    0x1db91950 key in $186,578 left $78,132 gave 0x3fb49b6a 3.3906 ETH: FAIL no run after it 
+    0x4bb001eb key in $89,023 left $89,023 gave 0x3fb49b6a 16.4721 ETH: FAIL no run after it 
+    0xa9d1e08c HotWallet in $764,097 left $764,097 gave 0x3fb49b6a 6.7655 ETH: FAIL no run after it 
+    0x5e9b238b key in $19,985 left $-22,583 gave 0x3fb49b6a 2.9256 ETH: FAIL no run after it 
+    0x56eddb7a key in $753,523 left $753,523 gave 0x3fb49b6a 1.2737 ETH: FAIL no run after it 
+    0xa4fd0fa1 key in $84,737 left $46,289 gave 0x3fb49b6a 1.1469 ETH: FAIL no run after it 
+    0xe78a6ea0 key(7702) in $54,824 left $54,824 gave 0x3fb49b6a 1.1622 ETH: FAIL no run after it 
+    0x3b40650f key(7702) in $9,997 left $9,997 gave 0x3fb49b6a 2.1190 ETH: FAIL no run after it 
+    0x038ac179 key in $15,993 left $2,286 gave 0x3fb49b6a 0.9130 ETH: FAIL no run after it 
+    0x26a09beb key in $263,879 left $233,886 gave 0x3fb49b6a 15.5500 ETH: FAIL no run after it 
+    0x1737e69b key in $2,434 left $-30,557 gave 0x3fb49b6a 0.0994 ETH: FAIL no run after it 
+    0xccb5e32f key in $42,503 left $26,515 gave 0x3fb49b6a 4.2474 ETH: FAIL no run after it 
+    0xf76af70b key in $3,999 left $216 gave 0x3fb49b6a 1.3625 ETH: FAIL no run after it 
+    0xbd4d947b key in $104,050 left $-334,800 gave 0x3fb49b6a 12.5744 ETH: FAIL no run after it 
+    0x66a452ce key in $68,535 left $68,535 gave 0x3fb49b6a 3.5072 ETH: FAIL no run after it 
+    0x84953c53 SafeProxy Sa in $804,518 left $804,518 gave 0xea6b72e2 0.0830 ETH: PASS 656/696 runs (proportion 656, newest-first 656), first run 24643180 held 0.052 ETH, s ('nonce', 1)
+    Safe 0x84953c53 in $804,518 shares 4 of 6/6, need 3/3
+    Safe 0x25c173a4 in $199,854 shares 3 of 7/4, need 3/2
+
+##### e78ccc4d owners 4 former 1 | owners in $41,445 out $5,322,578 | other private in $22,283,931 left $18,684,229 (2 payers)
+    owner/former 0xdee1eccc in $41,445 out $5,322,578
+    0xb6b6b457 key in $3,599,702 left $-2,913,508 gave 0xdee1eccc 2.4500 ETH: FAIL 0/4 runs (proportion 0, newest-first 4), first run 19359364 held 0.159 ETH, shares 0. 
+    Safe 0xa26dc63f in $18,684,229 shares 1 of 4/3, need 3/2
+
+##### e8a80c66 owners 10 former 3 | owners in $0 out $0 | other private in $891,871,824 left $54,721,531 (3 payers)
+
+##### ec8f9ef3 owners 5 former 3 | owners in $0 out $0 | other private in $720,260 left $634,563 (2 payers)
+    0x2228e570 key(7702) in $634,563 left $634,563 gave 0x9648c5c5 0.0287 ETH: FAIL no run after it 
+    0x2228e570 key(7702) in $634,563 left $634,563 gave 0x8eddd896 0.1850 ETH: FAIL no run after it 
+    0x2228e570 key(7702) in $634,563 left $634,563 gave 0x4380acb3 0.1557 ETH: PASS 4/4 runs (proportion 4, newest-first 4), first run 20376252 held 0.156 ETH, shares 1. ('nonce', 35851)
+    0x2228e570 key(7702) in $634,563 left $634,563 gave 0xe6892b31 0.0037 ETH: FAIL no run after it 
+    Safe 0x6a3eab9e in $85,698 shares 4 of 4/4, need 2/2
+
+##### edfc7b67 owners 4 former 0 | owners in $1 out $1 | other private in $4,557,688 left $4,557,688 (1 payers)
+
+##### fad7cee8 owners 3 former 0 | owners in $0 out $32 | other private in $3,362,192 left $3,362,192 (1 payers)
+    0x39f6a6c8 key in $3,362,192 left $3,362,192 gave 0xeba29ee3 0.0600 ETH: PASS 1/1 runs (proportion 1, newest-first 1), first run 25309142 held 0.030 ETH, shares 1. ('nonce', 1429261)
+
+##### fee99976 owners 7 former 2 | owners in $0 out $0 | other private in $9,999,020 left $9,998,635 (1 payers)
+    0x7be29fdd Proxy Safe 3 in $9,999,020 left $9,998,635 gave 0x5808e780 0.2500 ETH: FAIL no run after it 
+    Safe 0x7be29fdd in $9,999,020 shares 7 of 7/8, need 2/3
