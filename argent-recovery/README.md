@@ -5,7 +5,7 @@
 
 **What it shows, the same for all five:**
 
-1. Before an attack, the owner's transactions run.
-2. A forged guardian majority starts a recovery. That locks the wallet at once, for 120 hours. Anyone can hand the wallet to the thief after 48.
-3. From then on the owner alone can't move the funds (`BM: wallet locked`) or cancel the recovery. He can ask to revoke the forged guardians, and that can be confirmed after about 36 hours, but it doesn't stop the recovery.
+1. Before an attack, the owner can move the funds alone, but only to an address on the wallet's trusted list, and adding one takes about 36 hours. Revoking a guardian takes as long.
+2. A forged guardian majority starts a recovery. That locks the wallet at once, for 120 hours. After 48 hours anyone can finish it, and the thief is the owner. He adds his own address and then takes all the ETH.
+3. Once the recovery has started, the owner alone can't move the funds, add a trusted address (`BM: wallet locked`) or cancel. He can still have the forged guardians revoked, but that doesn't stop the recovery.
 4. With honest guardians' signatures he can cancel. If he cancels at once, the thief starts again. If he waits until the forged guardians are revoked, the thief can't.

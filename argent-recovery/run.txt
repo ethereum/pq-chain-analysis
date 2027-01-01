@@ -1,17 +1,24 @@
 
 ## 0x0eef9ff29a845403dc29ed4501ccffe406a16728: 4 guardians, 2 exposed, 2 needed to replace the owner
-before: the owner's multiCall (an empty list) runs
+it holds 18.1528 ETH
+0. before an attack
+  the owner sends all its ETH to a new address: refused (TM: call not authorised)
+  the owner adds the address to the trusted list: accepted
+  after 35 hours he sends: refused (TM: call not authorised)
+  after 37 hours he sends: runs - left: 0, arrived: 18.1528
+  any order at all (an empty list): runs
 one forged guardian fewer starts a recovery: refused (RM: Wrong number of signatures)
 the forged guardians start a recovery: runs
   the wallet is locked: True, for 120 hours; the new owner can be set after 48 hours
-the owner's multiCall: refused (BM: wallet locked)
+the owner's multiCall (an empty list): refused (BM: wallet locked)
+the owner adds a trusted address: BM: wallet locked
 the owner cancels alone: refused (RM: Wrong number of signatures) - a cancel needs 3 signatures
 the owner asks to revoke a forged guardian: accepted - still a guardian: True
 the owner asks to revoke a forged guardian: accepted - still a guardian: True
 A. nobody helps the owner
   after 37 hours the revocations are confirmed: True
   after 49 hours anyone finishes the recovery: runs - the owner is the thief: True
-  the thief's multiCall: runs
+  he trusts his own address and, 37 hours later, sends himself all the ETH: runs - taken: 18.1528, left: 0
 B. the owner and 2 honest guardian(s) cancel at once
   the cancel: runs - locked: False
   the forged guardians start again: runs - locked: True
@@ -20,19 +27,26 @@ C. the same, but after the revocations
   after 37 hours they can: True
   the cancel: runs - locked: False
   the forged guardians start again: refused (RM: Wrong number of signatures)
-  the owner's multiCall: runs
+  the owner's multiCall (an empty list): runs
 
 ## 0x15cbeb60385208b96a020ec51930aeac87c27ee9: 2 guardians, 1 exposed, 1 needed to replace the owner
-before: the owner's multiCall (an empty list) runs
+it holds 1.3018 ETH
+0. before an attack
+  the owner sends all its ETH to a new address: refused (TM: call not authorised)
+  the owner adds the address to the trusted list: accepted
+  after 35 hours he sends: refused (TM: call not authorised)
+  after 37 hours he sends: runs - left: 0, arrived: 1.3018
+  any order at all (an empty list): runs
 the forged guardians start a recovery: runs
   the wallet is locked: True, for 120 hours; the new owner can be set after 48 hours
-the owner's multiCall: refused (BM: wallet locked)
+the owner's multiCall (an empty list): refused (BM: wallet locked)
+the owner adds a trusted address: BM: wallet locked
 the owner cancels alone: refused (RM: Wrong number of signatures) - a cancel needs 2 signatures
 the owner asks to revoke a forged guardian: accepted - still a guardian: True
 A. nobody helps the owner
   after 37 hours the revocations are confirmed: True
   after 49 hours anyone finishes the recovery: runs - the owner is the thief: True
-  the thief's multiCall: runs
+  he trusts his own address and, 37 hours later, sends himself all the ETH: runs - taken: 1.3018, left: 0
 B. the owner and 1 honest guardian(s) cancel at once
   the cancel: runs - locked: False
   the forged guardians start again: runs - locked: True
@@ -41,19 +55,26 @@ C. the same, but after the revocations
   after 37 hours they can: True
   the cancel: runs - locked: False
   the forged guardians start again: refused (RM: Invalid signatures)
-  the owner's multiCall: runs
+  the owner's multiCall (an empty list): runs
 
 ## 0x584eaaabf2e13f5542b03548021a292b8f5da423: 2 guardians, 1 exposed, 1 needed to replace the owner
-before: the owner's multiCall (an empty list) runs
+it holds 1.1111 ETH
+0. before an attack
+  the owner sends all its ETH to a new address: refused (TM: call not authorised)
+  the owner adds the address to the trusted list: accepted
+  after 35 hours he sends: refused (TM: call not authorised)
+  after 37 hours he sends: runs - left: 0, arrived: 1.1111
+  any order at all (an empty list): runs
 the forged guardians start a recovery: runs
   the wallet is locked: True, for 120 hours; the new owner can be set after 48 hours
-the owner's multiCall: refused (BM: wallet locked)
+the owner's multiCall (an empty list): refused (BM: wallet locked)
+the owner adds a trusted address: BM: wallet locked
 the owner cancels alone: refused (RM: Wrong number of signatures) - a cancel needs 2 signatures
 the owner asks to revoke a forged guardian: accepted - still a guardian: True
 A. nobody helps the owner
   after 37 hours the revocations are confirmed: True
   after 49 hours anyone finishes the recovery: runs - the owner is the thief: True
-  the thief's multiCall: runs
+  he trusts his own address and, 37 hours later, sends himself all the ETH: runs - taken: 1.1111, left: 0
 B. the owner and 1 honest guardian(s) cancel at once
   the cancel: runs - locked: False
   the forged guardians start again: runs - locked: True
@@ -62,19 +83,26 @@ C. the same, but after the revocations
   after 37 hours they can: True
   the cancel: runs - locked: False
   the forged guardians start again: refused (RM: Invalid signatures)
-  the owner's multiCall: runs
+  the owner's multiCall (an empty list): runs
 
 ## 0x7307adab9570df1eea17114f7122d1b33a8dade1: 2 guardians, 1 exposed, 1 needed to replace the owner
-before: the owner's multiCall (an empty list) runs
+it holds 2.5607 ETH
+0. before an attack
+  the owner sends all its ETH to a new address: refused (TM: call not authorised)
+  the owner adds the address to the trusted list: accepted
+  after 35 hours he sends: refused (TM: call not authorised)
+  after 37 hours he sends: runs - left: 0, arrived: 2.5607
+  any order at all (an empty list): runs
 the forged guardians start a recovery: runs
   the wallet is locked: True, for 120 hours; the new owner can be set after 48 hours
-the owner's multiCall: refused (BM: wallet locked)
+the owner's multiCall (an empty list): refused (BM: wallet locked)
+the owner adds a trusted address: BM: wallet locked
 the owner cancels alone: refused (RM: Wrong number of signatures) - a cancel needs 2 signatures
 the owner asks to revoke a forged guardian: accepted - still a guardian: True
 A. nobody helps the owner
   after 37 hours the revocations are confirmed: True
   after 49 hours anyone finishes the recovery: runs - the owner is the thief: True
-  the thief's multiCall: runs
+  he trusts his own address and, 37 hours later, sends himself all the ETH: runs - taken: 2.5607, left: 0
 B. the owner and 1 honest guardian(s) cancel at once
   the cancel: runs - locked: False
   the forged guardians start again: runs - locked: True
@@ -83,19 +111,26 @@ C. the same, but after the revocations
   after 37 hours they can: True
   the cancel: runs - locked: False
   the forged guardians start again: refused (RM: Invalid signatures)
-  the owner's multiCall: runs
+  the owner's multiCall (an empty list): runs
 
 ## 0xa600c4778e32cadaadb82c8382443bbc769aef77: 2 guardians, 1 exposed, 1 needed to replace the owner
-before: the owner's multiCall (an empty list) runs
+it holds 0.0061 ETH
+0. before an attack
+  the owner sends all its ETH to a new address: refused (TM: call not authorised)
+  the owner adds the address to the trusted list: accepted
+  after 35 hours he sends: refused (TM: call not authorised)
+  after 37 hours he sends: runs - left: 0, arrived: 0.0061
+  any order at all (an empty list): runs
 the forged guardians start a recovery: runs
   the wallet is locked: True, for 120 hours; the new owner can be set after 48 hours
-the owner's multiCall: refused (BM: wallet locked)
+the owner's multiCall (an empty list): refused (BM: wallet locked)
+the owner adds a trusted address: BM: wallet locked
 the owner cancels alone: refused (RM: Wrong number of signatures) - a cancel needs 2 signatures
 the owner asks to revoke a forged guardian: accepted - still a guardian: True
 A. nobody helps the owner
   after 37 hours the revocations are confirmed: True
   after 49 hours anyone finishes the recovery: runs - the owner is the thief: True
-  the thief's multiCall: runs
+  he trusts his own address and, 37 hours later, sends himself all the ETH: runs - taken: 0.0061, left: 0
 B. the owner and 1 honest guardian(s) cancel at once
   the cancel: runs - locked: False
   the forged guardians start again: runs - locked: True
@@ -104,4 +139,4 @@ C. the same, but after the revocations
   after 37 hours they can: True
   the cancel: runs - locked: False
   the forged guardians start again: refused (RM: Invalid signatures)
-  the owner's multiCall: runs
+  the owner's multiCall (an empty list): runs
