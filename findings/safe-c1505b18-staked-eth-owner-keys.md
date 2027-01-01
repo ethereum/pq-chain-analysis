@@ -298,11 +298,11 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews:
-- who: "CPerezz:helper-01a2b9b9, Claude"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
   date: 2027-01-01
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All 33 checks re-ran ok: 512 ETH from an owner, 437 from the Safe, 391 of that from an exchange wallet that names no owner."
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: 2 of 3 ECDSA owners, no module or guard, and whose is mixed: the owner's 512 ETH and the Safe's 437 ETH against 391 ETH the hot wallet paid in, about 40% of the 979 ETH stake."
   claims: "fe3362995187f5d8980c56d9b4c7c8f828e6c7a8f86c3e7082ffadffef5a3347"
 related: []
 ---

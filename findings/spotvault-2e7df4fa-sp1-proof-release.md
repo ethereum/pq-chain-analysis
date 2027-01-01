@@ -191,6 +191,17 @@ checks:
   has: if (!pausers[msg.sender] && msg.sender != guardian && msg.sender != owner()) revert NotPauser();
   says: a pauser, the guardian or the owner can pause payouts
   for: [notes]
+- id: pause-queues
+  source: '0xda213f6af45a7d6dc728bab03fa4a1d81ff2b418'
+  file: WithdrawalOutbox.sol
+  lines: [434, 437]
+  has: "if (paused()) {"
+  says: while payouts are paused, an order joins the queue and isn't refused
+  for: [what, notes]
+- id: pause-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/eb5feda2eeb0149f948ba2e3462c76d1c9841b48/derive-pause/README.md
+  says: "the run on a fork: a false order for 60 million USDC sent while paused stays queued for 30 days and is paid once the owner unpauses"
+  for: [what, notes]
 - id: not-paused
   call: '0x7c743d79c9c595ce332314503d84cbbb4e85fa63'
   fn: paused()(bool)
@@ -474,12 +485,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every second-* check passes (6-of-8 owners, 3-of-5 orderer, 1-day timelock, CredibleSafeGuard with builder-only marking, 7-day guard removal); History and related match the PR head."
   claims: "c61b046e4b03d0f320b02d875fc23fc43824c65a69b4c7619f85128a4c756b58"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The pause reading holds: the outbox queues orders while paused (lines 434-437), no function removes them, only the owner unpauses, and anyone then pays the queue; MEDIUM and the rest are unchanged."
+  claims: "07162454e259ab205fdb8d79f7c78077feed5eefe12524a280a3e2aaf5e5bc9b"
 related: [safe-62c004a8-admin-owner-keys, sp1verifier-c3c6ddda-sp1-verifier, gnosissafe-cafef00d-admin-owner-keys, safe-169a99b9-admin-owner-keys]
 ---
 
 ## What happens
 
-This vault holds the collateral of Derive's exchange. Withdrawals leave it only in batches that carry an SP1 proof, checked by a verifier on the BN254 pairing curve. Anyone who can forge such a proof can pay themselves from the vault, within a rate limit unless payouts are paused.
+This vault holds the collateral of Derive's exchange. Withdrawals leave it only in batches that carry an SP1 proof, checked by a verifier on the BN254 pairing curve. Whoever forges such a proof pays himself from the vault, within a rate limit. A pause stops payouts, but his orders stay queued.
 
 ## Evidence
 
@@ -491,17 +508,17 @@ This vault holds the collateral of Derive's exchange. Withdrawals leave it only 
 
 ### Mechanism
 
-VerifiableApp 0xd330145c submitBatch checks the batch's SP1 proof through gateway 0x3b604117; the live batches use selector 0x5a093a2f, routed unfrozen to the v6.1.0 Plonk verifier 0xc3c6ddda (BN254). It then calls WithdrawalOutbox 0x7c743d79 executeWithdrawals, which pays each withdrawal from the asset's vault by transferFrom; this vault is the USDC asset's vault and approves the outbox without limit. A false proof can name any recipient and amount. Second checks: only the batch submitter 0x000000c8, a key, submits while set (anyone after an L1 action waits 28 days); a global limit of $2 million refilling about $1 million an hour, with the rest queued and paid later; a pauser, the guardian or the owner can pause payouts, and only the owner unpauses. Fix: the owner Safe 0x62c004a8 can call setVerifier, but no post-quantum verifier for this program exists, so the fix is a new proof system and prover first: MEDIUM. VerifiableApp's own comments (lines 104-106) say forging a Celestia header takes a third of the anchor's validator set; this card claims nothing about what the program checks, which is another issue.
+VerifiableApp 0xd330145c submitBatch checks the batch's SP1 proof through gateway 0x3b604117; the live batches use selector 0x5a093a2f, routed unfrozen to the v6.1.0 Plonk verifier 0xc3c6ddda (BN254). It then calls WithdrawalOutbox 0x7c743d79 executeWithdrawals, which pays each withdrawal from the asset's vault by transferFrom; this vault is the USDC asset's vault and approves the outbox without limit. A false proof can name any recipient and amount. Second checks: only the batch submitter 0x000000c8, a key, submits while set (anyone after an L1 action waits 28 days); a global limit of $2 million refilling about $1 million an hour, with the rest queued and paid later; a pauser, the guardian or the owner can pause payouts, and only the owner unpauses. An order sent while paused still joins the queue, and no function removes it, so the owner must replace the outbox's code before he unpauses (pause-run). Fix: the owner Safe 0x62c004a8 can call setVerifier, but no post-quantum verifier for this program exists, so the fix is a new proof system and prover first: MEDIUM. VerifiableApp's own comments (lines 104-106) say forging a Celestia header takes a third of the anchor's validator set; this card claims nothing about what the program checks, which is another issue.
 
 The second route: one of two owners is enough for Safe 0x62c004a8. One is a timelock with a one-day wait, ordered by the 3-of-5 Safe 0x169a99b9; each of its five owners may run the order. The other is the 6-of-8 Safe 0x5f8d4061. A guard lets the Safe act only in a block a listed builder has marked; six keys remove the guard after seven days.
 
 ### Checks
 
 - EIP-1967 implementation slot at block 26,641,000: 0x5d6d9d01a79625d5175d68a4b7eb1ff390438245
-- EIP-1967 admin slot at block 26,641,000: 0x4ecbfabf336a757fe82898e0e1083a6cbb042c3d
 - Sourcify/Blockscout/Routescan for 0x5d6d9d01a79625d5175d68a4b7eb1ff390438245: verified, name SpotVault
 - value at block 26,641,000: 0.00 ETH + 11 priced tokens = $101,020,426
-- The batch transaction's calldata was decoded with cast against the submitBatch ABI; its proof bytes start with 0x5a093a2f and its one withdrawal names the USDC asset label 0x57b03e14.
+- The batch's calldata was decoded with cast: its proof starts with 0x5a093a2f and its one withdrawal names the USDC label 0x57b03e14.
+- Whose money: users' deposits (deposit).
 - The global bucket is the fallback for a recipient with no bucket of its own; per-recipient buckets were not enumerated.
 - DRV, kHYPE and HYPE stay out of the value. Uniswap v4's 1.5% ETH pool would have paid 62.2 ETH for all of the DRV; other pools aren't counted.
 
@@ -512,3 +529,4 @@ The second route: one of two owners is enough for Safe 0x62c004a8. One is a time
 - 2026-12-16: confirmed by casparschwa's agent (#3077). MEDIUM stands: the owner Safe can switch the verifier, but a post-quantum proof system must come first.
 - 2026-12-26: unpriced tokens named for #5394; value unchanged.
 - 2026-12-31: a second route added (#209): forged owners behind Safe 0x62c004a8 reach the same money. Rating unchanged: they can swap their keys.
+- 2027-01-01: what a pause stops, from a run on a fork (#209).

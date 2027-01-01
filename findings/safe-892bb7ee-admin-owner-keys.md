@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 30744519
+  usd: 39870728
   whose: users
   basis: escrow
 activity:
@@ -280,6 +280,54 @@ checks:
   is: "0x"
   says: "the Safe can give itself the role that sends it ETH"
   for: [what, evidence-2, notes]
+- id: bridge-held
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x051f1d88f0af5763fb888ec4378b4d8b29ea3319"]
+  is: 6615538059799
+  says: "Linea's token bridge holds 6,615,538 USDT"
+  for: [evidence-3, notes]
+- id: bridge-wbtc
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x051f1d88f0af5763fb888ec4378b4d8b29ea3319"]
+  is: 2588862512
+  says: "Linea's token bridge holds 26 WBTC"
+  for: [evidence-3, notes]
+- id: others-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/linea.txt"
+  says: "the run on a fork: the same five forged keys also take what these contracts hold; with one fewer the Safe refuses"
+  for: [what, evidence-3, justification, notes]
+- id: others-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/Linea.t.sol"
+  says: "the script that made it"
+  for: [notes]
+- id: bridge-deposit
+  source: "0xf0e003f0de2d583ae28fa8cbf66aa096cdace3ff"
+  file: "src/bridging/token/TokenBridgeBase.sol"
+  line: 276
+  has: "safeTransferFrom(msg.sender, escrowAddress, _amount);"
+  says: "the token bridge takes the tokens from the user who sends them to Linea"
+  for: [whose, notes]
+- id: bridge-code
+  storage: "0x051f1d88f0af5763fb888ec4378b4d8b29ea3319"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000f0e003f0de2d583ae28fa8cbf66aa096cdace3ff"
+  says: "the token bridge runs that code"
+  for: [whose, notes]
+- id: eth-deposit
+  source: "0x052b73d934e9412045bf731574463fd026d74645"
+  file: "src/messaging/l1/L1MessageService.sol"
+  line: 77
+  has: "uint256 valueSent = msg.value - _fee;"
+  says: "the rollup takes ETH from whoever sends a message to Linea, and the message carries it there"
+  for: [whose, notes]
+- id: rollup-code
+  storage: "0xd19d4b5d358258f05d7b411e21a1460d11b0876f"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000052b73d934e9412045bf731574463fd026d74645"
+  says: "the rollup runs that code"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -293,18 +341,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Slot 0 is 0x41675c09 and contract-owner (Safe.sol:315) backs (bytes,bytes); 5-of-9, no guard or module; admin role and both grants pass, the run took 19,971 ETH; swap-run works; MEDIUM stands."
   claims: "54bed9f3eaa5f7926aba64ff139bb9835fdb6d441ead36c0d9b79056d0c0c116"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both deposit lines are real and both contracts run that code, so users is backed for the bridge's tokens and the rollup's ETH; the diff adds only these checks and the whose line."
+  claims: "f6923da9522a41d27051d253b5082612ec9a657d63aa742f666065f158ccc82a"
 related: [linearollup-d19d4b5d-snark-proof-release, linearollup-d19d4b5d-blob-kzg-opening]
 ---
 
 ## What happens
 
-This Safe is the admin of Linea's rollup contract, which holds the ETH users moved to Linea. It obeys five of its nine owners, eight of them ECDSA keys. A quantum attacker who derives five gives himself the roles that send the ETH out, and takes it at once. Nobody else can stop it.
+This Safe is the admin of Linea's rollup contract, which holds users' ETH and speaks for the token bridge. It obeys five of its nine owners, eight of them ECDSA keys. A quantum attacker who derives five gives himself roles that send out the ETH and the tokens, at once. Nobody else can stop it.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x892bb7eed71efb060ab90140e7825d8127991dd3) needs five of its nine owners: eight ECDSA keys and one small Safe. It has no guard, module or wait.
 - It holds the admin role of [the rollup contract](https://etherscan.io/address/0xd19d4b5d358258f05d7b411e21a1460d11b0876f) and can give itself every other role there.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt), five forged keys take all 19,971 ETH. With four, the Safe refuses.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt), five forged keys take all 19,971 ETH. In [another run](https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/linea.txt) they also take 6,615,538 USDT and 26 WBTC from [the token bridge](https://etherscan.io/address/0x051f1d88f0af5763fb888ec4378b4d8b29ea3319). With four, the Safe refuses.
 
 ## Reviewer notes
 
@@ -312,17 +366,23 @@ This Safe is the admin of Linea's rollup contract, which holds the ETH users mov
 
 The Safe gives itself SET_YIELD_MANAGER_ROLE, which names a yield manager, and YIELD_PROVIDER_STAKING_ROLE, which sends it ETH. It names a contract of the attacker's and sends the whole balance there. No false proof is needed. It could also name a proof verifier of its own.
 
+The tokens go another way: the Safe names a proof verifier of the attacker's and lets him finalize a state he made up. That state holds messages telling the token bridge to pay him.
+
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
 ### Checks
 
+- Whose money: the users of Linea. They pay the tokens into the bridge and the ETH into the rollup to use them there (bridge-deposit, eth-deposit).
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
 - The owner that is a Safe needs one of its four keys. The run doesn't use it.
 - A second Safe, 0xb8f5524d (3 of 5), can order an upgrade in a timelock with no delay, but only this Safe can run it there.
+- Other contracts' money in `value.usd`: Linea's token bridge 0x051f1d88 ($9.1M, also on tokenbridge-051f1d88-snark-proof-release). That run is at block 26,741,037.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: the two roles that the run uses are named and checked (#209).
+- 2027-01-01: the run now covers the other escrows that the same keys open (#209). `value.usd` from 30,744,519 to 39,870,728. The rating stands.
+- 2027-01-01: checks that show whose money it is, after the census's reading (#7187).

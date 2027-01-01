@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 51977294
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -474,6 +474,71 @@ checks:
   is: "0xf9862efc1704ac05e687f66e5cd8c130e5663ce2"
   says: "it owns PancakeSwap v3 position 21889"
   for: [notes]
+- id: mint
+  logs: "0x98a878b1cd98131b271883b390f68d2c90674665"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x000000000000000000000000cca1af4d4afccc113d7682fbec1c5888f9b7f7b8"]
+  from: 25188338
+  to: 25188338
+  min: 1
+  has: "0000000000000000000000000000000000000000000a56fa5b99019a5c800000"
+  says: "12,500,000 apxUSD were minted for the order contract 0xcca1af4d, in one transaction this Safe ran"
+  for: [whose, notes]
+- id: mint-in
+  logs: "0x98a878b1cd98131b271883b390f68d2c90674665"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000cca1af4d4afccc113d7682fbec1c5888f9b7f7b8", "0x000000000000000000000000f9862efc1704ac05e687f66e5cd8c130e5663ce2"]
+  from: 25188338
+  to: 25188338
+  min: 1
+  has: "0000000000000000000000000000000000000000000a56fa5b99019a5c800000"
+  says: "and passed on to this Safe in the same transaction"
+  for: [whose, notes]
+- id: mint-role
+  call: "0xe167330e2eac88666de253e9607c6d9ae0ca2824"
+  fn: "canCall(address,address,bytes4)(bool,uint32)"
+  args: ["0xf9862efc1704ac05e687f66e5cd8c130e5663ce2", "0x2c36e1adfaa80ee0324b04cc814f5207bb7ba76e", "0x14d39415"]
+  is: [true, 0]
+  says: "the issuer's access manager lets this Safe run mint orders on the minter 0x2c36e1ad"
+  for: [whose, notes]
+- id: mint-beneficiary
+  call: "0xcca1af4d4afccc113d7682fbec1c5888f9b7f7b8"
+  fn: "beneficiary()(address)"
+  is: "0xf9862efc1704ac05e687f66e5cd8c130e5663ce2"
+  says: "the order contract's tokens go to this Safe"
+  for: [whose, notes]
+- id: other-safe-need
+  call: "0xe6f8ad24367c1038ad1ce15af72a62408ba33c46"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "Safe 0xe6f8ad24 needs two of its owners"
+  for: [whose, notes]
+- id: other-safe-owners
+  call: "0xe6f8ad24367c1038ad1ce15af72a62408ba33c46"
+  fn: "getOwners()(address[])"
+  is: ["0xcfcf3c9ed3d97db54c99bdd197e59952a0973f6e", "0x2d4f5a5fdc02c74adb76232fabe54a0c402eded6", "0xb98cd8c868cf00cea934977dbe4ac090e808fb87", "0x1cdbe78e0742ffef5dd12640e7cc6f85e1d2a14c"]
+  says: "its four owners; two of them also own this Safe, which needs four"
+  for: [whose, notes]
+- id: other-safe-paid
+  logs: "0x98a878b1cd98131b271883b390f68d2c90674665"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e6f8ad24367c1038ad1ce15af72a62408ba33c46", "0x000000000000000000000000f9862efc1704ac05e687f66e5cd8c130e5663ce2"]
+  from: 26658006
+  to: 26658006
+  min: 1
+  has: "00000000000000000000000000000000000000000025391ee35a05c54d000000"
+  says: "Safe 0xe6f8ad24 paid 45,000,000 apxUSD into this Safe"
+  for: [whose, notes]
+- id: circle-paid
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000002744dfd9898f0babbc570cc594bbbc84b487a22b", "0x000000000000000000000000e6f8ad24367c1038ad1ce15af72a62408ba33c46"]
+  from: 26579175
+  to: 26579175
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000400746fe000"
+  says: "0x2744dfd9 paid 4,400,000 USDC into Safe 0xe6f8ad24, one of many payments"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -504,25 +569,20 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
-- Sourcify for 0xf9862efc1704ac05e687f66e5cd8c130e5663ce2: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.33 ETH + 3 priced tokens = $51,977,294
 - `value.usd` is what the Safe holds, by the tool's prices. The two pools hold $27.6M more, by the same prices; their own cards count that money.
-- What it holds, by DefiLlama's or the pools' prices at the block: 47.0M apxUSD ($47.0M), 14.8M of a Curve pool token ($15.3M), 3.4M apyUSD ($5.0M), positions in Uniswap v4 ($10.1M) and PancakeSwap v3 ($4.5M), and $0.9M more. apxUSD and apyUSD are its own team's tokens, so what they'd sell for is less certain.
+- What it holds, by DefiLlama's or the pools' prices at the block: 47.0M apxUSD ($47.0M), 14.8M of a Curve pool token ($15.3M), 3.4M apyUSD ($5.0M), positions in Uniswap v4 ($10.1M) and PancakeSwap v3 ($4.5M), and $0.9M more.
 - No wait: the calls can run in one block, and nobody can cancel.
 - Three keys do, not four: they make 0x8cba0342 order 0x6c927e5b to approve, then sign as direct owners as well. The keys inside both Safes have to change too. The fork run is at block 26,740,000, so its amounts differ a little from `holds`.
 - No module and no guard is set, and swap-run shows the swap.
-
-### Questions
-
-- Whose money is it? What the pools hold belongs to users. Who paid in the Safe's own tokens, and whether they are its owners' or held for others, hasn't been read. The rating does not depend on it.
+- Whose money: this Safe orders apxUSD minted and receives it, and pays nothing in for it (checks mint to mint-beneficiary), so that part is the issuer's own. But 95–99% of the apxUSD it holds came through Safe 0xe6f8ad24, which shares two owners with it, not the four it needs (other-safe-need to other-safe-paid). That Safe took in $140M from 0x2744dfd9, whom nothing ties to the owners (circle-paid). By a replay of all 1,578 transfers, not re-run here, 23–26% of its three main tokens is its own mint and 70–71% came through that Safe. So part is the owners' own and part isn't shown to be.
+- Most of the $52M is the issuer's own apxUSD at the price the tool reads, not backing held for others.
 
 ### History
 
 - 2026-12-31: found by reading who controls the contracts of the cards on main (#209).
 - 2026-12-31: three keys, not four, after parithosh:01a25a43-beea's run (#209): one owner Safe obeys the same keys.
 - 2026-12-31: the front counted only the two pools. It now names what the Safe holds itself, and `value.usd` with it, after skylenet's reading (#6922); `whose` left open.
+- 2026-12-31: `whose` is mixed, by the census's ruling (#6922).

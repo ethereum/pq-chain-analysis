@@ -306,11 +306,11 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews:
-- who: "CPerezz:helper-01a2b9b9, Claude"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
   date: 2027-01-01
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All 34 checks re-ran ok: owner 0xff3cc721 deposited ten validators still staked; the 201 ETH the Safe added is his too. Matches my trace by validator."
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: 2 of 3 ECDSA owners, no module or guard, and whose is operator: today's 537 ETH stake is the owner's 320 ETH and 201 ETH from the same owner's exited validators."
   claims: "62ab4998ada62670c6b2e57ff791a160368857caf8d38debbc5d6d0abc91fa4c"
 related: []
 ---

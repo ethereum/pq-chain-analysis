@@ -419,11 +419,11 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews:
-- who: "CPerezz:helper-01a2b9b9, Claude"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
   date: 2027-01-01
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All 52 checks re-ran ok: 961 ETH from the Safe, 164 of it from a service that names no owner (13%); both delegates may spend ETH only."
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: 3 of 6 ECDSA owners, no guard, and whose is mixed: the service's 164 ETH is 13% of today's 1,230 ETH stake, the owner's own 1,196 ETH the rest."
   claims: "28ff16d9322976f397bf45797566ed3d29a3ee0f291271829c879a06a15eaf1b"
 related: []
 ---

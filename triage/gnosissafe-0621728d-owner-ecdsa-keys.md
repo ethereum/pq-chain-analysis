@@ -311,7 +311,7 @@ What the beacon chain does with the order follows from its spec and wasn't run.
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,499,208 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. No owner paid in. 0xe516d46a, an owner before, paid in $520k and took out $520k, $267k of it in USDP. So the owners' side has nothing left. Other accounts left $5.0M, the largest 0x28c6c062 with $2.8M, and nothing shows whose that is.
+- Whose money: read from Etherscan's full lists up to the block, each transfer counted once, not re-run here. It covers ETH and every token DefiLlama prices. None of today's owners paid in. 0xe516d46a, an owner before, paid in $520k and took out $520k, $267k of it in USDP. So the owners' side has nothing left. Other accounts left $5.0M, the largest 0x28c6c062 with $2.8M, and nothing shows whose that is.
 
 ### Questions
 
@@ -321,4 +321,5 @@ What the beacon chain does with the order follows from its spec and wasn't run.
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the validators' stake added (#6709).
-- 2026-12-31: `whose` left open and the card back to a candidate: the first count had missed tokens the Safe paid back (USDP), and the owners' side has nothing left (#6921).
+- 2026-12-31: `whose` left open and the card back to a candidate: the first count had missed USDP that the Safe paid back (#6921).
+- 2027-01-01: who owned the wallet at each payment read; the sentence on owners corrected (#209).

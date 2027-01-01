@@ -170,7 +170,7 @@ checks:
   from: "0x7e10a625710ce59d9039b25d3d7d4a7dd5891c68"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x7e10a625710ce59d9039b25d3d7d4a7dd5891c68"
   data: "0xe318b52b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000044d8ff82f592410148f2c998c58c0a3dcd83edf9000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -307,6 +307,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/b5d7c0350ba4fbde1a87faf8b42223dcee0a8745/multisig-power/fork/second-doors.py"
   says: "the script that made it"
   for: [notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -320,6 +324,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Five of nine owners, 31-day wait and slasher power read; pinned run matches 1,706,469 LINK; whose reading not contradicted."
   claims: "9fcc3c4411d7dd5fac944a59fdccac4731705dcbfdeb7a636d76c8714af2d0b7"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 'Nobody can stop it' holds: the run replaces all 9 owners with 5 keys (its threshold), old owners refused; the Chainlink timelock's proposer, canceller and executor are only this Safe."
+  claims: "e561f6899984c7f664f68c5df00e986247ae366b298fd14f35b96f379c6fe067"
 related: []
 ---
 
@@ -347,9 +357,10 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: only this Safe proposes and cancels, by the timelock's role events up to the block.
+- Who can stop it: nobody. Only this Safe proposes and cancels, by the timelock's role events up to the block, and with no wait the forged keys put new owners in the real ones' places first (owners-replaced).
 - Operators who ask to unstake at once can leave before the 31 days end, if the pool's unbonding period stays as it is.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).

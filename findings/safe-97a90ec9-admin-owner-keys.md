@@ -150,7 +150,7 @@ checks:
   from: "0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2"
   data: "0xe318b52b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000002994d343b6b17ec23e9e4a08082184fd43f763a3000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -357,6 +357,10 @@ checks:
   count: 177
   says: "in the day before the block there were 177 payments of USDC out of the escrow"
   for: [whose, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -376,6 +380,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Diff is two logs checks and one line; both pass: in the day, 800 USDC payments into the escrow from 34 senders and 177 out to 132 recipients, so the traders' line fits; values, rating, whose same."
   claims: "5314c8c980f65ae8796aaab1b6525ac271fbd3afbf0243c63d36af8abcfb8d94"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Record: 3 of 5 keys replace every owner, old owners refused; no guard or module; cancelUpgrade is master-only and the council can only cut the notice; 'nobody can stop it' is true."
+  claims: "ad695544e1cbabf0197a988bd6e1c8d676982266d5c523a87b5cf59161d3c641"
 related: [zklighter-3b4d794a-plonk-proof-release, contract-3b4d794a-blob-kzg-opening]
 ---
 
@@ -405,9 +415,10 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
-- Who can stop it: the escrow's own Safe can cancel an upgrade it started. The council can only shorten the wait.
+- Who can stop it: nobody. Only this Safe can cancel an upgrade, and with no wait the forged keys put new owners in the real ones' places first (owners-replaced). The council can only shorten the wait.
 - Traders who withdraw during the notice take part of the same money first.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).

@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -230,6 +230,106 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send all 11.50 aEthWBTC to a stranger"
   for: [what, notes]
+- id: funds-signer
+  tx: "0x890a358898157239d03b7c8dca258fa33f603193bdde49b60979d6de69327f69"
+  to: "0x8bd1dccb2d1991090e8b5eec9471c828d94f37e4"
+  ok: true
+  says: "0x1b4f74d3 gave owner 0x8bd1dccb 245.68 ETH"
+  for: [whose, notes]
+- id: paid-by-owner
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008bd1dccb2d1991090e8b5eec9471c828d94f37e4", "0x000000000000000000000000a32cedbb23255321497c543471121068327dc1cb"]
+  from: 20464632
+  to: 20464632
+  min: 1
+  has: "00000000000000000000000000000000000000000000000b630cbc3608d9b20f"
+  says: "52 blocks later the owner paid 210.05 wstETH into the Safe"
+  for: [whose, notes]
+- id: outside-1
+  tx: "0x6e5f0dbdbf982174231d2964ac1f4b30d2313117c72b9f79995aba344a25ebf5"
+  to: "0x8bd1dccb2d1991090e8b5eec9471c828d94f37e4"
+  ok: true
+  says: "0xf85c64ef paid the owner 227 ETH"
+  for: [whose, notes]
+- id: passed-1
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008bd1dccb2d1991090e8b5eec9471c828d94f37e4", "0x000000000000000000000000a32cedbb23255321497c543471121068327dc1cb"]
+  from: 20178829
+  to: 20178829
+  min: 1
+  has: "00000000000000000000000000000000000000000000000cdeff6587e30a1d39"
+  says: "of 278 ETH the owner then made 237.43 wstETH and paid it into the Safe"
+  for: [whose, notes]
+- id: outside-2
+  tx: "0x11cfea533350d01bb95f0f57f4c0255abe418bbc042d1f3e1dc21c1eebfa5bcf"
+  to: "0x8bd1dccb2d1991090e8b5eec9471c828d94f37e4"
+  ok: true
+  says: "0x28c6c062 paid the owner 166 ETH"
+  for: [whose, notes]
+- id: passed-2
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008bd1dccb2d1991090e8b5eec9471c828d94f37e4", "0x000000000000000000000000a32cedbb23255321497c543471121068327dc1cb"]
+  from: 23896353
+  to: 23896353
+  min: 1
+  has: "00000000000000000000000000000000000000000000000760c961c957505557"
+  says: "30 blocks later the owner paid 136.10 wstETH into the Safe"
+  for: [whose, notes]
+- id: outside-3
+  tx: "0x1709613d33977608095a7433f4b87d9aafe0206c7e9650ef4728cf3ee2ebfc55"
+  to: "0x8bd1dccb2d1991090e8b5eec9471c828d94f37e4"
+  ok: true
+  says: "0x4976a4a0 paid the owner 246 ETH"
+  for: [whose, notes]
+- id: passed-3
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008bd1dccb2d1991090e8b5eec9471c828d94f37e4", "0x000000000000000000000000a32cedbb23255321497c543471121068327dc1cb"]
+  from: 24377494
+  to: 24377494
+  min: 1
+  has: "0000000000000000000000000000000000000000000000098c6a4ba13909c5f0"
+  says: "67 blocks later the owner paid 176.14 wstETH into the Safe"
+  for: [whose, notes]
+- id: outside-4
+  tx: "0xf61c269f1085fbf74c8fcb0500bad78384c40dc4f16c67496b05e53c6f316942"
+  to: "0x8bd1dccb2d1991090e8b5eec9471c828d94f37e4"
+  ok: true
+  says: "0x21a31ee1 paid the owner 430 ETH"
+  for: [whose, notes]
+- id: passed-4
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008bd1dccb2d1991090e8b5eec9471c828d94f37e4", "0x000000000000000000000000a32cedbb23255321497c543471121068327dc1cb"]
+  from: 25254344
+  to: 25254344
+  min: 1
+  has: "000000000000000000000000000000000000000000000012db0837748acf7b70"
+  says: "97 blocks later the owner paid 347.82 wstETH into the Safe"
+  for: [whose, notes]
+- id: outside-5
+  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000690c3eebf6ee237f00fc96f9766282f096c191cc", "0x0000000000000000000000008bd1dccb2d1991090e8b5eec9471c828d94f37e4"]
+  from: 26560567
+  to: 26560567
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000004485e92e"
+  says: "0x690c3eeb paid the owner 11.50 WBTC"
+  for: [whose, notes]
+- id: passed-5
+  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008bd1dccb2d1991090e8b5eec9471c828d94f37e4", "0x000000000000000000000000a32cedbb23255321497c543471121068327dc1cb"]
+  from: 26560610
+  to: 26560610
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000004485e92e"
+  says: "43 blocks later the owner paid it into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -249,6 +349,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the new 11.50 aEthWBTC holding and $1.9M Aave debt match the balance, debt and test-run checks; whose operator follows from the owners' payments."
   claims: "1d0c9f193dbc6abd76ffc23219c3da090458c742cd4e079f8b4577a8f3f66742"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fix holds: 0x1b4f74d3 ties to the owner (over half its ETH at 20 of 27 runs, all 27 newest-first); the 5 untied payers and their payments-in check out: 854 wstETH and 11.50 WBTC, still held."
+  claims: "5f3f5656a86b333e33c858ba130e95ff1aae516368a4d3aa4aab189754f706fc"
 related: []
 ---
 
@@ -266,7 +372,7 @@ This Safe runs any transaction that its one owner signs, and that owner is an EC
 
 ### Mechanism
 
-execTransaction hashes the call with the Safe's nonce, has checkNSignatures count 1 valid owner approval, then runs any call or delegatecall. An ordinary signature is recovered with ecrecover, and the address only has to be an owner; the owner's own account is never asked. A contract owner is asked through isValidSignature(bytes,bytes), but only when the submitter picks that form.
+execTransaction hashes the call with the Safe's nonce, has checkNSignatures count 1 valid owner approval, then runs any call or delegatecall. An ordinary signature is recovered with ecrecover, and the address only has to be an owner; the owner's own account is never asked.
 
 Rating: the owners can fix it in place by swapping each key for a contract that checks a post-quantum signature. MEDIUM.
 
@@ -283,7 +389,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,865 aEthwstETH ($3.6M), 11.50 aEthWBTC ($0.6M). It owes $1.9M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $4.1M of deposits against $1.9M of debt, so $2.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $4.5M and took out $2.1M. No other account paid in. So the money is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. Only the owner paid in: $4.5M, and took out $2.1M. 0x1b4f74d3 counts as the owner's side: it gave the owner most of the ETH it ran the Safe with (funds-signer). Part had come to the owner just before from five other accounts, and nothing shows whose that is: about 854 of the 1,865 wstETH, and all 11.50 WBTC (outside-1 to passed-5). None of it has left. So part is the owner's own (paid-by-owner) and part isn't shown to be.
 
 ### History
 
@@ -291,3 +397,5 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2026-12-31: `whose` from operator to mixed: part of what an owner paid in was others' money passing through (#6921).
+- 2027-01-01: the sentence on who gave the owner its ETH was wrong: 0x1b4f74d3 gave most of it. The payers that don't count are named instead, each with checks (the census, #7102). `mixed` stands.
