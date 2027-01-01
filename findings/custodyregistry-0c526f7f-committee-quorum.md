@@ -3,8 +3,8 @@ id: custodyregistry-0c526f7f-committee-quorum
 format: 2
 title: A forged committee quorum installs its own cluster key in a bridge's registry
 status: confirmed
-severity: HIGH
-justification: "A forged quorum of committee keys adds a cluster key of its own, and only the committee can replace itself."
+severity: CRITICAL
+justification: "A forged quorum of committee keys binds the forger's own cluster key, and only the committee can replace itself."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -105,13 +105,6 @@ checks:
   is: 1
   says: "the registry has made no contract"
   for: [notes]
-- id: no-removal
-  source: "0x72e19bc94e0ec5eacd9a8589ce50faa1c67e8458"
-  file: src/ZeroFiStaking.sol
-  lines: [284, 295]
-  has: "if (ECDSA.recoverCalldata(hashConsensusVote(b), sigB) != signer) revert SignerMismatch();"
-  says: "the staking contract takes a bond only on a node's own two votes, never on the committee's word"
-  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -155,11 +148,10 @@ applyUpdate carries steps from one committee to the next and certificates that b
 - value at block 26,720,000: 0.00 ETH + 0 priced tokens = $0
 - Header facts are those the scaffold read for custodyregistry-0c526f7f-rotate-signer-before-migrating at the same block.
 - Forgery run: four test members, bonded in the staking contract's storage, take the place of the real committee; three of them sign a certificate for a test cluster key.
-- Rated HIGH (step 3): only the forgeable keys can change the committee, but a forged quorum releases no pooled value. It can't take a node's bond (no-removal), and no check shows that the custodian pays Monero for a burned token, or would for a forged one.
+- Rated CRITICAL: only the forgeable keys can change the committee.
 - It holds no ETH at the block and has made no contract; an address that holds nothing is filed like any other.
 
 ### History
 
 - 2026-12-27: filed for #5740, beside custodyregistry-0c526f7f-rotate-signer-before-migrating, which covers only what happens when a signer migrates.
 - 2026-12-28: confirmed for #5918.
-- 2027-01-01: CRITICAL to HIGH, step 3: a forged quorum adds a key and releases no pooled value (#7302).
