@@ -2,7 +2,7 @@
 id: gnosissafe-0fa3433c-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -256,7 +256,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1a4-36f5-7164-914c-13a5e4a72e4c, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: At block 26,740,000 the 2-of-4 Safe has four code-less owners, no module or guard, two forged keys move its stETH, swapOwner exists and runs, and the pinned table backs mixed."
+  claims: "6569c02052a40e52bb821e58f7b4fdb884d1ad835c3af205748d0801f17cb8c1"
 related: []
 ---
 
@@ -292,3 +298,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of 95 Safes without a card.
+- 2027-01-01: read and confirmed for #7282.

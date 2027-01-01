@@ -2,7 +2,7 @@
 id: safe-aaa973fe-owner-ecdsa-keys
 format: 2
 title: "Four forged keys are enough to empty this Safe owned by other Safes"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys move all it holds; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -428,7 +428,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1a4-36f5-7164-914c-13a5e4a72e4c, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: At block 26,740,000 the 2-of-3 Safe is owned by three 2-of-N Safes of code-less key owners, has no module or guard, four forged keys move its AAVE, and Aave's own pages back operator."
+  claims: "0b44333f7119aa4c92d1021ebda1da70d1c8e089d7e3cd196e115f07dad23e8e"
 related: [safe-22740deb-owner-ecdsa-keys, safe-aa12bad4-owner-ecdsa-keys]
 ---
 
@@ -467,4 +473,5 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 ### History
 
 - 2027-01-01: filed for #6610, from the list of 95 Safes without a card.
+- 2027-01-01: read and confirmed for #7282.
 - 2027-01-01: whose money it is, from Aave's address book and governance (#6921).
