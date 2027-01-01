@@ -212,7 +212,7 @@ def replay(a, d, tied, mode, B=26738500, upto=None):
                 S.relabel((g - o) * (uv - iv) / uv)
             f = o / g if g else S.base()
             cp = [p for p in dsts if p != Z] or [Z]
-            if uv > iv * 1.02:          # part stays with the counterparty
+            if uv > iv * 1.02 and (iv < .6 * uv or rep > 500):   # part stays with the counterparty; a smaller gap is only price drift on a swap
                 if cp[0] != Z and cp[0] not in tied - shs:
                     S.put(S.c[cp[0]], uv - iv, f)
                     S.last[cp[0]] = R[0][0]
@@ -337,7 +337,7 @@ LATE = ('0x7fc7c91d', '0x0c0d01ab', '0x32a6268f', '0x356b8d89', '0xde76a096', '0
 def proto(p):
     """a contract that isn't a Safe or a small wallet proxy"""
     n = CODE.get(p, 0)          # 23: a delegated account; 100: marks a Safe
-    return n > 23 and n != 100 and p not in SAFES
+    return (n > 400 or p[:10] in ('0xce110a8c', '0x06738e4e', '0x51ffd980')) and p not in SAFES          # smaller: a Safe, a wallet proxy, an exchange's hot-wallet contract
 
 
 SAFES = set()

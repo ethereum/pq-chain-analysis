@@ -18,3 +18,7 @@ Not covered: owners' money that had just come from someone else, and debts outsi
 an account is, the card was read by hand, so a low number here isn't a verdict: `avocado-1e1645f5`, `alicenetmultisigwallet-701e55cc`,
 `gnosissafe-a8970a66`, `gnosissafe-57981b1e`, `multisigwallet-7da82c7a` and the two issuer wallets `multisign-d48ede10` and
 `multisign-f8a1c5c0` are `operator` for reasons on their cards.
+
+Added after the census's answer 8271534419: `hop.py` gives a payment's share at each account on the way, `passthru.py` lists
+what had reached an owner in the week before it paid in, and `viaowner.py` keeps the outsiders' part in money that an owner
+took out and put back. `shares.tsv` doesn't include that last step: `gnosissafe-dab45322` is 55% with it, `safe-b9f332ab` 9 to 11%.
