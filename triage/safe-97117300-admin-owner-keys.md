@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 355110400
-  whose: users
+  whose: 
   basis: market-cap
 activity:
   txs_90d:
@@ -315,6 +315,29 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: big-1
+  call: "0x5a0f93d040de44e78f251b03c43be9cf317dcf64"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x491edfb0b8b608044e227225c715981a30f3a44e"]
+  is: 124807013485611
+  says: "Grove's contract holds 37.4% of JAAA"
+  for: [notes]
+- id: big-2
+  call: "0x5a0f93d040de44e78f251b03c43be9cf317dcf64"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5d2c428e04f3a10b963f5c8f216071ddcdbdd03b"]
+  is: 105030596876797
+  says: "an account nobody has named holds 31.4%"
+  for: [notes]
+- id: big-2-key
+  nonce: "0x5d2c428e04f3a10b963f5c8f216071ddcdbdd03b"
+  is: 0
+  says: "it has never sent a transaction"
+  for: [notes]
+- id: holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/266b93169c240c3c176030a04571591c8a4d8c53/pool-money/README.md"
+  says: "22 accounts hold JAAA; the five largest hold 97.2%"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -351,7 +374,13 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - The run also minted CFG, Centrifuge's own token. It didn't get the 3.5 million USDT of the contract `0x987e6723` out.
 - JAAA stands for shares of a fund off chain; its manager could refuse to pay a thief. The tokens would still be gone from the holders' accounts.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
+- Holders: 22. Grove's contract has 37.4%, Aave Horizon's deposits 22.2%, and `0x5d2c428e` 31.4%. The fund's manager issued tokens to that account with no payment there, and later took 152 million back and cancelled them.
 
 ### History
 
 - 2026-12-31: found by reading who holds the rights to move what contracts hold (#209).
+- 2027-01-01: `whose` emptied: the holders were read, and one of them isn't known (#7105).
+
+### Questions
+
+- Whose tokens does `0x5d2c428e` hold: an investor's who pays off chain, or the fund manager's? The answer decides between `users` and `mixed`.

@@ -246,6 +246,20 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: held-0-1
+  call: "0x163f8c2467924be0ae7b5347228cabf260318753"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x470458c91978d2d929704489ad730dc3e3001113"]
+  is: 824745865730078011786488545
+  says: "World Chain's token bridge holds 824,745,866 WLD"
+  for: [what, evidence-3, notes]
+- id: owed
+  source: "0xb37a11aadf167b2f0b8dd85372de4bc66cd4a891"
+  file: "src/universal/StandardBridge.sol"
+  line: 292
+  has: "deposits[_localToken][_remoteToken] = deposits[_localToken][_remoteToken] - _amount;"
+  says: "the bridge pays a token back out of what its users deposited"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -259,6 +273,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three of six owners, proxy admin and upgrade read; pinned run matches 825M WLD and 156 WBTC; whose reading not contradicted."
   claims: "4b4906d67675c00b76a456712b74ed701b2c7b51c3ff40698321c14e0f2de909"
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of six ECDSA owners, proxy-admin upgrade read; pinned run matches 825M WLD and 156 WBTC; Safe asks isValidSignature(bytes,bytes); whose users backed by finalizeBridgeERC20 paying deposits out."
+  claims: "ba87470c058931a53bb8e85a156afc3788fc66dfc187584042c4a7c67f13fb3a"
 related: []
 ---
 
@@ -282,6 +302,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the bridge's users'. It keeps what they deposited and pays it back when they return from World Chain (`owed`).
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
@@ -291,3 +312,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: a check for each amount on the front and whose money it is, with a check (#209).

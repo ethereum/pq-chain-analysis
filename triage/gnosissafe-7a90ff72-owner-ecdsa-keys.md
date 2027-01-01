@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 404
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -229,6 +229,18 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: owner-funded
+  tx: "0x4e273736c782b82b5af6c93ba190f07d183ae319562e0c3779b4a893027047c5"
+  to: "0xe9fae76e1ddff92d7d8310f432c71e991522bae1"
+  ok: true
+  says: "0x30089955 sent owner 0xe9fae76e 0.0123 ETH in block 20,206,170"
+  for: [notes, whose]
+- id: owner-ran
+  tx: "0x3a24403c159c083e426456f62f0b0782c3dff0bdcbfbf2d5f11200ae3318333d"
+  to: "0x7a90ff723c6ff80ddd17d2de53c60064bcd2bb77"
+  ok: true
+  says: "that owner first ran the Safe 83 blocks later"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -269,11 +281,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $6,485,298 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. 0x30089955 paid in all of the outside money, $2.6M. It also sent owner 0xe9fae76e 0.0123 ETH, all the ETH that owner ever received, and the owner has run the Safe with it nine times. Such a payer counts as an owner (census rulings on #6709 and #6753), so the money is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: `whose` set to operator: the only payer also paid for the owner's transactions (#6715).

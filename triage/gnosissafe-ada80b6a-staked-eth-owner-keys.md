@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 9827293
-  whose:
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -259,7 +259,49 @@ checks:
 - id: paid-in
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
   says: "who paid the stake's deposits: 6,400 ETH from three accounts"
-  for: [notes]
+  for: [whose, notes]
+- id: owner-then
+  call: "0xada80b6ae7f00960c3020b5e97aaaccc3a4674f9"
+  fn: "isOwner(address)(bool)"
+  args: ["0x928477dabc0ed2a6ce6c33966a52ea58cbdea212"]
+  at: 16984406
+  is: true
+  says: "0x928477da was an owner at the last of those 49 deposits"
+  for: [whose, notes]
+- id: funded-1
+  tx: "0x6f376d2b188d23ac64dbd35d6ad55e1354597460ab70b9928dd3ec2525b68580"
+  to: "0x5e6d4795b56a63385e5ac5da1b68d9f738a9a46b"
+  ok: true
+  says: "the owner's payment to 0x5e6d4795: 11,000 ETH, block 13,929,744"
+  for: [whose, notes]
+- id: funded-2
+  tx: "0x11aec2783c5b470df53a2770875e164f1ba840568f38ab08db068562a68140de"
+  to: "0x5e6d4795b56a63385e5ac5da1b68d9f738a9a46b"
+  ok: true
+  says: "owner 0x77693ff0's payment to it: 1,000 ETH, block 16,817,069"
+  for: [whose, notes]
+- id: staked-first
+  tx: "0x559bd2e0b8695bbb1a9a2c17c7615b730e4fac4624581d6efbf011934fe6c6de"
+  to: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  ok: true
+  says: "the first of the 49 deposits paid with the owners' ETH, block 16,972,989"
+  for: [whose, notes]
+- id: staked-last
+  tx: "0x40e08928cce1a5d2474231a43af048086a90ca072021e8df3ceee6bd88ec38cd"
+  to: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  ok: true
+  says: "the last of them, block 16,984,406"
+  for: [whose, notes]
+- id: other-money
+  tx: "0x6f0a042158d196e412eb81e0bfad9add0deabc281955cf4dbea95f1bdcd68a35"
+  to: "0x5e6d4795b56a63385e5ac5da1b68d9f738a9a46b"
+  ok: true
+  says: "1,500 ETH from 0xa27411e7, block 16,989,466, before the other 50 deposits"
+  for: [whose, notes]
+- id: paid-from
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/51e7de06479641c3e01bb51c274eb7be96f8b19a/validator-withdrawals/who-paid.md"
+  says: "the owners' share of the stake"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -295,14 +337,12 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 6,410.02 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $958,818 at the block (480 wstETH, 25.3 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: 0xdb171571, not an owner, 3,200 ETH; 0x5e6d4795, not an owner, 3,168 ETH; owner 0x77693ff0 32 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Who paid the stake's deposits: 0xdb171571, not an owner, 3,200 ETH; 0x5e6d4795, not an owner, 3,168 ETH; owner 0x77693ff0 32 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: partly the owners'. Owner `0x928477da` gave `0x5e6d4795` 11,000 ETH and owner `0x77693ff0` 1,000 ETH, all the ETH it had when it staked its first 1,568 (49 deposits). Then 1,500 ETH came from `0xa27411e7`, not tied to an owner. The next 1,600 ETH (50 deposits) isn't shown to be the owners': they had 7% of the balance then, and spending the newest ETH first leaves them only the last three. Nor is `0xdb171571`'s 3,200 ETH. The owners' part is 25% of the stake. Read for the stake, not for what the Safe holds.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
-
-### Questions
-
-- Whose money is it: the owners' own, or that of whoever paid the stake in? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 10,432 ETH, because the source repeats rows (#7049).
+- 2026-12-31: `whose` is mixed now, by the census's answer on #7039 and a trace of the payers' ETH.
+- 2027-01-01: the shares of the stake added, after the helper's recheck (#6921).
