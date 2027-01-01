@@ -2,7 +2,7 @@
 id: safe-f9862efc-admin-owner-keys
 format: 2
 title: "Three forged keys can empty this Safe and two CCIP pools it owns"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take all it holds and all two pools hold; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -545,7 +545,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 68 checks re-ran ok: three keys open it through the inner Safes, and whose is mixed because 0x2744dfd9, untied to the owners, paid in through 0xe6f8ad24."
+  claims: "531d4957ca94dc8ae892c1ca8e11a80377843b520dd034d0923ffc04b6264237"
 related: [lockreleasetokenpool-0e9ca42b-ccip-commit-signers, lockreleasetokenpool-0f1bac2e-ccip-commit-signers]
 ---
 
