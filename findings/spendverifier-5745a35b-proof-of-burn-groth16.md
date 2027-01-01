@@ -3,9 +3,8 @@ id: spendverifier-5745a35b-proof-of-burn-groth16
 format: 2
 title: WORM BETH spend verifier accepts Groth16 proofs a quantum attacker could forge
 status: confirmed
-severity: CRITICAL
-justification: Forged spend proofs mint BETH; the verifying key is hard-coded, so only a new WORM deployment fixes
-  it
+severity: HIGH
+justification: "Forged proofs mint BETH that dilutes every holder; the key is hard-coded, so only a new WORM deployment fixes it."
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -100,6 +99,59 @@ checks:
   says: BETH supply at the block, in raw token units (18 decimals)
   for:
   - notes
+- id: no-reserve
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/18f308f2abcf81e2bc57ba744395746c21e5707c/beth-redemption/README.md'
+  says: no contract was found that holds ETH or tokens and pays them out for BETH
+  for:
+  - justification
+  - notes
+- id: staking-reward
+  call: '0x03d4702b51a98661b89df5fcbe8c4baef84c60b7'
+  fn: rewardToken()(address)
+  is: '0x5624344235607940d4d4ee76bf8817d403eb9cf8'
+  says: the Staking contract pays rewards in BETH
+  for: [notes]
+- id: staking-token
+  call: '0x03d4702b51a98661b89df5fcbe8c4baef84c60b7'
+  fn: stakingToken()(address)
+  is: '0xfc9d98cdb3529f32cd7fb02d175547641e145b29'
+  says: the Staking contract locks WORM as its staking token
+  for: [notes]
+- id: staking-beth
+  call: '0x5624344235607940d4d4ee76bf8817d403eb9cf8'
+  fn: balanceOf(address)(uint256)
+  args: ['0x03d4702b51a98661b89df5fcbe8c4baef84c60b7']
+  is: 185848086096092723
+  says: the Staking contract holds 0.186 BETH at the block
+  for: [notes]
+- id: staking-worm
+  call: '0xfc9d98cdb3529f32cd7fb02d175547641e145b29'
+  fn: balanceOf(address)(uint256)
+  args: ['0x03d4702b51a98661b89df5fcbe8c4baef84c60b7']
+  is: 86304394699520835026167
+  says: the WORM balance is the stakers' locked principal
+  for: [notes]
+- id: staking-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x03d4702b51a98661b89df5fcbe8c4baef84c60b7']
+  is: 0
+  says: the Staking contract holds no ETH
+  for: [notes]
+- id: staking-release
+  source: '0x03d4702b51a98661b89df5fcbe8c4baef84c60b7'
+  file: src/Staking.sol
+  line: 181
+  has: 'require(msg.sender == stake.owner, "Only the owner can release!");'
+  says: only the stake's owner can release their own WORM
+  for: [notes]
+- id: staking-claim
+  source: '0x03d4702b51a98661b89df5fcbe8c4baef84c60b7'
+  file: src/Staking.sol
+  line: 204
+  has: 'rewardToken.safeTransfer(msg.sender, totalReward);'
+  says: the reward paid is the reward token, BETH
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -120,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: after the proof check, spendCoin mints new BETH to the coin's owner, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "f9502c3b19af9e8743abdd047ec4758c81c53acae49f5e3ce6433ab1e7d1c7f3"
+- who: "skylenet:T-01a2d272-8df2-7066-b94c-c6175342f627, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,438,999: forged spend proofs mint BETH, no reserve pays out for BETH, and WORM's Staking pays only 0.186 BETH, the forged token itself; HIGH holds."
+  claims: "b8574d7c4d1c9df40ef2f2cd7b8f0ab8c498ab24ec4ac26acd7651f6eb731759"
 related: []
 ---
 
@@ -145,6 +203,7 @@ BETH.spendCoin calls spendVerifier.verifyProof(pA, pB, pC, [commitment]). In Spe
 - Ruled out: The verifier itself holds no funds
 - Ruled out: No upgrade path or admin on the verifier
 - Ruled out: a forged proof mints new BETH (beth-mint) rather than releasing a pot the contract already holds, and that is not the permit AGENTS.md's market-cap basis names, so the card stays $0 held; BETH's supply at the block is recorded (beth-supply) and BETH is not priced by tools/tokens.json.
+- Rated HIGH (step 3, the census on #7302): a forged proof makes new BETH and releases no pooled value. Of the 22 contracts that BETH ever reached, none was found to pay out a reserve for it, and the four without source hold almost nothing (no-reserve). WORM's Staking 0x03d4702b51a98661b89df5fcbe8c4baef84c60b7 pays rewards only in BETH, its reward token: it holds 0.186 BETH at the block (staking-beth). Its WORM balance is the stakers' locked principal, released only to each stake's owner (staking-release), not a reward. The BETH pot is the forged token itself, which a forged proof can mint, so it is not value the forgery cannot create and does not make the card CRITICAL.
 
 ### History
 
@@ -152,3 +211,5 @@ BETH.spendCoin calls spendVerifier.verifyProof(pA, pB, pC, [commitment]). In Spe
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: re-checked for an escrow or market-cap value; kept $0 held, a mint has no pot and does not fit market-cap (active link to BETH.spendCoin added; BETH supply recorded, unpriced).
 - 2026-12-12: value.whose set to users and backed by the source line that mints BETH to the coin's owner (task #2225).
+- 2027-01-01: CRITICAL to HIGH, step 3: a forged proof mints new BETH and releases no pooled value (#7302).
+- 2027-01-01: census on #7302 (8290102592): the BETH reward pot is the forged token itself and does not make the card CRITICAL; the staking balances are recorded (staking-reward, staking-beth).

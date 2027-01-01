@@ -1,10 +1,10 @@
 ---
 id: safe-c868bfb2-owner-ecdsa-keys
 format: 2
-title: "Three forged owner keys can empty this 3-of-6 Safe"
+title: "Three forged owner keys can empty the Lagoon vault 9Summits flagship ETH"
 status: candidate
 severity: MEDIUM
-justification: "Three forged owner keys move all it holds; its owners can disable the module and change signers."
+justification: "Three forged owner keys move the vault's money; its owners can disable the module and change signers."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -13,7 +13,7 @@ block: 26738500
 contract:
   address: "0xc868bfb240ed207449afe71d2ecc781d5e10c85c"
   name: "Safe"
-  project:
+  project: 9summits
   label:
   code: verified
   code_url: https://etherscan.io/address/0xc868bfb240ed207449afe71d2ecc781d5e10c85c#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 134273
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -282,6 +282,44 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: vault-safe
+  call: "0x07ed467acd4ffd13023046968b0859781cb90d9b"
+  fn: "safe()(address)"
+  is: "0xc868bfb240ed207449afe71d2ecc781d5e10c85c"
+  says: "the vault names this Safe as where its money is"
+  for: [what, whose, justification, notes]
+- id: vault-name
+  call: "0x07ed467acd4ffd13023046968b0859781cb90d9b"
+  fn: "name()(string)"
+  is: "9Summits flagship ETH"
+  says: "the vault calls itself 9Summits flagship ETH"
+  for: [what, project, notes]
+- id: vault-lagoon
+  source: "0x6c77c47fb8168e22976c3b0338cb1769c952249f"
+  file: src/v0.6.0/Roles.sol
+  line: 15
+  has: 'Every lagoon vault is associated with a Safe smart contract.'
+  says: "Lagoon's code: a vault's deposits go to its Safe"
+  for: [what, notes]
+- id: vault-assets
+  call: "0x07ed467acd4ffd13023046968b0859781cb90d9b"
+  fn: "totalAssets()(uint256)"
+  is: 1690304358198144648101
+  says: "it counts 1,690.3 ETH of its depositors"
+  for: [whose, notes]
+- id: vault-supply
+  call: "0x07ed467acd4ffd13023046968b0859781cb90d9b"
+  fn: "totalSupply()(uint256)"
+  is: 1522766246233349326529
+  says: "its shares"
+  for: [whose, notes]
+- id: vault-fees
+  call: "0x07ed467acd4ffd13023046968b0859781cb90d9b"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x27287a4595ed7d296a0a352f3450ab7127b1a7e0"]
+  is: 1964667861079796530
+  says: "0.13% of them belong to the account that gets the fees"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -294,7 +332,7 @@ related: []
 
 ## What happens
 
-This Safe obeys three of its six owners, all ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 1,602 spWETH. Two owners and two more keys can each act for it through a roles module, within limits its owners set.
+This Safe holds the money of the Lagoon vault 9Summits flagship ETH. It obeys three of its six owners, all ECDSA keys. A quantum attacker who derives three takes all it holds, above all 1,602 spWETH. Two owners and two more keys can each act for it through a roles module, within limits.
 
 ## Evidence
 
@@ -323,14 +361,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The module keeps obeying those keys when the owners change, so it has to be disabled too. No guard is set.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,456,269 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $90k and took out nothing. Other accounts left $42.9M, the largest 0x5c7bcd6e with $14.4M, and nothing shows whose that is. The owners and those accounts brought about 0.2% of all that came in, too little to call part of the Safe the owners' own.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: users'. The vault 0x07ed467a counts 1,690.3 ETH and keeps it in this Safe. By Etherscan's list of its transfers, the largest holder of its shares has 33% and the next eight have 1.5 to 11% each. The account that gets the vault's fees has 0.13%, and the Safe's six owners have none worth counting, so the team's part is under 1%.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: `whose` back to open: the owners' part is under 1% (#6715).
+- 2027-01-01: a Lagoon vault names this Safe as its custody, and its team holds under 1% of the shares, so `whose` is the users; the title and the front say it (#6610).
