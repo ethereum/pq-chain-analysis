@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2145331
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -353,8 +353,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: sUSDS $2.0M, USDC $104k; $2.1M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - Shared keys: one forgery reaches these Safes too, with their holdings by our price list at the block: 0x3e4cf109 $2.0M. With this one's $2.1M, $4.2M in all.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x04a2684a paid in $6.3M; the owners took out $3.6M. Three former owners count as owners. What others left is under 1%. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x04a2684a paid in $6.3M; the owners took out $3.6M. Three former owners count as owners. But most of what he paid in had just come to him over bridges, and a bridge payout is the money of whoever sent it on the other chain (census ruling on #7331). LayerZero Scan shows that he sent the USDT0 himself from Arbitrum, where the Safe at this same address had paid him about five minutes before. That Safe got 7,118,597.83 USDT0 from 0xaab59b61 and 1,326,682.67 from 0x4b5d841e, which nothing ties to an owner. The Arbitrum side was read by a helper of the census and is not re-run here. So nothing shows whose the money is.
+
+### Questions
+
+- Whose money is it? Who are 0xaab59b61 and 0x4b5d841e on Arbitrum, and where did their 8.4M USDT0 come from? Who burned the 993,668 USDC that Circle's bridge minted to the owner here? The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of 243 Safes of $2M to $5M without a card.
+- 2027-01-01: `whose` from operator back to open: the owner's money came over bridges, from accounts that nothing ties to him (#7331).
