@@ -20,3 +20,7 @@ Frax's own code lists it as `Comptrollers` among its multisigs, for Ethereum: [c
 - [DefiLlama's adapter for brBTC](https://github.com/DefiLlama/DefiLlama-Adapters/blob/559fd757d9f38f5f8b63823f7d318ac14f2ac628/projects/brbtc/index.js#L7) counts both addresses as brBTC's backing and calls this one "falcon address".
 
 If that is right, the M-BTC belongs to brBTC's holders. Bedrock's own pages don't name this Safe.
+
+## TheDAO fund's curators' Safe: `0xa0526349a100618ee4f981b016a51c53ff0dec07`
+
+The code of the fund's website lists it as `ogCuratorsMultisig` under "Treasury Configuration", with the Safe `0x5256d6d94ed14667fa1661a99f5b142b1e051b8e` as `operationalMultisig`: [treasury.ts, lines 31 to 40](https://github.com/Giveth/thedao-frontend/blob/141d0abdb942911ac7634f7885ff3f0eb6e5fe03/lib/treasury.ts#L31-L40). That second Safe sent it the 390,645 TheDAO tokens at block 26,638,039.
