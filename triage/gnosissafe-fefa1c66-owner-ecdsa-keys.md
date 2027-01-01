@@ -2,7 +2,7 @@
 id: gnosissafe-fefa1c66-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can take the money of this 2-of-4 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -265,6 +265,11 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send 43.22 spWETH to a stranger"
   for: [what, notes]
+- id: busy-payer
+  nonce: "0xc9f5296eb3ac266c94568d790b6e91eba7d76a11"
+  min: 500000
+  says: "0xc9f5296e, the largest payer, has sent over 500,000 transactions"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -309,8 +314,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xfefa1c66ce1522efbb0d5189ba702e76e6bcaf3c: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $2
@@ -319,10 +322,15 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Aave counts $1.5M of deposits against $0.9M of debt, so $0.6M there is the Safe's own.
 - Spark counts $0.3M of deposits against $0.2M of debt, so $0.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. 0xc9f5296e left $11.5M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $7.4M, the largest 0xa9d1e08c with $4.8M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: Etherscan's full lists up to block 26,738,500, replayed in order at that block's prices, not re-run here. 0xc9f5296e left $11.5M, 0xa9d1e08c $4.8M and Safe 0x12eaa590 $2.4M. No owner paid in from its own account. 0xc9f5296e has sent 509,452 transactions (check busy-payer) and deals with hundreds of accounts: from block 18,000,115 to 18,095,506 it sent 595 token payments to 304 of them. It gave owners ETH too, but such an account sends ETH to whoever withdraws from it, so that ties it to nobody. So nothing of what the Safe holds is shown to be an owner's, by any of three accountings.
+
+### Questions
+
+- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2027-01-01: `whose` left open and the card back to a candidate: the owners' share of what it holds now is under 1% (#6921).
