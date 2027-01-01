@@ -1,0 +1,21 @@
+## NEAR's two older bridges by Safe 0x2468603819bf09ed3fb6f3efeff24b1955f3cde1 threshold 3 of 5 keys used 3
+   ETH 0x6bfad42cfc4efc96f529d786d643ff4a8b89fa52 held 46396125971502385092 | one key short refused: GS020 | the admin sends it out True | left 0
+   USDT 0xdac17f958d2ee523a2206206994597c13d831ec7 0x23ddd3e3692d1861ed57ede224608875809e127f held 31572913645 | the admin sends it out True | left 0 test account got 31572913645
+   USDC 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 0x23ddd3e3692d1861ed57ede224608875809e127f held 15254250734 | the admin sends it out True | left 0 test account got 15254250734
+   WETH 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 0x23ddd3e3692d1861ed57ede224608875809e127f held 485781336698931607 | the admin sends it out True | left 0 test account got 485781336698931607
+   WBTC 0x2260fac5e5542a773aa44fbcfedf7c193bc2c599 0x23ddd3e3692d1861ed57ede224608875809e127f held 593422 | the admin sends it out True | left 0 test account got 593422
+   DAI 0x6b175474e89094c44da98b954eedeac495271d0f 0x23ddd3e3692d1861ed57ede224608875809e127f held 4048990359998032428356 | the admin sends it out True | left 0 test account got 4048990359998032428356
+   LINK 0x514910771af9ca656af840dff83e8264ecf986ca 0x23ddd3e3692d1861ed57ede224608875809e127f held 12232095001341829917 | the admin sends it out True | left 0 test account got 12232095001341829917
+   UNI 0x1f9840a85d5af5bf1d1762f925bdaddc4201f984 0x23ddd3e3692d1861ed57ede224608875809e127f held 11171842239381434487 | the admin sends it out True | left 0 test account got 11171842239381434487
+   AAVE 0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9 0x23ddd3e3692d1861ed57ede224608875809e127f held 204931293426620978 | the admin sends it out True | left 0 test account got 204931293426620978
+   MKR 0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2 0x23ddd3e3692d1861ed57ede224608875809e127f held 45235820000000000 | the admin sends it out True | left 0 test account got 45235820000000000
+   FRAX 0x853d955acef822db058eb8505911ed77f175b99e 0x23ddd3e3692d1861ed57ede224608875809e127f held 45449424705287878907 | the admin sends it out True | left 0 test account got 45449424705287878907
+   TUSD 0x0000000000085d4780b73119b644ae5ecd22b376 0x23ddd3e3692d1861ed57ede224608875809e127f held 100000000000000 | the admin sends it out refused: GS013 | left 100000000000000 test account got 0
+   COMP 0xc00e94cb662c3520282e6f5717214004a7f26888 0x23ddd3e3692d1861ed57ede224608875809e127f held 20000000000000000 | the admin sends it out True | left 0 test account got 20000000000000000
+   SNX 0xc011a73ee8576fb46f5e1c5751ca3b9fe0af2a6f 0x23ddd3e3692d1861ed57ede224608875809e127f held 4608190084012093123 | the admin sends it out True | left 0 test account got 4608190084012093123
+   1INCH 0x111111111117dc0aa78b770fa6a738034120c302 0x23ddd3e3692d1861ed57ede224608875809e127f held 514433489122927769358 | the admin sends it out True | left 0 test account got 514433489122927769358
+   GRT 0xc944e90c64b2c07662a292be6244bdf05cda44a7 0x23ddd3e3692d1861ed57ede224608875809e127f held 84000000000000000000 | the admin sends it out True | left 0 test account got 84000000000000000000
+## two more LayerZero bridges by Safe 0x45f16a36e11b60a15b7e524249eded7e1a084502 threshold 2 of 5 keys used 2
+   0xdac17f958d2ee523a2206206994597c13d831ec7 0x672e6cabbb0de8c66f28270ffac50d707b770e15 held 232512030318 out on other chains 232512024310 | one key short refused: GS020 | names a trusted sender True | its messages [True] | left 6008 test account got 232512024310
+   0x62d0a8458ed7719fdaf978fe5929c6d342b0bfce 0x7bb83ccb91aaee77f8e9bdcdd311e83aff6ff1f9 held 1523596123991578000000000000 out on other chains 1315985514481678000000000000 | one key short refused: GS020 | names a trusted sender True | its messages [True] | left 207610609509900000000000000 test account got 1315985514481678000000000000
+END

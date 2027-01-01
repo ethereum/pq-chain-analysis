@@ -1,0 +1,19 @@
+## Celer: the cBridge 0x5427fefa711eff984124bfbb1ab6fbf5e3da1820 signer set replaced by three test keys, slot 1
+   vault 0x7510792a3b1969f9307f3845ce88e39578f2bae1 asks 0x5427fefa711eff984124bfbb1ab6fbf5e3da1820 paused 0
+   two of three signatures (not over two thirds) refused: {'err': {'code': 3, 'message': 'execution reverted: quorum not reached', 'data': '0x08c379a0000000000
+   USDC 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 held 120011678 cap per epoch of 21600 seconds 0 delay above 0 | withdrawals 1 in 6.0 hours | left 0 test account got 120011678 and wei of ETH 0 
+   WETH 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 held 475678174817533454591 cap per epoch of 21600 seconds 100000000000000000000 delay above 50000000000000000000 | withdrawals 5 in 60.0 hours | left 0 test account got 0 and wei of ETH 475678174817533454591 
+   wstETH 0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0 held 23058182228409442 cap per epoch of 21600 seconds 1 | not tried: more than 50 epochs
+   vault 0xb37d31b2a74029b5951a2778f959282e2d518595 asks 0x5427fefa711eff984124bfbb1ab6fbf5e3da1820 paused 0
+   USDT 0xdac17f958d2ee523a2206206994597c13d831ec7 held 821574735254 cap per epoch of 21600 seconds 200000000000 delay above 100000000000 | withdrawals 5 in 54.0 hours | left 0 test account got 821574735254 and wei of ETH 0 
+   USDC 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 held 1605355268720 cap per epoch of 21600 seconds 200000000000 delay above 100000000000 | withdrawals 9 in 102.0 hours | left 0 test account got 1605355268720 and wei of ETH 0 
+   WETH 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 held 156891454077526655 cap per epoch of 21600 seconds 100000000000000000000000000000000000000000000000 delay above 100000000000000000000000000000000000000000000000 | withdrawals 1 in 6.0 hours | left 0 test account got 156891454077526655 and wei of ETH 0 
+   WBTC 0x2260fac5e5542a773aa44fbcfedf7c193bc2c599 held 363406074 cap per epoch of 21600 seconds 200000000 delay above 100000000 | withdrawals 2 in 24.0 hours | left 0 test account got 363406074 and wei of ETH 0 
+   DAI 0x6b175474e89094c44da98b954eedeac495271d0f held 110294243355510493615377 cap per epoch of 21600 seconds 50000000000000000000000 delay above 20000000000000000000000 | withdrawals 3 in 30.0 hours | left 0 test account got 110294243355510493615377 and wei of ETH 0 
+   USDtb 0xc139190f447e929f090edeb554d95abb8b18ac1c held 100000000000000 cap per epoch of 21600 seconds 0 delay above 0 | withdrawals 1 in 6.0 hours | left 0 test account got 100000000000000 and wei of ETH 0 
+   AAVE 0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9 held 2094733490062985447 cap per epoch of 21600 seconds 1 | not tried: more than 50 epochs
+   CRV 0xd533a949740bb3306d119cc777fa900ba034cd52 held 10501000000000000000 cap per epoch of 21600 seconds 1 | not tried: more than 50 epochs
+   FRAX 0x853d955acef822db058eb8505911ed77f175b99e held 19851096314658908955147 cap per epoch of 21600 seconds 1 | not tried: more than 50 epochs
+   LUSD 0x5f98805a4e8be255a32880fdec7f6728c6568ba0 held 1003124881040001803937 cap per epoch of 21600 seconds 1 | not tried: more than 50 epochs
+   APE 0x4d224452801aced8b2f0aebe155379bb5d594381 held 1000000000000000000 cap per epoch of 21600 seconds 0 delay above 0 | withdrawals 1 in 6.0 hours | left 0 test account got 1000000000000000000 and wei of ETH 0 
+END
