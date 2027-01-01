@@ -298,11 +298,22 @@ checks:
   says: "with one test key fewer it is refused too"
   for: [notes]
 - id: depositors
-  source: "0x4b9882f8a7c65998bee6176fa1f3cdf6fb54f8f9"
-  file: "src/universal/StandardBridge.sol"
-  line: 361
-  has: "IERC20(_localToken).safeTransferFrom(_from, address(this), _amount);"
-  says: "users pay their tokens into the bridge to have them on Hemi"
+  logs: "0xeb964a1a6fab73b8c72a0d15c7337fa4804f484d"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e7d0884a89d36f66418e67aab5b18caa4cabcd05", "0x0000000000000000000000005eaa10f99e7e6d177ef9f74e519e319aa49f191e"]
+  from: 26687104
+  to: 26687104
+  count: 1
+  has: "00000000000000000000000000000000000000000005df73e92800088ddc0000"
+  says: "users pay their tokens into the bridge: one, 0xe7d0884a, pays in 7,099,855 HEMI"
+  for: [whose, notes]
+- id: bridged
+  logs: "0x5eaa10f99e7e6d177ef9f74e519e319aa49f191e"
+  topic: "0x7ff126db8024424bbfd9826e8ab82ff59136289ea440b04b39a0df1b03b9cabf"
+  from: 26687104
+  to: 26687104
+  count: 1
+  says: "and the bridge records it as sent to Hemi (ERC20BridgeInitiated) in the same block"
   for: [whose, notes]
 - id: portal-depositors
   source: "0x4b58ed755186326e77253444aade73c6e591c909"
@@ -361,7 +372,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is the ETH and tokens with a price on chain that the run took, as escrow: the portal, $367,994, and the bridge, $54,113. Neither has a card.
 - HEMI has no approved price, so it isn't in `value.usd`. At DefiLlama's price the bridge's 7.8 billion were worth about $16 million.
-- Whose money: users', who pay it in to have it on Hemi (checks depositors and portal-depositors).
+- Whose money: users', who pay it in to have it on Hemi (checks depositors, bridged and portal-depositors).
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Another way out is a false state of Hemi. One account, 0xc57af6a0, proposes each state, and 0xc0e743e6 can strike it out for a day. Both act by sending transactions; no contract checks a signature of theirs.
 
