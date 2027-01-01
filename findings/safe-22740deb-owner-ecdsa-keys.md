@@ -13,7 +13,7 @@ block: 26738500
 contract:
   address: "0x22740deba78d5a0c24c58c740e3715ec29de1bfa"
   name: "Safe"
-  project:
+  project: aave
   label:
   code: verified
   code_url: https://etherscan.io/address/0x22740deba78d5a0c24c58c740e3715ec29de1bfa#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 380
-  whose: mixed
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -377,6 +377,40 @@ checks:
   is: [2254030488788397, 413634629565112, 1141421004650003, 7600, 6899, 4141488767399346101]
   says: "Aave counts $22.5M of this Safe's deposits and $4.1M of its debt"
   for: [what, justification, notes]
+- id: named
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/62a058c09638c2b4c974725f783cee1fde13a583/money-owners/aave-dao.md"
+  says: "Aave's address book and governance name this exact address and its owners; and what its treasury paid in"
+  for: [project, whose, notes]
+- id: treasury-1
+  logs: "0x32a6268f9ba3642dda7892add74f1d34469a4259"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000464c71f6c2f760dda6093dcb91c24c39e5d6e18c", "0x00000000000000000000000022740deba78d5a0c24c58c740e3715ec29de1bfa"]
+  from: 23704175
+  to: 23704175
+  min: 1
+  has: "0000000000000000000000000000000000000000000422ca8b0a00a425000000"
+  says: "Aave's treasury contract paid in 5,000,000 aEthUSDS"
+  for: [whose, notes]
+- id: treasury-2
+  logs: "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000464c71f6c2f760dda6093dcb91c24c39e5d6e18c", "0x00000000000000000000000022740deba78d5a0c24c58c740e3715ec29de1bfa"]
+  from: 24577943
+  to: 24577943
+  min: 1
+  has: "000000000000000000000000000000000000000000000b3d3d56cb074ed418ef"
+  says: "and 53,076 AAVE"
+  for: [whose, notes]
+- id: treasury-3
+  logs: "0x23878914efe38d27c4d67ab83ed1b93a74d4086a"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000464c71f6c2f760dda6093dcb91c24c39e5d6e18c", "0x00000000000000000000000022740deba78d5a0c24c58c740e3715ec29de1bfa"]
+  from: 22795753
+  to: 22795753
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000003a352944000"
+  says: "and 4,000,000 aEthUSDT"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -426,9 +460,10 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $22,540,305 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $22.5M of deposits against $4.1M of debt, so $18.4M there is the Safe's own.
 - The simulation writes test keys into the owner lists and changes nothing else. The run first tells Aave not to count 0.34 USDC as collateral: Aave refuses other withdrawals while that is on. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. 0xe26acd33 left $128k, and it had sent ETH to an owner who then ran the Safe. Other accounts left $5.9M, the largest 0x3b3d598d with $1.6M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: the Aave DAO's own. Aave's address book names this address the Safe of its Finance Committee, and a governance post of June 2026 lists it, with these three owners, among the Safes that hold the DAO's funds (named). Aave's treasury contract 0x464c71f6 paid in $52.6M and got $13.5M back (treasury-1 to -3 are three of the payments). That money is the treasury's own; users' deposits stay in Aave's pools. Money that governance hands out counts as the operator's (the census on #6753). Of what the Safe holds today, 81 to 92% traces to the treasury by three ways of counting. The rest came mostly from this Safe's own address on other chains, over bridges, or in trades; the record lists it.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
+- 2027-01-01: `whose` from mixed to operator. Our count had taken payments from Aave's treasury for the Safe's own earnings; Aave's own pages name the Safe as the DAO's (#6921).
