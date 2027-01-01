@@ -2,7 +2,7 @@
 id: gnosissafe-83fc28e6-admin-owner-keys
 format: 2
 title: "Three forged keys can empty Native's credit vault after a day"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds after a day; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -388,7 +388,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 50 checks re-ran ok: the thief takes the vault after a day and replaces all five owners first, as in my own fork run."
+  claims: "954cefe374110e215b9c758270ad56ace527ac5eac4e441f8915f17bd148f382"
 related: [creditvault-e3d41d19-rfq-signer]
 ---
 
