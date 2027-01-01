@@ -2,7 +2,7 @@
 import sys,json,re,glob,os
 SHA=sys.argv[1];W=os.environ['SW'];DIR=sys.argv[3] if len(sys.argv)>3 else 'group-0'
 WD='No One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen'.split()
-M=lambda v:f'${v/1e6:,.1f}M' if v>=999500 else f'${v/1e3:,.0f}k'
+M=lambda v:'nothing' if v<500 else f'${v/1e6:,.1f}M' if v>=999500 else f'${v/1e3:,.0f}k'
 for a in open(sys.argv[2]).read().split():
     R=json.load(open(f'R/{a[2:10]}.json'));f=[x for x in glob.glob(f'{W}/triage/*{a[2:10]}-owner-ecdsa-keys.md')][0];s=open(f).read()
     s=re.sub(r'\n- Whose money: [^\n]*','',s);s=re.sub(r'\n- id: who-paid\n(?:  .*\n)*(?=sources:|- id)','\n',s)
@@ -19,6 +19,7 @@ for a in open(sys.argv[2]).read().split():
     if lo>.99: who='operator';L+=(f"Other accounts left {M(sum(v for _,v in R['prop']['ot']))}, under 1%. " if sum(v for _,v in R['prop']['ot'])>1000 else "No other account left money here. ")+"So the money is read as the owners' own."
     elif lo>.01 and hi<.99: who='mixed';L+=f"Of what it holds today, {lo*100:.0f} to {hi*100:.0f}% is the owners' by three ways of counting. The rest came from other accounts, the most from {', '.join(f'{p[:10]} ({M(v)})' for p,v in ot[:3])}; nothing shows whose it is. So part is the owners' own and part isn't shown to be."
     else: who='';L+=f"Of what it holds today, {'none' if hi<.001 else 'under 1%' if hi<.01 else f'{lo*100:.0f} to {hi*100:.0f}%'} is shown to be the owners'. The rest came from other accounts"+(f", the most from {', '.join(f'{p[:10]} ({M(v)})' for p,v in ot[:3])}" if ot else '')+". Nothing shows whose that is."
+    if not who and '### Questions' not in s: s=s.replace('### History',"### Questions\n\n- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.\n\n### History",1)
     k='### Questions' if '### Questions' in s else '### History';s=s.replace('\n\n'+k,'\n'+L+'\n\n'+k,1);s=re.sub(r'(?m)^  whose:.*$','  whose: '+who if who else '  whose:',s,count=1)
     ck=f'- id: who-paid\n  ref: "https://github.com/ethereum/pq-chain-analysis/blob/{SHA}/safe-cards/whose/{DIR}.md"\n  says: "who paid in and took out, and the owners\' share of what it holds today"\n  for: [{"whose, " if who else ""}notes]\n'
     s=s.replace('\nsources:\n','\n'+ck+'sources:\n',1)

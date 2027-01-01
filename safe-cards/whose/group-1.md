@@ -319,7 +319,7 @@ Not the owners', by the first count: `0x21a31ee1afc51d94c2efccaa2092ad1028285549
 
 ## 0x720d8790666bd40b9ca289cbe73cb1334f0ae7e3
 
-Holds $10,950,199 in priced tokens. Owners' share: 36.4%, 39.3%, 5.8%. Former owners: 0x78aeb53af53c019cd2c47f904cdc908256168804, 0x58b5daf5662425c1b8ab4be8b3a53e8a2374dbf1, 0x2bb718a3986c36c6e02d8d15cda4370820d08169, 0xb1a308e7f02798377b7acf685e997e3d774c5863.
+Holds $10,950,199 in priced tokens. Owners' share: 0.0%, 0.3%, 0.0%. Former owners: 0x78aeb53af53c019cd2c47f904cdc908256168804, 0x58b5daf5662425c1b8ab4be8b3a53e8a2374dbf1, 0x2bb718a3986c36c6e02d8d15cda4370820d08169, 0xb1a308e7f02798377b7acf685e997e3d774c5863.
 
 | Account | Side | Paid in | Took out | Code, bytes |
 |---|---|--:|--:|--:|
