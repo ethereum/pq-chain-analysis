@@ -231,6 +231,24 @@ checks:
   is: true
   says: "one other account may cancel an order"
   for: [what, notes]
+- id: strike
+  call: "0x81f6e9914136da1a1d3b1efd14f7e0761c3d4cc7"
+  data: "0xd547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783000000000000000000000000adef586efb3287da4d7d1cbe15f12e0be69e0df0"
+  from: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
+  is: "0x"
+  says: "the Safe can take that right away at once"
+  for: [what, notes]
+- id: strike-stranger
+  call: "0x81f6e9914136da1a1d3b1efd14f7e0761c3d4cc7"
+  data: "0xd547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783000000000000000000000000adef586efb3287da4d7d1cbe15f12e0be69e0df0"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "a stranger can't"
+  for: [notes]
+- id: struck-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/61aeb13063ea073fbc4f5f4931d34387d188fb5b/multisig-power/fork/struck-cancellers.txt"
+  says: "on a fork, the Safe removes the canceller, its cancel is refused, and the order runs after seven days"
+  for: [what, notes]
 - id: taken-over
   call: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
   data: "0x6a76120200000000000000000000000081f6e9914136da1a1d3b1efd14f7e0761c3d4cc70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002c0000000000000000000000000000000000000000000000000000000000000014401d5062a00000000000000000000000091625601e2bbbeb7171c40c79fadbcfbff6a1982000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000093a80000000000000000000000000000000000000000000000000000000000000004499a88ec40000000000000000000000005efc9d10e42fb517456f4ac41eb5e2ebe42c8918000000000000000000000000f821a5cff2cdd014c6e6bbb8e05b81c3d7e98003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c31cbeb6e71438e62d77c93b5d0595fb78d048891a1738a98eec30848942ee0a4a6630f318675feb1d1e9151588854f2d5e681d6fd7e17dd2a933797584e4ab9021bad4343f334b4759c4003d7207e878c5267315434757a03c22537a043d8531e2e5bf5a6fe78c7ea0955aa16d01b6296c3b51e482a1fa9c1831031934ba437336b1c54f36c19d20b05f608d7fd933263e4cd9af7e73b16751a86ebc42a2f555ce7ab56e771b02317e1e315e4c132e3c1cc196b0f74f7dca38c64e81fe7876d1bab251c0000000000000000000000000000000000000000000000000000000000"
@@ -293,7 +311,7 @@ related: []
 
 ## What happens
 
-This Safe runs the timelock that can replace the code of Renzo's withdrawal queue, which holds stETH and ETH for users who are leaving. It obeys three of its five ECDSA keys. A quantum attacker who derives three takes what it holds after seven days, unless another account cancels.
+This Safe runs the timelock that can replace the code of Renzo's withdrawal queue, which holds stETH and ETH for users who are leaving. It obeys three of its five ECDSA keys. A quantum attacker who derives three takes it all after seven days. One other account may cancel, but he can remove it first.
 
 ## Evidence
 
@@ -314,8 +332,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
-- Who can stop it: 0xadef586e, a plain key, may order and cancel in the timelock, but not run an order.
+- Who can stop it: only this Safe, if three honest owners cancel the order within the week. One other account, 0xadef586e, a plain key, may cancel too. But this Safe administers the timelock's roles, so the attacker takes that right away before he orders anything. On the fork its cancel is then refused. Without that step its cancel stops the order.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2027-01-01: the card said another account could stop it by cancelling. The attacker can remove that account first, run on a fork (#209). The rating stays: the owners can still swap in place.
