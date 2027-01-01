@@ -261,6 +261,10 @@ checks:
   is: false
   says: "it only refuses messages while it is paused, and it isn't"
   for: [notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/591e641f199afb0c3006be205d4c198b45d22b33/hyperlane-routes/module-06275026.tsv"
+  says: "the 24 contracts that reach this module at the block, who can switch each, and what each releases: $172,233"
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -279,6 +283,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Four validators/threshold 3 in code, route chain and twin, lockbox 27.37 XAUt release/limit, pause module, 14 distinct controllers (>10) all backed."
   claims: "88d4ea816688a87248ee5c332447f122ba1d67dd7991c89af380719859851f16"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The module fixes 3 of 4 validators in its code; a made-up Avalanche message takes 27 XAUt (r1-release), 28 is refused; the published list has 24 contracts, $172,233 and over ten owners."
+  claims: "99b8571f4d7964c532372c1b9dfbcc2f1bc7f6a963dc833815892a3b76347f91"
 related: []
 ---
 
