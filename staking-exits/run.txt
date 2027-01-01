@@ -1,0 +1,66 @@
+No files changed, compilation skipped
+
+Ran 3 tests for test/Exit.t.sol:ExitTest
+[PASS] test_72e19bc9() (gas: 1058598)
+Logs:
+  blocks a bond is locked after staking: 2628000
+  blocks to wait after asking to leave: 7200
+  first block at which the first node's bond can leave: 29287332
+  a real committee member asks to leave today: accepted
+    and takes its bond after that wait: refused
+    reason: 0x085de625
+  the same member asks once the lock has passed: accepted
+    and takes its bond while still on the committee: refused
+    reason: 0xda55a0a9
+  a new node asks to leave at once: accepted
+  forged votes while it waits to leave: accepted
+    paid to the forger, ZFI: 100000
+    the node takes its bond after that: refused
+  without forged votes, after the whole wait: paid
+    returned, ZFI: 1000000
+  forged votes once the bond has left: refused
+
+[PASS] test_b9939dc6() (gas: 1651206)
+Logs:
+  blocks a bond is locked after staking: 2628000
+  blocks to wait after asking to leave: 5263
+  first block at which the first node's bond can leave: 29122010
+  a real committee member asks to leave today: accepted
+    and takes its bond after that wait: refused
+    reason: 0x085de625
+  the same member asks once the lock has passed: accepted
+    and takes its bond while still on the committee: refused
+    reason: 0x80c756c1
+  a new node asks to leave at once: accepted
+  forged votes while it waits to leave: accepted
+    paid to the forger, ZFI: 100000
+    the node takes its bond after that: refused
+  without forged votes, after the whole wait: paid
+    returned, ZFI: 1000000
+  forged votes once the bond has left: refused
+
+[PASS] test_cab94c7f() (gas: 1581443)
+Logs:
+  blocks a bond is locked after staking: 2628000
+  blocks to wait after asking to leave: 165600
+  first block at which the first node's bond can leave: 29315919
+  a real committee member asks to leave today: refused
+    reason: 0xeada26580000000000000000000000000000000000000000000000000000000001bf534f
+    and takes its bond after that wait: refused
+    reason: 0x68711302
+  the same member asks once the lock has passed: accepted
+    and takes its bond while still on the committee: refused
+    reason: 0x80c756c1
+  a new node asks to leave at once: refused
+    reason: 0xeada26580000000000000000000000000000000000000000000000000000000001c045d0
+    and once the lock has passed: accepted
+  forged votes while it waits to leave: accepted
+    paid to the forger, ZFI: 100000
+    the node takes its bond after that: refused
+  without forged votes, after the whole wait: paid
+    returned, ZFI: 1000000
+  forged votes once the bond has left: refused
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 50.89s (50.88s CPU time)
+
+Ran 1 test suite in 50.91s (50.89s CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
