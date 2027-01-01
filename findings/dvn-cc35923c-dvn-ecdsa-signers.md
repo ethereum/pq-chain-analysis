@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0xcc35923c43893cc31f2815e216afd7efb60f1fb0'
   name: DVN
-  project: curve
+  project: swiss-stake
   code: bytecode
   code_url: https://etherscan.io/address/0xcc35923c43893cc31f2815e216afd7efb60f1fb0#code
   copies: 68
@@ -129,12 +129,12 @@ checks:
   - notes
 - id: operator
   ref: "https://github.com/curvefi/fast-bridge/blob/078591fe2784da13fff947969dc0b1145d2cb0c6/scripts/deploy.py#L82"
-  says: "Curve's own repository names this verifier as Swiss Stake's"
+  says: "Curve's fast-bridge deploy script labels this verifier's address Swiss Stake (line 82)"
   for: [project]
 - id: "swiss-stake"
   ref: "https://github.com/curvefi/docs/blob/80d8b21b9c097c86d214cbbe4b0f24d40dbfd410/docs/protocol/pool/guides/deploy-stableswap.md?plain=1#L187"
   says: "Curve's own documentation calls Swiss Stake the service provider developing Curve's technology"
-  for: [project]
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: project curve: curvefi/fast-bridge deploy.py line 82 labels 0xcc35923c \"Swiss Stake\", and Curve's docs line 187 call Swiss Stake the developer of Curve's technology; rest unchanged."
   claims: "df1dd3e70ea89de02c22dadd5ac452008121d1c89d4de932b18c454698639ce2"
+- who: "skylenet:T-01a2d152-261f-70ac-8eac-9fc1f317e407, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on code only: Etherscan's page shows a Source Code Verified Similar Match of 0x5d93bb67...D71929334, which settles code: bytecode. project swiss-stake is backed by the for: [project] ref to Curve's fast-bridge deploy script at 078591fe line 82, which labels this address Swiss Stake; Curve stays in the notes as an inference."
+  claims: "9fab975cfd31bd392e37caf91e62f9e15d099e24e892cdb72cd525e48c2fe1b3"
 related: []
 ---
 
@@ -205,6 +211,7 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 - Ruled out: Not upgradeable per study data.
 - Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 four applications with one owner name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
 - Etherscan shows the source only as a Similar Match, so `code` is bytecode.
+- Team: Swiss Stake, the operator that holds and rotates the signer keys; Curve's deploy script labels this address as Swiss Stake's. Curve's fast bridge uses this verifier and Curve's documentation calls Swiss Stake its developer, so Curve is a likely contact too; that is inferred, no check shows it. As an application, Curve can only switch verifiers.
 
 ### History
 
@@ -215,3 +222,4 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 - 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
 - 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
 - 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code. Two sources: Curve's repository names Swiss Stake for this address, and Curve's documentation says Swiss Stake develops its technology.
+- 2027-01-01: team curve to swiss-stake, the operator that holds the keys, by the census's ruling on #7270; Curve stays in the notes.
