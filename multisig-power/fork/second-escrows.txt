@@ -1,0 +1,7 @@
+## frax 0xe0d7755252873c4ef5788f7f45764e0e17610508 threshold 3 of 5 keys used 3 guard 0
+   0x34c0bd5877a5ee7099d0f5688d65f4bb9158bde2 new code True | one key short: GS020 | pays True | before {'USDT': 11594.2384, 'USDC': 51516.7801, 'WETH': 3.2459, 'stETH': 0.0007, 'wstETH': 3.1199, 'WBTC': 0.0561, 'DAI': 2448.8393, 'USDe': 177.91, 'sUSDe': 50.0, 'sDAI': 2845.4991, 'PYUSD': 10785.7044, 'USDtb': 0.0001, 'tBTC': 0.0001, 'CRV': 538597.0803, 'crvUSD': 88465.1462, 'FRAX': 99482079.8833, '1INCH': 89.5484, 'frxETH': 284.9229, 'frxUSD': 10943997.8238, 'sFRAX': 23366933.888, 'sfrxETH': 1675.3746, 'sfrxUSD': 286287.3287, 'IQ': 696342032.7096} ETH 0.0 | left {'stETH': 1} 0
+   0x36cb65c1967a0fb0eee11569c51c2f2aa1ca6f6d new code True | one key short: GS020 | pays True | before {'FXS': 56103767.4151} ETH 0.0 | left {} 0
+## usdt0 0x4dff9b5b0143e642a3f63a5bcf2d1c328e600bf8 threshold 3 of 5 keys used 3 guard 0
+   0xb9c2321bb7d0db468f570d10a424d1cc8efd696c new code True | one key short: GS020 | pays True | before {'XAUt': 31557.6319} ETH 0.0 | left {} 0
+   0xaef027f94008430bf4fc27ffabb49ea6f1dd3414 new code True | one key short: GS020 | pays True | before {'USDT': 1990161.6141} ETH 0.0 | left {} 0
+   0x6c96de32cea08842dcc4058c14d3aaad7fa41dee new code True | one key short: GS020 | pays True | before {'USDT': 2909874359.9399, 'SHIB': 242294.0, 'TUSD': 0.0001, 'PEPE': 268036.0} ETH 0.0 | left {'TUSD': 100000000000000} 0

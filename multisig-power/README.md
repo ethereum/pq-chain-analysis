@@ -132,3 +132,7 @@ No proxy among the 187 points at code that is gone, except the five Parity walle
 Nineteen can take what they reach, one short of the threshold refused each time. Four have no such power alone: Rain's `eb0566b1` (it can only allow a function that the 4-of-7 Safe `6454cf01` then calls; with both sets of keys, six in all, the four contracts are empty at once: `fork/rain-two-safes.txt`), Morph's `b822319a` (it orders in a timelock that only `f101f7f5` may run), a Symbiotic vault's `9f46cf0a`, and Juicebox's `af28bcb4` (it sets a fee of at most the code's cap and lists new terminals). For the Symbiotic and Juicebox contracts the owner's functions were only read; nothing was run. `8b884f80` and `81698f87` have cards. `4e59e778`, already carded for Mantle, also reaches Mantle's staking contracts.
 
 The KuCoin team's four keys open four more vaults: the owners of `9545fdbd`, `15c363bf`, `2c753c40` and `1213099d` are the owners of KuCoin's five Safes. KuCoin's list of 30 November doesn't name these vaults.
+
+## Second escrows under the same Safe
+
+Some of these Safes can also empty an escrow that the runs above didn't try. `fork/second-escrows.py` runs the same test for each: one key too few is refused, then the forged owners put new code in and every token leaves. It lists tokens by address and also moves tokens that `tools/tokens.json` has no price for. Output: `fork/second-escrows.txt`, at block 26,740,000.
