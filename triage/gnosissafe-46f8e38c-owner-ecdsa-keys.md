@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -212,6 +212,42 @@ checks:
   is: [235449498034515, 106614247104378, 93517826224960, 8600, 8500, 1899244930290072889]
   says: "Spark counts $2.4M of this Safe's deposits and $1.1M of its debt"
   for: [what, justification, notes]
+- id: owner-funded
+  tx: "0xf2882f80052b0f13bac7b1a716ac2d18ee612e76117f64c0b2e42e0c61777fc2"
+  to: "0x9320287a281eafad41ade6a4130b8b03a9b54543"
+  ok: true
+  says: "0x691cf5a1 sent the owner 0.1 ETH, which pays for its transactions"
+  for: [notes, whose]
+- id: vault-given
+  tx: "0x1fbe76cc1609f587652f06086dedf99f0678ec1b150db3d17cfe1f7c1ed9cced"
+  to: "0x8a2fc976e737692519f4af64d5650946e33f9582"
+  ok: true
+  says: "0x691cf5a1 then acted through its proxy 0x8a2fc976"
+  for: [notes, whose]
+- id: vault-to-owner
+  logs: "0x5ef30b9986345249bc32d8928b7ee64de9435e39"
+  topic: "0xfcafcc6800000000000000000000000000000000000000000000000000000000"
+  topics: ["0x0000000000000000000000008a2fc976e737692519f4af64d5650946e33f9582", "0x0000000000000000000000000000000000000000000000000000000000005002", "0x0000000000000000000000009320287a281eafad41ade6a4130b8b03a9b54543"]
+  from: 23449069
+  to: 23449069
+  count: 1
+  says: "in that transaction the proxy gave Maker vault 20482 to the owner"
+  for: [notes, whose]
+- id: vault-to-safe
+  logs: "0x5ef30b9986345249bc32d8928b7ee64de9435e39"
+  topic: "0xfcafcc6800000000000000000000000000000000000000000000000000000000"
+  topics: ["0x0000000000000000000000009320287a281eafad41ade6a4130b8b03a9b54543", "0x0000000000000000000000000000000000000000000000000000000000005002", "0x00000000000000000000000046f8e38c34d72649b08fabeaab875826197be59f"]
+  from: 23449111
+  to: 23449111
+  count: 1
+  says: "42 blocks later the owner gave the vault to the Safe"
+  for: [notes, whose]
+- id: owner-ran
+  tx: "0x6a0ad58b670b3e70d35432c003d542b91e8073e84f31a86d981d6c651600da63"
+  to: "0x46f8e38c34d72649b08fabeaab875826197be59f"
+  ok: true
+  says: "the owner ran the Safe later, in block 26,344,633"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -253,11 +289,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,354,495 at the block, by those protocols' own prices, before the debt against them.
 - Spark counts $2.4M of deposits against $1.1M of debt, so $1.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. The Safe's position came from Maker vault 20482. 0x691cf5a1 sent the owner 0.1 ETH, then its proxy gave the owner that vault, and the owner gave it to the Safe, all within 168 blocks. The owner later ran the Safe and added $140k in DAI against the debt. An account that funded a signer who then ran the Safe counts as an owner (census ruling on #6709). Nobody else paid in, so the money is read as the owner's own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: `whose` set to operator: a payer funded a signer who then ran the Safe (#6753).

@@ -266,11 +266,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $9,870,095 at the block, by those protocols' own prices, before the debt against them.
 - Spark counts $9.9M of deposits against $5.7M of debt, so $4.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. Safe 0xdb28b778 left $1.5M, 62% of the outside money, and 0x37305b1c, which pays many accounts, the rest. 0xdb28b778 also sent owner 0xeaa52222 1,000 ETH twice, but the owner sent each on to another account within 350 blocks and held 0.03 ETH when it first ran this Safe. So nothing shows that it ran the Safe with that money, and the payer doesn't count as an owner (census ruling on #6753). The two Safes share no owner. Nothing shows whose the money is.
 
 ### Questions
 
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: who paid in read; `whose` stays open (#6715).

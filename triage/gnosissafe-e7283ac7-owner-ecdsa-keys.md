@@ -259,6 +259,13 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also take 3,405,343 RLUSD out of Aave v4"
   for: [what, notes]
+- id: holds-note-1
+  call: "0xc43c6bfeda065fe2c4c11765bf838789bd0bb5de"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe7283ac7ca9fcac73ae9b4413de54a82cb184247"]
+  is: 1501373566964788639615283
+  says: "the Safe holds 1,501,374 RED"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
