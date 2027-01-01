@@ -24,7 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
-action: Replace EOA owners with post-quantum signer contracts via swapOwner.
+action: "Replace each owner with a post-quantum signer contract via swapOwner, and remove the AllowanceModule's delegate."
 evidence_level: source
 checks:
 - id: c1
@@ -124,6 +124,13 @@ checks:
   is: [["0x66e2a637cc99dd0bfe1922a77cf747de727836b0"], 0]
   says: "its only delegate for this Safe is the owner 0x66e2a637, so it adds no key beyond the owners"
   for: [notes]
+- id: delegate-1
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x69d1bbd881817795811e3e2973716ddc98bfe9b2", "0x66e2a637cc99dd0bfe1922a77cf747de727836b0", "0x8be3460a480c80728a8c4d7a5d5303c85ba7b3b9"]
+  is: ["2000000000000000000000000", "0", "43200", "29913671", "2"]
+  says: "delegate 0x66e2a637 may take 2,000,000 sENA every 30 days"
+  for: [action, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -180,7 +187,7 @@ Safe.checkNSignatures (Safe.sol lines 286-333) walks threshold-many signature sl
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: No guard is set on any tracked Safe.
-- Read at block 26,438,999: the singleton in slot 0 is 0x41675c09 (Safe 1.4.1, not the L2 build); two owners, all plain keys, one of them needed; the guard slot is empty. One module is enabled, Safe's allowance module 0xcfbfac74; its only delegate here is an owner, so it adds no key.
+- Read at block 26,438,999: the singleton in slot 0 is 0x41675c09 (Safe 1.4.1, not the L2 build); two owners, all plain keys, one of them needed; the guard slot is empty. One module is enabled, Safe's allowance module 0xcfbfac74; its only delegate here is an owner, so it adds no key. But it stays a delegate when he is replaced as an owner, and may send 2,000,000 sENA every 30 days (the Safe holds none at the block).
 - `whose` is empty: the Safe holds nothing at the block, and no reading of who paid in backs a value. The positions scan of #6709 finds no protocol position either.
 - `contract.project` is empty: the team that has to act is the key holders, and no check names them.
 
@@ -190,3 +197,4 @@ Safe.checkNSignatures (Safe.sol lines 286-333) walks threshold-many signature sl
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-31: project: safe removed and the unbacked whose emptied (#6921's ruling, #6978); singleton, owners, guard and modules checked.
+- 2027-01-01: the action names the AllowanceModule's delegates, who keep their limits when the owners are replaced (#209).
