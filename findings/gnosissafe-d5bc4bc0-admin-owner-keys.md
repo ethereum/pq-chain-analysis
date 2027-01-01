@@ -545,6 +545,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Five of eight owners sign (seven plain ECDSA keys); the Safe owns FBTC and setBridge is owner-only; the guard runs the order after three days, and six accounts can cancel but the attacker reschedules."
   claims: "8f4a13052632e7c070f4ba2bf100c724b15678232ce083fe379b6c8b4f89b76f"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The guard passes revokeRole and unpause at once (lines 424 and isAllowedSelector), the Safe can strike all five cancellers, 0x2f44bd2a is 3-of-7, and the run matches; value unchanged."
+  claims: "6437bba45f10c2d244c0df2df86d0f281e1188e28f557bf6f8c92355f1a34230"
 related: [fbtc-c96de260-minter-key]
 ---
 

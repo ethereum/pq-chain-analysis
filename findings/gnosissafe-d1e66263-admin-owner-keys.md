@@ -306,6 +306,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three of five owners, timelock wait and canceller read; pinned run matches 42,294 stETH and 90 ETH; whose reading not contradicted."
   claims: "98cfc2f5f4585e5f609b60628141250c70d1c4fa7e3f4790f57f8af98e3bcb84"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the Safe and 0xadef586e can cancel; the Safe holds the admin role and can revoke 0xadef586e at once; the run shows the cancel refused and the proxy admin taken; value unchanged."
+  claims: "1d8e05f3bdd16ae49befd380a0aa08c037c315172b14f6507accd93e72b2e2f3"
 related: []
 ---
 
