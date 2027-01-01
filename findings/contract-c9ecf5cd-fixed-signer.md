@@ -320,6 +320,31 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-c9ecf5cd, the row's refuter
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-179, the reader who settled the row
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Hyperlane ISM MetaProxy (214 bytes, implementation 0x36b25e1f unverified, 3,856 bytes; no owner,
+    no setter, no upgrade): the clone tail fixes one validator 0x534b282f with threshold 1 (validatorsAndThreshold
+    returns it; moduleType 5). verify computes the checkpoint digest, recovers the signature with ecrecover (all
+    gas) and requires the recovered address to equal the validator, reverting !threshold; no ERC-1271 selector.
+    A validator whose account takes real code stops counting and a relayer submitting the message cannot make it
+    vouch (unfixed: third-party); the ISM is mailbox 0xa9abc828''s default module and the mailbox owner (EOA 0xDBb26619)
+    can call setDefaultIsm to replace it, so the action is a new ISM and a default-module change. The clone holds
+    no ETH; a real process tx succeeded at block 26,438,372. Moved from signer-upgrade-only to fixed-signer, PQ-17
+    INFORMATIONAL, impact liveness, candidate (bytecode evidence). Refuter agreed with no objection; no correction.'
+- who: "reader-179"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,438,999: the clone's tail fixes validator 0x534b282f with threshold 1, the implementation recovers with ecrecover and reverts !threshold, and the mailbox owner can set a new default ISM."
+  claims: "fc6760f468ac6053f597f7e7973d35ebfd293804aef9a9750e54f3f43f20e61f"
 - who: "skylenet:T-01a2bf2f-ba7a-7623-b421-fb62aaa2f91f, DeepSeek"
   date: 2026-12-29
   by: ai-assisted

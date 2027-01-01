@@ -353,6 +353,25 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: r-df011f5c, the row's refuter
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-104, the reader who settled the row
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: INFORMATIONAL (PQ-17) candidate on bytecode: two bags each need the owner''s call plus one stored
+    ECDSA key, rotatable with the current key''s signature; funds-locked. The refuter agrees.'
+- who: "reader-104"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
+  claims: "f95a49843688bd953d09fb4eb0874f1ba09437d815d494b59cd728d244ba75ce"
 ---
 
 ## What happens
