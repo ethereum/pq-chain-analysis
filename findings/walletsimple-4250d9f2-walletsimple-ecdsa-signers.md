@@ -23,9 +23,9 @@ contract:
   upgradeable: 'no'
   admin: null
 value:
-  usd: 0
-  whose: null
-  basis: held
+  usd: 37007612
+  whose: users
+  basis: escrow
 activity:
   txs_90d: null
   last: null
@@ -248,6 +248,13 @@ checks:
   - justification
   - action
   - notes
+- id: depositors
+  source: "0x0555e30da8f98308edb960aa94c0db47230d2b9c"
+  file: "@layerzerolabs/oft-evm/contracts/OFTAdapter.sol"
+  line: 82
+  has: "innerToken.safeTransferFrom(_from, address(this), amountSentLD);"
+  says: "a user who sends WBTC to another chain pays it into the bridge"
+  for: [whose, notes]
 ---
 
 ## What happens
@@ -280,10 +287,12 @@ One of the two keys sends the transaction and the other signs. A quantum attacke
 - The simulation adds two test keys to the signers with an override and changes nothing else; every contract runs its real code.
 - Who can make the fix: this wallet, with two of its three signers. 3 of them are plain accounts, so nothing shows that their keys are out of use.
 - Rated MEDIUM: a wallet that checks post-quantum signatures has to be deployed first; then the owner hands over the ownership. The wallet's own signers cannot be replaced (init runs once), so its keys can only be left behind.
-- Value: the wallet's own balance. The 768.16 WBTC are counted on the bridge's own card.
+- Value: the 768.16 WBTC of the bridge, which the run forged-exit takes, as escrow. The card wbtcoftadapter-0555e30d-dvn-escrow counts the same WBTC. The wallet itself holds nothing.
 - The bridge's own card covers forged LayerZero verifier signatures. Post-quantum verifiers would leave this path open, since the wallet can replace them.
+- Whose money: users'. They pay the WBTC in to have it on another chain (check depositors).
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26740000.
 - 2026-12-30: judgment, checks and runs written (#209), from a search for contracts that control $1M or more on a signature.
+- 2027-01-01: value 0 to 37,007,612: what the two keys take from the bridge, by the census's rulings on #209 (8274645901, 8274906180). MEDIUM stands.

@@ -23,9 +23,9 @@ contract:
   upgradeable: "no"
   admin: "0x9a709b7b69ea42d5eeb1cebc48674c69e1569ec6"
 value:
-  usd: 0
-  whose:
-  basis: held
+  usd: 58445364
+  whose: operator
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -151,7 +151,7 @@ checks:
   args: ["0x9a709b7b69ea42d5eeb1cebc48674c69e1569ec6"]
   is: 7507673899674933900000000
   says: "the timelock holds 7,507,673 LINK"
-  for: [what, evidence-2, notes]
+  for: [what, whose, evidence-2, notes]
 - id: executors
   call: "0x9a709b7b69ea42d5eeb1cebc48674c69e1569ec6"
   fn: getRoleMemberCount(bytes32)(uint256)
@@ -237,10 +237,11 @@ setRoot (ManyChainMultiSig.sol 195) checks the signers' ECDSA signatures over a 
 - value at block 26,720,000: 0.00 ETH + 0 priced tokens = $0
 - No ERC-1271 path: setRoot compares recovered addresses only, so a contract cannot be a signer.
 - Who is behind the multisig is not established.
-- The timelock's LINK is counted on the bypasser's card (manychainmultisig-177a2884-owner-ecdsa-keys), not here.
+- Value: the timelock's 7,507,673 LINK at $7.78475, which a call these keys schedule takes after two days (checks acts and runs-when-ready), as escrow. The bypasser's card (manychainmultisig-177a2884-owner-ecdsa-keys) counts the same LINK. whose: operator, as on that card: the LINK sits in a treasury timelock with no deposit function.
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: judgment and checks written for #5795 from this wallet's own state.
 - 2026-12-27: confirmed for #5875 by skylenet: every check re-run at the block; a scan of role and ownership logs naming this wallet finds no role the card leaves out.
+- 2027-01-01: value 0 to 58,445,364: what the four keys take from the timelock, by the census's rulings on #209 (8274645901, 8274906180). MEDIUM stands.
