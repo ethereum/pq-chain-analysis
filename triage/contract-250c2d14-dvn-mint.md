@@ -35,10 +35,10 @@ evidence_level: executed
 checks:
 - id: "mint"
   source: "0xec4a9220f3bec8a60e9dc7d9cdc41351f954083a"
-  file: "node_modules/@layerzerolabs/oft-evm-upgradeable/contracts/oft/OFTUpgradeable.sol"
-  line: 94
-  has: "_mint(_to, _amountLD);"
-  says: "a delivered transfer mints the amount the message states"
+  file: "contracts/NestVaultOFT.sol"
+  line: 124
+  has: "SHARE.enter(address(0), ERC20(address(0)), 0, _to, _amountLD);"
+  says: "a delivered transfer mints vault shares for the amount the message states, with no assets paid in"
   for: [what, evidence-1]
 - id: "token"
   call: "0x250c2d14ed6376fb392fba1edd2cfd11d2bf7f12"
@@ -157,7 +157,7 @@ This contract is the LayerZero bridge of nTBILL: it mints nTBILL when a message 
 
 ## Evidence
 
-- [Its code](https://etherscan.io/address/0xec4a9220f3bec8a60e9dc7d9cdc41351f954083a#code) mints whatever amount a delivered message states.
+- [Its code](https://etherscan.io/address/0xec4a9220f3bec8a60e9dc7d9cdc41351f954083a#code) mints vault shares for whatever amount a delivered message states, with no assets paid in.
 - [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Solana through once three verifiers have signed it.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/352375a88505867ab8b52dfebfbc219c88d8a07a/message-minters-below-6/run-1.txt), test keys in the verifiers' place mint 63,990 nTBILL, the whole supply here again; one verifier short, the message is refused.
 
@@ -165,7 +165,7 @@ This contract is the LayerZero bridge of nTBILL: it mints nTBILL when a message 
 
 ### Mechanism
 
-The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The adapter then checks the sender it has on file for that chain and mints at OFTUpgradeable.sol line 94.
+The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The adapter then checks the sender it has on file for that chain, and its own `_credit` (NestVaultOFT.sol line 124, which replaces the library's) has the vault mint shares with no assets paid in.
 
 Peers are set for 2 chains; the run uses Solana. Who can change it: 0xa08a0dc4, a Safe that needs 3 of 6 owners, sets the verifiers.
 
@@ -187,3 +187,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: the mint check moved from the library's `_credit` to the contract's own, which replaces it.
