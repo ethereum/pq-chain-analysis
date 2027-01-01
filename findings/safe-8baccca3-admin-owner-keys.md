@@ -509,6 +509,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Diff is two logs checks and one line; both pass: in the day, 7 USDC payments in from 5 payers and 38 out to 28 recipients, so the users' line fits; values, rating and whose unchanged."
   claims: "da82e6d1da533666d853b94c7b8a357b87170ba38113de35733ceb1d4041d0b2"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every holding is now read at block 26,740,000: USDC 4,473,203, ciUSDCv3 353,160, COMP 20,433 (own-holds, -2, -3; I re-read them). They sum to $5,027,953, and the front says $5.0M."
+  claims: "f1fc6b191234d14f767eca666ef8fa9d0278ce68430ddac06bea1989156b9fd6"
 related: [cometwithextendedassetlist-c3d688b6-oracle-committee-price, cometwithextendedassetlist-3afdc9bc-oracle-committee-price, cometwithextendedassetlist-a17581a9-oracle-committee-price]
 ---
 

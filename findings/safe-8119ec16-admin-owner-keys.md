@@ -328,6 +328,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Run and refusal, owners, threshold, no module, guard or wait, legacy (bytes,bytes) owner check and own-taken (all 19.75M PENDLE to a stranger) hold; no other priced holding or position."
   claims: "56d8e0ac6e96da695ed15870cf3fa509a2aca02124802effd46859f64627e97a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: erc1271-bytes reads 0x20c13b0b present and erc1271-bytes32 0x1626ba7e absent in singleton 0x41675c09 (1.4.1); the action's selector matches. PENDLE 19,751,622 and the run are as accepted."
+  claims: "de392c7bd7232732d609bddd6dbc92523418b9be2c6c957b908ca6c44caa30a6"
 related: []
 ---
 

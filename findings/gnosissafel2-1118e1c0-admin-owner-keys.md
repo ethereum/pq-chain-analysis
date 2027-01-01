@@ -364,6 +364,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs 3 of 5 owners (4 ECDSA keys), can replace the wrapper's code at once; the run takes all 660 wstETH; owners can swap in place."
   claims: "bf3d73c2938b9062c5c1831693746d193cb4fdea42813e49869b721c647adafe"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Corrected: the module is named and matches its code (AllowanceModule: one ECDSA owner may send 2 ETH a week, ETH only); stSPK and ETH added; $135,965 re-prices to within about 1%; MEDIUM stands."
+  claims: "19e08af3ab3e6547cf8d9550f306c4fca4e9d59d2cc6dfb20102955a8276c6ee"
 related: []
 ---
 
