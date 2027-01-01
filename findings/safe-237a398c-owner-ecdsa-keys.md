@@ -290,6 +290,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,738,500: 2-of-6 Safe (two owners with EIP-7702 delegation), no module or guard, 805 spwstETH, Uniswap v4 positions and Spark/Aave debts; whose mixed from $0.8M owners left against $462k others."
   claims: "bde28d242f590ea18ff9fa654b2db2cc23adb7fe846164a526b560d21f7c0683"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every front amount now has a check; spwstETH, Aave and Spark debts, and positions worth about $1.2M hold; mixed stands: owners hold 81.9/81.9/81.9% today, about 18% untied."
+  claims: "206a85ad7ed91a907e65353a975bbaad78a581c8a54c610d586bae94da8d514e"
 related: []
 ---
 
