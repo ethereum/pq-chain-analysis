@@ -269,6 +269,30 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt"
   says: "the run on a fork: three keys, and what leaves; one key fewer is refused"
   for: [evidence-3, notes]
+- id: stream-vault
+  call: "0xe2fc85bfb48c4cf147921fbe110cf92ef9f26f94"
+  fn: "owner()(address)"
+  is: "0x14bcd9da052cdc6fe0b9446d5a616d5b7b4d4550"
+  says: "this Safe owns the vault whose token is xUSD"
+  for: [notes]
+- id: stream-token
+  call: "0xe2fc85bfb48c4cf147921fbe110cf92ef9f26f94"
+  fn: "symbol()(string)"
+  is: "xUSD"
+  says: "the vault's own token"
+  for: [notes]
+- id: stream-supply
+  call: "0xe2fc85bfb48c4cf147921fbe110cf92ef9f26f94"
+  fn: "totalSupply()(uint256)"
+  is: 87839844853076
+  says: "so many xUSD are still out, with six decimals"
+  for: [notes]
+- id: stream-wrapper
+  call: "0x6eaf19b2fc24552925db245f9ff613157a7dbb4c"
+  fn: "owner()(address)"
+  is: "0x14bcd9da052cdc6fe0b9446d5a616d5b7b4d4550"
+  says: "it owns the USDC wrapper behind that vault too"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -316,9 +340,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Questions
 
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money is it? The Safe owns Stream's vault for the token xUSD and the USDC wrapper behind it (stream-vault, stream-wrapper), and 87.8 million xUSD are still out (stream-supply). Do their holders have a claim on the USDC in this Safe? No contract calls it their reserve. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: the USDC wrapper that the same keys control added, with its run (#6847).
+- 2027-01-01: the question names the vault this Safe owns and asks for its holders' claim (#6610).
