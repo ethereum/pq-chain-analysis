@@ -273,11 +273,6 @@ sources:
   verdict: reported
   rating: HIGH
 reviews:
-- who: "vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717"
-  date: 2026-12-17
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: The owners can name an executor or allow any sender. The executor can call the three signing wallets to vouch before execute in the same transaction. The code check concerns the destination, not the owners."
 - who: "reader-53"
   date: 2026-12-10
   by: ai-assisted
