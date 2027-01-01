@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x46dce51a3f4cbea91f3a1bbd48ca5079397d5847"
   name: "Safe"
-  project:
+  project: spark
   label:
   code: verified
   code_url: https://etherscan.io/address/0x46dce51a3f4cbea91f3a1bbd48ca5079397d5847#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2999422
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -236,6 +236,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/b23a76a41860fed2f4b68c839094b66b62626d36/safe-cards/whose/group-2.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
+- id: named
+  ref: "https://github.com/sparkdotfi/spark-address-registry/blob/494f592c4522ec6571164416a1f1828f345b1a58/src/Ethereum.sol#L198-L204"
+  says: "Spark's own list of addresses calls this Safe its long-term treasury"
+  for: [project, whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -276,11 +280,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDS $3.00M. `value.usd` doesn't count SPK $8.95M, MORPHO $3.65M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. Three former owners count as owners. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0x6fe588fd ($9.1M), 0xd216ad9b ($9.1M), 0x92e4629a ($6.7M). Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. Three former owners count as owners. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0x6fe588fd ($9.1M), 0xd216ad9b ($9.1M), 0x92e4629a ($6.7M). Spark's own list of addresses calls this Safe its long-term treasury, and names two of the Safes that paid it, 0x6fe588fd and 0x92e4629a, as its company's and its foundation's (check named). So the money is read as Spark's own.
 
 ### History
 
