@@ -16,8 +16,7 @@ contract:
   name: ManagedValidator
   code: verified
   code_url: https://etherscan.io/address/0x988414f24040429e0c0a595fc62ce5eabcdf767f#code
-  copies: 4
-  family: 'b18535c7cb904fbc04557a781d897812'
+  copies: 1
   upgradeable: 'no'
 value:
   usd: 0
