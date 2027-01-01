@@ -61,3 +61,43 @@ Holders sell the tokens back through Ondo's `GMTokenManager` (`0x2c158bc4`, `red
 | `0xd7e43ad1` | 3.3 million | 1.0% | Centrifuge's `Escrow` |
 
 The fund's manager `0x42b71ced` issued 192.8 million JAAA to `0x5d2c428e` with no payment in that transaction (`0xcba2d2fd…6df3`), and later took 152 million back out of it and cancelled them (`0x5b876192…4ccf`). That fits an investor who pays off chain, and an account the manager keeps for itself. Nothing on chain tells which, so whose money JAAA is stays open.
+
+## Kiln's vaults and pools, behind Safe `0x418c1f1f` (#6876)
+
+Read at block 26,738,500, holders counted as above; redeemers over each contract's whole life.
+
+**The stake.** The two staking contracts are the withdrawal address of two of Kiln's pools (`pool()`). The pools' shares lie with contracts that each give out a token of their own, and people hold those.
+
+| Staking contract | Pool | Shares | ETH behind them (`totalUnderlyingSupply()`) | Exit queue paid out |
+|---|---|--:|--:|--:|
+| `0x3a11dfc1` | "Kiln vPool Shares" `0x00a0be1b` | 175,691 | 194,216 | 544,885 ETH to 80,348 accounts (`0x8d6fd650`) |
+| `0x116ba62f` | "Coinbase Cloud vPool Shares" `0x8eea6cc0` | 101,769 | 112,588 | 146,051 ETH to 37,617 accounts (`0x86358f7b`) |
+
+| Token on top | Pool | Pool shares held | Holders | Largest |
+|---|---|--:|--:|--:|
+| On-Chain Staked Ethereum `0x2401c39d` | Kiln | 110,327 (63%) | 40,546 | 4.6% |
+| Pooled Staked ETH `0x5db5235b` | Kiln | 50,030 (28%) | 7,679 | 2.4% |
+| CoolWallet Staked ETH `0x42ecf9bd` | Kiln | 8,073 (5%) | 991 | 3.1% |
+| Crypto.com Defi Wallet ETH `0x437636e4` | Kiln | 2,936 (2%) | 4,634 | 5.7% |
+| LC Staked Shared ETH `0xc4dcb059` | Coinbase Cloud | 61,412 (60%) | 10,376 | 2.4% |
+| Coinbase Wallet Staked ETH `0x30a4aa1d` | Coinbase Cloud | 36,173 (36%) | 60,448 | 7.4% |
+| MEW_Coinbase Staked ETH `0xba1613cf` | Coinbase Cloud | 2,652 (3%) | 534 | 8.1% |
+
+The rest is mostly in the exit queues, for people who asked for their ETH back.
+
+**The vaults.** Each vault is its own share token.
+
+| Vault | Holders | Largest | Accounts that redeemed |
+|---|--:|--:|--:|
+| `0x4d431856` | 1,047 | 9.9% | 2,135 |
+| `0xd2011d31` | 1,028 | 9.8% | 2,215 |
+| `0xb9e62cb9` | 816 | 7.7% | 1,835 |
+| `0x96b22eb7` | 921 | 12.2% | 2,052 |
+| `0x334f5d28` | 1,111 | 9.3% | 2,585 |
+| `0x2df453aa` | 618 | 18.4% | 1,244 |
+| `0x32311453` | 310 | 3.9% | 539 |
+| `0xe7bf38c6` | 269 | 28.7% | 578 |
+| `0x13a5a916` | 450 | 15.4% | 739 |
+| `0x75e4ce66` | 878 | 17.5% | 1,975 |
+| `0x9c4e4c15` | 285 | 13.0% | 500 |
+| `0xc81ab5de` | 418 | 53.2% | 1,109 |
