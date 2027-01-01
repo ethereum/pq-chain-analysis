@@ -1,7 +1,7 @@
 ---
 id: safe-bd4400be-owner-ecdsa-keys
 format: 2
-title: "Three forged owner keys can empty this 3-of-6 Safe"
+title: "Three forged owner keys can empty this 3-of-6 Safe and reach 28 more"
 status: candidate
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
@@ -575,6 +575,38 @@ checks:
   is: 3
   says: "and needs three signatures"
   for: [what, notes]
+- id: key-group
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/423bbe17ab6a4a60d377f472abf59ab1b1b9b1e7/key-groups/bd4400be.md"
+  says: "the 29 Safes of these six owners and what each reaches, $55 million together"
+  for: [what, notes]
+- id: group-holds-1
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xd3621b7ea5062dbcf6daa333c24c651894c5d2ea"]
+  is: 1967968657684874893688
+  says: "the ether of 0xd3621b7e, one of the group without validators: 1,968 ETH"
+  for: [what, notes]
+- id: group-holds-2
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xf94332fa154adbd22e61f901010c9d2ad70c2886"]
+  is: 902719515203500000000
+  says: "the ether of 0xf94332fa, one of the group without validators: 903 ETH"
+  for: [what, notes]
+- id: group-holds-3
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x09aca508dd4fd3c6df7be5961e4709fb0f81ea5f"]
+  is: 844937700011000000000
+  says: "the ether of 0x09aca508, one of the group without validators: 845 ETH"
+  for: [what, notes]
+- id: group-holds-4
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x025d2ee982d28bb516fad61b550e74e249355630"]
+  is: 709881386400000000000
+  says: "the ether of 0x025d2ee9, one of the group without validators: 710 ETH"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -587,7 +619,7 @@ related: [safe-d5448b06-staked-eth-owner-keys, gnosissafe-ffa35bd8-staked-eth-ow
 
 ## What happens
 
-This Safe runs any transaction that three of its six owners sign. All six owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 3,248 ETH. Three of the same keys also open 28 more Safes.
+This Safe runs any transaction that three of its six owners sign. All six owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 3,248 ETH. Three of the same keys also open 28 more Safes; the 29 reach about $55 million.
 
 ## Evidence
 
@@ -614,7 +646,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,740,000: 3,248.00 ETH + 1 priced token = $5,000,250
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: ETH $5.00M.
-- Shared keys: one forgery of three keys reaches 28 more Safes. 24 of them receive the withdrawals of staked ether and have their own cards, listed in `related`. The other four: 0xd3621b7e, $3.0M; 0xf94332fa, $1.4M; 0x09aca508, $1.3M; 0x025d2ee9, $1.1M.
+- Shared keys: one forgery of three keys reaches 28 more Safes. 24 of them receive the withdrawals of staked ether, $43.6M with what they hold, and have their own cards, listed in `related`; taking stake needs weeks. The other four: 0xd3621b7e, $3.0M; 0xf94332fa, $1.4M; 0x09aca508, $1.3M; 0x025d2ee9, $1.1M.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0xd3621b7e, a wallet contract tied to the owners, paid in $2.6M; where that came from isn't read, so it doesn't count as theirs. No owner was ever removed. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0x477b8d5e ($6.1M), 0xd3621b7e ($2.6M). Nothing shows whose that is.
 
