@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 698929661
-  whose: users
+  whose: mixed
   basis: market-cap
 activity:
   txs_90d:
@@ -338,6 +338,37 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: usdc-keeper
+  call: "0x95fecdd21d48426d3bad195c6a3f0686e6b4d635"
+  fn: "withdrawAddress()(address)"
+  is: "0x3312cc371fe0dd5171878630a1e5cf69778e8fa5"
+  says: "an Ondo contract takes USDC from another Ondo Safe"
+  for: [whose, notes]
+- id: own-usdon
+  call: "0xace8e719899f6e91831b18ae746c9a965c2119f1"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3312cc371fe0dd5171878630a1e5cf69778e8fa5"]
+  is: 30902785295754174208707131
+  says: "Ondo's own Safe holds 30,902,785 USDon, 4.4% of the $698.9 million"
+  for: [whose, notes]
+- id: redeem
+  source: "0x2c158bc456e027b2affccadf1bdbd9f5fc4c5c8c"
+  file: "contracts/globalMarkets/tokenManager/GMTokenManager.sol"
+  line: 277
+  has: "IERC20(quote.asset).safeTransferFrom("
+  says: "Ondo's token manager takes a holder's stock tokens back"
+  for: [whose, notes]
+- id: redeem-pays
+  source: "0x2c158bc456e027b2affccadf1bdbd9f5fc4c5c8c"
+  file: "contracts/globalMarkets/tokenManager/GMTokenManager.sol"
+  line: 311
+  has: "IERC20(receiveToken).safeTransfer(_msgSender(), receiveAmount);"
+  says: "and pays the holder for them"
+  for: [whose, notes]
+- id: holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/266b93169c240c3c176030a04571591c8a4d8c53/pool-money/README.md"
+  says: "25,516 accounts hold the 78 tokens, the largest 6.3%"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -374,7 +405,10 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - The run changes the code of 68 tokens; the other nine and USDon obey the same timelock.
 - Four keys of `0x71a4d411` can do the same.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
+- Whose money: mixed. Ondo's own Safe `0x3312cc37` holds 4.4% of it, 30.9 million USDon. 25,515 other accounts hold the rest, none above 6.3%; who owns the largest isn't known. Holders can sell the tokens back to Ondo.
+- `0x71a4d411`'s card counts the same $698.9 million. Don't add them.
 
 ### History
 
 - 2026-12-31: found by reading who holds the rights to move what contracts hold (#209).
+- 2027-01-01: whose money it is, read from the tokens' holders (#7105).
