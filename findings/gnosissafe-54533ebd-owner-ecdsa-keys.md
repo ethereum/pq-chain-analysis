@@ -2,7 +2,7 @@
 id: gnosissafe-54533ebd-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -244,7 +244,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1cd-aac0-7078-b6f7-45cf135c1cca, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-4 Safe 1.3.0, four plain ECDSA owners, no module or guard; three test keys move all 3,869,543 USDC, real owners refused; swapOwner and legacy 1271 selector hold; whose mixed backed by who-paid (owners about 6% in all three accountings)."
+  claims: "966bd57b2f4886a6658ee6282e6e9ac9f066c085024551080a5fdedaf2b74cf6"
 related: []
 ---
 
@@ -278,7 +284,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDC $3.87M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0x2540909f paid in $104k, and gave an owner most of its ETH before that owner ran the Safe. 0xb55afe00, a wallet contract tied to the owners, paid in $140k; where that came from isn't read, so it doesn't count as theirs. Two former owners count as owners. Of what it holds today, about 6% is the owners' by three ways of counting. The rest came from other accounts, the most from 0xcd531ae9 ($801k), 0x55fe002a ($700k), 0xb55afe00 ($140k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No current owner paid in. 0x2540909f paid in $104k, and gave an owner most of its ETH before that owner ran the Safe. 0xb55afe00, a wallet contract tied to the owners, paid in $140k; where that came from isn't read, so it doesn't count as theirs. Two former owners count as owners. Of what it holds today, about 6% is the owners' by three ways of counting. The rest came from other accounts, the most from 0xcd531ae9 ($801k), 0x55fe002a ($700k), 0xb55afe00 ($140k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
