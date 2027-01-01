@@ -2,7 +2,7 @@
 id: gnosissafe-26aaf749-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -272,7 +272,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,738,500: the Safe runs any call three of its four owners sign (one plain ECDSA key and three EIP-7702 delegations whose ECDSA keys still sign), with no module and no guard; three test keys send all 7,871,910 USDT to a stranger while the real owners refuse the same call. whose mixed: payer 0x0738f702 paid in 250.26 ETH (and 10B ALI, since sold) after giving owner 0x3c2b5589 3 ETH, that owner ran the Safe, and the payer became an owner later; the owners' share is 4.7-4.8% under all three accountings."
+  claims: "c8b12a0eac423ffddece46589191050373611486b86acf6e20ff0f29df2bbcc1"
 related: []
 ---
 

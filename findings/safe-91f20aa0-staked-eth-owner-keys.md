@@ -2,7 +2,7 @@
 id: safe-91f20aa0-staked-eth-owner-keys
 format: 2
 title: "Two forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -275,7 +275,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,738,500: the Safe needs two of its four plain ECDSA owners, with no module and no guard; its 11 validators hold 16,790 ETH and two test keys order exit and merge while one key fewer is refused. whose operator: one account 0x34cb778e paid all 16,500 ETH of the stake, held 17,605 ETH before, and gave owner 0x79d63030 1 ETH at block 24,359,914; that owner ran the Safe at 24,360,112 and the payer staked at 24,360,524."
+  claims: "aa45ac3b2f9dd6555733b10958c5c9410885b7abcbe80f8427a05b7ca7d698be"
 related: []
 ---
 

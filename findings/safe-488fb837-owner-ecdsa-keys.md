@@ -272,6 +272,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 29 checks re-run ok: 2-of-3 plain-key Safe, 1 validator (433.69 ETH) with credentials to the Safe, exit run, 4,318 aEthwstETH and Aave debt backed."
   claims: "7faa5dfe824bf5840bfcf2e73673e57a30a0bb08b708b3e3cb82d5b16c97ace2"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Safe 1.3.0 (legacy check), owners, threshold 2, 4,318 aEthwstETH against $2.05M Aave debt and the validator record hold; mixed follows the replay: owners 95.7-96.0% today."
+  claims: "a4c01fb620b9a693332c3f8640379e1ca69175f9e9284e19ada1e2d761ca814e"
 related: []
 ---
 
@@ -307,11 +313,12 @@ What the beacon chain does with the order follows from its spec and wasn't run.
 - No module and no guard at the block, so no other key set moves the money.
 - Aave counts $8.3M of deposits against $2.1M of debt, so $6.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of ETH and of about 280 priced tokens into or out of the Safe, matched by full address and counted once by transaction hash and log index at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. 0xf0e2c7e7, an owner before, left $5.9M; 0xba5012c5 and 0xa1ba2632, which each sent ETH to an owner before that owner last ran the Safe, left $0.6M. Other accounts left $0.3M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of ETH and of about 280 priced tokens into or out of the Safe, matched by full address and counted once by transaction hash and log index at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. 0xf0e2c7e7, an owner before, left $5.9M. Other accounts left $0.9M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` figures counted again by full address and with about 280 tokens (#6709); `mixed` holds.
+- 2026-12-31: `whose` kept: 0xba5012c5 and 0xa1ba2632 left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).
 - 2026-12-31: the validators' stake added (#6709).

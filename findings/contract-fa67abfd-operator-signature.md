@@ -24,7 +24,7 @@ contract:
   admin: '0x6a9cadaf81fb3c98cd7c41690fb7d130b627ff28'
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -220,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and decompiled file fit the new implementation 0x1e5e0b62 (slot read; file name is its code hash; 0x4a0eecdb present, 0xf53b9e99 gone); a stranger's test-key payment works; MEDIUM holds."
   claims: "e918522bdd08f44788e62dbce14bd1aa60f52667394a74fa217a882b28fee568"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The router holds 0 ETH and 0 of 60 priced tokens at the block, so empty whose fits value 0; upgrade at 26,608,705, 0x4a0eecdb uses the same registry signer 0x1d77d146; test-key run and MEDIUM hold."
+  claims: "cf0a018b62bf452a4427f4550f798b63ced8ca49b6b44ee00a1f83cd392e66b9"
 related: []
 ---
 
@@ -248,7 +254,7 @@ Rated MEDIUM (exposure rubric, step 3): the owner's upgrade is the fix. A new si
 - EIP-1967 implementation slot at block 26,737,400: 0x1e5e0b62f4c630a50222f05d9da8698520c7214c; not verified on Etherscan.
 - owner() at block 26,737,400: 0x6a9cadaf81fb3c98cd7c41690fb7d130b627ff28, a Safe with two owners and a threshold of one.
 - Approvals: every Approval event to the router for any token, blocks 26,551,000 to 26,737,400: two payers. 0x83af16c3 has withdrawn its USDT approval; 0x405306dd's USDC approval stands.
-- value at block 26,737,400: the router holds no ETH, USDT or USDC.
+- value at block 26,737,400: the router holds no ETH, USDT or USDC, so `whose` is empty.
 - The run puts a test key in the registry's signer slot, which stands for recovering the real key. The real key's signature is on chain in the payment of block 26,565,131.
 - No transaction has called the router directly since the upgrade.
 - Ruled out an ERC-1271 path: no isValidSignature selector in the implementation.
@@ -260,3 +266,4 @@ Rated MEDIUM (exposure rubric, step 3): the owner's upgrade is the fix. A new si
 - 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.
 - 2026-12-28: LOW to MEDIUM for #5908 (the census ruling on closed paths, 2026-12-28): LOW had rested on no allowance standing today.
 - 2026-12-29: read again after the upgrade of block 26,608,705 (#6492): the old payment function is gone and a new one with the same check took its place; run with a test key. MEDIUM stays. The claims changed, so it needs a new check.
+- 2027-01-01: `whose` emptied, since the router holds nothing (#6506).

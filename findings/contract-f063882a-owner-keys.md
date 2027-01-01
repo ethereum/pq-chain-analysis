@@ -2,7 +2,7 @@
 id: contract-f063882a-owner-keys
 format: 2
 title: "Three forged owner keys control the admin of a multisig wallet"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys upgrade the wallet it administers; its own owners are fixed, but it can hand that role to a new admin."
 category: quantum-exposure
@@ -192,7 +192,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed: 3-of-4 plain-key admin of wallet c2ecd922 (admin slot, upgrade, changeAdmin pass; owners fixed by MS01); it holds 0 ETH and no token ever, so value 0, empty whose and MEDIUM hold."
+  claims: "bdc1b06fcb0d72f522a0e328c7ddbe32cd320475b073ebc20291357039911af7"
 related: [multisigv1-c2ecd922-owner-keys]
 ---
 

@@ -248,7 +248,7 @@ checks:
   from: "0x8b884f80b3b839f52b6ce168f133e7a5d1f0a537"
   is: "0x"
   says: "on its owners' approval, that Safe can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x8b884f80b3b839f52b6ce168f133e7a5d1f0a537"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000b45e9b1cd8cdfa602d494af2b3d92d46aaa15dd6000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -398,6 +398,10 @@ checks:
   is: 9077630749
   says: "the Safe holds 9,078 USDC"
   for: [evidence-3, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -411,6 +415,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,738,500. The fund's Safe has one owner, a contract that refuses every call, and one module, a roles module owned by a timelock. By all its role events, only Safe 0x8b884f80 may order or cancel on the timelock, nobody else holds its admin role, and anyone executes after three days. That Safe needs five of eight plain keys, has no module or guard, and all eight keys have sent transactions. With five test keys the order goes through; with four, or the real owners, it is refused. With the timelock's rights, one call sends ten tokens worth about $3.53M to a stranger. The owners can swap each key for a contract, and this code asks it through isValidSignature(bytes,bytes), as the action now says. The money is depositors': the fund names this Safe as its portfolio and sends deposits there."
   claims: "7164e080ab0f3c72da4001fac1b5844af686833e54d6ae8d77bb872eb5a8ef2e"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Record: 0x8b884f80 (5 of 8, no guard or module) has its owners replaced by 5 keys, old owners refused; it alone proposes and cancels on the timelock; the new sentence is true."
+  claims: "e492b8cc7ce8a817c0eb3102a12f2844ff8e90b90e40b914ac1d61bd1f3194f8"
 related: []
 ---
 
@@ -430,7 +440,7 @@ This Safe holds the money of a fund's depositors. A roles module moves it, and a
 
 The Safe's own owner is a contract that refuses every call, so no owner signature runs this Safe. The Roles module runs it. Its owner, the timelock, can add a member, allow it any token and so move everything. By the timelock's role events, Safe 0x8b884f80 alone proposes and cancels; anyone executes after three days.
 
-Rating: the eight owners can swap their keys for contracts in place. MEDIUM. The three days help only if five of the real owners cancel; a forger with five keys can order again.
+Rating: the eight owners can swap their keys for contracts in place. MEDIUM. The three days don't help the real owners: only their Safe, 0x8b884f80, can cancel, and with no wait the forged keys put new owners in the real ones' places first (owners-replaced).
 
 ### Checks
 
@@ -450,3 +460,4 @@ Rating: the eight owners can swap their keys for contracts in place. MEDIUM. The
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the action names the signer form the Safe asks for; the module's limits read; the run takes ten tokens, not five: four worth $1.46 million were missing (#6753).
+- 2027-01-01: the card said the three days help if the real owners cancel. The same forged keys replace them first (#6869).
