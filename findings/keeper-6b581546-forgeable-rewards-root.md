@@ -4,7 +4,7 @@ format: 2
 title: "StakeWise vaults take a rewards root from six forgeable oracle keys"
 status: confirmed
 severity: MEDIUM
-justification: "Six of eleven ECDSA oracle keys forge a rewards root; each vault can upgrade, so a new Keeper fixes it."
+justification: "Six of eleven ECDSA oracle keys forge a rewards root; a StakeWise vote can list vault code with a new Keeper."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Replace the ECDSA oracle check with a post-quantum verifier in a new Keeper, then upgrade every vault to a new implementation."
+action: "Vote in a new Keeper with a post-quantum check and new code for every type of vault, MetaMask's included; then upgrade each vault."
 evidence_level: executed
 checks:
 - id: recover
@@ -154,10 +154,10 @@ checks:
 - id: vault-upgrade
   source: '0xf113bfd6423291b1dd2ca76f897bff54456e7c88'
   file: contracts/vaults/modules/VaultVersion.sol
-  line: 33
-  has: function _authorizeUpgrade(address newImplementation) internal view override {
-  says: each vault's admin can upgrade it to a newer registered implementation
-  for: [action, notes]
+  line: 39
+  has: "!IVaultsRegistry(_vaultsRegistry).vaultImpls(newImplementation)"
+  says: a vault's admin can only install code that is on StakeWise's list
+  for: [justification, action, notes]
 - id: author
   source: '0x6b5815467da09daa7dc83db21c9239d98bb487b5'
   file: contracts/keeper/Keeper.sol
@@ -228,6 +228,46 @@ checks:
   is: 39325931299345500227857
   says: MetaMask's vault holds 39,326 ETH that isn't staked or owed
   for: [whose, notes]
+- id: list-add
+  source: "0x3a0008a588772446f6e656133c2d5029cc4fc20e"
+  file: "contracts/vaults/VaultsRegistry.sol"
+  line: 40
+  has: "function addVaultImpl(address newImpl) external override onlyOwner {"
+  says: "only the list's owner adds code to it"
+  for: [justification, action, notes]
+- id: list-owner
+  call: "0x3a0008a588772446f6e656133c2d5029cc4fc20e"
+  fn: "owner()(address)"
+  is: "0x144a98cb1cdbb23610501fe6108858d9b7d24934"
+  says: "the list's owner is the Keeper's owner, the Safe that carries out StakeWise's votes"
+  for: [justification, action, notes]
+- id: metamask-version
+  call: "0x4fef9d741011476750a243ac70b9789a63dd47df"
+  fn: "version()(uint8)"
+  is: 1
+  says: "MetaMask's vault runs version 1"
+  for: [action, notes]
+- id: metamask-stuck
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/71e9cfdb7a8949b16e56fcc60fd117209c72e62a/validator-withdrawals/stakewise-older-output.txt"
+  says: "its admin tries each of the 42 listed versions, and the vault accepts none"
+  for: [justification, action, notes]
+- id: holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a466d2ca3198bc184c9557a4e1107b0d596441db/pool-money/README.md"
+  says: "68,294 accounts hold shares of MetaMask's vault, the largest 10%"
+  for: [whose, notes]
+- id: fee-account
+  call: "0x4fef9d741011476750a243ac70b9789a63dd47df"
+  fn: "feeRecipient()(address)"
+  is: "0x919f14e6a47890fcdf6a365e04e116c0deab9178"
+  says: "the account that gets that vault's fees"
+  for: [whose, notes]
+- id: fee-shares
+  call: "0x4fef9d741011476750a243ac70b9789a63dd47df"
+  fn: "getShares(address)(uint256)"
+  args: ["0x919f14e6a47890fcdf6a365e04e116c0deab9178"]
+  is: 371454715106897741005
+  says: "it holds 371 of the vault's 55,742 shares, 0.7%"
+  for: [whose, notes]
 sources:
 - who: "skylenet:T-01a272cc-411a-748e-800d-44ab97327658"
   date: 2026-12-14
@@ -264,7 +304,7 @@ Rewards, six keys: _verifySignatures (KeeperOracles.sol, lines 91-110) recovers 
 
 New validators, seven keys: approveValidators (KeeperValidators.sol, line 49) takes six oracle signatures; the vault also asks its manager. The vault then deposits with its own withdrawal address, but the beacon chain keeps the address of the first valid deposit for a key. An attacker who deposits 1 ETH on his own key first gets what the vault adds. The deposit root check (line 53) stops that only while the oracles are honest: forged ones sign the root with his deposit in it.
 
-Rating: MEDIUM. The Keeper can't be upgraded and no setting replaces ECDSA. The fix is a new Keeper and a vault implementation that each vault's admin installs. A StakeWise vote can close the second route sooner, by a validators quorum that forged keys can't meet.
+Rating: MEDIUM. The Keeper can't be upgraded and no setting replaces ECDSA. The fix is a new Keeper and new code for the vaults, which an admin can install only once StakeWise's vote has put it on the list. MetaMask's vault, with nearly all of this ETH, takes none of the 42 versions listed today. A vote can close the second route sooner, by a validators quorum that forged keys can't meet.
 
 ### Checks
 
@@ -272,9 +312,10 @@ Rating: MEDIUM. The Keeper can't be upgraded and no setting replaces ECDSA. The 
 - Who keeps the validator's withdrawal address was run with the consensus spec's code on the deposit contract's logs, not on a live beacon chain.
 - `value.usd` is the ETH that 21 vaults could stake at the block, 39,418 ETH. MetaMask's vault has 39,326 of it, also counted on its own card. The staked ETH is on the card of the merge checker; a manager can order exits, so it can come back and go this way too.
 - The rewards route was run on MetaMask's vault: 100 ETH became 33,928 ETH.
-- Whose: vaults hold their depositors' ETH.
+- Whose money: the depositors'. 68,294 accounts hold MetaMask's vault, the largest 10%. Its fee account holds 0.7%.
 
 ### History
 
 - 2026-12-14: scaffolded at block 26620000; confirmed by a second reader (#2532).
 - 2026-12-31: the notes had said that approving a validator moves no vault funds. A run shows it does. Second route, value and block added; MEDIUM and funds-loss stay.
+- 2027-01-01: the fix needs a StakeWise vote, not only each vault's admin: the justification and the action had said otherwise. MEDIUM stays. Holders added (#7025).
