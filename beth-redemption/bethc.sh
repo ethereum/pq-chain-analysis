@@ -1,0 +1,2 @@
+. /tmp/es.sh; U=http://127.0.0.1:8546/s4338
+for a in $(jq -r '.[]' beth_addr.json); do n=$(curl -s $U -H 'content-type: application/json' -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getCode\",\"params\":[\"$a\",\"0x1982BF0\"]}" | jq -r '.result|length'); [ "${n:-0}" -gt 60 ] && { c=$(es "module=contract&action=getsourcecode&address=$a" | jq -r '.result[0].ContractName'); echo "$a $((n/2)) $c $(cast balance $a --ether --block 26750000 --rpc-url $U)"; }; done; echo BDONE
