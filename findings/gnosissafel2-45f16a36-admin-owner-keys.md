@@ -1,7 +1,7 @@
 ---
 id: gnosissafel2-45f16a36-admin-owner-keys
 format: 2
-title: "Two forged keys can empty a USDC bridge of 0.9 million dollars"
+title: "Two forged keys can empty a USDC and a USDT bridge at once"
 status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take the funds at once; the owners can swap to post-quantum signers in place."
@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 924997
+  usd: 1157279
   whose: users
   basis: escrow
 activity:
@@ -226,6 +226,54 @@ checks:
   reverts: true
   says: "with one test key fewer it is refused too"
   for: [notes]
+- id: usdt-owner
+  call: "0x672e6cabbb0de8c66f28270ffac50d707b770e15"
+  fn: "owner()(address)"
+  is: "0x45f16a36e11b60a15b7e524249eded7e1a084502"
+  says: "this Safe owns a USDT bridge as well"
+  for: [what, evidence-2, notes]
+- id: usdt-held
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x672e6cabbb0de8c66f28270ffac50d707b770e15"]
+  is: 232512030318
+  says: "which holds 232,512 USDT"
+  for: [what, notes]
+- id: beam-owner
+  call: "0x7bb83ccb91aaee77f8e9bdcdd311e83aff6ff1f9"
+  fn: "owner()(address)"
+  is: "0x45f16a36e11b60a15b7e524249eded7e1a084502"
+  says: "and a BEAM bridge"
+  for: [notes]
+- id: beam-held
+  call: "0x62d0a8458ed7719fdaf978fe5929c6d342b0bfce"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x7bb83ccb91aaee77f8e9bdcdd311e83aff6ff1f9"]
+  is: 1523596123991578000000000000
+  says: "which holds 1,523,596,124 BEAM"
+  for: [notes]
+- id: usdt-depositors
+  source: "0x6702e778780ad5f0d1c1c53e367971b1ad3fd223"
+  file: "contracts/contracts-upgradable/token/oft/v2/fee/ProxyOFTWithFeeUpgradeable.sol"
+  line: 55
+  has: "_amount = _transferFrom(_from, address(this), _amount);"
+  says: "users pay the USDT in to have it on another chain"
+  for: [whose, notes]
+- id: usdc-depositors
+  source: "0x5b0e68a82568e9af16337b1a07e9b8ed583f85e1"
+  file: "contracts/contracts-upgradable/token/oft/v2/fee/ProxyOFTWithFeeUpgradeable.sol"
+  line: 55
+  has: "_amount = _transferFrom(_from, address(this), _amount);"
+  says: "and the USDC into the other bridge"
+  for: [whose, notes]
+- id: run-2
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows-small.txt"
+  says: "a second run on a fork: the same two keys empty the USDT bridge and take most of a BEAM bridge; one is refused"
+  for: [what, evidence-3, justification, notes]
+- id: run-2-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows-small.py"
+  says: "the script that made it"
+  for: [notes]
 - id: run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt"
   says: "the run on a fork: two keys, and what leaves; one key fewer is refused"
@@ -260,13 +308,13 @@ related: [usdcproxyoft-e3c3a57e-dvn-escrow]
 
 ## What happens
 
-This Safe names whose messages release the tokens of a USDC bridge, which holds 925,237 USDC for users of other chains. It obeys two of its five ECDSA keys. A quantum attacker who derives two names a contract of his own, and its messages pay him everything at once. Nobody else can stop it.
+This Safe names whose messages release the tokens of two bridges, which hold 925,237 USDC and 232,512 USDT for users. It obeys two of its five ECDSA keys. A quantum attacker who derives two names a contract of his own, and its messages pay him everything at once. Nobody else can stop it.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x45f16a36e11b60a15b7e524249eded7e1a084502) needs two of its five owners, all ECDSA keys. It has no guard, module or wait.
-- It owns [the bridge](https://etherscan.io/address/0xe3c3a57e4747a2e2454ec175840b6fddc2e2c5ab) and can name the sender it trusts on another chain.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt), two forged keys take all 925,237 USDC. With one fewer, the Safe refuses.
+- It owns [the USDC bridge](https://etherscan.io/address/0xe3c3a57e4747a2e2454ec175840b6fddc2e2c5ab) and [the USDT bridge](https://etherscan.io/address/0x672e6cabbb0de8c66f28270ffac50d707b770e15) and can name the sender each trusts on another chain.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt), two forged keys take all 925,237 USDC. [Another](https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows-small.txt) empties the USDT bridge. With one, the Safe refuses.
 
 ## Reviewer notes
 
@@ -279,6 +327,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### Checks
 
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
+- Two bridges are counted: USDC, $924,997 (card usdcproxyoft-e3c3a57e-dvn-escrow counts it too), and USDT, $232,282 (no card). In the run a third, `0x7bb83ccb`, pays out 1,315,985,514 of its 1,523,596,124 BEAM, which has no approved price.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Less than one dollar stays behind, because the bridge's own count is a little lower than its balance.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
@@ -288,3 +337,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: read for #6874: why `whose` says users; the signer's interface corrected.
+- 2027-01-01: a USDT bridge of the same owner added, from a run: value 924,997 to 1,157,279 (#209). MEDIUM stands: the same swap of owners fixes both.

@@ -1,10 +1,10 @@
 ---
 id: gnosissafe-24686038-admin-owner-keys
 format: 2
-title: "Three forged keys can empty OmniBridge's escrow by replacing its code"
+title: "Three forged keys can empty three bridges between Ethereum and NEAR"
 status: confirmed
 severity: MEDIUM
-justification: "Three forged keys take the escrow at once; the owners can swap to post-quantum signers in place."
+justification: "Three forged keys take all three at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 23382280
+  usd: 23505858
   whose: users
   basis: escrow
 activity:
@@ -230,6 +230,68 @@ checks:
   reverts: true
   says: "with one test key fewer it is refused too"
   for: [notes]
+- id: ether-admin
+  call: "0x6bfad42cfc4efc96f529d786d643ff4a8b89fa52"
+  fn: "admin()(address)"
+  is: "0x2468603819bf09ed3fb6f3efeff24b1955f3cde1"
+  says: "this Safe is the admin of NEAR's older ether bridge"
+  for: [what, evidence-2, notes]
+- id: ether-held
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x6bfad42cfc4efc96f529d786d643ff4a8b89fa52"]
+  is: 46396125971502385092
+  says: "that bridge holds 46.40 ETH"
+  for: [what, notes]
+- id: ether-out
+  source: "0x6bfad42cfc4efc96f529d786d643ff4a8b89fa52"
+  file: "rainbow-bridge/contracts/eth/nearbridge/contracts/AdminControlled.sol"
+  line: 43
+  has: "function adminSendEth(address payable destination, uint amount) public onlyAdmin {"
+  says: "its admin sends the ETH anywhere"
+  for: [what, notes]
+- id: ether-depositors
+  source: "0x6bfad42cfc4efc96f529d786d643ff4a8b89fa52"
+  file: "contracts/EthCustodian.sol"
+  line: 85
+  has: "function depositToNear("
+  says: "users pay the ETH in to have it on NEAR"
+  for: [whose, notes]
+- id: locker-admin
+  call: "0x23ddd3e3692d1861ed57ede224608875809e127f"
+  fn: "admin()(address)"
+  is: "0x2468603819bf09ed3fb6f3efeff24b1955f3cde1"
+  says: "this Safe is the admin of NEAR's older token bridge too"
+  for: [what, evidence-2, notes]
+- id: locker-out
+  source: "0x23ddd3e3692d1861ed57ede224608875809e127f"
+  file: "ERC20Locker.sol"
+  line: 1302
+  has: "function adminTransfer(IERC20 token, address destination, uint amount)"
+  says: "its admin sends any token anywhere"
+  for: [what, notes]
+- id: locker-depositors
+  source: "0x23ddd3e3692d1861ed57ede224608875809e127f"
+  file: "ERC20Locker.sol"
+  line: 1271
+  has: "IERC20(ethToken).safeTransferFrom(msg.sender, address(this), amount);"
+  says: "users pay the tokens in to have them on NEAR"
+  for: [whose, notes]
+- id: escrow-depositors
+  source: "0x53785920165fbdf33b3f56885dbc8d12854ac414"
+  file: "src/omni-bridge/contracts/OmniBridge.sol"
+  line: 273
+  has: "IERC20(tokenAddress).safeTransferFrom(msg.sender, address(this), amount);"
+  says: "users pay the escrow's tokens in"
+  for: [whose, notes]
+- id: run-2
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows-small.txt"
+  says: "a second run on a fork: the same three keys empty both older bridges; two are refused"
+  for: [what, evidence-3, justification, notes]
+- id: run-2-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows-small.py"
+  says: "the script that made it"
+  for: [notes]
 - id: run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt"
   says: "the run on a fork: the owners’ keys, and everything with a price leaves"
@@ -260,28 +322,31 @@ related: [omnibridge-e00c629a-operator-key]
 
 ## What happens
 
-This Safe can replace the code of OmniBridge's escrow, which holds the tokens users moved to NEAR. It obeys three of its five ECDSA keys. A quantum attacker who derives three installs code that sends him everything, at once. Nobody else can stop it.
+This Safe can replace the code of OmniBridge's escrow, which holds the tokens users moved to NEAR. It is also the admin of two older bridges to NEAR. It obeys three of its five ECDSA keys. A quantum attacker who derives three takes everything, at once. Nobody else can stop it.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x2468603819bf09ed3fb6f3efeff24b1955f3cde1) needs three of its five owners, all ECDSA keys. It has no guard, module or wait.
-- It holds the admin role of [the escrow](https://etherscan.io/address/0xe00c629afaccb0510995a2b95560e446a24c85b9), which can replace the escrow's code.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt), three forged keys take every priced token of the escrow, 14.4 million USDC and 2,181 ETH among it. With two, the Safe refuses.
+- It holds the admin role of [the escrow](https://etherscan.io/address/0xe00c629afaccb0510995a2b95560e446a24c85b9), and it is the admin of NEAR's older [ether](https://etherscan.io/address/0x6bfad42cfc4efc96f529d786d643ff4a8b89fa52) and [token](https://etherscan.io/address/0x23ddd3e3692d1861ed57ede224608875809e127f) bridges.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt), three forged keys take every priced token of the escrow, 14.4 million USDC and 2,181 ETH among it. [Another](https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows-small.txt) takes the older bridges' ETH and tokens. With two, the Safe refuses.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The escrow is a UUPS proxy, and its default admin may upgrade it. In the run the new code sends everything to a test account.
+The escrow is a UUPS proxy, and its default admin may upgrade it. In the run the new code sends everything to a test account. The older bridges let their admin send ETH and tokens out directly.
 
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
 ### Checks
 
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
+- Three bridges are counted: the escrow, $23.4 million (card omnibridge-e00c629a-operator-key counts it too); the older ether bridge, $71,426; and the older token bridge, $52,152 (no card for either).
+- Whose money: users', who lock it to have it on NEAR.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2027-01-01: two older bridges of the same Safe added, each from a run: value 23,382,280 to 23,505,858 (#209). MEDIUM stands: the same swap of owners fixes all three.
