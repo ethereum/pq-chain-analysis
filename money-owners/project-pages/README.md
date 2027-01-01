@@ -50,3 +50,7 @@ It gets USDS from one payer only: `0x2e1b01ad`, which the same registry names `A
 ### Maple governor, `0xd6d4bcde`
 
 Maple's treasury contract `0xa9466eab` (verified as MapleTreasury) is its largest payer: 344.0M SYRUP, 18.9M USDC, 3.5M USDT and 0.6M USDG. What the Safe holds today, SYRUP, USDC, USDT and USDG, are the four tokens the treasury sends. Before 2023 other accounts paid in USDC, the largest `0x7371da5a` with 10.6M; no page names them.
+
+## Named by a project, but not as its money
+
+`0x0f575355d19f5056415e382ceeecffe0fe8433a9` is Reya's. [Reya's deployment settings](https://github.com/Reya-Labs/reya-deployments-public/blob/b677832a3eebc5b508a44cc9f336b6fcd0255fce/packages/tomls/src/collateral_oft/network/chains.toml#L126-L134) list it as `ethereumFinalAdmin`, `ethereumFinalFeeDeposit` and `ethereumFinalPauser1` of Reya's collateral bridge, and on chain it has the admin role on the bridge's five escrows on mainnet. That names who runs the Safe. It doesn't say that the $5.7M it holds is Reya's own, so the card's `whose` stays open.
