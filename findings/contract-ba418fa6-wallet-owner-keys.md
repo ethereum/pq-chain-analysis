@@ -2,7 +2,7 @@
 id: contract-ba418fa6-wallet-owner-keys
 format: 2
 title: Smart-account module trusts each account's ECDSA owner plus a fixed co-signer
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'Not upgradeable and the co-signer has no owner; each account must switch modules: MEDIUM.'
 category: quantum-exposure
@@ -158,6 +158,12 @@ reviews:
     a co-signer fixed in code (0x82eace5d, whose owner is zero and transfer disabled), no proxy; each account must
     switch to a new module: MEDIUM. Pattern changed PQ-4 to PQ-12 (owner keys of a wallet that holds its own assets)
     on the refuter''s objection; a second round agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a real operation passes through the module; it recovers the account's owner with ecrecover and needs the constant co-signer, whose owner is zero, so neither check can be changed here."
+  claims: "2c03a5cc984a0dcd28988c1c9058fffd55eabb15ac347931dbe5acfedc6de99c"
 related: []
 ---
 
@@ -186,3 +192,4 @@ Unverified, non-proxy module (4,128 bytes, name 'Multichain PassKeys Ownership R
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).
