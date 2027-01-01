@@ -2,7 +2,7 @@
 id: oft-0b6f3ea2-dvn-mint
 format: 2
 title: "Forged bridge messages mint UNA up to its cap without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -103,6 +103,34 @@ checks:
   is: 1
   says: "signatures this verifier needs of its own ECDSA signers"
   for: [what, notes]
+- id: ecdsa-38027580
+  source: "0x380275805876ff19055ea900cdb2b46a94ecf20d"
+  file: contracts/uln/dvn/MultiSig.sol
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: ecdsa-589dedbd
+  source: "0x589dedbd617e0cbcb916a9223f4d1300c294236b"
+  file: contracts/uln/dvn/MultiSig.sol
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: ecdsa-a4fe5a5b
+  source: "0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
+  file: contracts/uln/dvn/MultiSig.sol
+  line: 104
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: ecdsa-a59ba433
+  source: "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  file: contracts/uln/dvn/MultiSig.sol
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
 - id: owner
   call: "0x0b6f3ea2814f3fff804ba5d5c237aebbc364fba9"
   fn: "owner()(address)"
@@ -142,6 +170,32 @@ checks:
   is: 172800
   says: "the owner is a timelock that waits two days"
   for: [notes]
+- id: owner-proposer
+  call: "0xab1cef7f6cb9ba03d8027ad1ca3597fe374b1329"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x43dbfe8f16348a676b619209a034995cf2ce053c"]
+  is: true
+  says: "a Safe may propose calls to the timelock"
+  for: [justification, action, notes]
+- id: owner-executor
+  call: "0xab1cef7f6cb9ba03d8027ad1ca3597fe374b1329"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x0000000000000000000000000000000000000000"]
+  is: true
+  says: "and anyone may execute them after the wait"
+  for: [justification, action, notes]
+- id: proposer-threshold
+  call: "0x43dbfe8f16348a676b619209a034995cf2ce053c"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "that Safe needs three signatures"
+  for: [notes]
+- id: proposer-owners
+  call: "0x43dbfe8f16348a676b619209a034995cf2ce053c"
+  fn: "getOwners()(address[])"
+  is: ["0x2650cab2c54eb4db464cc1d8f3d5032726d9969e", "0x0fd3e2c50ee69fd59e3ad545fc07587adb6fb39e", "0xb21fe53fee2e77f8411df9c9af5e23be98338cc8", "0x43238e15e519dda40b7fb8536e6b485cf3a96991", "0xa6ffdaa4d8c429597ebe4d906e3c8141716e5cc2"]
+  says: "of its five owners"
+  for: [notes]
 - id: run
   ref: "https://github.com/skylenet/pq-chain-analysis/blob/37a132fd959a6984fa9c4974376c876a35fcdff3/message-minters-below/run-6.txt"
   says: "the run on a fork: minted with test keys, and refused with one verifier missing"
@@ -155,7 +209,13 @@ sources:
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read: four verifiers (six keys) recover with ECDSA, the cap bounds the mint, and the timelock that sets verifiers takes calls from a 3-of-5 Safe (checks added); the run mints up to the cap"
+  claims: "ed2efa8adefa308341bccf55404ca1a79f6adedfdd725e3b49d5fafd43fc6721"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
@@ -175,7 +235,7 @@ UNA is a token on LayerZero's first endpoint: it mints UNA when a message from B
 
 LayerZero's first endpoint takes this token's messages through ReceiveUln301 (version 5). That library counts a packet once the verifiers in the token's settings have signed its header and payload; the route's executor then delivers it, and the token checks the sender it trusts for that chain and mints at OFT.sol line 55. On the route run, Base, that takes four required verifiers, no optional one: 0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433. Together they need six keys. Each verifier is a contract that recovers its own signers with ECDSA. The token is capped at 1,000,000,000 UNA, so a message for more than what is left mints nothing.
 
-Who can change it: 0xab1cef7f, a timelock that waits two days, owns the token and sets its verifiers.
+Who can change it: 0xab1cef7f, a timelock that waits two days, owns the token and sets its verifiers. The Safe 0x43dbfe8f, three of five owners, proposes its calls, and anyone may execute them.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 

@@ -2,7 +2,7 @@
 id: oftv2-0b7f0e51-dvn-mint
 format: 2
 title: "Forged bridge messages mint DMT without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -103,6 +103,34 @@ checks:
   is: 1
   says: "signatures this verifier needs of its own ECDSA signers"
   for: [what, notes]
+- id: ecdsa-06559ee3
+  source: "0x06559ee34d85a88317bf0bfe307444116c631b67"
+  file: contracts/uln/dvn/MultiSig.sol
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: ecdsa-373a6e5c
+  source: "0x373a6e5c0c4e89e24819f00aa37ea370917aaff4"
+  file: contracts/uln/dvn/MultiSig.sol
+  line: 104
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: ecdsa-a4fe5a5b
+  source: "0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
+  file: contracts/uln/dvn/MultiSig.sol
+  line: 104
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: ecdsa-a59ba433
+  source: "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  file: contracts/uln/dvn/MultiSig.sol
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
 - id: owner
   call: "0x0b7f0e51cd1739d6c96982d55ad8fa634dd43a9c"
   fn: "owner()(address)"
@@ -148,7 +176,13 @@ sources:
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read: four verifiers with one key each recover with ECDSA, the mint line, and the 3-of-5 Safe that sets verifiers; the run mints with four test keys and refuses one short"
+  claims: "71ffbb8a435549dc63ab7cfb7c4735fd388c1e654384032aa8fa04d2afbef983"
 related: [dvn-06559ee3-dvn-ecdsa-signers, dvn-06559ee3-rotate-signer-before-migrating, dvn-373a6e5c-dvn-ecdsa-signers, dvn-373a6e5c-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

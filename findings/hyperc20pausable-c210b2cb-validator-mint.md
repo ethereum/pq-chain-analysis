@@ -2,7 +2,7 @@
 id: hyperc20pausable-c210b2cb-validator-mint
 format: 2
 title: "Forged Hyperlane validator signatures mint LYX on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged validator keys mint LYX; the owner can switch the security module once a safe one exists."
 category: quantum-exposure
@@ -111,6 +111,13 @@ checks:
   is: [["0x101ce77261245140a0871f9407d6233c8230ec47", "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03", "0xcf0211fafbb91fd9d06d7e306b30032dc3a1934f"], 2]
   says: "the message-id multisig needs 2 of 3 validators"
   for: [what, evidence-2, justification, notes]
+- id: root-validators
+  call: "0x5016fe59fa8d2d96687eb9b4a552e09fbd0d9c91"
+  fn: "validatorsAndThreshold(bytes)(address[],uint8)"
+  args: ["0x03000000010000002a000000000000000000000000c210b2cb65ed3484892167f5e05f7ab496ab059800000001000000000000000000000000c210b2cb65ed3484892167f5e05f7ab496ab059800000000000000000000000000000000000000000000000000000000c0ffee770000000000000000000000000000000000000000000000000000000000000001"]
+  is: [["0x101ce77261245140a0871f9407d6233c8230ec47", "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03", "0xcf0211fafbb91fd9d06d7e306b30032dc3a1934f"], 2]
+  says: "the Merkle-root multisig has the same validators and threshold"
+  for: [notes]
 - id: multisig-code
   bytecode: "0x59d94f3e44dacf6d62977838d1db93383dbfd455"
   has: '735371942d3ed75b10d77f0f4184ddc85cc35a14205af4'
@@ -194,7 +201,13 @@ sources:
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read: default module to the 2-of-3 multisig, ECDSA line, mint line, and the one-owner Safe that changes the module through the key manager; the run mints with two test keys, not with one"
+  claims: "264f75d16d1ba88153d4ff5a525d33ba92831cc2b292d75d60db6094e5acb44b"
 related: []
 ---
 
