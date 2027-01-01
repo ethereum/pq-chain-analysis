@@ -24,7 +24,7 @@ contract:
   admin: '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d: null
@@ -141,3 +141,4 @@ The gateway proves each validator by rebuilding its record as eight leaves (`eig
 - 2026-12-20: first written by tools/copies.py from topupgateway-3fc2c715-bls-validator-format.
 - 2026-12-27: code facts corrected (#5760): the implementation has no verified source of its own. Nothing else changes.
 - 2026-12-27: a card of its own (#5760): topupgateway-3fc2c715-bls-validator-format is verified at its own address and this one isn't, so it can't repeat that card's facts. Still to be confirmed by a reader.
+- 2026-12-31: `whose` emptied: the contract holds nothing (#209).
