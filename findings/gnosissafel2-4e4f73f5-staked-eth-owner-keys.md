@@ -497,6 +497,72 @@ checks:
   ok: true
   says: "the owner sent 32 ETH to the AbyssEth2Depositor for this Safe's validators, one of six deposits"
   for: [whose, notes]
+- id: swap-180
+  tx: "0x151c12ef6f8c28537fca368bc37841863efebd03e28b5cff18228ec8968758e0"
+  to: "0x2e1440fa4fa0bfd01a56bca0f5b50913d762a572"
+  ok: true
+  says: "the owner swapped 180.23 stETH for 180 WETH through 0x7122db0e in this transaction"
+  for: [whose, notes]
+- id: steth-out-180
+  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000005f48f5a16769bba479e162f0b27257c1bfaf0cdc", "0x0000000000000000000000007122db0ebe4eb9b434a9f2ffe6760bc03bfbd0e0"]
+  from: 16621600
+  to: 16621600
+  min: 1
+  says: "the owner sent 180.23 stETH to 0x7122db0e in that transaction"
+  for: [whose, notes]
+- id: weth-in-180
+  logs: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000007122db0ebe4eb9b434a9f2ffe6760bc03bfbd0e0", "0x0000000000000000000000005f48f5a16769bba479e162f0b27257c1bfaf0cdc"]
+  from: 16621600
+  to: 16621600
+  min: 1
+  says: "0x7122db0e paid the owner 180 WETH in that transaction"
+  for: [whose, notes]
+- id: steth-to-safe
+  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000005f48f5a16769bba479e162f0b27257c1bfaf0cdc", "0x0000000000000000000000004e4f73f550c8632b1a0199ee0108beb7818c5fb8"]
+  from: 16113407
+  to: 16113407
+  min: 1
+  says: "the owner sent the Safe 60.66 stETH in one of five transfers before the swap"
+  for: [whose, notes]
+- id: steth-from-safe
+  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000004e4f73f550c8632b1a0199ee0108beb7818c5fb8", "0x0000000000000000000000005f48f5a16769bba479e162f0b27257c1bfaf0cdc"]
+  from: 16621497
+  to: 16621600
+  min: 1
+  says: "the Safe sent the owner 185.27 stETH just before the swap"
+  for: [whose, notes]
+- id: swap-26
+  tx: "0x8b89fb4342b1f45b9cf75f67eba6263accd19a2d1a3ee935e68f40557494bf71"
+  to: "0x6131b5fae19ea4f9d964eac0408e4408b66337b5"
+  ok: true
+  says: "the owner swapped 25.98 stETH for 25.96 ETH in 2025, after its last stake deposit"
+  for: [whose, notes]
+- id: steth-out-26
+  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000005f48f5a16769bba479e162f0b27257c1bfaf0cdc", "0x00000000000000000000000063242a4ea82847b20e506b63b0e2e2eff0cc6cb0"]
+  from: 23906268
+  to: 23906268
+  min: 1
+  says: "the owner sent 25.98 stETH to 0x63242a4e in that transaction"
+  for: [whose, notes]
+- id: wsteth-from-safe
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000004e4f73f550c8632b1a0199ee0108beb7818c5fb8", "0x0000000000000000000000005f48f5a16769bba479e162f0b27257c1bfaf0cdc"]
+  from: 23906223
+  to: 23906223
+  min: 1
+  says: "the Safe sent the owner 21.28 wstETH just before the 2025 sale"
+  for: [whose, notes]
 - id: allowance-eth
   source: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
   file: "/contracts/AlowanceModule.sol"
@@ -530,6 +596,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass; one plain key and the timelock owner can order the Safe's validator to exit or merge after 28 days, and whose is operator: verified service payouts to the owner exceed the 416 ETH it paid in."
   claims: "a90e98776a382774a5906c9dd8201792e0f7bc8964a8d2324b29f4bbff836e82"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass; one plain key and the timelock owner can order the Safe's validator to exit or merge after 28 days, and whose is operator: verified service payouts plus the owner's own stETH sales cover the stake, so the owners' own money is over 99%."
+  claims: "ddf8e50aa692eb117920b3b193831be836c6249b6ad79fa3b850d9c88457c740"
 related: []
 ---
 
@@ -560,7 +632,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - Who can stop it: 0xdec56de6 and 0x00f21b43 may cancel an order in the timelock in the 28 days. The attacker can order again.
 - The Safe holds no ETH; the simulation gives it the 1 wei that an order costs.
-- Who paid the stake's deposits: owner 0x5f48f5a1 416 ETH; the Safe itself 43.2 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. No outside account sent the owner that paid more than half of its ETH. It came from its own trades on exchange contracts and NFT markets from June 2022 on, and 131 ETH in the Safe came from it. Read for the stake, not for what the Safe holds. Checks: the verified services that paid the owner are `src-1inch-v5`, `src-1inch-v4`, `src-1inch-v6`, `src-punks`, `src-cow`, `src-cbridge`, `src-spoke`, `src-wethunwrap`, `src-etherpred`, `src-opyn`, `src-augustus` and `src-swft`, with a payout in `pay-1inch-v5`, `pay-1inch-v4`, `pay-1inch-v6`, `pay-punks`, `pay-cow`, `pay-cbridge`, `pay-spoke`, `pay-wethunwrap`, `pay-etherpred`, `pay-opyn`, `pay-augustus` and `pay-swft`; they paid 577.1 ETH. `nonce-cad` and `pay-cad` show 0xcad621da, an account with over a million transactions, paid 19.5 ETH. Together that is 596.6 ETH, more than the 416 ETH the owner paid in six deposits (`deposit-1`, `deposit-2`, `paid-in`).
+- Who paid the stake's deposits: owner 0x5f48f5a1 416 ETH; the Safe itself 43.2 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. No outside account sent the owner that paid more than half of its ETH. It came from its own trades on exchange contracts and NFT markets from June 2022 on, and 131 ETH in the Safe came from it. Read for the stake, not for what the Safe holds. Checks: the verified services that paid the owner are `src-1inch-v5`, `src-1inch-v4`, `src-1inch-v6`, `src-punks`, `src-cow`, `src-cbridge`, `src-spoke`, `src-wethunwrap`, `src-etherpred`, `src-opyn`, `src-augustus` and `src-swft`, with a payout in `pay-1inch-v5`, `pay-1inch-v4`, `pay-1inch-v6`, `pay-punks`, `pay-cow`, `pay-cbridge`, `pay-spoke`, `pay-wethunwrap`, `pay-etherpred`, `pay-opyn`, `pay-augustus` and `pay-swft`; they paid 577.1 ETH. `nonce-cad` and `pay-cad` show 0xcad621da, an account with over a million transactions, paid 19.5 ETH. Together that is 596.6 ETH, more than the 416 ETH the owner paid in six deposits (`deposit-1`, `deposit-2`, `paid-in`). The two other large inflows are the owner's own stETH sales: 0x7122db0e paid 180 WETH in the transaction where the owner sent it 180.23 stETH (`swap-180`, `steth-out-180`, `weth-in-180`), stETH the Safe had sent back just before (`steth-to-safe`, `steth-from-safe`); and 0x63242a4e paid 25.96 ETH for 25.98 stETH in 2025 (`swap-26`, `steth-out-26`, `wsteth-from-safe`), after the last stake deposit in 2024, so it did not fund the stake. With those, the owners' own money is over 99% of the stake.
 - The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
 
 ### History
