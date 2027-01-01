@@ -246,8 +246,8 @@ checks:
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
 - id: project
-  ref: "https://github.com/DefiLlama/DefiLlama-Adapters/blob/4a7894cb9dbb9d1705b16320395167cf29b63422/projects/sonic-gateway/index.js"
-  says: "DefiLlama's sonic-gateway adapter tracks this address as the Sonic Gateway escrow on Ethereum"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/22351361830543d651f50f9050dfc8c070b977ef/money-owners/project-pages/sonic.md"
+  says: "Sonic's own documentation names the bridge this Safe governs, as TokenDeposit of the Sonic Gateway"
   for: [project]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -301,3 +301,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 
 - 2026-12-31: read and confirmed for #6869.
+- 2027-01-01: the team's name rests on Sonic's own documentation now, not on DefiLlama (#7270).
