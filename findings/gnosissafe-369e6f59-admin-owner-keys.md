@@ -692,6 +692,24 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
   says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
   for: [notes]
+- id: admin-other
+  call: "0xc06fd4f821eac1ff1ae8067b36342899b57baa2d"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x5f58e3a2316349923ce3780f8d587db2d72378aed66a8261c916544fa6846ca5", "0xfea47018d632a77ba579846c840d5706705dc598"]
+  is: true
+  says: "the 9-of-13 Safe also holds the timelock's admin role, which gives out the other roles"
+  for: [notes]
+- id: drop-admin
+  call: "0xc06fd4f821eac1ff1ae8067b36342899b57baa2d"
+  data: "0xd547741f5f58e3a2316349923ce3780f8d587db2d72378aed66a8261c916544fa6846ca5000000000000000000000000fea47018d632a77ba579846c840d5706705dc598"
+  from: "0xc06fd4f821eac1ff1ae8067b36342899b57baa2d"
+  is: "0x"
+  says: "the timelock's own order can take that role away"
+  for: [notes]
+- id: undo-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/629508d0da32a444636dc166dd3f5d4b392243d6/multisig-power/fork/other-cancellers.txt"
+  says: "on a fork, one order sets new code and takes the 9-of-13 Safe's role and its place as an owner; it can undo nothing then"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -732,13 +750,13 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
-- Whose money: depositors' and stakers', by who owns the pods. ether.fi's pool owns 86.3% of the staked ETH and Kelp's 7.1%; their depositors hold eETH and rsETH and can ask for their ETH back. Swell, Bedrock and Puffer own 1.4%. The last 5.3% is mostly 281 plain accounts' own pods, the largest 0.9%. 33,451 accounts paid the stETH into the strategy.
+- Whose money: depositors' and stakers', by who owns the pods. ether.fi's pool owns 86.3% of the staked ETH and Kelp's 7.1%; their depositors hold eETH and rsETH and can ask for their ETH back. The rest is mostly plain accounts' own pods. 33,451 accounts paid the stETH into the strategy.
 - The validators were read at epoch 499,359, state root 0x2f2fad061f610da6cc20d0c6aa7e5dea3ae8419b6f9cab85fae02665b1e79a22.
-- How fast it goes, by the consensus spec, as a fork has no beacon chain: one upgrade reaches every pod, but each validator's exit or merge is a request of its own, in the beacon chain's queues, about 20 days for exits and 17 for merges at that block. This stake needs 13 to 35 days more. The new code can order exits and merges from its first block. Nobody can undo that: after the ten days only the 9-of-13 Safe could, and the attacker's order can also replace it as an owner (drop-other).
-- The count takes all 563 pods with a validator, although the run uses one: each names the beacon in its storage at the block, and no function of a pod changes that. The pods hold 5,661 ETH more themselves, which isn't counted.
+- How fast it goes, by the consensus spec: one upgrade reaches every pod, but each validator's exit or merge is a request of its own, in the beacon chain's queues, about 20 days for exits and 17 for merges at that block. This stake needs 13 to 35 days more. The new code can order exits and merges from its first block. Nobody can undo that. The 9-of-13 Safe could, as an owner here or as the timelock's admin (admin-other), but the order that sets the code takes both from it in one transaction (drop-other, drop-admin, undo-run).
+- The count takes all 563 pods with a validator, although the run uses one: each names the beacon in its storage at the block, and no function of a pod changes that.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain.
 - Each owner approves from its own account in the run, which stands for a forged signature. taken-over does the same with test keys' ECDSA signatures.
-- Who can stop it: on the long way the 3-of-6 Safe 0xbe1685c8 may cancel, and the 9-of-13 Safe can act first. Nobody can on the short way.
+- Who can stop it: on the long way the 3-of-6 Safe 0xbe1685c8 may cancel, and the 9-of-13 Safe can take away the right to run the order (undo-run). Nobody can on the short way.
 - EigenLayer's other strategies obey the same proxy admin if they are behind it; only this one holds $10 million or more of a priced token.
 
 ### History
@@ -748,4 +766,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: all EigenPods added: 2,030,417 ETH in validators (#209)
 - 2026-12-31: whose stake it is, read from the pool's own books and its holders (#7003).
 - 2026-12-31: who owns the pods, with checks, and the epoch and state root (#6898).
-- 2027-01-01: who could undo the code change, and why nobody can (#6869).
+- 2027-01-01: nobody can undo the code change; a run shows why (#6869).
