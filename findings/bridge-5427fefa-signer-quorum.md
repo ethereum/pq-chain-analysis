@@ -228,6 +228,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySigs recovers ECDSA over >2/3 power (Signers.sol 100-122), relay pays (Bridge.sol 118); no upgrade; owner-governance handover is the one-time-signer fix per 2026-12-26; no $ in claims"
   claims: "b4b4cf3f63f0d304ab8da1fcfd257df6ea9a3f4e5919116817f14fd0ca140105"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both vaults' sigsVerifier() is the cBridge; their priced holdings reprice to $2,711,341 and $732,420 exactly, plus $1,638,954 = $5,082,715; run empties them, two of three refused; sibling cards exist."
+  claims: "1900f0e7391e5fcde83164f1704a31dccf9fb82eb48c15933772629d2d813dd5"
 related:
 - bridge-5427fefa-rotate-signer-before-migrating
 - originaltokenvaultv2-7510792a-signer-quorum

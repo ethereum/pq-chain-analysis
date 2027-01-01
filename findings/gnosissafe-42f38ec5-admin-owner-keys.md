@@ -445,6 +445,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Diff vs main is two logs checks and one 'whose' line; 38 USDC payments in (15 senders) and 7 out (5 receivers) at the Omnibridge are real; line matches; action selector backed; MEDIUM holds."
   claims: "42e5f96a973dee668e1f63e64f8d25a7fa30ffc790e1af7a1a14b99ee76e7047"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Trust chain holds: the Safe owns the AMB validators; each Hop wrapper for chain 100 uses that AMB; chainBalance(100) gives $303,083 (card $303,126); older DAI bridge $38,088; named cards exist."
+  claims: "2a4dd3a6803fc37348d652b10ad6122fb1123e34a16a2d94491b82c2da657ed8"
 related: [eternalstorageproxy-4aa42145-validator-signatures, eternalstorageproxy-88ad0951-validator-signatures]
 ---
 

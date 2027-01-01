@@ -368,6 +368,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Four of seven ECDSA owners sign; the Safe owns the proxy admin of Mezo's bridge, so upgradeAndCall replaces its code and takes 83.60 tBTC ($4.0M) and six other priced tokens."
   claims: "85c64d3e02362869c01d5a02c5e44d6d1a0e5fb8e7410d8055a5e0e53ae68bf5"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Portal's priced tokens reprice to $399,285 exactly at block 26,738,500; its proxy admin is owned by a 1-day timelock where this Safe alone proposes and cancels; the run empties it after the wait."
+  claims: "5c4a3edb340936a4d527d7e5900f946cb4d6206b065abde034945308e864a193"
 related: [mezobridge-f6680ea3-validator-signatures]
 ---
 
