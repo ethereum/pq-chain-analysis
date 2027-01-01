@@ -1,15 +1,15 @@
 ---
 id: safe-9e475717-wallet-owner-keys
 format: 2
-title: "Two forged owner keys take this Safe's ETH and its validators' stake"
-status: candidate
+title: "A Safe whose ECDSA owner keys a quantum computer could forge"
+status: confirmed
 severity: MEDIUM
-justification: "Two of three forged owners take its ETH and its validators' stake; they can be swapped for post-quantum signers."
+justification: "2 of 3 owners move the funds, 2 of them ECDSA keys; the owners can swap them for post-quantum signers."
 category: quantum-exposure
 pattern: PQ-12
 study:
-as_of: 2026-12-29
-block: 26738500
+as_of: 2026-12-13
+block: 26620000
 contract:
   address: "0x9e475717ff8226ab919e6a45bd010f96cab7a756"
   name: "Safe"
@@ -23,15 +23,15 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 196293
-  whose:
-  basis: escrow
+  usd: 40096
+  whose: users
+  basis: held
 activity:
   txs_90d:
   last:
 impact: funds-loss
 action: "Add post-quantum signer contracts as owners and remove the ECDSA owner keys and the passkey owner."
-evidence_level: executed
+evidence_level: source
 primitive: ecrecover
 checks:
 - id: owners
@@ -44,8 +44,8 @@ checks:
   call: "0x9e475717ff8226ab919e6a45bd010f96cab7a756"
   fn: "getThreshold()(uint256)"
   is: "2"
-  says: "a transaction needs two owner approvals"
-  for: [what, justification]
+  says: "a transaction needs 2 owner approval(s), and the Safe moves what it holds only with them, so its funds are the owners'"
+  for: [what, justification, whose]
 - id: signer-1
   bytecode: "0x2bab2602f848efe5e51f9e8bc183e30e06068cdb"
   has: "000000000000000000000000c2b78104907f722dabac4c69f826a522b2754de4"
@@ -149,35 +149,6 @@ checks:
   is: "empty"
   says: "owner 0x36741ada has no code: an ECDSA key"
   for: [what, justification]
-- id: holds
-  call: "0xca11bde05977b3631167028862be2a173976ca11"
-  fn: "getEthBalance(address)(uint256)"
-  args: ["0x9e475717ff8226ab919e6a45bd010f96cab7a756"]
-  is: "26922223974000000000"
-  says: "the Safe holds 26.92 ETH"
-  for: [what, notes]
-- id: validators
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/9e475717.tsv"
-  says: "the Safe's 4 active validators at the block, with 128 ETH; the credentials name this Safe"
-  for: [what, evidence-3, justification, notes]
-- id: beacon-root
-  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
-  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
-  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
-  says: "the chain names the same beacon block as the validators' record"
-  for: [notes]
-- id: exits-run
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt"
-  says: "two test keys order all 4 validators to exit, then send away the ETH and the stake; with one key fewer it is refused"
-  for: [what, evidence-3, justification, notes]
-- id: exits-test
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/All.t.sol"
-  says: "the test behind that output"
-  for: [notes]
-- id: exit-queue
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/README.md"
-  says: "how long exits and merges wait, by the consensus spec and the exits scheduled at the block"
-  for: [what, notes]
 sources:
 - who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73"
   date: 2026-12-15
@@ -195,13 +166,13 @@ related: [p256verifier-c2b78104-p256-verifier]
 
 ## What happens
 
-This Safe runs what two of its three owners approve: two ECDSA keys and one P-256 passkey. A quantum attacker who forges two takes the 27 ETH it holds. It can also order the Safe's validators to exit, and their 128 ETH then arrives in the Safe three to five weeks later.
+This Safe runs a transaction once 2 of its 3 owners approve. 2 owners are ECDSA keys and one is a P-256 passkey signer. Forging 2 owner keys from their public keys moves everything it holds.
 
 ## Evidence
 
 - The [Safe](https://etherscan.io/address/0x9e475717ff8226ab919e6a45bd010f96cab7a756) needs 2 of 3 owners; 2 are accounts without code and one is a passkey signer.
 - Owner 0x2bab2602 is a [passkey signer](https://etherscan.io/address/0x4e27b51350e6c2083ee19011120f50dafec5ca50#code) checked as P-256; it uses Daimo's verifier only.
-- The [active validators](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/9e475717.tsv) pay out to this Safe. On a fork, two test keys as owners order [all 4](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt) to exit; with one key fewer it's refused.
+- The [singleton](https://etherscan.io/address/0x41675c099f32341bf84bfc5382af534df5c7461a#code) checks EOA owners with ecrecover and adds or removes owners only by the owners' threshold.
 
 ## Reviewer notes
 
@@ -209,26 +180,19 @@ This Safe runs what two of its three owners approve: two ECDSA keys and one P-25
 
 execTransaction runs once 2 owner approvals check out. An EOA owner's approval is recovered with ecrecover; a contract owner is asked through isValidSignature (Safe.sol 315). Passkey owner(s) 0x2bab2602f848efe5e51f9e8bc183e30e06068cdb are Safe WebAuthn signer proxies: each fixes its key x, y and a verifiers word in its code and checks a WebAuthn assertion as a P-256 signature (SafeWebAuthnSignerSingleton 21; P256.sol 153-165). It calls Daimo's P256Verifier only. A quantum attacker who derives a key from its stored public key signs as that owner. addOwnerWithThreshold and removeOwner run only as the Safe calling itself, so the owners can add a post-quantum signer contract and drop the old owners: MEDIUM, the owners migrating. The passkey owner 0x2bab2602f848efe5e51f9e8bc183e30e06068cdb alone moves nothing: the threshold also needs ECDSA owners, so the card rests on the ECDSA owner set (whatever its threshold), and the passkey is named here.
 
-The Safe is also the withdrawal address of 4 validators. A withdrawal address can order an exit without the validator's key (EIP-7002). The exits already scheduled fill about 20 days, then come a fixed delay of 1.1 days and up to about six days until the sweep pays it out. Nothing in the spec undoes an accepted exit, and the attacker holds the Safe when the ETH arrives.
-
-The beacon chain's part follows from its spec; it wasn't run.
-
 ### Checks
 
-- `value.usd` is the stake the run orders out, 128.04 ETH at $1,533.11 (census ruling on #209, 2026-12-31). The Safe itself holds 26.92 ETH.
 - The passkey signers and their verifiers words come from the signer factory's Created logs (an explorer lead) and are read here from each signer's code.
 - The Safe Transaction Service lists the Safes these signers own, a lead; owners and threshold are read here on chain.
+- eth_getCode at block 26,620,000: 171 bytes
 - Safe proxy: slot 0 at block 26,620,000 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
+- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- owner() and admin() at block 26,620,000: no answer
+- Sourcify/Blockscout/Routescan for 0x9e475717ff8226ab919e6a45bd010f96cab7a756: verified, name SafeProxy
+- Sourcify/Blockscout/Routescan for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,620,000: 26.83 ETH + 0 priced tokens = $40,096
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. No owner paid. 0x399b32b4 paid in 32.8 ETH and the stake of two validators, 0x0ef01832 the stake of the other two, with ETH from 0x399b32b4. Neither is an owner. 0x0ef01832 sends the Safe's transactions and once sent an owner 0.01 ETH, but that owner never sent a transaction. So nothing shows whose the money is.
-
-### Questions
-
-- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26620000.
 - 2026-12-15: judgment written for #2726; proposed MEDIUM.
-- 2026-12-31: the validators' stake added, and every state read again at block 26,738,500 (#6709).
-- 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).

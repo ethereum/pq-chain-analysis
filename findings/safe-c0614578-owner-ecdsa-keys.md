@@ -1,15 +1,15 @@
 ---
 id: safe-c0614578-owner-ecdsa-keys
 format: 2
-title: "Four forged owner keys take this Safe's ETH and its validators' stake"
+title: This 4-of-7 Safe pays out on any four forged ECDSA owner signatures
 status: candidate
 severity: MEDIUM
-justification: "Four forged owner keys take its ETH and its validators' stake; the owners can swap in post-quantum signers."
+justification: Four forged owner keys move everything; the owners can fix it by swapping in post-quantum signers.
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
-as_of: 2026-12-29
-block: 26738500
+as_of: 2026-11-18
+block: 26438999
 contract:
   address: '0xc06145782f31030db1c40b203be6b0fd53410b6d'
   name: Safe
@@ -18,12 +18,12 @@ contract:
   proxy_of: '0x41675c099f32341bf84bfc5382af534df5c7461a'
   copies: 1
 value:
-  usd: 106793737
-  basis: escrow
+  usd: 123287565
+  basis: held
 activity: {}
 impact: funds-loss
 action: Swap owner keys with swapOwner for post-quantum signer contracts answering the legacy isValidSignature(bytes,bytes).
-evidence_level: executed
+evidence_level: source
 checks:
 - id: singleton
   storage: '0xc06145782f31030db1c40b203be6b0fd53410b6d'
@@ -119,8 +119,8 @@ checks:
   fn: getEthBalance(address)(uint256)
   args:
   - '0xc06145782f31030db1c40b203be6b0fd53410b6d'
-  is: '68501902998958387234392'
-  says: the Safe holds 68,502 ETH
+  is: 68320014468835518465696
+  says: the Safe holds 68,320 ETH
   for:
   - what
 - id: eoa-1
@@ -224,32 +224,6 @@ checks:
     that one does not count
   for:
   - action
-- id: validators
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/c0614578.tsv"
-  says: "the Safe's 34 active validators at the block, with 69,658 ETH; the credentials name this Safe"
-  for: [what, evidence-3, justification, notes]
-- id: beacon-root
-  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
-  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
-  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
-  says: "the chain names the same beacon block as the validators' record"
-  for: [notes]
-- id: exits-run
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt"
-  says: "four test keys order all 34 validators to exit, then send away the ETH and the stake; with one key fewer it is refused"
-  for: [what, evidence-3, justification, notes]
-- id: exits-test
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/All.t.sol"
-  says: "the test behind that output"
-  for: [notes]
-- id: merge-run
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/output.txt"
-  says: "four test keys order one of its validators merged into another wallet's validator, and the request goes out"
-  for: [notes]
-- id: exit-queue
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/README.md"
-  says: "how long exits and merges wait, by the consensus spec and the exits scheduled at the block"
-  for: [what, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -309,38 +283,36 @@ related: []
 
 ## What happens
 
-This Safe obeys four of its seven owners, all ECDSA keys. A quantum attacker who derives four of them takes the 68,502 ETH it holds. It can also order the Safe's validators to exit, and their 69,658 ETH then arrives in the Safe three to five weeks later.
+This Safe, a 4-of-7 multisig holding about 68,320 ETH, executes any transaction that four of its owners sign. All seven owners are plain keys that sign with ECDSA. A quantum attacker who recovers four owner keys can move everything it holds.
 
 ## Evidence
 
 - [checkNSignatures](https://etherscan.io/address/0x41675c099f32341bf84bfc5382af534df5c7461a#code) accepts an owner's ECDSA signature and never asks the owner's account.
 - [The Safe](https://etherscan.io/address/0xc06145782f31030db1c40b203be6b0fd53410b6d) needs 4 of its 7 owners; five owners have sent transactions, so their public keys are on-chain.
-- The [active validators](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/c0614578.tsv) pay out to this Safe. On a fork, four test keys in the owners' places order [all 34](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt) to exit; with one key fewer it's refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The SafeProxy delegates to the Safe 1.4.1 singleton (slot 0). execTransaction hashes the Safe transaction, increments the nonce and calls checkSignatures, which needs threshold (4) signatures in checkNSignatures. For v = 27/28 (and v > 30, eth_sign) the signer is ecrecover's result; it only has to be in the owners list and in ascending order (line 331). v = 0 asks a contract owner through ERC-1271; v = 1 accepts an approved hash or msg.sender == owner, both from the owner's own key. Nothing asks an EOA owner's account, so an owner that moves its account to post-quantum authorisation at the same address is still forgeable here. The fix is swapOwner (self-call via execTransaction with 4 signatures) to contract owners that verify post-quantum signatures through ERC-1271; this needs at least four of the seven owners replaced and the owners acting together, hence MEDIUM (fix by owners migrating / several parties).
-
-The Safe is also the withdrawal address of 34 validators. A withdrawal address can order an exit without the validator's key (EIP-7002). The exits already scheduled fill about 20 days, this Safe's own take 1.2 more at 256 ETH an epoch, then come a fixed delay of 1.1 days and up to about six days until the sweep pays it out. The wait is no defence: nothing in the spec undoes an accepted exit, and the attacker holds the Safe when the ETH arrives.
-
-The Safe can also order the stake merged into a validator of the attacker's (EIP-7251), and then it never passes through the Safe. An order for one of its validators ran on a fork. What the beacon chain does with either order follows from its spec and wasn't run.
+The SafeProxy delegates to the Safe 1.4.1 singleton (slot 0). execTransaction hashes the Safe transaction, increments the nonce and calls checkSignatures, which needs threshold (4) signatures in checkNSignatures. For v = 27/28 (and v > 30, eth_sign) the signer is ecrecover's result; it only has to be in the owners list and in ascending order (line 331). v = 0 asks a contract owner through ERC-1271; v = 1 accepts an approved hash or msg.sender == owner, both from the owner's own key. Nothing asks an EOA owner's account, so an owner that moves its account to post-quantum authorisation at the same address is still forgeable here. All seven owners have no code at the block; five have nonce >= 1 (927, 6, 4, 1, 3), at least the threshold. The fix is swapOwner (self-call via execTransaction with 4 signatures) to contract owners that verify post-quantum signatures through ERC-1271; this needs at least four of the seven owners replaced and the owners acting together, hence MEDIUM (fix by owners migrating / several parties).
 
 ### Checks
 
-- `value.usd` is the stake the run orders out, 69,658.04 ETH at $1,533.11 (census ruling on #209, 2026-12-31). The Safe itself holds 68,501.90 ETH.
-- Header facts: this address alone, at block 26,738,500.
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: erc1271: the Safe has an ERC-1271 path (v = 0), but none of the seven owners has code at the block, so they sign with ECDSA.
 - Ruled out: key-state: all seven owners are EOAs with empty code; five have sent transactions (nonces 927, 6, 4, 1, 3), so four keys are exposed even ignoring signatures posted in Safe calldata.
 - Ruled out: direct-path: an enabled module, 0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134 (NAME 'Allowance Module', VERSION 0.1.0, one delegate 0x0a194847ec1164fe51ddabf19dd65b5d4333687b), can spend allowances the Safe set, on the delegate's ECDSA signature. It is a separate contract with its own exposure and only reaches what the allowances allow; it does not change this card. No guard is set (guard slot 0x4a20...34c8 is zero).
+- Ruled out: unused implementation: the address is an initialized proxy (threshold 4, seven owners, nonce 18) whose slot 0 holds the 1.4.1 singleton whose source is read here.
+- Ruled out: EIP-8151: if an owner's address took real code, its ECDSA signature would stop counting under EIP-8151 (a 7702 delegation still recovers); the quantum-exposure rubric does not assume that change.
+- Ruled out: replay 0x09827fd946d676f0c1ed2123efc82c8a9e8ee00cfbee153ea8160453e8391328 (family replays, signer 0x033ac28073bccc6c1486c99d00d683f2f265dcdd, multiSend root) fails under EIP-8151 alone; it belongs to another Safe of the same code, not this address, and is not cited.
+- Ruled out: whose: the Safe's 68,320 ETH could be the owners' own or held for others; nothing on chain shows which.
 
 ### History
 
 - 2026-12-13: back to candidate: whose not established (task #2283).
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
-- 2026-12-31: the validators' stake added, and every state read again at block 26,738,500 (#6709).
 
 ### Questions
 
-- Whose money is it? The ETH it holds and the stake could be its owners' own or others'; no read shows which.
+- Whose money does this Safe hold? 68,320 ETH could be its owners' own or others'; no read shows which.
