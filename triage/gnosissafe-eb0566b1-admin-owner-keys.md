@@ -1,10 +1,10 @@
 ---
 id: gnosissafe-eb0566b1-admin-owner-keys
 format: 2
-title: "Six forged keys of two Safes can empty four of Rain's collateral contracts"
+title: "Three forged keys can empty four of Rain's collateral contracts"
 status: candidate
 severity: MEDIUM
-justification: "Six forged keys take the funds at once; the owners of both Safes can swap to post-quantum signers in place."
+justification: "Three forged keys take the funds, or two once a loan is overdue; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -313,6 +313,109 @@ checks:
   reverts: true
   says: "until then the second Safe cannot call it"
   for: [what, notes]
+- id: borrower
+  call: "0x93ed61107799aa745c3f5ec1fc4b0221a9336bdb"
+  fn: "borrower()(address)"
+  is: "0x173b49a347d471b42aa2116c1ba94ff5463ce467"
+  says: "the account that borrows from the credit line"
+  for: [what, evidence-1, justification, notes]
+- id: borrower-key
+  code: "0x173b49a347d471b42aa2116c1ba94ff5463ce467"
+  is: delegation
+  target: "0x955d84139e7621bc571b117d8eb5d28a4a222c6f"
+  says: "it is one ECDSA key, whose signature set the delegation it has"
+  for: [what, evidence-1, justification, notes]
+- id: line-code
+  bytecode: "0x93ed61107799aa745c3f5ec1fc4b0221a9336bdb"
+  has: "e1d0a3267db41482a495be470a73e10f34b8a202"
+  says: "the credit line runs the code cited below"
+  for: [notes]
+- id: spigot-code
+  bytecode: "0x6d1e1634e1fcc463d682123868a0567a27f2b7b6"
+  has: "3a4b01afa7021a4cc50ef6e7a8e6f5531265c557"
+  says: "the spigot runs the code cited below"
+  for: [notes]
+- id: loan-by-two
+  source: "0xe1d0a3267db41482a495be470a73e10f34b8a202"
+  file: lib/Line-Of-Credit-v2/contracts/modules/credit/LineOfCredit.sol
+  line: 432
+  has: "external mutualConsent(lender, borrower) returns (uint256 tokenId)"
+  says: "a new loan needs only its lender and the borrower"
+  for: [what, evidence-2, notes]
+- id: loan-due
+  source: "0xe1d0a3267db41482a495be470a73e10f34b8a202"
+  file: lib/Line-Of-Credit-v2/contracts/modules/credit/LineOfCredit.sol
+  line: 439
+  has: "if (deadline <= block.timestamp) {"
+  says: "its deadline may be any later second"
+  for: [what, evidence-2, notes]
+- id: overdue
+  source: "0xe1d0a3267db41482a495be470a73e10f34b8a202"
+  file: lib/Line-Of-Credit-v2/contracts/modules/credit/LineOfCredit.sol
+  line: 329
+  has: "&& block.timestamp >= credit.deadline"
+  says: "one overdue loan makes the whole line liquidatable"
+  for: [what, evidence-2, notes]
+- id: operator-rule
+  source: "0x3a4b01afa7021a4cc50ef6e7a8e6f5531265c557"
+  file: lib/Line-Of-Credit-v2/contracts/modules/spigot/Spigot.sol
+  line: 972
+  has: "|| status == LineLib.STATUS.LIQUIDATABLE && msg.sender == _admin()"
+  says: "then the line's admin, this Safe, may name the spigot's operator"
+  for: [what, evidence-2, justification, notes]
+- id: repaid-rule
+  source: "0x3a4b01afa7021a4cc50ef6e7a8e6f5531265c557"
+  file: lib/Line-Of-Credit-v2/contracts/modules/spigot/Spigot.sol
+  line: 871
+  has: "(status == LineLib.STATUS.REPAID && (msg.sender == borrower_ || (_isServicer()) || msg.sender == operator_))"
+  says: "once all loans are repaid, the operator may take the beacon"
+  for: [notes]
+- id: loan
+  call: "0x93ed61107799aa745c3f5ec1fc4b0221a9336bdb"
+  fn: "getCreditPosition(uint256)(uint256,uint256,uint256,uint256,uint8,address,uint256,bool,bool,uint16,uint256)"
+  args: [5]
+  is: [2075000000000, 2075000000000, 473419, 738345874, 6, "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", 5, true, false, 0, 1798779599]
+  says: "the one open loan: 2,075,000 USDC, due at 1,798,779,599, 1 January 2027 04:59:59 UTC"
+  for: [evidence-3, notes]
+- id: one-loan
+  call: "0x93ed61107799aa745c3f5ec1fc4b0221a9336bdb"
+  fn: "counts()(uint256,uint256)"
+  is: [1, 1]
+  says: "no other loan is open"
+  for: [notes]
+- id: operator-now
+  call: "0x6d1e1634e1fcc463d682123868a0567a27f2b7b6"
+  data: "0xac7475ed000000000000000000000000eb0566b1ef38b95da2ed631ebb8114f3ac7b9a8a"
+  from: "0xeb0566b1ef38b95da2ed631ebb8114f3ac7b9a8a"
+  reverts_with: "0x1172e7cd"
+  says: "before the deadline this Safe cannot name itself operator"
+  for: [notes]
+- id: operator-overdue
+  call: "0x6d1e1634e1fcc463d682123868a0567a27f2b7b6"
+  data: "0xac7475ed000000000000000000000000eb0566b1ef38b95da2ed631ebb8114f3ac7b9a8a"
+  from: "0xeb0566b1ef38b95da2ed631ebb8114f3ac7b9a8a"
+  override:
+    "0x93ed61107799aa745c3f5ec1fc4b0221a9336bdb":
+      stateDiff:
+        "0x2cd9ebf6ff19cdd7ffcc447d7c7d47b5991f5c7392a04512134e765802361fad": "0x000000000000000000000000000000000000000000000000000000006b3465a0"
+  is: "0x"
+  says: "with that deadline put in the past, it can"
+  for: [what, evidence-2, evidence-3, justification, notes]
+- id: operator-overdue-other
+  call: "0x6d1e1634e1fcc463d682123868a0567a27f2b7b6"
+  data: "0xac7475ed000000000000000000000000eb0566b1ef38b95da2ed631ebb8114f3ac7b9a8a"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x93ed61107799aa745c3f5ec1fc4b0221a9336bdb":
+      stateDiff:
+        "0x2cd9ebf6ff19cdd7ffcc447d7c7d47b5991f5c7392a04512134e765802361fad": "0x000000000000000000000000000000000000000000000000000000006b3465a0"
+  reverts: true
+  says: "nobody else can then"
+  for: [notes]
+- id: run-line
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/be0d94f840e87312b197c92513329202997ea194/multisig-power/fork/rain-line.txt"
+  says: "runs on a fork: this Safe's two keys with the borrower's, and alone past the deadline; the second Safe once the loan is repaid"
+  for: [what, evidence-3, justification, notes]
 - id: held-0-0
   call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: "balanceOf(address)(uint256)"
@@ -500,32 +603,38 @@ related: []
 
 ## What happens
 
-This Safe and a second one can together replace the code of four Rain contracts that hold 9.3 million USDC and 2.4 million USDT as collateral. They obey two of five and four of seven ECDSA keys. A quantum attacker who derives those six takes everything at once. Each Safe alone can't do it.
+This Safe can have the code of four Rain contracts replaced. They hold 9.3 million USDC and 2.4 million USDT as collateral. A quantum attacker needs two of its five owner keys and the key of a credit line's borrower. Once a loan of that line is overdue, the two keys are enough.
 
 ## Evidence
 
-- [This Safe](https://etherscan.io/address/0xeb0566b1ef38b95da2ed631ebb8114f3ac7b9a8a) needs two of its five owners, [the second](https://etherscan.io/address/0x6454cf0127a153295435160768c85225cd19bf15) four of its seven. All are ECDSA keys. No Safe has a guard, module or wait.
-- This Safe decides which functions [the spigot](https://etherscan.io/address/0x6d1e1634e1fcc463d682123868a0567a27f2b7b6) may be told to call, and the second one calls them. The spigot owns [the beacon](https://etherscan.io/address/0xedc03f8abfc7685de60b7ca8cdc435985d8fc182) with the contracts' code.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/962186c9c6ce7bb7d3c0f39ead929e314c630f21/multisig-power/fork/rain-two-safes.txt), six forged keys take all of it. With one fewer in either Safe, that Safe refuses.
+- [This Safe](https://etherscan.io/address/0xeb0566b1ef38b95da2ed631ebb8114f3ac7b9a8a) needs two of its five owners, and [the borrower](https://etherscan.io/address/0x173b49a347d471b42aa2116c1ba94ff5463ce467) is a single key. All are ECDSA keys. The Safe has no guard, module or wait.
+- When any loan of [the credit line](https://etherscan.io/address/0x93ed61107799aa745c3f5ec1fc4b0221a9336bdb#code) is overdue, this Safe may take over [the spigot](https://etherscan.io/address/0x6d1e1634e1fcc463d682123868a0567a27f2b7b6#code), which owns the contracts' code. The borrower can accept a loan due at once.
+- In [runs on a fork](https://github.com/ethereum/pq-chain-analysis/blob/be0d94f840e87312b197c92513329202997ea194/multisig-power/fork/rain-line.txt), the three keys take all of it. So do the two alone once the open loan is overdue: at the block it was due on 1 January 2027.
 
 ## Reviewer notes
 
 ### Mechanism
 
-This Safe is the admin of a credit line, and the spigot takes its admin from there. It allows the function updateImplementation. The second Safe, the spigot's operator, then has the spigot name new code in the beacon. All four contracts run it from then on, and it pays out.
+This Safe is the admin of a credit line, and the spigot takes its admin from there. The admin allows functions; the spigot's operator, the second Safe 0x6454cf01, calls them. updateImplementation in the beacon, which the spigot owns, gives all four contracts new code, and that code pays out. Four sets of keys are enough:
 
-Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
+- Three: an attacker offers a loan of nothing due in seconds, and the borrower's key accepts. When it is overdue the line is liquidatable. This Safe names itself operator, allows the function and calls it.
+- Two: the same by this Safe alone, once any loan is overdue.
+- Four: the second Safe alone once every loan is repaid and closed. It may then take the beacon. The borrower or this Safe can repay.
+- Six: both Safes, whatever the line's state.
+
+Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM. This Safe's swap closes the ways with two, three and six keys; the second Safe's closes the one with four.
 
 ### Checks
 
+- The open loan at the block was due on 2027-01-01 04:59:59 UTC. Borrower and lender moved that to 2027-07-01 03:59:59 UTC at block 26,744,335 (0x73e03e08), so no loan is overdue now. The way with three keys doesn't depend on it.
+- Without the borrower's key the loan isn't made, and this Safe is refused (run 3). With one key fewer each Safe refuses.
 - Whose money: the customers'. Each contract holds one team's collateral, and that team's own admins must sign a withdrawal (`customer-signs`). None of the four first admins is an owner of either Safe.
-- `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
-- The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: nobody. Both orders fit into one block.
-- The largest contract is 0xef92b8af3c92dc87d1526efb195c514608de15b5.
+- `value.usd` is what the runs took, in USDC and USDT, by the tool's feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
+- The runs give each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
 
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: each contract's USDC and USDT now has a check, and whose money it is (#209).
+- 2027-01-01: from six keys to three, or two once a loan is overdue. Skylenet found the overdue way (#6869, 8280965947).
