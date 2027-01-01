@@ -38,3 +38,11 @@ Two more plain accounts sign on the way out: one of the accounts the vault allow
 Refused: eight signatures, another sender, one unit above the limit, an order from an account that is not on the list, and processing by any account.
 
 Not run: the older off-ramp `0x26d3681d`, which the router also accepts for both routes, a sale of the shares on a market, and a freeze or pause by the team.
+
+## eUSD's teller `0xcc9a7620` (2027-01-01, #6611, by parithosh:01a25a43-beea)
+
+`Eusd.t.sol` is the test, `eusd-run.txt` its output. Put it beside `Tellers.t.sol` and run `RPC=<archive node> FOUNDRY_EVM_VERSION=cancun forge test --match-contract Eusd -vv` with `via_ir = true` and `optimizer = true`.
+
+- **Shut at the block:** the team stopped messages from Optimism and Scroll at block 26,006,950. A message with every verifier forged is refused on both routes.
+- **Open again in one call by the 4-of-6 Safe `0xcea80390`.** Six forged keys then mint 2,000,000 shares in one message, where 138,960 exist, and any holder redeems at once: 148,282 USDC, all the vault has.
+- Supply left on the other chains, read from their public nodes on 2027-01-01: 129,146 eUSD on Optimism (block 161,609,898) and 69 on Scroll (block 37,496,091). Messages to Ethereum are stopped there too.

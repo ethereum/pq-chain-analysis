@@ -1,0 +1,98 @@
+Eusd.t.sol, fork of mainnet block 26,738,500, 2027-01-01
+
+Ran 5 tests for test/Eusd.t.sol:Eusd
+[PASS] testOpen() (gas: 2075578)
+Logs:
+  the Safe lets messages from Optimism in again, in one call
+  limit, raw shares: 2000000000000000000000000
+  shares before, raw: 138959687455866788247130
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  forger got, whole tokens: 2000000
+  minted, raw shares: 2000000000000000000000000
+  vault holds USDC, raw: 148282151738
+  FORGER PAID at once, raw USDC: 148282118723
+  left, raw USDC: 33015
+
+[PASS] testOver() (gas: 1857350)
+Logs:
+  the Safe lets messages from Optimism in again, in one call
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  delivery refused: 0x6a526abb
+  forger got, whole tokens: 0
+  over the limit: refused
+
+[PASS] testShort() (gas: 1411964)
+Logs:
+  the Safe lets messages from Optimism in again, in one call
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+
+[PASS] testShut() (gas: 2501776)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  delivery refused: 0x56dce8a4000000000000000000000000000000000000000000000000000000000000759f
+  forger got, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 0
+  every verifier forged from keys: 1
+  delivery refused: 0x56dce8a40000000000000000000000000000000000000000000000000000000000007606
+  forger got, whole tokens: 0
+  both routes refuse a fully signed message today
+
+[PASS] testStranger() (gas: 112347)
+Logs:
+  a stranger cannot open a route
+  the Safe can name who sets the verifiers
+
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 65.53s (128.21s CPU time)
+
+Ran 1 test suite in 65.57s (65.53s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
