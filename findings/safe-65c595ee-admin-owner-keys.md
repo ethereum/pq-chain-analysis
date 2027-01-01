@@ -347,6 +347,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three test keys give the first order at the block; that order can take the other Safes' right to cancel, so nobody else can stop it."
   claims: "e62ef09415e2a70133786a5a9d43ca2fc05a405a0f2704081f1b0b95b6a3ce3c"
+- who: "skylenet:T-01a2d084-3c82-74be-8746-3da7378b690f, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only this Safe cancels in the first timelock (may-cancel, first-only-1/2) and the pinned run replaces its seven owners in one block with three forged keys, so its real owners cannot cancel there; the second-timelock sentence is unchanged."
+  claims: "64a1336102eae3a4029be0efce9855c0b734b240fe02779e26edd1530726ccb7"
 related: [gnosissafel2-a08a0dc4-vault-owner-keys]
 ---
 

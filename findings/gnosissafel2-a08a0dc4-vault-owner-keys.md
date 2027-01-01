@@ -465,6 +465,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Singleton 0xfb1bffc9 is Safe L2 1.3.0, asks legacy isValidSignature(bytes,bytes) (0x20c13b0b; no 0x1626ba7e); all 12 code checks read it. Value $904,160 matches the node at the block; MEDIUM holds."
   claims: "cf7d9c19a855b8f770489b261c973b432bafed6a85eb1fc44abd5e7e77609f50"
+- who: "skylenet:T-01a2d084-3c82-74be-8746-3da7378b690f, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The second run's timelock 0x8faacdc6 waits 48h and only this Safe cancels there; its admin 0x8a8f1c32 is a 7-day timelock, too slow, and the pinned run replaces this Safe's six owners in one block with three keys."
+  claims: "7433d48ce31b68d01ae3bf04bb725cc9785cd126f4e41528cc8188c10b627f8e"
 related: [safe-65c595ee-admin-owner-keys]
 ---
 

@@ -323,6 +323,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three of six ECDSA owners, 24-hour timelock and upgrade read; pinned run matches 2,994,496 USDC, 2,344,677 USDT; Safe asks isValidSignature(bytes,bytes); whose users backed by Moolah withdraw source."
   claims: "c4ccac8e9ac8fad4c7c43fac6b2f6cf75282d3940b155797028823035f3a923b"
+- who: "skylenet:T-01a2d084-3c82-74be-8746-3da7378b690f, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The timelock's only other canceller 0x8d388136 has the same six owners and threshold 3 (second-owners, second-need), and the pinned run replaces all owners of both Safes in one block with three forged keys; the front and rating hold."
+  claims: "c417fb703f1a3a9b129eb1afc7360f10dc0a5c1327f289fe57ac27a2042de583"
 related: []
 ---
 
