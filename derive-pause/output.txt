@@ -1,0 +1,16 @@
+asset token 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 outbox owner 0x62c004a89edbd7becbdf54e14779b7e7f5b390f7 guardian 0x682cd085ac63739a9f44e069e91bb6aa09a312e8 paused 0
+vault holds 30613944.937108
+waiting before: 0
+a stranger orders a payout: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xae811bd7: 00000000000000000000000000000000000000000000000000000000000a77ac', 'data': '0xae811bd70000000
+the guardian pauses: True
+a stranger unpauses: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x118cdaa7: 00000000000000000000000000000000000000000000000000000000000a77ac', 'data': '0x118cdaa70000000
+the app, which a false proof speaks through, unpauses: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x118cdaa7: 000000000000000000000000d330145c17fb6ef2a21acf1275ce683a305f58bb', 'data': '0x118cdaa70000000
+the guardian unpauses: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x118cdaa7: 000000000000000000000000682cd085ac63739a9f44e069e91bb6aa09a312e8', 'data': '0x118cdaa70000000
+false proof while paused: the outbox accepts a withdrawal of 60,000,000 USDC: True paid 0.0 waiting 1
+  paying the queue while paused: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xd93c0665', 'data': '0xd93c0665'}} paid 0.0
+  30 days later, still paused: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xd93c0665', 'data': '0xd93c0665'}} paid 0.0
+the owner ends the pause: True
+  anyone pays the queue: True the attacker has 2000000.0
+  1 hour(s) later: True the attacker has 3002222.219416 waiting 1
+  24 hour(s) later: True the attacker has 5002222.219416 waiting 1
+END
