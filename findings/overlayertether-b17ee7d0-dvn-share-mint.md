@@ -384,6 +384,7 @@ checks:
   is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000002036faf5"
   says: "given 540.47 USDT+, Multicall3 redeems them and then holds 540,474,101 units, 540.47 USDC, taken from lent collateral"
   for:
+  - whose
   - what
   - notes
 - id: escrow-control
@@ -403,6 +404,20 @@ checks:
   for:
   - evidence-2
   - notes
+- id: collateral-in
+  source: "0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc"
+  file: "OverlayerTether.sol"
+  lines: [8443, 8449]
+  has: "token.safeTransferFrom(msg.sender, recipient_, amount_);"
+  says: "the collateral is taken from whoever mints"
+  for: [whose, notes]
+- id: mint-pays-in
+  source: "0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc"
+  file: "OverlayerTether.sol"
+  lines: [8323, 8328]
+  has: "_transferCollateral( order_.collateralAmount, order_.collateral, address(this) );"
+  says: "a mint pays its collateral into this contract"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -427,6 +442,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All three asks met: the delegate Safe (1.4.1, 4 of 6, six live key owners, nonce 20) is read; escrow 540 USDC is shown by escrow-run and its control; the only PeerSet is eid 30184. MEDIUM holds."
   claims: "12253830e4c8a0b085f6fbc77fbd1a187fc033e0b733293ceef4e6e72f8c40d5"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: collateral-in (8443-8449) and mint-pays-in (8323-8328) pass and show mint pulls the minter's USDC into the contract, so the users' basis is now backed by a check; value and run unchanged."
+  claims: "db97bab44d2f30d464d34cfc7c418acf97826577c0575bf476fb4490364e7507"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -449,15 +470,14 @@ OverlayerTether is an OFT over USDC collateral. _credit (lines 8499-8508) calls 
 
 ### Checks
 
+- Whose money: the token holders'. A forged mint is redeemed for USDC out of the collateral that backs every holder's USDT+ (`r1`, `escrow-run`), and they paid that collateral in when they minted (`mint-pays-in`, `collateral-in`).
 - eth_getCode at block 26,588,000: 24,325 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,588,000: 0xe22a17f54546e5742deca509cdfa6df55a9a2131, also the endpoint delegate: a Safe 1.4.1 needing 4 of 6 owners, each with no code and a nonce of at least 1; the Safe's nonce() is 20
 - peers: the only PeerSet from creation (block 25,402,101) to the block sets eid 30184, so its config is the only receive path
 - Sourcify/Blockscout for 0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc: verified, name OverlayerTether
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0 held; value.usd is basis escrow, the 540.47 USDC that a forged mint of the 540.47 USDT+ bridged out releases from the backing contract's lent collateral (`escrow-run`)
 - The backing contract 0xb8ea72da holds 0 USDT, USDC, aUSDT, aUSDC, DAI and WETH itself at the block, and the token holds no USDC, but a redemption of all 540.47 USDT+ passes (`redeem-full`): the backing contract withdraws collateral it has lent out. Where it lends was not read in full; its code is unverified. The mint itself is capped at totalBridgedOut (540.47 by the block) because _credit decrements it under checked arithmetic and reverts below zero.
-- Found for issue #404 from XATU traces of lzReceive calls by EndpointV2, blocks 25,940,000 to 26,588,000.
 
 ### History
 
@@ -467,3 +487,4 @@ OverlayerTether is an OFT over USDC collateral. _credit (lines 8499-8508) calls 
 - 2026-12-09: the backing contract read at the block as holding none of the six collateral tokens; the mint cap confirmed by checked arithmetic; confirmed.
 - 2026-12-29: corrected for #6419: a redemption run shows a forged amount redeems in full from lent collateral, not for nothing; back to candidate until a reader checks the change.
 - 2026-12-29: for the census's reading on #6425: delegate Safe checks, value as escrow (540 USDC released by a forged mint, by a run), and every PeerSet read.
+- 2026-12-31: whose money it is, in one line with its check (#209).
