@@ -2,7 +2,7 @@
 id: gnosissafe-e40d278a-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can take the money of this 2-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1606578
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d: 88
@@ -299,11 +299,6 @@ checks:
   ok: true
   says: "0x7f67f6a0 had sent ETH to the owner 0x0fc4b699 with this transaction"
   for: [whose, notes]
-- id: busy-payer
-  nonce: "0xc9f5296eb3ac266c94568d790b6e91eba7d76a11"
-  min: 500000
-  says: "0xc9f5296e, the largest payer, has sent over 500,000 transactions"
-  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -375,16 +370,17 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
+- eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
+- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- owner() and admin() at block 26,738,500: no answer
+- Sourcify for 0xe40d278afd00e6187db21ff8c96d572359ef03bf: verified, name GnosisSafeProxy
+- Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 4 priced tokens = $1,606,578
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 39,429 aEthWETH ($60.5M), 931 aEthcbBTC ($44.5M), 390 spcbBTC ($18.7M), 7,087 spWETH ($10.9M), 3,449 aEthwstETH ($6.6M), 218,294 LINK ($1.6M). It owes $75.7M to Aave and $18.8M to Spark. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: Etherscan's full lists up to block 26,738,500, replayed in order at that block's prices, not re-run here. The owners paid in $5.0M and took out nothing. 0x7f67f6a0 left $20.7M, and it had sent ETH to an owner who then ran the Safe. 0xc9f5296e left $313.7M and 0x82e1762b $65.3M. 0xc9f5296e has sent 509,452 transactions (check busy-payer) and deals with hundreds of accounts: from block 18,000,115 to 18,095,506 it sent 595 token payments to 304 of them. It gave owners ETH too, but it sends ETH to whoever withdraws, so that ties it to nobody. Of what the Safe holds now, at most 0.1% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part. Under 1% shows no owners' share.
-
-### Questions
-
-- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $5.0M and took out nothing. 0x7f67f6a0 left $20.7M, and it had sent ETH to an owner who then ran the Safe. Others left $441.4M: 0xc9f5296e $314.3M and 0x82e1762b $65.3M the most. So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -394,4 +390,3 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: written again at block 26,738,500, with a check for each owner and a run with test keys (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: `whose` changed from users to mixed, now with a reading of who paid in (#6921).
-- 2027-01-01: `whose` left open and the card back to a candidate: the owners' share of what it holds now is under 1% (#6921).

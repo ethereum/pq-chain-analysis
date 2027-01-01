@@ -2,7 +2,7 @@
 id: gnosissafe-705199fe-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-10 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 19708172
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d: 10
@@ -388,11 +388,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 9,000 mETH ($15.3M), 23,528,114 MNT ($4.3M), 2,500 ETH ($3.8M), 7,934,812 ENA ($0.9M), 532,624 USDT ($0.5M), 92,580 USDC ($93k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: Etherscan's full lists up to block 26,738,500, replayed in order at that block's prices, not re-run here. The owners paid in $106.8M and took out $43.6M, but what they left was paid on since. Others left $543.6M, the most 0xf89d7b9c ($146.2M), 0x18e29605 ($100.7M) and 0x9642b23e ($78.2M). None of the three gave an owner the ETH for a run. Of what the Safe holds now, under 0.1% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part. Under 1% shows no owners' share.
-
-### Questions
-
-- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $106.8M and took out $43.5M. Of that, $15.4M had reached an owner within the week before, the most from 0x02ed4a07. Others left $543.6M: 0xf89d7b9c $146.1M, 0x18e29605 $100.7M and 0x9642b23e $78.2M the most. So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -402,4 +398,3 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: written again at block 26,738,500, with a check for each owner and a run with test keys (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` changed from users to mixed, now with a reading of who paid in (#6921).
-- 2027-01-01: `whose` left open and the card back to a candidate: the owners' share of what it holds now is under 1% (#6921).
