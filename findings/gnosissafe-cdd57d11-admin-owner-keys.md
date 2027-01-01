@@ -175,7 +175,7 @@ checks:
   from: "0xcdd57d11476c22d265722f68390b036f3da48c21"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0xcdd57d11476c22d265722f68390b036f3da48c21"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000cb3bd5d7c40844fb599c14413f281a0241c45dfb000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -441,6 +441,21 @@ checks:
   count: 9
   says: "in the day before the block there were 9 payments of weETH out of the weETH bridge"
   for: [whose, notes]
+- id: other-stays
+  call: "0x9f26d4c958fd811a1f59b01b86be7dffc9d20761"
+  data: "0xd547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783000000000000000000000000055a8b2b65d0ab4e0c17a0168d032464b7e97bdf"
+  from: "0xcdd57d11476c22d265722f68390b036f3da48c21"
+  reverts: true
+  says: "this Safe can't take the right to cancel from that account"
+  for: [notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
+- id: cancel-again
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/629508d0da32a444636dc166dd3f5d4b392243d6/multisig-power/fork/other-cancellers.txt"
+  says: "on a fork, the other Safe cancels the order that takes its right away, three times; the one it lets run takes it"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -460,6 +475,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node of 30 validators, all 0x02 credentials naming it (read); 57,134 ETH, code/power/root checks, ten-day wait, queues and owners' remedy stated; whose checks ok. MEDIUM stands."
   claims: "a52e9253919502074af357003f06e32a0b39b89fb76ebd0cd7a09b17b5d98220"
+- who: "skylenet:T-01a2d197-d46a-762c-bbf4-9c0a90add90e, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,740,000: 6-of-10 owners order the 10-day timelock; the fork run shows the other 4-of-6 Safe can cancel the order that removes it, each time."
+  claims: "a64b4714d08efeebdc32d9799d3d11c590d909ba04150515f4e7cf6d6cac2a5b"
 related: [etherfioftadapterupgradeable-cd2eb13d-dvn-escrow]
 ---
 
@@ -479,7 +500,7 @@ This Safe runs the timelock that can replace the code of ether.fi's restaker, wi
 
 The forged owners order an upgrade in the timelock and run it after the wait. In the runs the new code sends the weETH and the stETH to a test account.
 
-The restaker asks ether.fi's role registry 0x62247d29 whether the caller is the upgrade timelock. Other ether.fi contracts that ask the same registry fall the same way; the liquidity pool 0x308861a4 is one.
+The restaker asks ether.fi's role registry 0x62247d29 whether the caller is the upgrade timelock.
 
 The node is the withdrawal address of 30 validators. New code in it can ask the beacon chain to exit them, and the ETH arrives in the node, or to merge them into any other validator, and then it never does.
 
@@ -488,12 +509,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### Checks
 
 - Whose money: the bridge's users'. They lock weETH in it to use it on another chain and take it back from it. The restaker's stETH and the node's stake back ether.fi's tokens, which its depositors hold.
-- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more, so it is gone about three weeks after the ten days. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
-- `value.usd` is the restaker's stETH, by the tool's own feeds, and the node's staked ETH, $88.0 million. They are different money: stETH stands for Lido's validators, the node's are ether.fi's own. The run asks for one of the 30 validators. The bridge's weETH, $517 million, is left out, because the restaker's stETH is part of what backs it. The Safe holds none of it. Cards of the contracts it reaches count the same money.
-- The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
+- How fast it goes, by the consensus spec: at that block exits had a queue of about 20 days and merges one of about 17. This stake is gone about three weeks after the ten days. An accepted request can't be taken back. The new code can order exits and merges from its first block. Nobody can undo that: this Safe, which could, has new owners by then.
+- `value.usd` is the restaker's stETH, by the tool's own feeds, and the node's staked ETH, $88.0 million. They are different money: stETH stands for Lido's validators, the node's are ether.fi's own. The run asks for one of the 30 validators. The bridge's weETH, $517 million, is left out, because the restaker's stETH is part of what backs it. The Safe holds none of it.
+- Each owner approves from its own account in the run, which stands for a forged signature. taken-over does the same with test keys' ECDSA signatures.
 - Every owner key used has shown its public key in a transaction (owner-keys).
-- Who can stop it: the 4-of-6 Safe 0x055a8b2b may cancel an order in the ten days, and so may this Safe. Four of its owners are plain ECDSA keys, which is enough, so the same attacker can forge them. The wait gives honest signers time to act; it doesn't end the forgery.
-- This Safe holds the canceller role as well.
+- Who can stop it: the 4-of-6 Safe 0x055a8b2b may cancel an order in the ten days. This Safe can't take that right away directly (other-stays). It can order that in the timelock, and the other Safe can cancel that order too, but has to do it each time the attacker places it again (cancel-again). Four of its owners are plain keys, which he can forge too. This Safe may cancel too, but not for its real owners: with no wait the forged keys put new owners in the real ones' places first (owners-replaced).
 - The owner that is a Safe, 0xa195d4a5 (2 of 6), isn't used in the run. It is an owner of the cancelling Safe too.
 
 ### History
@@ -502,3 +522,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: the second canceller's keys named as forgeable too (the census, #209).
 - 2026-12-31: the restaker added; the first search had found no controller for it (#209).
 - 2026-12-31: a staking node behind the same timelock added: 57,134 ETH in validators (#209)
+- 2027-01-01: only another Safe can still cancel, and it has to each time; two runs show it (#6869).
