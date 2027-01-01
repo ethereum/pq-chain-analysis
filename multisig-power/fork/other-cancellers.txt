@@ -1,0 +1,80 @@
+What a timelock's other canceller can still do once an attacker holds enough keys of the Safe that orders there, and what the attacker's own order can take from others.
+Made by Cancellers.t.sol (forge test -vv) on a mainnet fork at block 26,740,000. Each owner approves from its own account, which stands for a forged signature.
+
+- EigenLayer: three keys of the 3-of-5 Safe place one order. In the ten days two other Safes can stop it. Once it runs, nobody can undo it: the same transaction takes the 9-of-13 Safe's admin role in the timelock and its place as an owner.
+- Four timelocks: the attacker can't take the other canceller's right directly. He can order that in the timelock, and the other Safe can cancel that order too, up to the last second of the wait. Three rounds are run. He can place the order again at once, so the other Safe has to cancel every time. One order it misses takes the right away.
+
+[PASS] test_eigen() (gas: 6775400)
+Logs:
+  ordering Safe: 0x461854d84Ee845F905e0eCf6C288DDEEb4A9533F
+     timelock: 0xC06Fd4F821eaC1fF1ae8067b36342899b57BAa2d
+     the 9-of-13 Safe: 0xFEA47018D632A77bA579846c840d5706705Dc598
+  1. three keys place one order; it can't run yet
+     in the ten days the 3-of-6 Safe can cancel it
+     and the 9-of-13 Safe can take the Safe's right to run it
+  2. after ten days it runs, all in one transaction: the strategy has new code
+     the 9-of-13 Safe is no admin of the timelock and no owner of the executing Safe any more
+  3. the 9-of-13 Safe can't give itself a role in the timelock
+     and can't put the old code back
+
+[PASS] test_eigen_role_kept() (gas: 3582090)
+Logs:
+  without the removal of its admin role, the 9-of-13 Safe can order other code for the strategy, after ten days
+
+[PASS] test_2aca7102() (gas: 9103772)
+Logs:
+  ordering Safe: 0x2aCA71020De61bb532008049e1Bd41E451aE8AdC
+     timelock: 0xcD425f44758a08BaAB3C4908f3e3dE5776e45d7a
+     its wait, seconds: 172800
+     the other Safe that may cancel: 0x055a8B2B65d0aB4E0C17a0168d032464B7E97bdF
+     keys it needs: 4
+  1. the attacker can't take the right to cancel directly
+  2. the attacker orders it in the timelock; the other Safe cancels in the last second before the wait ends; round: 1
+  2. the attacker orders it in the timelock; the other Safe cancels in the last second before the wait ends; round: 2
+  2. the attacker orders it in the timelock; the other Safe cancels in the last second before the wait ends; round: 3
+  3. once it doesn't cancel, the order runs and the right is gone
+     its next cancel is refused
+
+[PASS] test_8165e519() (gas: 6906174)
+Logs:
+  ordering Safe: 0x8165e519a89209dA4264e876A81ad040388401bc
+     timelock: 0x9240F61f843276cF9d269eDB2C846DdE96184712
+     its wait, seconds: 1209600
+     the other Safe that may cancel: 0x51D01BEF8Cbd894857b8b17d7A5e4252fE63833C
+     keys it needs: 2
+  1. the attacker can't take the right to cancel directly
+  2. the attacker orders it in the timelock; the other Safe cancels in the last second before the wait ends; round: 1
+  2. the attacker orders it in the timelock; the other Safe cancels in the last second before the wait ends; round: 2
+  2. the attacker orders it in the timelock; the other Safe cancels in the last second before the wait ends; round: 3
+  3. once it doesn't cancel, the order runs and the right is gone
+     its next cancel is refused
+
+[PASS] test_cdd57d11() (gas: 12619562)
+Logs:
+  ordering Safe: 0xcdd57D11476c22d265722F68390b036f3DA48c21
+     timelock: 0x9f26d4C958fD811A1F59B01B86Be7dFFc9d20761
+     its wait, seconds: 864000
+     the other Safe that may cancel: 0x055a8B2B65d0aB4E0C17a0168d032464B7E97bdF
+     keys it needs: 4
+  1. the attacker can't take the right to cancel directly
+  2. the attacker orders it in the timelock; the other Safe cancels in the last second before the wait ends; round: 1
+  2. the attacker orders it in the timelock; the other Safe cancels in the last second before the wait ends; round: 2
+  2. the attacker orders it in the timelock; the other Safe cancels in the last second before the wait ends; round: 3
+  3. once it doesn't cancel, the order runs and the right is gone
+     its next cancel is refused
+
+[PASS] test_d48b7e87() (gas: 7238822)
+Logs:
+  ordering Safe: 0xD48b7e87fDCCaCa7ea93F347755c799eBE0fD35F
+     timelock: 0x130CA661B9c0bcbCd1204adF9061A569D5e0Ca24
+     its wait, seconds: 43200
+     the other Safe that may cancel: 0xA916fD5252160A7E56A6405741De76dc0Da5A0Cd
+     keys it needs: 3
+  1. the attacker can't take the right to cancel directly
+  2. the attacker orders it in the timelock; the other Safe cancels in the last second before the wait ends; round: 1
+  2. the attacker orders it in the timelock; the other Safe cancels in the last second before the wait ends; round: 2
+  2. the attacker orders it in the timelock; the other Safe cancels in the last second before the wait ends; round: 3
+  3. once it doesn't cancel, the order runs and the right is gone
+     its next cancel is refused
+
+6 tests passed, 0 failed.

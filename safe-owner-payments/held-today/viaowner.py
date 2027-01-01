@@ -9,7 +9,7 @@ def one(x,B=26738500):
     for k in G['d']:
         for z in G['d'][k]:
             if z['from'] in G['t'] and z['to']==G['a']: H.SH.setdefault((z['from'],z['hash']),1.0)
-    out=[o(G['a'],G['d'],G['t'],m,B).mix() for m in('prop','lifo')];H.SH.clear();H.SH.update(sv);return n,Q.CS[n]['w'],k0,out
+    out=[o(G['a'],G['d'],G['t'],m,B).mix() for m in('prop','lifo','own')];H.SH.clear();H.SH.update(sv);return n,Q.CS[n]['w'],k0,out
 if __name__=='__main__':
     import json
     L=sys.argv[1:] or [n for n,c in json.load(open('/tmp/w14/pay/fin3.json')).items() if c['w'] in('mixed','operator') and '-owner-ecdsa' in n]
