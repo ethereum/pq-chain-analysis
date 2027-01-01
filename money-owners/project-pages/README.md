@@ -41,7 +41,7 @@ It holds stETH and nothing else of value. Lido's registry of node operators, `0x
 
 ### Sky Core Council, `0x210cfcf5`
 
-Its USDS comes from the zero address: each payment is minted by a governance vote like the one quoted. 34.3M of the 46.9M that came in this way went on to `0xca5183fb`. Plain accounts paid in smaller sums. What it holds today is USDS and stETH.
+Its USDS is minted to it, 55.2M in 17 payments; the vote quoted above makes one such payment. 34.3M went on to `0xca5183fb`. Plain accounts paid in smaller sums. What it holds today is USDS and stETH.
 
 ### Spark operations, `0x797b010e`
 
