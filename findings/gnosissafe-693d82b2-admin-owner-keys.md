@@ -2,7 +2,7 @@
 id: gnosissafe-693d82b2-admin-owner-keys
 format: 2
 title: "Three forged keys can empty two portfolios of donated crypto at Endaoment"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -284,7 +284,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-read; pinned run matches; 3 of 5 ECDSA keys make both portfolios pay out at once; whose users: platform funds redeem shares. MEDIUM, owners can swap keys."
+  claims: "bae1038d6cc0740f137ca1274f4c53afc48d4726450ee7863a4aef053673be3c"
 related: []
 ---
 
