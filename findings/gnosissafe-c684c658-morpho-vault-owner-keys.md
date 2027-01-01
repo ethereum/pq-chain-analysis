@@ -530,6 +530,20 @@ checks:
   has: "function setFee(uint256 newFee) external onlyOwner {"
   says: "the owner alone sets the vault's fee, at once"
   for: [what, notes]
+- id: fee-half
+  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
+  file: src/libraries/ConstantsLib.sol
+  line: 19
+  has: "uint256 internal constant MAX_FEE = 0.5e18;"
+  says: "the fee may be half of the interest"
+  for: [what, notes]
+- id: fee-to
+  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
+  file: src/MetaMorpho.sol
+  line: 246
+  has: "function setFeeRecipient(address newFeeRecipient) external onlyOwner {"
+  says: "the owner alone names who gets the fee, at once"
+  for: [what, notes]
 - id: guardian-waits
   source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
   file: src/MetaMorpho.sol
@@ -637,6 +651,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Run record matches MetaMorpho: guardian cancels caps, replacement, shorter wait; a cancelled cap is re-ordered at once; setFee, setFeeRecipient onlyOwner, max 50%. Four owners, amounts, MEDIUM kept."
   claims: "cd94896dea4a2fdcfcf28cd375b0735069d89cfebfc136dfc1369ae6a2cd3f03"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the two gaps changed: fee-half (MAX_FEE = 0.5e18, line 19) and fee-to (setFeeRecipient onlyOwner, line 246) read right on the vault 0xdd0f28e1 source, plus one History line. Rest unchanged."
+  claims: "82d6f925a7d1ba37ad3a581f3e63b8c94e33676ab2f25e8fc6eb7cd3f4a74764"
 related: []
 ---
 
@@ -680,3 +700,4 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 
 - 2026-12-30: found by reading who owns the largest Morpho vaults (#209).
 - 2027-01-01: what a guardian can and can't stop, and the fee that needs no wait, from a run of the orders the owners can give (#209).
+- 2027-01-01: checks for the fee's limit and who gets it (#7171).

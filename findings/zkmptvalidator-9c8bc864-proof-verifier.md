@@ -24,7 +24,7 @@ contract:
   admin: "0xe16d201ca134345601631d327a971a3741646b0d"
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Oracle's setZKMptValidator (onlyOwner) is held by a 3-of-5 Safe (I read 5 owners); updateFpHash is open to anyone, so a forged Groth16 proof records a false receipt: a verifier-kind setting, MEDIUM."
   claims: "ee33e81eb99ed1302ecd3e32426044d84ea7e2023f749a6e97a7e6b7a4554309"
+- who: "skylenet:T-01a2d0ac-e35f-7212-a29c-975703bc4d71, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-ran at block 26,588,000: validateMPT needs a BN254 Groth16 proof, the oracle records its hashes for the ULN, its Safe owner sets validators; balance 0, whose empty"
+  claims: "2912227de2b2de56d7ff15c7058fc0f2e2405daf6e31f7c63e08e4a763c45125"
 related: []
 ---
 
@@ -170,3 +176,4 @@ validateMPT (ZKMptValidator.sol 26-35) decodes a Groth16 proof and four inputs, 
 
 - Which LayerZero applications still name this oracle, and what they hold: its last proof traced is from February 2024.
 - 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).
+- 2026-12-31: `whose` emptied: the contract holds nothing (#209).

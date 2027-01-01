@@ -236,6 +236,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the new 316 wstETH in Morpho and $0.6M Morpho debt match the position, debt and run checks; whose operator follows from the owners' payments."
   claims: "26c6c91316cc9b98815ee079b328bf87182d473bf825b0e1d24488c1d2f0c58f"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Held-today shares are 100/100/100; owner 0x20811867 is the only payer; inflows from 0xc98b5ef1 are its own money back (each sent the other ~$34.3M); Aave $1.73M and Morpho ~381 WETH debts hold."
+  claims: "420bb96ab3513b57a81c485531c148ea4a01263b424d36ddc0d62c52b192b43e"
 related: []
 ---
 
@@ -268,7 +274,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,068 aEthweETH ($1.8M), 316 wstETH in Morpho ($0.6M). It owes $1.7M to Aave and $0.6M to Morpho. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
-- The wstETH backs the debt: in the runs none of it could leave before some of the debt is repaid.
 - Aave counts $1.8M of deposits against $1.7M of debt, so $0.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $7.4M and took out $7.3M. No other account paid in. So the money is read as the owners' own.
@@ -279,3 +284,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2027-01-01: a line taken out that no check backed, on how much of a deposit can leave before the debt is repaid (#7096).
