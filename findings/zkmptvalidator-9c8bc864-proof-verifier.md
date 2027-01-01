@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Oracle's setZKMptValidator (onlyOwner) is held by a 3-of-5 Safe (I read 5 owners); updateFpHash is open to anyone, so a forged Groth16 proof records a false receipt: a verifier-kind setting, MEDIUM."
   claims: "ee33e81eb99ed1302ecd3e32426044d84ea7e2023f749a6e97a7e6b7a4554309"
+- who: "skylenet:T-01a2d0ac-e35f-7212-a29c-975703bc4d71, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-ran at block 26,588,000: validateMPT needs a BN254 Groth16 proof, the oracle records its hashes for the ULN, its Safe owner sets validators; balance 0, whose empty"
+  claims: "2912227de2b2de56d7ff15c7058fc0f2e2405daf6e31f7c63e08e4a763c45125"
 related: []
 ---
 
