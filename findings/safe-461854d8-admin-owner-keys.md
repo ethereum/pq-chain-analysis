@@ -569,6 +569,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: users holds: all 258 ether.fi owners run its beacon (I read them), the nodes pay the pool, eETH and rsETH holders withdraw; shares match the record; plain accounts are users; the rest is unchanged."
   claims: "90c32bc97121266f30984be88e304b997522df97d9060b10beab511848f7b5e9"
+- who: "skylenet:T-01a2d197-d46a-762c-bbf4-9c0a90add90e, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,740,000: 3-of-5 ECDSA owners order the 10-day timelock; the fork run shows one order sets new code and strips the 9-of-13 Safe's admin role and owner place."
+  claims: "92265dd0119064c556799939fa91748fd91bd61805865a82e8b5b5722f4f4049"
 related: [gnosissafe-369e6f59-admin-owner-keys]
 ---
 
