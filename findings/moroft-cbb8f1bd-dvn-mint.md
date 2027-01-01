@@ -2,7 +2,7 @@
 id: moroft-cbb8f1bd-dvn-mint
 format: 2
 title: "Forged bridge messages mint MOR without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -142,12 +142,73 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/352375a88505867ab8b52dfebfbc219c88d8a07a/message-minters-below-6/MintersBelow2.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0x1fe04bc15cf2c5a2d41a0b3a96725596676eba1e"
+  fn: "getOwners()(address[])"
+  is: ["0x998aa62bd3f18e695dafa1bd24ce96adc32e699d", "0x0714ad321d2c98ff6c6e1cbfb9fbfb482e6462ce", "0x9d3a31a13ae4b5e7d3aa3f9bfc336f65008f448d", "0x1a25b3a8d028f135d9caba67421f25851321df77", "0xd6c8c7ebc21ec6cde34e845c9186d4e14597d847", "0xde3d94de99d9a44bca131797ff9cabed3a743da0", "0xf676a9be8733fe3c092913bf1f5b67456c2103f7", "0x932fae6f03bd33ce7ba0e459a838a37f365d0b03", "0x18f61d9c2b3303d2c6ceafbef81302c1016c6b9c"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0x998aa62bd3f18e695dafa1bd24ce96adc32e699d"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0x0714ad321d2c98ff6c6e1cbfb9fbfb482e6462ce"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0x9d3a31a13ae4b5e7d3aa3f9bfc336f65008f448d"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-4"
+  code: "0x1a25b3a8d028f135d9caba67421f25851321df77"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-5"
+  code: "0xd6c8c7ebc21ec6cde34e845c9186d4e14597d847"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-6"
+  code: "0xde3d94de99d9a44bca131797ff9cabed3a743da0"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-7"
+  code: "0xf676a9be8733fe3c092913bf1f5b67456c2103f7"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-8"
+  code: "0x932fae6f03bd33ce7ba0e459a838a37f365d0b03"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-9"
+  code: "0x18f61d9c2b3303d2c6ceafbef81302c1016c6b9c"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d130515743b22f79ae1f9d187b0d36dbf94774ed/minter-homes/README.md"
+  says: "no contract on the other chains that were read locks MOR: each burns and mints"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MOR: four verifiers, six keys; a 5-of-9 Safe of keys can switch them; the run mints the supply again; Arbitrum and Base burn and mint, nothing locked"
+  claims: "63e147d170490e97ed8764b97ef0f7f6ce45f02133e32ea1722c3f614c058479"
 related: []
 ---
 
@@ -182,8 +243,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: five keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the six keys the verifiers need.
+- Where forged MOR can go: nowhere that pays out something else. On Arbitrum and Base the other ends burn and mint too, and hold none locked (home).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the shorter way in (#7379).

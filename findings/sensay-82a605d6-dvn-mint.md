@@ -2,7 +2,7 @@
 id: sensay-82a605d6-dvn-mint
 format: 2
 title: "Forged bridge messages mint SNSY without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xf80aa0272dab45e54b1dc2b4473c589a0aade92a"
 value:
   usd: 6
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -141,12 +141,32 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/352375a88505867ab8b52dfebfbc219c88d8a07a/message-minters-below-6/MintersBelow2.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d130515743b22f79ae1f9d187b0d36dbf94774ed/minter-homes/README.md"
+  says: "no contract on the other chains that were read locks SNSY: each burns and mints"
+  for: [notes]
+- id: "stray"
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000001ab4973a48dc892cd9971ece8e01dcc7688f8f23", "0x00000000000000000000000082a605d6d9114f4ad6d5ee461027477eeed31e34"]
+  from: 20806522
+  to: 20806522
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000000005b8d80"
+  says: "0x1ab4973a sent this contract 6 USDT, all it holds that has a price"
+  for: [whose, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SNSY: four verifiers, six keys; the key 0xf80aa027 can switch them; the run mints the supply again; Arbitrum and Base burn and mint, nothing locked"
+  claims: "10e7d424c46c11d1f658c675dd1bff200cab6969a087a76fd856bd9ff159954b"
 related: []
 ---
 
@@ -181,8 +201,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the six keys the verifiers need.
+- Where forged SNSY can go: nowhere that pays out something else. On Arbitrum and Base the other ends burn and mint too, and hold none locked (home).
+- Whose money: the 6 USDT here came from 0x1ab4973a, in one payment that nothing asked for (stray). That account is not the owner, so it is read as a user's.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the shorter way in (#7379).

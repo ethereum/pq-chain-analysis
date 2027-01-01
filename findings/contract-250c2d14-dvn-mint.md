@@ -2,7 +2,7 @@
 id: contract-250c2d14-dvn-mint
 format: 2
 title: "Forged bridge messages mint nTBILL without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xcec84cac23a659217f10ee2a9476d6c4a8901067"
 value:
   usd: 6
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -142,18 +142,117 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/352375a88505867ab8b52dfebfbc219c88d8a07a/message-minters-below-6/MintersBelow2.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
+  fn: "getOwners()(address[])"
+  is: ["0xe57f85ddf8923ebf787d09e4d20968d266731199", "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3", "0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4", "0x8583383122c98985d50a49ddb8dd1e550ac49631", "0x635123a42549896177612eaa6f8218f752b03783", "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0xe57f85ddf8923ebf787d09e4d20968d266731199"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-4"
+  code: "0x8583383122c98985d50a49ddb8dd1e550ac49631"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-5"
+  code: "0x635123a42549896177612eaa6f8218f752b03783"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-6"
+  code: "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "redeem-open"
+  call: "0x0a4f939b5d51157c58ba053275eaf77a782b4996"
+  fn: "canCall(address,address,bytes4)(bool)"
+  args: ["0x9999999999999999999999999999999999999999", "0x250c2d14ed6376fb392fba1edd2cfd11d2bf7f12", "0x77a84317"]
+  is: true
+  says: "anyone may redeem nTBILL at this contract"
+  for: [what, notes]
+- id: "redeem"
+  call: "0x250c2d14ed6376fb392fba1edd2cfd11d2bf7f12"
+  data: "0x77a843170000000000000000000000000000000000000000000000000000000004c4b40000000000000000000000000099999999999999999999999999999999999999990000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xe72fe64840f4ef80e3ec73a1c749491b5c938cb9":
+      stateDiff:
+        "0x77468996d19e0125117ef815b1f26c9be03907698e036a61b22eb60eaead74e9": "0x0000000000000000000000000000000000000000000000000000000004c4b400"
+        "0xe21c4fad521e68d2f3026c1286760ce44cd4c35a4c46c667aca575b6906bc76b": "0x0000000000000000000000000000000000000000000000000000000004c4b400"
+  is: "0x000000000000000000000000000000000000000000000000000000000515eeef000000000000000000000000000000000000000000000000000000000001f4b1"
+  says: "a stranger with 80 nTBILL gets 85.32 USDC for them at once"
+  for: [what, notes]
+- id: "redeem-pot"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe72fe64840f4ef80e3ec73a1c749491b5c938cb9"]
+  is: 99983062
+  says: "the vault had 99.98 USDC to pay with at the block"
+  for: [what, notes]
+- id: "fulfil-closed"
+  call: "0x0a4f939b5d51157c58ba053275eaf77a782b4996"
+  fn: "canCall(address,address,bytes4)(bool)"
+  args: ["0x9999999999999999999999999999999999999999", "0x250c2d14ed6376fb392fba1edd2cfd11d2bf7f12", "0x36ac15ef"]
+  is: false
+  says: "paying a requested redemption is not open to everyone"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d130515743b22f79ae1f9d187b0d36dbf94774ed/minter-homes/README.md"
+  says: "the same contract on Plume redeems at once too, and on Solana the other end mints"
+  for: [notes]
+- id: "owner-delay"
+  call: "0x8faacdc65de5d78975df4f9dc4b6548979ceb23a"
+  fn: "getMinDelay()(uint256)"
+  is: 172800
+  says: "the owner is a timelock of two days; the delegate does not have to wait for it"
+  for: [notes]
+- id: "fees-1"
+  call: "0x250c2d14ed6376fb392fba1edd2cfd11d2bf7f12"
+  fn: "claimableFees(uint8)(uint256)"
+  args: [0]
+  is: 0
+  says: "none of the USDC in this contract is the team's fees"
+  for: [whose, notes]
+- id: "fees-2"
+  call: "0x250c2d14ed6376fb392fba1edd2cfd11d2bf7f12"
+  fn: "claimableFees(uint8)(uint256)"
+  args: [1]
+  is: 0
+  says: "none of the USDC in this contract is the team's fees"
+  for: [whose, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: nTBILL: the contract's own _credit mints; a 3-of-6 Safe can switch three verifiers without the owner's timelock; a stranger redeems for USDC while the vault has some"
+  claims: "1edf14cbae0a8ba4e040563b1e76363c932df24823020a1bd98e2c7a404dab7c"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of nTBILL: it mints nTBILL when a message from Solana says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints nTBILL at will.
+This contract is the LayerZero bridge of nTBILL: it mints nTBILL when a message from Solana says so. It counts once three verifiers have signed it with ECDSA keys. Whoever recovers five keys mints nTBILL at will. Anyone who holds it gets USDC for it at once here, while the vault has some.
 
 ## Evidence
 
@@ -182,9 +281,14 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: three keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the five keys the verifiers need.
+- Where forged nTBILL can go: anyone may redeem it here for USDC at once (redeem-open, redeem). The vault had 99.98 USDC at the block, and 200 USDC on Plume, where the same contract runs (home). A larger redemption has to be requested, and only accounts the team allows can pay it (fulfil-closed). So what forged nTBILL takes is whatever the vault has in hand.
+- The owner, which sets the senders and the delegate, is a timelock of two days. The delegate switches the verifiers without that wait.
+- Whose money: the $6 is USDC that redemptions left here. None of it is the team's fees (fees-1, fees-2), so it is read as the redeemers'.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-01: the mint check moved from the library's `_credit` to the contract's own, which replaces it.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the shorter way in (#7379).

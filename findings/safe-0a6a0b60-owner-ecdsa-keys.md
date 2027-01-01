@@ -2,7 +2,7 @@
 id: safe-0a6a0b60-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -93,6 +93,11 @@ checks:
   has: function swapOwner(address prevOwner, address oldOwner, address newOwner) public authorized
   says: swapOwner replaces an owner, through a call by the Safe itself
   for: [action, justification]
+- id: swap-sel
+  selector: '0x41675c099f32341bf84bfc5382af534df5c7461a'
+  fn: swapOwner(address,address,address)
+  says: "the singleton's code holds swapOwner's selector 0xe318b52b"
+  for: [action, notes]
 - id: swap-set
   source: '0x41675c099f32341bf84bfc5382af534df5c7461a'
   file: contracts/base/OwnerManager.sol
@@ -229,9 +234,20 @@ checks:
   says: "nobody else can"
   for: [action, notes]
 - id: named
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a79855d33ba874417cf20326ac2d348f148bd163/money-owners/project-pages/README.md"
-  says: "Lido's vote of October 2023 names this Safe as the reward address of Develp GmbH"
+  ref: "https://github.com/lidofinance/scripts/blob/538a6d4d3ea27704e583782d6765d8a827232d27/archive/scripts/vote_2023_10_03.py#L5"
+  says: "Lido's vote of 3 October 2023 names this Safe the reward address of node operator Develp GmbH"
   for: [project, whose, notes]
+- id: team-registry
+  call: "0x55032650b14df07b85bf18a3a3ec8e0af2e028d5"
+  fn: "getNodeOperator(uint256,bool)(bool,string,address,uint64,uint64,uint64,uint64)"
+  args: [33, true]
+  is: [true, "Develp GmbH", "0x0a6a0b60ffef196113b3530781df6e747ddc565e", 11000, 4628, 11400, 10593]
+  says: "Lido's registry names operator 33 Develp GmbH with this Safe as its reward address"
+  for: [project, notes]
+- id: counts
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a79855d33ba874417cf20326ac2d348f148bd163/money-owners/project-pages/README.md#L89-L91"
+  says: "parithosh's counts: Lido's registry paid it 842 stETH in 1,068 payments and its treasury 52 stETH in 11"
+  for: [whose, notes]
 - id: payer-1
   logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -248,7 +264,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d34d-c7a2-76d2-ba8e-815a02a7d9c9, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 2-of-5 Safe with five plain ECDSA owners, no module or guard, ecrecover checks membership only, two test keys move the stETH while the real owners refuse; Lido's vote and registry name Develp GmbH."
+  claims: "d9475812e7866d1a90392d9a40c058b0ca91d403260a2fa9e2c575e10c6febd1"
 related: []
 ---
 
@@ -276,12 +298,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x0a6a0b60ffef196113b3530781df6e747ddc565e: verified, name GnosisSafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,740,000: 0.02 ETH + 1 priced token = $1,418,295
-- No module and no guard at the block, so no other key set moves the money.
+- No module and no guard at the block, so no other key set moves the money. The card names no canceller, guardian or pause, so there is nothing of the kind for forged keys to remove.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: stETH $1.4M; $1.4M in all. `value.usd` counts only ETH and the tokens our tool prices.
-- Whose money: Lido's vote of October 2023 names this Safe as the reward address of Develp GmbH, a node operator. Lido's registry paid it 842 stETH in 1,068 payments, and Lido's treasury 52 stETH: pay for its work, so the operator's own.
+- Whose money: Lido's vote of October 2023 names this Safe the reward address of node operator Develp GmbH (check named), and Lido's registry at the block names operator 33 "Develp GmbH" with this Safe as its reward address (check team-registry); Develp's own post of 28 September 2023 confirms the address (https://x.com/develpgmbh/status/1707383787959861334). Parithosh's counts to block 26,740,000 (check counts): Lido's registry paid it 842 stETH in 1,068 payments and Lido's treasury 52 stETH in 11, a node operator's reward for its work. So the money is read as the operator's own.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of Safes of $1M to $2M without a card.
 - 2027-01-01: `whose` is the operator: a node operator's own rewards (#6610).
+- 2027-01-01: confirmed; owners, threshold and the run re-read at block 26,740,000, whose read from Lido's vote, the registry's operator entry and parithosh's counts.

@@ -2,7 +2,7 @@
 id: myoft-bf59dbc1-dvn-mint
 format: 2
 title: "Forged bridge messages mint EDEL without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -135,18 +135,35 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/352375a88505867ab8b52dfebfbc219c88d8a07a/message-minters-below-6/MintersBelow2.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "home-peer"
+  call: "0xbf59dbc154421a7b37f4f2841e11f4ed2a1dee7c"
+  fn: "peers(uint32)(bytes32)"
+  args: [30184]
+  is: "0x00000000000000000000000088c4c42ed68584ff02f5a00d5d3d985108a3961c"
+  says: "the contract on Base that this one sends to"
+  for: [what, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d130515743b22f79ae1f9d187b0d36dbf94774ed/minter-homes/README.md"
+  says: "the contract on Base locks 57.8 million EDEL and pays all of it out on a genuine message from here"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EDEL: three verifiers, three keys; the key 0x9a1f4408 can switch them; the run mints the supply again; Base's contract pays out its locked tokens"
+  claims: "62ed314881f31afcdbaac698096f9e1c5441ca5be6c7d3af16b18ecdbff2b115"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of EDEL: it mints EDEL when a message from BNB Chain says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints EDEL at will.
+This contract is the LayerZero bridge of EDEL: it mints EDEL when a message from BNB Chain says so. It counts once three verifiers have signed it with ECDSA keys. Whoever recovers three keys mints EDEL at will. Sent home to Base, they release the 57.8 million EDEL locked there.
 
 ## Evidence
 
@@ -175,8 +192,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the three keys the verifiers need.
+- Where forged EDEL can go: its home contract on Base locks 57.8 million EDEL and pays out to whoever sends EDEL home. That message is genuine, so no further key is needed (home, read on that chain on 1 January 2027). So a forger takes the originals too, not only new tokens.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the shorter way in (#7379).

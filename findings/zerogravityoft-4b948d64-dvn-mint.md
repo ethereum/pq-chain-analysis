@@ -2,7 +2,7 @@
 id: zerogravityoft-4b948d64-dvn-mint
 format: 2
 title: "Forged bridge messages mint 0G without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -129,18 +129,35 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/352375a88505867ab8b52dfebfbc219c88d8a07a/message-minters-below-6/MintersBelow2.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "home-peer"
+  call: "0x4b948d64de1f71fcd12fb586f4c776421a35b3ee"
+  fn: "peers(uint32)(bytes32)"
+  args: [30388]
+  is: "0x0000000000000000000000004b948d64de1f71fcd12fb586f4c776421a35b3ee"
+  says: "the contract on 0G chain that this one sends to"
+  for: [what, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d130515743b22f79ae1f9d187b0d36dbf94774ed/minter-homes/README.md"
+  says: "the contract on 0G chain locks 6.9 million 0G and pays all of it out on a genuine message from here"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 0G: route, two verifiers and three keys re-read; the key 0x7a0cceb3 can switch them; the run mints the supply again; the 0G chain's contract pays out its locked coins"
+  claims: "90ba217dca8c85e672050793beb380b2464f396a0be5ea310b2e37bf2176678d"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of 0G: it mints 0G when a message from BNB Chain says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints 0G at will.
+This contract is the LayerZero bridge of 0G: it mints 0G when a message from BNB Chain says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints 0G at will. Sent home to the 0G chain, they release the 6.9 million 0G locked there.
 
 ## Evidence
 
@@ -169,8 +186,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the three keys the verifiers need.
+- Where forged 0G can go: its home contract on the 0G chain locks 6.9 million 0G and pays out to whoever sends 0G home. That message is genuine, so no further key is needed (home, read on that chain on 1 January 2027). So a forger takes the originals too, not only new tokens.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the shorter way in (#7379).
