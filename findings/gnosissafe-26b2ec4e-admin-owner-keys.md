@@ -452,6 +452,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Chain and amounts reproduce: timelock owns the stability pool's proxy admin, 3-day delay; USDC 9.20M in the pool + 10.44M in the Aave strategy = $19,640,599 at the USDC feed, exactly the added value."
   claims: "2c5cc5dc2d631c676e2c31b7018dda04989857b87d2c4592e82e1b60131f3f4a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Merge is consistent: pools go after the 3-day timelock, the Safe's own ~$1.6M goes at once (six owner signatures, no module or guard); own-taken and own-refused pass. Value, runs and MEDIUM unchanged."
+  claims: "170a1ecd6418b2abeacc9f9cb3c14b5d44ca45c98c0db124f2b51904cd095e5f"
 related: []
 ---
 
