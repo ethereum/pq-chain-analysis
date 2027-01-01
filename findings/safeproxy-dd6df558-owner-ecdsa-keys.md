@@ -2,7 +2,7 @@
 id: safeproxy-dd6df558-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -254,7 +254,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1e9-fd12-726d-a3c5-747e19d1ea67, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-5 Safe on 1.5.0, five plain ECDSA owners, no module or guard, 5,000,000 USDT matches; the 100% owners' share supports operator."
+  claims: "58d00a2f464694ffe92419eb3331d36fdea509b769ea6b523e2b2f05b6dac359"
 related: []
 ---
 
