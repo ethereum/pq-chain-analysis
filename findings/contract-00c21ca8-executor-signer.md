@@ -2,10 +2,9 @@
 id: contract-00c21ca8-executor-signer
 format: 2
 title: gamma.satoris.eth arbitrage executor runs trades on ECDSA-signed instructions
-status: candidate
-severity: MEDIUM
-justification: A quantum-forged ECDSA signature could direct the executor; only the operator can fix it, by a new
-  deployment.
+status: confirmed
+severity: LOW
+justification: A forged trade takes only what the executor holds between trades, and it held nothing at the block.
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -41,10 +40,7 @@ checks:
   fn: getNonce(address)
   says: The executor exposes a per-address nonce getter.
   for:
-  - action
-  - evidence-1
-  - justification
-  - what
+  - notes
 - id: sel-getowner
   selector: '0x00c21ca82d94dade0d5d1ed420a4728f58427d21'
   fn: getOwner()
@@ -57,8 +53,135 @@ checks:
   fn: sweep(address[],address)
   says: The executor has a sweep function for tokens.
   for:
-  - evidence-2
-  - justification
+  - notes
+- id: trade
+  tx: "0x9dfcf740102ee6ea752a514412a0c244c8aa74eeeffc58efc942462c6952630e"
+  to: "0x00c21ca82d94dade0d5d1ed420a4728f58427d21"
+  ok: true
+  says: "a real trade, sent by one of its bots"
+  for: [what, evidence-1, notes]
+- id: signed-trade
+  call: "0x00c21ca82d94dade0d5d1ed420a4728f58427d21"
+  data: "0xc8512104000000000000000000000000634826fb67d4eb9633f0011fae8e23cf99acd6f000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000002928350e532d9a000000000000000000000000000000000000000000000000002928350e532d9a0000000000000000000000000000000000000000000000000000000000018309510000000000000000000000000000000000000000000000000000000000000380000000000000000000000000000000000000000000000000000000000010930a00000000000000000000000000000000000000000000000000000000000dd81200000000000000000000000000000000000000000000000002c68af0bb14000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000342b8458161137d0203605fa51e4363c1445adcd000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000074b697073656c690000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000877eec10c49f58dccf5535f637a49af9a3ab1451000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000543757276650000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041718b2214c816c805e5f9719b449d97b32a0a2a0d005524fe6c705f65e5a79af225cce51e7f45512455814bd8b75bec78bef17d60050f3d81bbb3b1ad249bdc5c1c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x5e8381077866763692f151ca44cce0435a76d78c"
+  is: "0x0000000000000000000000000000000000000000000000000004ba4ff22b71ee00000000000000000000000000000000000000000000000000000000000dd812"
+  at: 25364817
+  says: "run again one block earlier, the same trade passes"
+  for: [what, evidence-1, justification, notes]
+- id: changed-signature
+  call: "0x00c21ca82d94dade0d5d1ed420a4728f58427d21"
+  data: "0xc8512104000000000000000000000000634826fb67d4eb9633f0011fae8e23cf99acd6f000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000002928350e532d9a000000000000000000000000000000000000000000000000002928350e532d9a0000000000000000000000000000000000000000000000000000000000018309510000000000000000000000000000000000000000000000000000000000000380000000000000000000000000000000000000000000000000000000000010930a00000000000000000000000000000000000000000000000000000000000dd81200000000000000000000000000000000000000000000000002c68af0bb14000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000342b8458161137d0203605fa51e4363c1445adcd000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000074b697073656c690000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000877eec10c49f58dccf5535f637a49af9a3ab1451000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000543757276650000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041718b2214c816c805e5f9019b449d97b32a0a2a0d005524fe6c705f65e5a79af225cce51e7f45512455814bd8b75bec78bef17d60050f3d81bbb3b1ad249bdc5c1c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x5e8381077866763692f151ca44cce0435a76d78c"
+  reverts: true
+  at: 25364817
+  says: "with one digit of its signature changed it fails"
+  for: [what, evidence-1, justification, notes]
+- id: other-sender
+  call: "0x00c21ca82d94dade0d5d1ed420a4728f58427d21"
+  data: "0xc8512104000000000000000000000000634826fb67d4eb9633f0011fae8e23cf99acd6f000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000002928350e532d9a000000000000000000000000000000000000000000000000002928350e532d9a0000000000000000000000000000000000000000000000000000000000018309510000000000000000000000000000000000000000000000000000000000000380000000000000000000000000000000000000000000000000000000000010930a00000000000000000000000000000000000000000000000000000000000dd81200000000000000000000000000000000000000000000000002c68af0bb14000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000342b8458161137d0203605fa51e4363c1445adcd000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000074b697073656c690000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000877eec10c49f58dccf5535f637a49af9a3ab1451000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000543757276650000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041718b2214c816c805e5f9719b449d97b32a0a2a0d005524fe6c705f65e5a79af225cce51e7f45512455814bd8b75bec78bef17d60050f3d81bbb3b1ad249bdc5c1c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  at: 25364817
+  says: "with the right signature but from another account it fails too"
+  for: [what, evidence-1, notes]
+- id: owner
+  call: "0x00c21ca82d94dade0d5d1ed420a4728f58427d21"
+  fn: "getOwner()(address)"
+  is: "0xef482680be137edba1f6fea4516d314282318819"
+  says: "the executor names its owner"
+  for: [what, evidence-2, notes]
+- id: owner-key
+  code: "0xef482680be137edba1f6fea4516d314282318819"
+  is: "empty"
+  says: "the owner has no code: a plain ECDSA key"
+  for: [what, evidence-2, justification]
+- id: owner-name
+  call: "0xf29100983e058b709f3d539b0c765937b804ac15"
+  fn: "name(bytes32)(string)"
+  args: ["0x16af07f98439eeec1089a583bfd3ce0edba3690db9c99f47d639d6428af78675"]
+  is: "gamma.satoris.eth"
+  says: "the name service gives the owner the name gamma.satoris.eth"
+  for: [project, what, evidence-2, notes]
+- id: name-owner
+  call: "0x231b0ee14048e9dccd1d247744d114a4eb5e8e63"
+  fn: "addr(bytes32)(address)"
+  args: ["0x8f83c2f249b8c048150df49cab49d8f2a1cc27ad2c50c6eb5f49b0761ceca1e6"]
+  is: "0xef482680be137edba1f6fea4516d314282318819"
+  says: "and that name points back to the owner"
+  for: [project, what, evidence-2, notes]
+- id: eth-out
+  call: "0x00c21ca82d94dade0d5d1ed420a4728f58427d21"
+  fn: "transferETH(address,uint256)()"
+  args: ["0x9999999999999999999999999999999999999999", 0]
+  from: "0xef482680be137edba1f6fea4516d314282318819"
+  is: ""
+  says: "the owner can send its ETH to any address"
+  for: [what, evidence-2, notes]
+- id: eth-out-stranger
+  call: "0x00c21ca82d94dade0d5d1ed420a4728f58427d21"
+  fn: "transferETH(address,uint256)()"
+  args: ["0x9999999999999999999999999999999999999999", 0]
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [evidence-2, notes]
+- id: sender-key
+  code: "0x5e8381077866763692f151ca44cce0435a76d78c"
+  is: "empty"
+  at: 25364817
+  says: "the sender has no code either"
+  for: [what, justification]
+- id: count-before
+  call: "0x00c21ca82d94dade0d5d1ed420a4728f58427d21"
+  fn: "getNonce(address)(uint256)"
+  args: ["0x5e8381077866763692f151ca44cce0435a76d78c"]
+  is: 1861
+  at: 25364817
+  says: "the executor's counter for the sender before the trade"
+  for: [notes]
+- id: count-after
+  call: "0x00c21ca82d94dade0d5d1ed420a4728f58427d21"
+  fn: "getNonce(address)(uint256)"
+  args: ["0x5e8381077866763692f151ca44cce0435a76d78c"]
+  is: 1862
+  at: 25364818
+  says: "and one more after it"
+  for: [notes]
+- id: usdc-held
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x00c21ca82d94dade0d5d1ed420a4728f58427d21"]
+  is: "0"
+  says: "it holds no USDC"
+  for: [what, justification, notes]
+- id: weth-held
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x00c21ca82d94dade0d5d1ed420a4728f58427d21"]
+  is: "0"
+  says: "it holds no WETH"
+  for: [what, justification, notes]
+- id: eth-held
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x00c21ca82d94dade0d5d1ed420a4728f58427d21"]
+  is: "0"
+  says: "it holds no ETH"
+  for: [what, justification, notes]
+- id: usdc-allowed
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "allowance(address,address)(uint256)"
+  args: ["0xef482680be137edba1f6fea4516d314282318819", "0x00c21ca82d94dade0d5d1ed420a4728f58427d21"]
+  is: "0"
+  says: "its owner lets it take no USDC"
+  for: [justification, notes]
+- id: weth-allowed
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "allowance(address,address)(uint256)"
+  args: ["0xef482680be137edba1f6fea4516d314282318819", "0x00c21ca82d94dade0d5d1ed420a4728f58427d21"]
+  is: "0"
+  says: "and no WETH"
+  for: [justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -72,24 +195,34 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: a real trade passes as sent, and fails with one digit of its signature changed or from a stranger; the executor holds nothing, and its owner lets it take no USDC or WETH."
+  claims: "7f23d048202a3b764657b52b03f8d8a0a459ddd375ecff91c9f5af0510e1de74"
 related: []
 ---
 
 ## What happens
 
-This flash-loan arbitrage executor is owned by the gamma.satoris.eth operator and runs trade instructions that carry an ECDSA signature. A quantum attacker who recovers the signing key could forge instructions and direct the executor's trades.
+This flash-loan arbitrage executor belongs to gamma.satoris.eth. It runs a trade only when an account it knows sends it with a valid ECDSA signature. A quantum attacker who derives those keys can send trades of his own through it. It held no ETH, USDC or WETH at the block.
 
 ## Evidence
 
-- [getNonce](https://etherscan.io/address/0x00c21ca82d94dade0d5d1ed420a4728f58427d21#code) tracks a per-address nonce for signed trade instructions.
-- [getOwner](https://etherscan.io/address/0x00c21ca82d94dade0d5d1ed420a4728f58427d21#code) names the owner, who can sweep tokens out of the executor.
+- [A real trade](https://etherscan.io/tx/0x9dfcf740102ee6ea752a514412a0c244c8aa74eeeffc58efc942462c6952630e) passes when run again. With one digit of its signature changed, or sent by another account, it fails.
+- [Its owner](https://etherscan.io/address/0xef482680be137edba1f6fea4516d314282318819) is a plain ECDSA account named gamma.satoris.eth, and only that account can send its ETH out.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified bytecode. Entry points such as 0xc8512104 start a Morpho flash loan. In the sampled transaction 0x6cada0da…, the callback delegatecalls library 0x878978b5…, whose selectors are onMorphoFlashLoan and 0x677e86e2. That library's bytecode contains the secp256k1 n/2 constant (OpenZeppelin ECDSA). Instruction structs end in a bytes field, read as a signature checked against getNonce(address). Profit goes to the owner, the loan is repaid in the same transaction, and the owner can sweep and transferToken. Who must sign (owner or whitelisted bot) is not established. The executor holds about USD 1 or less.
+Unverified bytecode. An account the executor knows calls 0xc8512104 with a trade, whose last field is a 65-byte signature. The trade borrows by flash loan and repays in the same transaction. The executor counts trades per address (getNonce): in the trade cited, the sender's count went up by one.
+
+Both parts are needed: the same data from another account fails, and so does the known sender with a changed signature. So the signing key alone is not enough, and an attacker needs the sender's key too. Both are ECDSA keys. Not shown: which contract does the recovery (the executor's own code has none), and whether the signer is the sender itself.
+
+Rated LOW (step 3): nothing can be taken through the check. The executor holds nothing between trades, and its owner lets it take no USDC or WETH.
 
 ### Checks
 
@@ -101,3 +234,5 @@ Unverified bytecode. Entry points such as 0xc8512104 start a Morpho flash loan. 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: corrected after a second reading (#7059): the signature was only read from bytecode, so a real trade is now run again, as sent and changed. The claim that the signing key alone directs trades is dropped, and the owner's name has a check.
+- 2026-12-31: MEDIUM to LOW (step 3), as 46d3's reading on #7069 asks: a forged trade reaches only what the executor holds between trades, which is nothing. `contract-0bb7a4fd` is LOW on the same facts.
