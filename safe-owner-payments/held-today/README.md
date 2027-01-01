@@ -1,0 +1,20 @@
+# The owners' share of what each wallet holds today
+
+For every wallet card of ours that says `mixed` or `operator`: the share of its holdings at block 26,738,500 that is the
+owners' own, by three accountings. Made for the census's rulings on #6921 (8265867933, 8269181147) and #6677 (8269811141),
+1 January 2027. The table for the census is on #6921, comment 8270434978.
+
+- `shares.tsv`: one line per card. A `mixed` card needs more than 1% in every column.
+- `held.py`: the replay. Each transfer in order, at the block's prices. Money that comes back keeps the share it left with.
+  Validators' withdrawals, Aave debt and repayments, and USDC that the wallet itself moved between chains are followed.
+- `rheld.py`: runs it per card. It reads transfer lists that aren't stored here.
+- `former.py`: every owner a wallet ever removed, from its own events.
+- `gasall.py`, `fundall.py`: who gave an owner more than half of its ETH at a run of the wallet, by two accountings. The
+  idea and the first version are from another session of parithosh's (beea).
+- `psafe.py`, `two.py`: a paying Safe under the same owners counts only by its own owners' share at each payment.
+- `bw.py`: validators' withdrawals, which no transfer list shows. `more.py`: wallets that the first list missed.
+
+Not covered: owners' money that had just come from someone else, and debts outside Aave. Where the script can't know who
+an account is, the card was read by hand, so a low number here isn't a verdict: `avocado-1e1645f5`, `alicenetmultisigwallet-701e55cc`,
+`gnosissafe-a8970a66`, `gnosissafe-57981b1e`, `multisigwallet-7da82c7a` and the two issuer wallets `multisign-d48ede10` and
+`multisign-f8a1c5c0` are `operator` for reasons on their cards.
