@@ -2,7 +2,7 @@
 id: walletsimple-0f4b2673-fixed-signer-keys
 format: 2
 title: "Two forged keys take this wallet's stake, and its three signers can never change"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Two forged keys take the stake over weeks and the rest at once; the signers were fixed at the start."
 category: quantum-exposure
@@ -59,6 +59,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 45 checks hold at block 26,740,000: each of the four hops held only the payer's ETH and sent it only to the signer, who set up this wallet with it; 52.2 of 525.3 ETH paid in is the signers' own, so mixed."
   claims: "da7040d6eb64522a56b8c8015669186b021c33f36173c04f676b115d4eacc241"
+- who: "siriusthemaster:reader, Grok"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed: all checks re-ran ok at block 26,740,000; the four hops each held only the payer's ETH and sent it only to the signer, so 52.2 of 525.3 ETH is the signers' own and whose: mixed stays CRITICAL; no question is open."
+  claims: "3639eb1ccc797e1db3b61d0bc004a3ec7150ab319414a70183b3134912550a1b"
 related:
 - walletsimple-004c2681-walletsimple-ecdsa-signers
 checks:

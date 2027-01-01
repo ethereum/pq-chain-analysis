@@ -18,8 +18,8 @@ contract:
   code: "bytecode"
   code_url: "https://etherscan.io/address/0x9604d36d29fe2cadeb51a6290700ed3e84a5428d#code"
   proxy_of: "0x9604d36d29fe2cadeb51a6290700ed3e84a5428d"
-  copies: 1
-  family:
+  copies: 3
+  family: '0x06ed3b3595659ed155eb01f38dccfdfe5b12a31afe3af3c490948f5b00e43f71'
   upgradeable: "yes"
   admin: "0x9af49b6b4c4ea23d254d224dd7a360494df54f44"
 value:
@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the bridge accepts messages on two ECDSA validators; the replay passes and a changed digit reverts; the proxy owner can upgrade it."
   claims: "4d1194c721a69a5825d5a08c320fb2994508001f34fd9a0c301d65dbd9c48f24"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only `family` and `copies: 3` changed; all three proxies have code hash 0x3e3b1eea\u202647ad and 0x9604d36d in slot 8, and the family is keccak of 0x9604d36d's code, as the list and card say."
+  claims: "621a1b36a8299247715eb5b1f74aa56947e4dcf91bd2b2206d1308a6546d770b"
 related:
 - foreignamb-04750a98-rotate-signer-before-migrating
 ---

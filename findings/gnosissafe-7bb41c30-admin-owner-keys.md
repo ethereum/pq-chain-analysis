@@ -510,6 +510,13 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/Rollups.t.sol"
   says: "the script that made it"
   for: [notes]
+- id: sky-usds
+  call: "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x7f311a4d48377030bd810395f4ccfc03bdbe9ef3"]
+  is: 4125231077420176116629586
+  says: "Sky's escrow for Base also holds 4,125,231 USDS"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -535,6 +542,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Trust chain and amounts reproduce: Safe owns the proxy admin of Base's portal; Lido's and Sky's bridges trust its messenger; added $62,339,899 = Lido 46.07M + Sky 16.27M exactly at the tool's feeds."
   claims: "c0c435d7abedcdc3d540744497141906eed6c8dfcf2e6dd7efd0448381325afc"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sky's escrow holds 4,125,231 USDS at the block and the Base run pays all of it; the new sentence and History line are the only changes."
+  claims: "5e43a13deee5486f1a73b9fad8ea65ef53fad58d90692d7016349c6fe920de01"
 related: []
 ---
 
@@ -546,7 +559,7 @@ This Safe can replace the code of Base's portal and token bridge. Lido's and Sky
 
 - [This Safe](https://etherscan.io/address/0x7bb41c3008b3f03fe483b28b8db90e19cf07595c) needs both its owners: [a 3-of-6 Safe](https://etherscan.io/address/0x9855054731540a48b28990b63dcf4f33d8ae46a1) and [an 8-of-11 Safe](https://etherscan.io/address/0x20acf55a3dcfe07fc4cecacfa1628f788ec8a4dd), all ECDSA keys.
 - It owns [the proxy admin](https://etherscan.io/address/0x0475cbcaebd9ce8afa5025828d5b98dfb67e059e) of the portal and the token bridge, which can replace their code with no wait.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt), eleven forged keys take 834,009 ETH and the bridge's priced tokens. In [another run](https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/base.txt) they also take Lido's 23,993 wstETH and Sky's 10,829,629 sUSDS. With one fewer, nothing moves.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt), eleven forged keys take 834,009 ETH and the bridge's priced tokens. In [another run](https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/base.txt) also Lido's 23,993 wstETH, and Sky's 10.8M sUSDS and 4.1M USDS. With one fewer, nothing moves.
 
 ## Reviewer notes
 
@@ -571,3 +584,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2027-01-01: the run now covers the other escrows that the same keys open (#209). `value.usd` from 1,503,790,481 to 1,566,130,380. The rating stands.
+- 2027-01-01: the census's small notes on #7187: Sky's USDS is named.

@@ -604,6 +604,13 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/Rollups.t.sol"
   says: "the script that made it"
   for: [notes]
+- id: sky-susds
+  call: "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x467194771dae2967aef3ecbedd3bf9a310c76c65"]
+  is: 838320153462125945241437
+  says: "Sky's escrow for OP Mainnet also holds 838,320 sUSDS"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -629,18 +636,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Trust chain and amounts reproduce: Lido's, Sky's DAI/USDS and Synthetix's escrows and the third and fourth bridges are emptied by the 15 keys; added $46,876,378 matches my pricing to $95."
   claims: "6dc27e8889f0451cc21cbe460c37f8fed59b516c37f11d016fd2c544393c7aa9"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Thresholds read 5 of 7 and 10 of 13 on the node (owners lists of 7 and 13); Sky's escrow holds 838,320 sUSDS and the OP run pays all of it. Only those sentences changed."
+  claims: "e1f2b19ea236a342a61f4cbb775d79ee84de8d012f6bdec7515ffb6ff959ad55"
 related: []
 ---
 
 ## What happens
 
-This Safe can replace the code that guards the ETH and tokens of Optimism and three more chains. Lido's, Sky's and Synthetix's bridges trust Optimism's. It obeys two Safes, of five and ten ECDSA keys. A quantum attacker who derives the fifteen takes it all at once. Nobody else can stop it.
+This Safe can replace the code that guards the ETH and tokens of Optimism and three more chains. Lido's, Sky's and Synthetix's bridges trust Optimism's. It obeys two Safes, with five of seven and ten of thirteen ECDSA keys. Whoever derives the fifteen takes it all at once. Nobody else can stop it.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x5a0aae59d09fccbddb6c6cceb07b7279367c3d2a) needs both its owners: [a 5-of-7 Safe](https://etherscan.io/address/0x847b5c174615b1b7fdf770882256e2d3e95b9d92) and [a 10-of-13 Safe](https://etherscan.io/address/0xc2819dc788505aac350142a7a707bf9d03e3bd03), all ECDSA keys.
 - It owns [the proxy admin](https://etherscan.io/address/0x543ba4aadbab8f9025686bd03993043599c6fb04) of Optimism's lockbox and token bridge, and that of the second chain. Both can replace code with no wait.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt), fifteen forged keys take 243,015 ETH and the bridge's tokens. In [another run](https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/optimism.txt) also 14,084 wstETH, 13,332,743 DAI and 32,902,936 SNX of other teams. With one fewer, nothing moves.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt), fifteen forged keys take 243,015 ETH and the bridge's tokens. In [another run](https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/optimism.txt) also 14,084 wstETH, 13.3M DAI, 0.8M sUSDS and 32.9M SNX of other teams. With one fewer, nothing moves.
 
 ## Reviewer notes
 
@@ -666,3 +679,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2027-01-01: the run now covers the other escrows that the same keys open (#209). `value.usd` from 629,573,522 to 676,449,900. The rating stands.
+- 2027-01-01: the census's small notes on #7187: both thresholds are given in full, and Sky's sUSDS is named.
