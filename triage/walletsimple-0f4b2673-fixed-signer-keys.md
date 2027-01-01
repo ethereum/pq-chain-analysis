@@ -267,25 +267,143 @@ checks:
   at: 14713130
   says: "and held nothing"
   for: [whose, notes]
-- id: payer-gave
+- id: hop-1-in
   tx: "0xb8779571fa98843bb43f89bf026c6afd38b6892b77c57f1d3da27503f0653251"
   to: "0xa166494158cf79e89c4254c5af45bb45102b3067"
   ok: true
   says: "payer 0x641da06f gives 0xa1664941 0.25 ETH"
   for: [whose, notes]
-- id: signer-funded
-  tx: "0xa0f9bcfbaba91641857ac497545505e214feb06a6e40e3fe70287961c51cbb18"
-  to: "0xa902432647d5fbd16297c98272aa649c53181022"
-  ok: true
-  says: "0xa1664941 passes it on: the first ETH of signer 0xa9024326"
-  for: [whose, notes]
-- id: between-held
+- id: hop-1-held
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: "getEthBalance(address)(uint256)"
   args: ["0xa166494158cf79e89c4254c5af45bb45102b3067"]
   is: "250000000000000000"
   at: 14713130
-  says: "0xa1664941 held those 0.25 ETH and nothing more"
+  says: "just before it pays the signer, 0xa1664941 holds that 0.25 ETH and nothing more"
+  for: [whose, notes]
+- id: hop-1-unused
+  nonce: "0xa166494158cf79e89c4254c5af45bb45102b3067"
+  at: 14713130
+  is: 0
+  says: "and has sent nothing yet"
+  for: [whose, notes]
+- id: hop-1-out
+  tx: "0xa0f9bcfbaba91641857ac497545505e214feb06a6e40e3fe70287961c51cbb18"
+  to: "0xa902432647d5fbd16297c98272aa649c53181022"
+  ok: true
+  says: "0xa1664941 passes 0.1 ETH on to signer 0xa9024326"
+  for: [whose, notes]
+- id: hop-1-out-2
+  tx: "0x1abdce62fbcafa981795b44e9ab0980deabc482adfb22dc48d892c9fe576469e"
+  to: "0xa902432647d5fbd16297c98272aa649c53181022"
+  ok: true
+  says: "0xa1664941 passes 0.147585 ETH on to signer 0xa9024326"
+  for: [whose, notes]
+- id: hop-1-only
+  nonce: "0xa166494158cf79e89c4254c5af45bb45102b3067"
+  is: 2
+  says: "those two payments are all it has ever sent"
+  for: [whose, notes]
+- id: hop-2-in
+  tx: "0x5a677a395a1172025d1377d640a047bf23237f553765413afaa46373c5d6f710"
+  to: "0xdcd47242f1ec8b102c24954b96ad9627d04da34c"
+  ok: true
+  says: "payer 0x641da06f gives 0xdcd47242 0.1 ETH"
+  for: [whose, notes]
+- id: hop-2-held
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xdcd47242f1ec8b102c24954b96ad9627d04da34c"]
+  is: "100000000000000000"
+  at: 14713199
+  says: "just before it pays the signer, 0xdcd47242 holds that 0.1 ETH and nothing more"
+  for: [whose, notes]
+- id: hop-2-unused
+  nonce: "0xdcd47242f1ec8b102c24954b96ad9627d04da34c"
+  at: 14713199
+  is: 0
+  says: "and has sent nothing yet"
+  for: [whose, notes]
+- id: hop-2-out
+  tx: "0x3c8d87e044873d962379f4b16470c66d3032094260e3807d8501887a219dbf5b"
+  to: "0xa902432647d5fbd16297c98272aa649c53181022"
+  ok: true
+  says: "0xdcd47242 passes 0.09916 ETH on to signer 0xa9024326"
+  for: [whose, notes]
+- id: hop-2-only
+  nonce: "0xdcd47242f1ec8b102c24954b96ad9627d04da34c"
+  is: 1
+  says: "that payment is all it has ever sent"
+  for: [whose, notes]
+- id: hop-3-in
+  tx: "0x07ca1aa8da8b5805046f623b65b99c62344496b3c27e3c480b59320f7c8e2654"
+  to: "0xc08f0f802ec517311daa8ae61e3261dfbb971ed7"
+  ok: true
+  says: "payer 0x641da06f gives 0xc08f0f80 0.1 ETH"
+  for: [whose, notes]
+- id: hop-3-held
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xc08f0f802ec517311daa8ae61e3261dfbb971ed7"]
+  is: "100000000000000000"
+  at: 14713215
+  says: "just before it pays the signer, 0xc08f0f80 holds that 0.1 ETH and nothing more"
+  for: [whose, notes]
+- id: hop-3-unused
+  nonce: "0xc08f0f802ec517311daa8ae61e3261dfbb971ed7"
+  at: 14713215
+  is: 0
+  says: "and has sent nothing yet"
+  for: [whose, notes]
+- id: hop-3-out
+  tx: "0x9689c667ce9eb49093cb62cd163fea3119c7df0f3d56b5929bae065a1f3a1349"
+  to: "0xa902432647d5fbd16297c98272aa649c53181022"
+  ok: true
+  says: "0xc08f0f80 passes 0.098803 ETH on to signer 0xa9024326"
+  for: [whose, notes]
+- id: hop-3-only
+  nonce: "0xc08f0f802ec517311daa8ae61e3261dfbb971ed7"
+  is: 1
+  says: "that payment is all it has ever sent"
+  for: [whose, notes]
+- id: hop-4-in
+  tx: "0xf68cafb2377fb5f200ced5157f198e05c4b025ec8fdba43fac7d307356ff0fac"
+  to: "0xbc670a481581addea20dbd143decb27bc43f94bb"
+  ok: true
+  says: "payer 0x641da06f gives 0xbc670a48 0.1 ETH"
+  for: [whose, notes]
+- id: hop-4-held
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xbc670a481581addea20dbd143decb27bc43f94bb"]
+  is: "100000000000000000"
+  at: 14713224
+  says: "just before it pays the signer, 0xbc670a48 holds that 0.1 ETH and nothing more"
+  for: [whose, notes]
+- id: hop-4-unused
+  nonce: "0xbc670a481581addea20dbd143decb27bc43f94bb"
+  at: 14713224
+  is: 0
+  says: "and has sent nothing yet"
+  for: [whose, notes]
+- id: hop-4-out
+  tx: "0x387c64313cdf91faa48a5a33a1c7797ecc161c362788bce18be52ad7210b76ce"
+  to: "0xa902432647d5fbd16297c98272aa649c53181022"
+  ok: true
+  says: "0xbc670a48 passes 0.098803 ETH on to signer 0xa9024326"
+  for: [whose, notes]
+- id: hop-4-only
+  nonce: "0xbc670a481581addea20dbd143decb27bc43f94bb"
+  is: 1
+  says: "that payment is all it has ever sent"
+  for: [whose, notes]
+- id: signer-held
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xa902432647d5fbd16297c98272aa649c53181022"]
+  is: "544351000000000000"
+  at: 14713225
+  says: "the signer then holds 0.544 ETH, the sum of the five payments"
   for: [whose, notes]
 - id: signer-deployed
   tx: "0x41b6605ed09bb823724184ec33e555d1020bb72132798146481a9304281163e8"
@@ -347,7 +465,7 @@ The wallet is also the withdrawal address of its validators. The system contract
 - Sourcify for 0xe8e847cf573fc8ed75621660a36affd18c543d7e: verified, name WalletSimple
 - value at block 26,740,000: 5.29 ETH + 1 priced token = $8,149
 - The simulations add two test keys to the signers and clear the wallet's list of used sequence numbers with an override; the wallet runs its real code.
-- Whose money: partly the signers' own. Of the 525.3 ETH paid in before the staking, 52.2 (10%) came from 0x641da06f. It had given four unused accounts 0.55 ETH, which they passed on to signer 0xa9024326 as all the ETH he had; he set the wallet up with it (signer-new to signer-deployed). The other 473 ETH came from 0x50d2f090 within the hour. Both payers had their ETH from 0x435891f5, a service's account, years before; that doesn't tie the second one to a signer.
+- Whose money: partly the signers' own. Of the 525.3 ETH paid in before the staking, 52.2 (10%) came from 0x641da06f. It had given four unused accounts 0.55 ETH. Each passed it on to signer 0xa9024326, less gas, and did nothing else; it was all the ETH he had, and he set the wallet up with it (signer-new to signer-deployed). The other 473 ETH came from 0x50d2f090 within the hour. Both payers had their ETH from 0x435891f5, a service's account; that doesn't tie the second to a signer.
 - Rated CRITICAL by the owner's ruling of 2026-12-29 (#6482): nobody can change the check or the signers, and the signers paying the money out is no fix. Only a tenth is shown to be the signers' own, so the rating stays.
 
 ### History
@@ -355,3 +473,4 @@ The wallet is also the withdrawal address of its validators. The system contract
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
 - 2027-01-01: whose money it is read from who paid in, and who paid for the signer's first run (#7037). A card of its own from here, no longer a copy.
+- 2027-01-01: the census (#7186) accepts the tie through the four accounts, now checked, and keeps CRITICAL.

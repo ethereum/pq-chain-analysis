@@ -325,4 +325,4 @@ The wallet is also the withdrawal address of its validators. The system contract
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
-- 2027-01-01: CRITICAL to MEDIUM by step 3: the account that paid for the stake also paid for the signer's first run, so `whose` is operator (#7037). A card of its own from here, no longer a copy.
+- 2027-01-01: CRITICAL to MEDIUM by step 3: the account that paid for the stake also paid for the signer's first run, so `whose` is operator (#7037). The fix is the signers moving their own funds, the rubric's row for owners migrating their accounts (the census on #7186). A card of its own from here, no longer a copy.
