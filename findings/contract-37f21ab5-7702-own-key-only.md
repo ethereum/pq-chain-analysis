@@ -158,7 +158,7 @@ reviews:
   rating: INFORMATIONAL
   note: 'kept: Sent back once (the lock happens only if an account takes this logic as its real code, not any real
     code); the new card says so. A fresh refuter re-read both codes byte by byte and agrees; sheet read by Claude.
-    Bitget Wallet 7702 v0.0.1: $621,881 across the 10,579 accounts counted then; INFORMATIONAL notice.'
+    Bitget Wallet 7702 v0.0.1: $621,881 across 10,579 delegated accounts; INFORMATIONAL notice.'
 - who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
   date: 2026-12-18
   by: ai-assisted
