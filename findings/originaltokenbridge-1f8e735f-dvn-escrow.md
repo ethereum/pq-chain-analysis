@@ -577,9 +577,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: a forged 2-DVN message releases the bridge's 7.5M USDC (dvns, ecdsa-*, credit, amount-line); the 2-of-5 Safe of plain-key owners sets the app's verifiers (owner, owner-safe, set-config)"
   claims: "f2836bf25385c4808896649eed2f9f1035e6b00a815262b362ea35a8e803aed6"
-related:
-- dvn-589dedbd-ecdsa-signer-quorum
-- dvn-a59ba433-dvn-ecdsa-signers
+related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers, safe-c22d2161-admin-owner-keys]
 ---
 
 ## What happens

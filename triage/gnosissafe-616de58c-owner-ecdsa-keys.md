@@ -322,6 +322,33 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0xe1753f2e00940cc31213dd92013cf019dfe4ca1d"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x616de58c011f8736fa20c7ae5352f7f6fb9f0669"]
+  is: 4090633951402858920898293
+  says: "the Safe holds 4,090,634 sGho"
+  for: [what, notes]
+- id: taken-2
+  call: "0x616de58c011f8736fa20c7ae5352f7f6fb9f0669"
+  data: "0x6a761202000000000000000000000000e1753f2e00940cc31213dd92013cf019dfe4ca1d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000036239b5fa1d5bb2c96ef50000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c3f2f851b929549d853f68143fc7ed885e1e2d60dc256f2e8212b9b6bed530dcf34ed347f6d9a193503f622c49af47514767ed7cd2432f0d2144f77f7ea53b4dd31baab054234a4857e8d7524162409dc10c261e409e0ce08374b82c5ee4926679161d494528350d9650981a7bec8cf25bc9248e787fe94fe3243ec38d73417bcadd1c3ce54ff88dd3dd06c9c2a8ba32bb2791b3b3dfbb04aa0b4ef5dd8761d1e6087848fd1da56394bc68157ee88c53df0e20d62c70e4af1a579d537268cc35a93f661c0000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x616de58c011f8736fa20c7ae5352f7f6fb9f0669":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 4,090,634 sGho to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0xaa6e91c82942aeae040303bf96c15a6dbcb82ca0"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x616de58c011f8736fa20c7ae5352f7f6fb9f0669"]
+  is: 2230555324156
+  says: "the Safe holds 2,230,555 aEthEURC"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -334,7 +361,7 @@ related: []
 
 ## What happens
 
-This Safe obeys three of its six owners; five are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 4,994,450 KPK_USDC_Prime. Another Safe, enabled as a module, is a second way in: three keys of its own five move the money too.
+This Safe obeys three of its six owners; five are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 4,994,450 KPK_USDC_Prime and 4,090,634 sGho. Another Safe, enabled as a module, is a second way in: three keys of its own five move the money too.
 
 ## Evidence
 
@@ -361,7 +388,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 0.00 ETH + 4 priced tokens = $1,924,862
 - An owner that is itself a Safe is not needed for the attack: the plain keys are enough. Its own owners have to swap their keys too, or the owners replace it.
 - Two separate key sets. The Safe 0xca771eda, a module, needs three of five plain keys and has no limit here. The Roles module lets 0xf373b5b9 and the Safe 0xfabca795 (two of nine) act within limits that were not read. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $11,798,508 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,994,450 KPK_USDC_Prime ($5.2M), 4,090,634 sGho ($4.2M), 2,230,555 aEthEURC ($2.4M), 1,086 weETH ($1.8M), 1,112,394 ciUSDCv3 ($1.1M), Uniswap positions worth $0.3M ($0.3M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -371,3 +398,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.

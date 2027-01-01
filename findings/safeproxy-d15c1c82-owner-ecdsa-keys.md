@@ -465,6 +465,25 @@ checks:
   has: "00000000000000000000000000000000000000000000000000000077800e0bcd"
   says: "0x96c122e9 paid 513,250 aEthUSDC into the Safe"
   for: [whose, notes]
+- id: holds-2
+  call: "0x23878914efe38d27c4d67ab83ed1b93a74d4086a"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd15c1c82b8508b69506347126930d4359103bc3f"]
+  is: 1184617926029
+  says: "the Safe holds 1,184,618 aEthUSDT"
+  for: [what, notes]
+- id: taken-2
+  call: "0xd15c1c82b8508b69506347126930d4359103bc3f"
+  data: "0x6a76120200000000000000000000000023878914efe38d27c4d67ab83ed1b93a74d4086a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c00000000000000000000000000000000000000000000000000000113d0bb0d8d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008215ba3f9c0abd1ba4d76f51b871982ebc2ba6eec8f49806f4b0eae3f2f582ac605b72b2466bacf0db4e5e7011f9cd70286e05f033da1fb6dfac73cf921bacc0571beb81cd746d2411c34d0d9090adf5625465c524a69fd1ea22961842a62015fae97e57473dcc4aeeee682a53766abf3501b44af1a7a28f6837a863808245063ca91b000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xd15c1c82b8508b69506347126930d4359103bc3f":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 1,184,618 aEthUSDT to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -478,12 +497,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-2 Safe 1.5.0, two plain keys; three modules (two 14-day Delay, one Roles), all disableable, no guard; take, one-short, swap-run ok. Aave $5.08M, no debt (I read). `operator` fits. MEDIUM."
   claims: "4c46a51cf5a76af2dae424dd1093bd93c44ae0f9698fa846e25da80eaf883766"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: holds-2 (1,184,618 aEthUSDT) and taken-2 pass; the front names 2,642 aEthwstETH ($5.1M) first, then aEthUSDT and 225 stETH, which matches value.usd $345.6k; no debt (Aave read zero); MEDIUM unchanged."
+  claims: "3c8c48c09e1e4341614f12f3ccbc1ccfc46f921f4e47b1ff778770f0cb5ecb23"
 related: []
 ---
 
 ## What happens
 
-This Safe obeys both its owners, ECDSA keys. A quantum attacker who derives both can take all it holds, above all 2,642 aEthwstETH. Two owners and three more keys can each act within set limits, and two other Safes can queue any transaction, with a wait of 14 days.
+This Safe obeys both its owners, ECDSA keys. A quantum attacker who derives both can take all it holds, above all 2,642 aEthwstETH and 1,184,618 aEthUSDT. Two owners and three more keys can each act within set limits, and two other Safes can queue any transaction, with a wait of 14 days.
 
 ## Evidence
 
@@ -511,7 +536,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Roles module 0x4d885bd7: two of the owners and three more keys can each make the calls its roles allow. What they allow was not read, so nothing here says how much can be taken that way.
 - Delay module 0x675d920f: another Safe (2 of 4) can queue any transaction. It waits 14 days, in which the Safe can skip it.
 - The modules are separate key sets: changing this Safe's owners does not close them. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $6,261,250 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,642 aEthwstETH ($5.1M), 1,184,618 aEthUSDT ($1.2M), 225 stETH ($0.3M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: 0x96c122e9 paid in 2,288 aEthwstETH, 1,922,314 aEthUSDT and 513,250 aEthUSDC (checks paid-by-funder). 0x96c122e9 also sent owner 0x665c9a31 ETH, and that owner runs the Safe. At the block's prices that is worth about $6.8M, about as much as the $6.6M the Safe holds. About $640k left again after the first of these payments, by a count of all its transfers; the rest covers 90% of the balance or more. So the balance is read as the owners' own.
 
@@ -520,3 +545,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from payments by an account that funded an owner, by the census's test on #6632.
 - 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.

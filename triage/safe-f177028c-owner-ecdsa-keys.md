@@ -196,6 +196,24 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0xfab0f56c28e3f874b15922b213e696f37b670916"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf177028cb45e01e0a9113cc2b3396d930f918f1a"]
+  is: 1562706976601896840396873
+  says: "the Safe holds 1,562,707 gamicUSPC"
+  for: [what, notes]
+- id: taken-2
+  call: "0xf177028cb45e01e0a9113cc2b3396d930f918f1a"
+  data: "0x6a761202000000000000000000000000fab0f56c28e3f874b15922b213e696f37b6709160000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000014aea83d3bb043a2d00490000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000418ed7f709827e8d84843c3cda517e9fc72776a8b21719e1388a596fe8ba2d88874b2c06d2f344de1b1fb431b03222aa2e50e8e530a7d1f493402d29a7905f43221b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xf177028cb45e01e0a9113cc2b3396d930f918f1a":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 1,562,707 gamicUSPC to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -208,7 +226,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that its one owner signs, and that owner is an ECDSA key. A quantum attacker who derives that key can take all it holds, above all 2,652,633 gamiusdc.
+This Safe runs any transaction that its one owner signs, and that owner is an ECDSA key. A quantum attacker who derives that key can take all it holds, above all 2,652,633 gamiusdc and 1,562,707 gamicUSPC.
 
 ## Evidence
 
@@ -234,7 +252,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $1,650
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $4,585,142 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,652,633 gamiusdc ($3.0M), 1,562,707 gamicUSPC ($1.6M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -244,3 +262,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.

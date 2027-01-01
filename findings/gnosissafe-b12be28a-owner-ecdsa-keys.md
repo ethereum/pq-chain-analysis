@@ -305,6 +305,24 @@ checks:
   min: 30000
   says: "0xbed09508, which also paid the owner, has sent over 30,000 too"
   for: [whose, notes]
+- id: holds-2
+  call: "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb12be28a24e11700bac8e9ab2117fafe3622eef3"]
+  is: 315219157262800133424
+  says: "the Safe holds 315 aEthWETH"
+  for: [what, notes]
+- id: taken-2
+  call: "0xb12be28a24e11700bac8e9ab2117fafe3622eef3"
+  data: "0x6a7612020000000000000000000000004d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c0000000000000000000000000000000000000000000000088b45b4b6c3990e98000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041f7ad446eae163f33d0cfc44ee80d6358589cffd97ca89ecd333e482fc0a0637e018eb7b5ffaa68ea71122b4c7c791ffb916d51999f4295b7e6c5d733266cd6191c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xb12be28a24e11700bac8e9ab2117fafe3622eef3":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send 158 aEthWETH to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -318,12 +336,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 5.02 aEthWBTC, refused without it; whole life read: only the owner paid in, $0.5M of it from two services"
   claims: "1d3a79a7d4bfd5b8dc235d7c57b3036e9819a9c9ef5a92ef797a8b0d8e620483"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New holds-2 and taken-2 pass; the run moves 158 of 315 aEthWETH, as stated; debt-aave $2.1M matches; aEthWBTC $2.4M and aEthWETH $0.5M are the largest; operator and MEDIUM unchanged."
+  claims: "9399107cf736c51e3b977438c4397873338794e5f80f340e049f1b4cd7351ff6"
 related: []
 ---
 
 ## What happens
 
-This Safe obeys its one owner, an ECDSA key. A quantum attacker who derives that key can take what it holds, above all 50.20 aEthWBTC, less the $2.1M it owes Aave. DeFi Saver's automation module is a second way in: three forged keys of its owner Safe, then seven days.
+This Safe obeys its one owner, an ECDSA key. A quantum attacker who derives that key can take what it holds, above all 50.20 aEthWBTC and 315 aEthWETH, less the $2.1M it owes Aave. DeFi Saver's automation module is a second way in: three forged keys of its owner Safe, then seven days.
 
 ## Evidence
 
@@ -343,13 +367,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0xb12be28a24e11700bac8e9ab2117fafe3622eef3: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 2 priced tokens = $0
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,886,050 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 50.20 aEthWBTC ($2.4M), 315 aEthWETH ($0.5M). It owes $2.1M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $2.9M of deposits against $2.1M of debt, so $0.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $6.7M at Aave's prices at the block, of which $4.3M went back out. Up to $3.3M of it had come to the owner from private accounts that had sent it ETH before it ran the Safe, and $0.5M from two services (checks service-1, service-2): up to that block, 0xa4b9569b paid 142 accounts in 364 transfers since block 26,720,484, and 0xbed09508 paid 380 in 753 since block 26,681,602. So the balance is read as the owner's own.
@@ -359,3 +381,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is. `whose` stands.
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.

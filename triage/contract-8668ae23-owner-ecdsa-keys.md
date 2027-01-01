@@ -183,6 +183,10 @@ checks:
   absent: true
   says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
   for: [justification, notes]
+- id: stake
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a38b083c62599cefd01d808a9239e9cf532ee735/validator-withdrawals/validators/8668ae23.tsv"
+  says: "its 40 validators with 1,280 ETH at block 26,738,500"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -212,6 +216,7 @@ Nothing writes the owners after setup and there is no delegatecall. Rated CRITIC
 
 ### Checks
 
+- It is also the withdrawal address of 40 validators with 1,280 ETH, not in `value.usd`. The wallet can't order them out: its payment carries no data, and an exit or a merge needs data. The ETH arrives here once the validators' own keys end them, and the same two keys then take it.
 - eth_getCode at block 26,732,540: 6,505 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -230,3 +235,4 @@ Is the money the signers' own, or deposits of other people? The chain does not s
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).
 - 2026-12-29: checks for no owner and no upgrade.
+- 2026-12-31: its validators' stake named in the notes (#209).

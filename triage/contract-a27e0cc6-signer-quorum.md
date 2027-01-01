@@ -4,7 +4,7 @@ format: 2
 title: Two forged signer keys empty a deposit vault until its governance upgrades it
 status: candidate
 severity: MEDIUM
-justification: "Two of three forged keys pay out every deposit; the vault's governance can upgrade it to a safer check."
+justification: "Two of three forged keys pay out whatever the vault then holds; its governance can upgrade it to a safer check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -106,6 +106,39 @@ checks:
   reverts_with: "0x66cadbb4"
   says: "the vault with its real signers refuses the same signatures"
   for: [what, evidence-2, notes]
+- id: no-1271
+  bytecode: "0x283890327b4c6080404b1174cbf8436bd446888c"
+  has: "1626ba7e"
+  absent: true
+  says: "the code asks no contract signer by ERC-1271, so new signers would be ECDSA keys again"
+  for: [justification, action, notes]
+- id: no-1271-old
+  bytecode: "0x283890327b4c6080404b1174cbf8436bd446888c"
+  has: "20c13b0b"
+  absent: true
+  says: "nor by the older form of that question"
+  for: [justification, action, notes]
+- id: limits
+  call: "0xa27e0cc6928c91e0e09a4f358cc4281f4129f225"
+  fn: limits(address)(bool,uint256,uint256)
+  args: ["0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"]
+  is: [false, "0", "0"]
+  says: "WETH is not listed and has no limits before the forged listing"
+  for: [notes]
+- id: empty
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0xa27e0cc6928c91e0e09a4f358cc4281f4129f225"]
+  is: 0
+  says: "the vault holds no ETH"
+  for: [what, notes]
+- id: empty-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0xa27e0cc6928c91e0e09a4f358cc4281f4129f225"]
+  is: 0
+  says: "nor any USDC"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -123,7 +156,7 @@ related:
 
 ## What happens
 
-This vault holds users' deposits and pays them out on ECDSA signatures by two of its three signers. Someone with a quantum computer who recovers two of those keys sends all of it to any address. Governance can upgrade the vault, and until it does the deposits stay exposed.
+This vault is built to hold deposits and pay them out on ECDSA signatures by two of its three signers. It holds none now. If deposits come in, an attacker who recovers two of those keys with a quantum computer sends them all to himself. Only an upgrade by its governance ends that.
 
 ## Evidence
 
@@ -135,7 +168,7 @@ This vault holds users' deposits and pays them out on ECDSA signatures by two of
 
 ### Mechanism
 
-A proxy (EIP-1967) over unverified code, read from the bytecode. 0x07a1d61d takes a token, a recipient, an amount and a deadline, looks each recovered address up in the stored signers and transfers; anyone may send it. 0xaa1f8530 pays through an outside call on the same check, and 0xcab80044 replaces the signers on it. At the block no token can be paid out, because none is listed or its limits are zero; but 0xf8b027cc lists a further token and sets its limits on the signers' signatures alone. Governance calls upgradeToAndCall directly. It is a Safe that one of its three owners can use. Its owners' keys are ECDSA too, so it has to act before those can be forged.
+A proxy (EIP-1967) over unverified code, read from the bytecode. 0x07a1d61d takes a token, a recipient, an amount and a deadline, looks each recovered address up in the stored signers and transfers; anyone may send it. 0xaa1f8530 pays through an outside call on the same check, and 0xcab80044 replaces the signers on it. That is no fix: the code recovers ECDSA keys only and asks no contract signer (ERC-1271). At the block no token can be paid out, because none is listed or its limits are zero; but 0xf8b027cc lists a further token and sets its limits on the signers' signatures alone. Governance calls upgradeToAndCall directly. It is a Safe that one of its three owners can use. Its owners' keys are ECDSA too, so it has to act before those can be forged.
 
 ### Checks
 
@@ -155,3 +188,4 @@ A proxy (EIP-1967) over unverified code, read from the bytecode. 0x07a1d61d take
 
 - 2026-12-27: filed for #5740, beside contract-a27e0cc6-signer-upgrade-only, which covers only what happens when a signer migrates.
 - 2026-12-28: skylenet's #5740 lead of 2026-12-27, which named the vault design 0xb9b44c88, added as a source; left to a reader outside both reporters (#5918).
+- 2026-12-31: it said the vault holds users' deposits; it holds none (the census's reading, #5918). Checks added for the empty vault, the limits and the missing ERC-1271 path.

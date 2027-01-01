@@ -279,7 +279,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Vault pays on three ECDSA verifiers; owner Safe 2-of-3 owns the app, delegate and ProxyAdmin, sets config via execTransaction (new checks ok); one route; $3,625,236 recomputed"
   claims: "abf85f8f0325b31ddaf8d2ba85104f0be5e81578a02d9ff3c9598f45fa698668"
-related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers, vault-816f7224-rotate-signer-before-migrating]
+related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers, vault-816f7224-rotate-signer-before-migrating, gnosissafe-4e834ca9-admin-owner-keys]
 ---
 
 ## What happens
@@ -315,3 +315,4 @@ Path: vault -> cross-chain manager 0xa0a07a78 -> LayerZero relay 0x461c12fb. Lay
 - 2026-12-26: LOW to MEDIUM (the owner, 2026-12-26): no post-quantum verifier exists to switch to.
 - 2026-12-27: #5798: fixer checks added.
 - 2026-12-29: read again for #209: vault (0xde5ce5dd) and manager (0x9452d87e) run new code since block 26,735,064. Run again at block 26,738,500 with the next nonce, 4,424: one delivered message still takes the whole balance, 1,990,470.53 USDC or 1,417,253.92 USDT, and one unit more is refused. The card stays as read at its block.
+- 2026-12-31: the vault runs new code (0xde5ce5dd) since block 26,735,064. The path stands: with that code in place, the forged messages of the checks still take the whole USDC and USDT balance at the card's block. The upgrade only took out one kind of partner vault. It held 2,005,472 USDC and 1,419,276 USDT at block 26,752,100 (#209).
