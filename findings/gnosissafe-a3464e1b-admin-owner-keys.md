@@ -290,6 +290,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-read; pinned runs and validator list match; 3 of 5 ECDSA keys upgrade Ankr's payout contract at once; whose users: ankrETH holders. MEDIUM, owners can swap keys."
   claims: "c88941eb60ebae908cd7bd58119669945a494e19c6752955927395b96f7e4ed0"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New sentence true: the Safe owns the ProxyAdmin (owner() read, no pending owner) of the withdrawal contract, the run shows exit and merge logged, and 3 of 5 keys replace all owners."
+  claims: "e79bec6be9315b5bdd4cc46910ea78000d403a60ff3ce9c693447c0fb09f3eee"
 related: []
 ---
 

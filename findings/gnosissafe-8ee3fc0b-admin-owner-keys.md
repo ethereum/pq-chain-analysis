@@ -300,6 +300,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-read; pinned runs and validator list match; 4 of 7 ECDSA keys upgrade the payout contract at once; whose users: LsETH holders. MEDIUM, owners can swap keys."
   claims: "11d5f5bf71164729d2e9c9487a73a91702a513f7946d44de47482bc10c60911e"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New sentence true: the Safe is the withdrawal contract's own proxy admin (slot read), the run has exit and merge logged, and 4 of 7 keys replace all owners, old ones refused."
+  claims: "668b7f8adf99b64b3929e98c7a141013a1a05bc68df1c027edb1d5584738c3df"
 related: []
 ---
 
