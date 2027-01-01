@@ -2,7 +2,7 @@
 id: safeproxy-65ef8b3a-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -242,7 +242,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d2a9-d9f5-70a6-beeb-e66bd5454798, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A 2-of-3 Safe 1.5.0 proxy with three plain ECDSA owners, no modules or guard; swapOwner and the simulation checks all ran."
+  claims: "b63211caac17110ca9d00044a2da203b01f1979401843311c17f82356cf33aa3"
 related: []
 ---
 
@@ -275,7 +281,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDC $2.13M, aEthUSDC $100k, aEthUSDT $100k, spUSDT $75k, steakUSDC $50k. `value.usd` doesn't count USDY $679k.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xc29c2923 paid in $801k; the owners took out nothing. No owner was ever removed. Of what it holds today, about 26% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x7f8f7757 ($985k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xc29c2923 paid in $801k; the owners took out nothing. No owner was ever removed. Of what it holds today, about 26% is the owners' by three ways of counting. The rest came from other accounts and a bridge, the most from 0x1f748c76 ($1.3M of USDT through UsdtOFT), then 0x7f8f7757 ($985k), and $376k of tokens minted to it; nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 

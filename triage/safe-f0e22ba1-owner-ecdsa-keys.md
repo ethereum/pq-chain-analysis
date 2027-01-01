@@ -244,8 +244,8 @@ checks:
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
 - id: named
-  ref: "https://github.com/soterlabs/settlement-cycle/blob/066572a369ffa56c7157af140edae219666e9cf2/src/settle/revenue/sky_core/inputs/sky-core-cluster.v1.json#L51"
-  says: "a published list of Sky's wallets calls this Safe the Sky Frontier Foundation's payments wallet"
+  ref: "https://github.com/sky-ecosystem/next-gen-atlas/blob/5282c1ab8cffb98240faf86378b3f10a24f0f658/content/A.0%20-%20Atlas-Preamble.md#L290-L294"
+  says: "Sky's own Atlas names the Sky Frontier Foundation, a Sky entity, and 0xca5183fb as its multisig"
   for: [project, whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -282,13 +282,15 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,740,000: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0xf0e22ba1368f90e54dfd68b1442aa5aecdf6ce6a: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
+- Source lookup at block 26,740,000: Sourcify has no source for the proxy, Blockscout answered with a 403 and no Etherscan key is set; the proxy was created through the Safe proxy factory, so Routescan cannot tell its source from a twin's. contract.name and contract.code could not be read here; a reader with a working source lookup must stamp it.
+- Sky's wallet list page (insights.skyeco.com/sky-documentation) calls it the foundation's operational multisig; the page has no pinned link, so the check named cites the Atlas.
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,740,000: 10.05 ETH + 4 priced tokens = $3,539,605
 - An owner that is itself a Safe is not needed for the attack: the plain keys are enough. Its own owners have to swap their keys too, or the owners replace it.
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDS $2.60M, USDC $925k, ETH $15k.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0x3c5142f2, a wallet contract tied to the owners, paid in $747k; where that came from isn't read, so it doesn't count as theirs. Two former owners count as owners. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0xca5183fb ($90.7M), 0x767e06d0 ($4.7M), 0x3c5142f2 ($747k). A published list of Sky's wallets calls this Safe the Sky Frontier Foundation's payments wallet, and 0xca5183fb, which paid in the most, the foundation's multisig (check named). So the money is read as the foundation's own.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0x3c5142f2, a wallet contract tied to the owners, paid in $747k; where that came from isn't read, so it doesn't count as theirs. Two former owners count as owners. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0xca5183fb ($90.7M), 0x767e06d0 ($4.7M), 0x3c5142f2 ($747k). Sky's own Atlas names the Sky Frontier Foundation, a Sky entity, and 0xca5183fb, which paid in the most, as its multisig (check named). So the money is read as the foundation's own.
 
 ### History
 

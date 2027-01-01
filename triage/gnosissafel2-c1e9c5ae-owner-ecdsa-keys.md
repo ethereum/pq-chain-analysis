@@ -266,6 +266,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,740,000: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0xc1e9c5ae1f3a092ae9eff4141da9865afa3f6c59: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
+- Source lookup at block 26,740,000: Sourcify has no source for the proxy, Blockscout answered with a 403 and no Etherscan key is set; the proxy was created through the Safe proxy factory, so Routescan cannot tell its source from a twin's. contract.name and contract.code could not be read here; a reader with a working source lookup must stamp it.
 - Sourcify for 0x3e5c63644e683549055b9be8653de26e0b4cd36e: verified, name GnosisSafeL2
 - value at block 26,740,000: 1,837.07 ETH + 4 priced tokens = $2,828,142
 - No module and no guard at the block, so no other key set moves the money.

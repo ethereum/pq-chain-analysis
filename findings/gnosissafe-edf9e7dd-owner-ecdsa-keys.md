@@ -2,7 +2,7 @@
 id: gnosissafe-edf9e7dd-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-7 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -271,7 +271,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d2a9-d9f5-70a6-beeb-e66bd5454798, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A 3-of-7 GnosisSafe 1.3.0 proxy with seven plain ECDSA owners, no modules or guard; swapOwner and the simulation checks all ran."
+  claims: "f7f75f935b557fc00f1ac2a031756ca0b21064eb4fd519d7b4303b2cb2d36a5b"
 related: []
 ---
 
