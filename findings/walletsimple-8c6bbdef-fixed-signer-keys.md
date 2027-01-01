@@ -47,6 +47,16 @@ reviews:
 related:
 - walletsimple-a6c3a9ab-fixed-signer-keys
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x8c6bbdeffbe8fc7c58e920934667c5b74debdc60'
+  is: 1091626288919582554003
+  says: the wallet itself holds 1,092 ETH at the block
+  for:
+  - what
+  - notes
 - id: recover
   source: '0xe5dcdc13b628c2df813db1080367e929c1507ca0'
   file: contracts/WalletSimple.sol
@@ -290,3 +300,4 @@ The wallet is also the withdrawal address of its validators. The system contract
 ### Questions
 
 - Whose money does this wallet hold, and whose stake is it?
+- 2027-01-01: a check added for the ETH the wallet holds itself (#209).

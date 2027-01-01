@@ -41,6 +41,16 @@ sources:
 reviews: []
 related: []
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x15a28b1701310f4e937be22392d7b50bf4ca2ba9'
+  is: 133392591807887057530
+  says: the wallet itself holds 133 ETH at the block
+  for:
+  - what
+  - notes
 - id: recover
   source: '0xa43a5fa43f1c4fe1211508494ec85b6c72202a00'
   file: WalletSimple.sol
@@ -301,3 +311,4 @@ The wallet is also the withdrawal address of its validators. The system contract
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
+- 2027-01-01: a check added for the ETH the wallet holds itself (#209).
