@@ -126,7 +126,7 @@ Read at block 26,738,500. Shares from every vault's events (Xatu, `canonical_exe
 | `0x8a93a876` | 1,653 | 42 | 1,465 ETH, account `0x28a55c4b`, not known | 0 |
 | `0x8216e50b` | 906 | 5 | 896 ETH, the admin | **896 ETH** |
 | `0xb1e3ca42` | 750 | 1 | 750 ETH, Safe `0xcfe9c9a8` | **all of it** |
-| `0x1b3ce55d` | 478 | 63 | 37% | 5 ETH |
+| `0x1b3ce55d` | 478 | 63 | 42% | 5 ETH |
 | `0x5610297e` | 441 | 19 | 84% | 4 ETH |
 | `0x089a97a8` | 382 | 6 | 58% | 40 ETH |
 
