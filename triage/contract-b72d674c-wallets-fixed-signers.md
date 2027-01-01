@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xb72d674c690fce09f5d94ce00138ebe42cb89ed2#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 90
+  family: 'ec3d3092516d904a0866847c925cdc71'
   upgradeable:
   admin:
 value:

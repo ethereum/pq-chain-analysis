@@ -156,6 +156,7 @@ family	address	why
 0x25e36776d728917a5ce74c45b687e6b40c78e3c611d8e3bbb0c178e67bb5255a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x265bef8872df544bcb5c35f4ea7d21b15398c53f37e1b72ed6e5e563b9fa1303	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x2683f4eb6579e6049a3af0936918ec2260a8052818e9a0c240a877ecd8f754c3	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x27454e8134269a6ee76e31afada66434d42b3bd5c2781476109f3981fe97d76a	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x278e6c2ecc62d7472656cac91853fb77ca01d22e189415f3f9b10dab780af99a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x27da48764aac00a50e54a962d15d4ea06d639fc6ce70bdd8703d0d35bf20ebad	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x28687d81f4683f5513683351f83d3a8ef7c053251648e3efe53b44f54894c63e	0x54840551a760f78b11f97c95350f9af1018afa1a	check registry gives FAIL: 0x9c5ab31cc5bc59e070934ea0a463f0d46b976849 here, and the card's what rest on it
@@ -1790,3 +1791,4 @@ family	address	why
 52cb6e8f74a33018cf6226ef0f45f8aa	0x8b6a7338bfe0917c6b88c9c6a98d5c6ce1c6f661	check owner gives FAIL: 0x10e83f394b1ba04f9793fcab59b78e2f06de8f7c here, and the card's what, justification rest on it	PQ-17
 52cb6e8f74a33018cf6226ef0f45f8aa	0xd602d5f465ece6d44b8c19494ea9e79ccd24e0aa	check owner gives FAIL: 0x10e83f394b1ba04f9793fcab59b78e2f06de8f7c here, and the card's justification rest on it	PQ-5
 52cb6e8f74a33018cf6226ef0f45f8aa	0xd602d5f465ece6d44b8c19494ea9e79ccd24e0aa	check owner gives FAIL: 0x10e83f394b1ba04f9793fcab59b78e2f06de8f7c here, and the card's what, justification rest on it	PQ-17
+ec3d3092516d904a0866847c925cdc71	*	not yet asked: tools/copies.py has not asked this family's other addresses
