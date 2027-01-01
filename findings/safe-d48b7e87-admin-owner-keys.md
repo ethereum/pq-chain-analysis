@@ -304,6 +304,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 34 checks re-ran ok: 3-of-5 plain-key Safe over a 12-hour timelock that can open the vault's manage to anyone; the run takes all 1,030 WETH; the depositors' shares back it."
   claims: "75a0783c2886e5eb5f20c5362b91da376c88f5ff172d826c0e1fb2150ece1dcd"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Timelock roles match the text: every role's admin is the default admin, held only by the timelock, so the canceller goes only by a 12h order; the run shows 3 cancelled rounds, then the right lost."
+  claims: "19114f59a1b11362d7c646feef086ee210c09d442ec51a3984840cb1c113c853"
 related: []
 ---
 
