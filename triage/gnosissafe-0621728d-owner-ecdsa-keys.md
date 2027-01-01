@@ -320,6 +320,5 @@ What the beacon chain does with the order follows from its spec and wasn't run.
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
-- 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the validators' stake added (#6709).
 - 2026-12-31: `whose` left open and the card back to a candidate: the first count had missed tokens the Safe paid back (USDP), and the owners' side has nothing left (#6921).
