@@ -1,0 +1,66 @@
+# hub.py
+SHX config {'origin_chain': 'stellar'}
+  Ethereum {'supply': {'tracked': '49147488319131629'}, 'decimals': 7}
+  stellar {'supply': 'untracked', 'decimals': 7}
+  solana {'supply': {'tracked': '37204268998000'}, 'decimals': 6}
+  xrpl {'supply': {'tracked': '2414777693330503'}, 'decimals': 7}
+AI config {'origin_chain': 'Ethereum'}
+  Ethereum {'supply': 'untracked', 'decimals': 18}
+  Polygon {'supply': {'tracked': '1979820343190570562998036472335'}, 'decimals': 18}
+  Avalanche {'supply': {'tracked': '1983028712160924585471648528378'}, 'decimals': 18}
+  stellar {'supply': {'tracked': '0'}, 'decimals': 18}
+  base {'supply': {'tracked': '1996291652134971664698742618857'}, 'decimals': 18}
+  binance {'supply': {'tracked': '2099638578781861078998715085182'}, 'decimals': 18}
+  arbitrum {'supply': {'tracked': '1981889349610657348067875401766'}, 'decimals': 18}
+  optimism {'supply': {'tracked': '1980865725565684242993448553411'}, 'decimals': 18}
+  sui {'supply': {'tracked': '0'}, 'decimals': 6}
+  blast {'supply': {'tracked': '251601945863507508228790777'}, 'decimals': 18}
+  linea {'supply': {'tracked': '6518419687268303970664176'}, 'decimals': 18}
+  mantle {'supply': {'tracked': '999000455444000000000000000000'}, 'decimals': 18}
+  scroll {'supply': {'tracked': '999001125228289111139191560348'}, 'decimals': 18}
+SHX Ethereum {'supply': {'tracked': '49147488319131629'}, 'decimals': 7} {'chain': 'Ethereum', 'its_edge_contract': '0xB5FB4BE02232B1bBA4dC8f81dc24C26980dE9e3C', 'truncation': {'max_uint_bits': 256, 'max_decimals_when_truncating': 255}, 'frozen': False, 'msg_translator': 'axelar10u3epx046nep88escmgchjyhah9d50jjewa35m2vuw2s2j5tcn7qtw4zmh'}
+# shx.py, shx2.py (Stellar)
+ledger 66311144
+token <Address [type=CONTRACT, address=CCKCKCPHYVXQD4NECBFJTFSCU2AMSJGCNG4O6K4JVRE2BLPR7WNDBQIQ]>
+tm <Address [type=CONTRACT, address=CC7EVWQR256N5M35573KIQTWKFS22737KTL5JM6UQLZH3CWGHPUFDOFX]>
+type 2
+name SHX:GDSTRSHXHGJ7ZIVRBXEYE5Q74XUVCUSEKEBR7UCHEUUEK72N7I7KJ6JH SHX dec 7
+bal 51934353722543161
+admin <Address [type=ACCOUNT, address=GDSTRSHXHGJ7ZIVRBXEYE5Q74XUVCUSEKEBR7UCHEUUEK72N7I7KJ6JH]>
+flow None paused False trusted eth True
+----
+its owner <Address [type=ACCOUNT, address=GCSCY52OTJOFZ4EGQ6CWTVXR5E5NEIRBTE2LA5JWRK5BMJ4JXZ63RUJH]>
+its operator <Address [type=ACCOUNT, address=GDTNGWJRIEN7MZHSWZE3CZG3AMTDXOT75HC4DLPRFA73KLFTDFQ4KJE6]>
+its paused False
+its version 2.1.1
+its minimum_rotation_delay HostError: Error(WasmVm, MissingValue)
+gateway owner <Address [type=ACCOUNT, address=GCSCY52OTJOFZ4EGQ6CWTVXR5E5NEIRBTE2LA5JWRK5BMJ4JXZ63RUJH]>
+gateway operator <Address [type=ACCOUNT, address=GBAXW7XRI46CSGN5H5TOIFZ7QX6GZ6E25MR27ZORD4BLT23SWL7EMWGO]>
+gateway paused False
+gateway version 1.1.1
+gateway minimum_rotation_delay 86400
+tm owner <Address [type=CONTRACT, address=CBDBMIOFHGWUFRYH3D3STI2DHBOWGDDBCRKQEUB4RGQEBVG74SEED6C6]>
+its hub axelar1aqcj54lzz0rk22gvqgcn8fr5tx4rzwdv5wv5j9dmnacgefvd7wzsy2j2mr gas <Address [type=CONTRACT, address=CDZNIEA5FLJY2L4BWFW3P6WPFYWQNZTNP6ED2K5UHD5PNYTIMNFZDD3W]>
+# wadm.py (Solana)
+NTtAaoDJhkeHeaVUHnyhwbPNAN6WgBpHkHBTc6d7vLK
+config aGiCuT2ni786bACoEBRMhiU3Q3p1cUqgVU6nuPif4TG
+192 9b0caae01efacc82fe373369b9562e0cecf685683b18a22878e824ace1a021ec40c19764d972ee38db006927fdc01ea906f96d7137874cdd7adad00ca35764619310e54196c781d84d5b06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a900010001010100000000000000000000000000000000bc71f80ef274e66e7c1f51d3280e4a00542cc238a2f15583add0e35f09348fe2bc71f80ef274e66e7c1f51d3280e4a00542cc238a2f15583add0e35f09348fe2
+owner 4iUtozoQLdJ2FV7vXe9q215ETSw1Mnt8WKP4NyqNgAxz
+mint 85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ mode 0 (0 burning,1 locking) chain 1
+01010100000000000000000000000000000000bc71f80ef274e66e7c1f51d3280e4a00542cc238a2f15583add0e35f09348fe2bc71f80ef274e66e7c1f51d3280e4a00542cc238a2f15583add0e35f09348fe2
+supply 9999955521.868131
+custody DgcSdd765KeKTgCCJds1VeYiVNpEPxafFXZ7rqEf1Pfo 1167196644.304959
+transceiver registered []
+b'peer' J835ujXLBsfwjnHuqjjGYkW8GPPNbzvUttjPkD8MzT1p 44adb4606cb61b52fe000000000000000000000000c072b1aef336edde59a049699ef4e8fa9d594a4812 NTtAaoDJhkeHeaVUHnyhwbPNAN6WgBpHkHBTc6d7vLK
+b'transceiver_peer' 4mBrW61j3xXUaXnYqNw7ZZNjHwRSQb1Y5wCm4UNWbiDF b2300746026c55c9ff000000000000000000000000db55492d7190d1bae8acbe03911c4e3e7426870c NTtAaoDJhkeHeaVUHnyhwbPNAN6WgBpHkHBTc6d7vLK
+b'inbox_rate_limit' 7G5yRt73qfYBs7ct9WTkQFqA7Qg2VKbAAyhU2pcmaxjS efd0e8ca4a07ebfcff001082e3d1030000182bed799d030000e34d356b00000000 NTtAaoDJhkeHeaVUHnyhwbPNAN6WgBpHkHBTc6d7vLK
+OWNER None
+PROGRAM ('BPFLoaderUpgradeab1e11111111111111111111111', True, 1141448, "{'parsed': {'info': {'programData': 'B7T7DQZJkjzc2QtHRA4H8WhvgEwGbCUPiQZZxMwBmGYw'}, 'type': 'program'}, 'program': 'bpf-upgradeable-loader', 'space': 36}")
+progdata B7T7DQZJkjzc2QtHRA4H8WhvgEwGbCUPiQZZxMwBmGYw
+upgrade authority 4iUtozoQLdJ2FV7vXe9q215ETSw1Mnt8WKP4NyqNgAxz
+4uQSCtwBG2FY9mXEK8Sx 1792400495 None
+3oNrgxicHPM5hiiSNnLM 1792400475 None
+5Ry7LsVEkkXmYV6WFYnV 1791833205 None
+5JqhTExTbCRmw6GanLDE 1791738800 None
+4DxAHJxLTTUkFLbZi5oy 1791300305 None
+Fri Jan  1 23:47:56 UTC 2027
