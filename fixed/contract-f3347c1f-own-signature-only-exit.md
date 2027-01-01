@@ -15,8 +15,8 @@ contract:
   address: '0xf3347c1feca81e9e42c263458ec8d6fea3662ea2'
   code: decompiled
   code_url: code/0x7c9f98e3fdfdfb59e2d86f057690863ea96516091cede2f567e6aa05c835aa2a.sol
-  copies: 281
-  family: 783e1802c31241de99e6809648988858
+  copies: 270
+  family: '783e1802c31241de99e6809648988858'
 value:
   usd: 27068
   whose: users

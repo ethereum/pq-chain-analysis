@@ -15,8 +15,8 @@ contract:
   name: StructERC721
   code: verified
   code_url: https://etherscan.io/address/0x89b207ea9d00484a0b3051f8e24b543c2c59f08a#code
-  copies: 30
-  family: b98aabff90ef0cc27cc40e8e4587afe3
+  copies: 29
+  family: 'b98aabff90ef0cc27cc40e8e4587afe3'
   admin: '0x9e0c000c465baf5169318da09c61fc07735497e3'
 value:
   usd: 6
