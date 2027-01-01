@@ -380,6 +380,28 @@ checks:
   reverts: true
   says: "12,000,000 of them cannot: the debt needs them"
   for: [notes]
+- id: held-today
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a744b90bb052ede5931df691af94358ebd5fa599/safe-owner-payments/held-today/bridge-pool-a711a3a6.md"
+  says: "the owners' share of what it holds now, and where the money from the bridge came from, payment by payment"
+  for: [whose, notes]
+- id: bought-with
+  logs: "0x9d39a5de30e57443bff2a8307a4256c8797a3497"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000a711a3a64f2b2d7e05dc3f564d3862d7499c6d69", "0x000000000000000000000000b22161a2222ae7008cb3c54f819025031b1bdc61"]
+  from: 25897523
+  to: 25918209
+  count: 9
+  says: "the Safe paid that Safe sUSDe nine times on mainnet"
+  for: [whose, notes]
+- id: came-back
+  logs: "0x356b8d89c1e1239cbbb9de4815c39a1474d5ba7d"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000de76a096c5eadddf97af3fe15ee49d32aeda9822", "0x000000000000000000000000a711a3a64f2b2d7e05dc3f564d3862d7499c6d69"]
+  from: 25918208
+  to: 26011444
+  count: 12
+  says: "the bridge pool paid the Safe syrupUSDT twelve times"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -422,10 +444,8 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- owner() and admin() at block 26,738,500: no answer
-- Sourcify and Etherscan (a Similar Match only) for 0xa711a3a64f2b2d7e05dc3f564d3862d7499c6d69: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
+- Sourcify and Etherscan (a Similar Match only) for 0xa711a3a64f2b2d7e05dc3f564d3862d7499c6d69: not verified
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.09 ETH + 4 priced tokens = $2,805,184
 - No module is enabled. The guard belongs to 0xa07591b0, who lists the senders. Owner signatures alone can also remove the guard after its wait of two days, so the sender key only saves the attacker that time.
@@ -433,11 +453,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The aEthsUSDe backs the debt: in a run 8,000,000 of it, about $10M, leave with the debt unchanged, and 12,000,000 do not.
 - Aave counts $428.4M of deposits against $384.7M of debt, so $43.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. The owners' accounts paid in $6.1M and took out nothing. Other accounts left $48.6M, the largest the Safe 0x2c959e2c with $14.8M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. Of what the Safe holds today, 10.7 to 10.9% is the owners' by three ways of counting (held-today). Their accounts paid in $6.1M and took out nothing. Other accounts left $48.6M, the largest the Safe 0x2c959e2c with $14.8M, and nothing shows whose that is. $92.7M of syrupUSDT that came over a bridge is the Safe's own: it had bought it on Plasma with its sUSDe (bought-with, came-back, held-today). So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
-- 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
-- 2026-12-30: read for #6709: a check for the guard's owner; the amounts under Checks recounted.
+- 2026-12-30: `whose` read from the Safe's whole life, a check for the guard's owner, and the amounts recounted (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2027-01-01: the owners' share of today's holdings added, and the money from a bridge traced to the Safe's own sUSDe (#6921); `mixed` stands.
