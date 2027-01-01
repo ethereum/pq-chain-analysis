@@ -691,6 +691,8 @@ Not the owners', by the first count: `0x8ce13c17b9c9cae9193538dc2a64ca7be07e2c00
 
 ## 0xc4e0e96a44a63735283bbfa85373deea2c0d78e6
 
+**The share below is wrong, and the card says open.** The count gives the owners the first money of an empty Safe when the Safe claimed it itself. Here that was 118.466 LBTC, minted against bitcoin whose sender isn't shown. The owner's payment only brought the same 118.466 back.
+
 Holds $2,729,316 in priced tokens. Owners' share: 99.4%, 99.4%, 99.4%. Former owners: none.
 
 | Account | Side | Paid in | Took out | Code, bytes |
