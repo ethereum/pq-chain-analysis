@@ -2,7 +2,7 @@
 id: safe-9e475717-wallet-owner-keys
 format: 2
 title: "Two forged owner keys take this Safe's ETH and its validators' stake"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two of three forged owners take its ETH and its validators' stake; they can be swapped for post-quantum signers."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 196293
-  whose:
+  whose: operator
   basis: escrow
 activity:
   txs_90d:
@@ -178,6 +178,44 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/README.md"
   says: "how long exits and merges wait, by the consensus spec and the exits scheduled at the block"
   for: [what, notes]
+- id: owners-first
+  call: "0x9e475717ff8226ab919e6a45bd010f96cab7a756"
+  fn: "getOwners()(address[])"
+  at: 25747513
+  is: ["0x399b32b456318ff9f19f23b9eba9f1d36fe05793", "0x68f008b19592814e737f167cd5d1ec94232c4b91", "0x36741ada5d099518262d9e284c4eba9071d99288"]
+  says: "the owners when 0x399b32b4 paid in and staked; it is one of them"
+  for: [whose, notes]
+- id: owners-second
+  call: "0x9e475717ff8226ab919e6a45bd010f96cab7a756"
+  fn: "getOwners()(address[])"
+  at: 25920943
+  is: ["0x0ef0183239d194998d51823bfdc7828d8f11c076", "0x68f008b19592814e737f167cd5d1ec94232c4b91", "0x36741ada5d099518262d9e284c4eba9071d99288"]
+  says: "the owners when 0x0ef01832 staked; it is one of them, in 0x399b32b4's place"
+  for: [whose, notes]
+- id: owner-pays
+  tx: "0x91c6e7fa40a18d0b581362474a636d2409049fe290bb6d71780c90ea1b30c388"
+  to: "0x9e475717ff8226ab919e6a45bd010f96cab7a756"
+  ok: true
+  says: "0x399b32b4 paid 32.8 ETH into the Safe"
+  for: [whose, notes]
+- id: owner-stakes
+  tx: "0xe92c8df245f4ef92acb7b5c9f019d4e02e27bb8de1e07d5c9c96583f08ac94de"
+  to: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  ok: true
+  says: "0x399b32b4 staked 32 ETH for the Safe, the first of two such deposits"
+  for: [whose, notes]
+- id: owner-funds-next
+  tx: "0x405a78ee5f63c96ef7a23ea8cc473ce274ca757ab75ab7b40f1dd746ba3ec9a9"
+  to: "0x0ef0183239d194998d51823bfdc7828d8f11c076"
+  ok: true
+  says: "0x399b32b4 sent the next owner, 0x0ef01832, 64.24 ETH"
+  for: [whose, notes]
+- id: next-owner-stakes
+  tx: "0x3ed2ff052bcb4caaac9752a66d84870af4b506544a8311e57ecbacace9ec1908"
+  to: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  ok: true
+  says: "0x0ef01832 staked 32 ETH for the Safe, the first of two such deposits"
+  for: [whose, notes]
 sources:
 - who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73"
   date: 2026-12-15
@@ -220,15 +258,11 @@ The beacon chain's part follows from its spec; it wasn't run.
 - The Safe Transaction Service lists the Safes these signers own, a lead; owners and threshold are read here on chain.
 - Safe proxy: slot 0 at block 26,620,000 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
 - value at block 26,620,000: 26.83 ETH + 0 priced tokens = $40,096
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. No owner paid. 0x399b32b4 paid in 32.8 ETH and the stake of two validators, 0x0ef01832 the stake of the other two, with ETH from 0x399b32b4. Neither is an owner. 0x0ef01832 sends the Safe's transactions and once sent an owner 0.01 ETH, but that owner never sent a transaction. So nothing shows whose the money is.
-
-### Questions
-
-- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: Etherscan's full lists up to block 26,738,500, not re-run here beyond the checks. Everything came from two accounts that were owners when they paid. 0x399b32b4, an owner until block 25,814,089, paid in 32.9 ETH and staked 64 ETH (checks owners-first, owner-pays, owner-stakes). 0x0ef01832, an owner from block 25,814,050 to 26,429,062, staked the other 64 ETH, which 0x399b32b4 had sent it (checks owners-second, owner-funds-next, next-owner-stakes). Nobody else paid in more than dust. So the money is the owners' own.
 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26620000.
 - 2026-12-15: judgment written for #2726; proposed MEDIUM.
 - 2026-12-31: the validators' stake added, and every state read again at block 26,738,500 (#6709).
-- 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
+- 2027-01-01: `whose` from users to operator: both payers were owners when they paid (#6921, #7129).
