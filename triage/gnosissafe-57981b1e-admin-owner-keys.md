@@ -280,6 +280,40 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
   says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
   for: [notes]
+- id: forth-out
+  logs: "0x77fba179c79de5b7653f68b5039af940ada60ce0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000223592a191ecfc7fdc38a9256c3bd96e771539a9", "0x000000000000000000000000c3a947372191453dd9db02b0852d378dccbdf271"]
+  from: 22077571
+  to: 22077571
+  count: 1
+  has: "000000000000000000000000000000000000000000007f0e10af47c1c7000000"
+  says: "the timelock sends 600,000 FORTH to the Safe 0xc3a94737"
+  for: [whose, notes]
+- id: forth-paid
+  logs: "0x77fba179c79de5b7653f68b5039af940ada60ce0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000c3a947372191453dd9db02b0852d378dccbdf271", "0x0000000000000000000000009d0f65a376d40f4e3ddf88595afc88e7e2cdf0c5"]
+  from: 22082883
+  to: 22082883
+  count: 1
+  has: "000000000000000000000000000000000000000000007f0e02ce910e1f9c0000"
+  says: "which passes 599,999 of them on to 0x9d0f65a3"
+  for: [whose, notes]
+- id: usdc-back
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000009d0f65a376d40f4e3ddf88595afc88e7e2cdf0c5", "0x00000000000000000000000057981b1eafe4b18ec97f8b10859b40207b364662"]
+  from: 22089808
+  to: 22089808
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000025151cd1000"
+  says: "the next day 0x9d0f65a3 pays this Safe 2,548,288 USDC"
+  for: [whose, notes]
+- id: treasury-named
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/db3c30319513f73451d3dedbc693818aeb5f6016/money-owners/ampleforth.md"
+  says: "Ampleforth's forum names this timelock as the DAO's treasury, with 2.5 million USDC; and the payments in order"
+  for: [project, whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -310,7 +344,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
-- Whose money: the project's own treasury. 84% of the USDC came from this Safe, which had got it after the timelock handed it 7.4 million AMPL; 500,000 came from another Safe, and 11,600 as fees.
+- Whose money: the project's own treasury, as its forum says (treasury-named). Nearly all the USDC it holds came from this Safe, which had got it from 0x9d0f65a3 the day after that account received 600,000 FORTH of the timelock's (forth-out, forth-paid, usdc-back). The payers check counts all USDC ever received: 500,000 of that came from another Safe and has left again.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Who can stop it: nobody. Only this Safe can cancel an order, and the forged keys can first put new owners in the real ones' places, with no wait (swap-run).
@@ -322,4 +356,5 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: Ampleforth named, whose USDC it is, and checks for who can cancel (#6869).
 - 2026-12-31: the check of the amount now names the part it backs (#209).
+- 2027-01-01: the USDC tied to the FORTH it was paid for, not to AMPL (#6869).
 - 2027-01-01: the card counted on this Safe's real owners to cancel. The same forged keys can replace them first (#6869).

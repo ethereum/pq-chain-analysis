@@ -130,8 +130,8 @@ checks:
   call: "0x02f5aa2f2bc0d27a7d425b1fad14ee7dcf92e4b4"
   fn: "nonce()(uint256)"
   is: 0
-  says: "it has run 0 transactions, so its owners act"
-  for: [action, notes]
+  says: "it has run no transaction itself yet"
+  for: [notes]
 - id: singleton
   storage: "0x02f5aa2f2bc0d27a7d425b1fad14ee7dcf92e4b4"
   slot: "0x0"
@@ -301,3 +301,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: `whose` emptied: nothing shows whose money this vault holds (#209).
+- 2027-01-01: a check said its owners act, which no transaction of this Safe shows; the clause is gone (#6869).

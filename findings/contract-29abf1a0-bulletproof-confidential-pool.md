@@ -2,7 +2,7 @@
 id: contract-29abf1a0-bulletproof-confidential-pool
 format: 2
 title: This confidential pool's BN254 proofs are forgeable by a quantum computer
-status: candidate
+status: confirmed
 severity: HIGH
 justification: Deposit and transfer proofs rest on BN254 discrete logs; the contract is immutable, so only a redeploy fixes it.
 category: classical-exposure
@@ -90,6 +90,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecAdd/ecMul present, no ecPairing, proof revert strings, immutable, admin-only-param setters all check ok; HIGH fits (many independent depositors, no admin fix)."
   claims: "9018b13e58b7dd8d55ef28b00be7355bcf29affc259b0315ec9c74841d0f44e8"
+- who: "skylenet:T-01a2d0ac-d6d8-7653-afb7-677d510a5056, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 8 checks and header facts re-ran ok at block 26,720,000: BN254 ecAdd/ecMul with no pairing, revert strings, immutable with admin only on parameters, 1 USDT and 1,282 users; no other card covers it."
+  claims: "7f52d48e6988eb05185a729cc99d28ae17be036e2831d101c2b3617a8a315cfc"
+- who: "skylenet:T-01a2d0ac-d6d8-7653-afb7-677d510a5056, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card holds as a candidate at block 26,720,000: all 8 checks and header facts re-ran ok, the note is gone and no question is open, and HIGH fits the rubric."
+  claims: "bcae246b5dc06c82533e1e4ff6f131bbd616156b9ed99796aa2b96c350fdc744"
 related: [contract-02b4e089-bulletproof-confidential-pool]
 ---
 
@@ -127,8 +139,4 @@ The USDT sister of the ETH pool 0x02b4e089 (contract-02b4e089-bulletproof-confid
   1,282 registered depositors, a pooled-funds fix needing many independent parties, AGENTS.md's HIGH clause). Stays
   `candidate`: this reader is Claude, the finder's own family, and a HIGH card needs a reviews entry from outside
   Claude and GLM to confirm (SWARM.md, "Acceptance rules"; #5886).
-
-### Questions
-
-- Needs a `reviews` stamp (`tools/verify_card.py --stamp`) from a reader outside Claude and GLM before this HIGH
-  card can be set `confirmed`.
+- 2026-12-31: the only question was a note that it needs an outside reader, so it is gone (#209).
