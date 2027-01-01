@@ -1,10 +1,10 @@
 ---
 id: safe-f177028c-owner-ecdsa-keys
 format: 2
-title: "One forged owner key can empty this 1-of-1 Safe"
+title: "One forged owner key can empty the Lagoon vault TowerBridge"
 status: candidate
 severity: MEDIUM
-justification: "One forged owner key moves all it holds; its owner can swap in post-quantum signer contracts."
+justification: "One forged owner key moves the vault's money; its owner can swap in a post-quantum signer contract."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1650
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -214,6 +214,44 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send all 1,562,707 gamicUSPC to a stranger"
   for: [what, notes]
+- id: vault-safe
+  call: "0x22f99228f3ba7cfc7189ddf14366970fe0cef0cb"
+  fn: "safe()(address)"
+  is: "0xf177028cb45e01e0a9113cc2b3396d930f918f1a"
+  says: "the vault names this Safe as where its money is"
+  for: [what, whose, justification, notes]
+- id: vault-name
+  call: "0x22f99228f3ba7cfc7189ddf14366970fe0cef0cb"
+  fn: "name()(string)"
+  is: "TowerBridge"
+  says: "the vault calls itself TowerBridge"
+  for: [what, notes]
+- id: vault-lagoon
+  source: "0x6c77c47fb8168e22976c3b0338cb1769c952249f"
+  file: src/v0.6.0/Roles.sol
+  line: 15
+  has: 'Every lagoon vault is associated with a Safe smart contract.'
+  says: "Lagoon's code: a vault's deposits go to its Safe"
+  for: [what, notes]
+- id: vault-assets
+  call: "0x22f99228f3ba7cfc7189ddf14366970fe0cef0cb"
+  fn: "totalAssets()(uint256)"
+  is: 4560925114932
+  says: "it counts 4,560,925 USDC of its depositor"
+  for: [whose, notes]
+- id: vault-supply
+  call: "0x22f99228f3ba7cfc7189ddf14366970fe0cef0cb"
+  fn: "totalSupply()(uint256)"
+  is: 4560925114932000000000000
+  says: "its shares"
+  for: [whose, notes]
+- id: vault-holder
+  call: "0x22f99228f3ba7cfc7189ddf14366970fe0cef0cb"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x9c8e942396f6fcd9ce7d19e0a7671d4a2d36a467"]
+  is: 4560925114932000000000000
+  says: "one account holds them all"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -226,7 +264,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that its one owner signs, and that owner is an ECDSA key. A quantum attacker who derives that key can take all it holds, above all 2,652,633 gamiusdc and 1,562,707 gamicUSPC.
+This Safe holds the money of TowerBridge, a vault built with Lagoon. It runs any transaction that its one owner signs, and that owner is an ECDSA key. A quantum attacker who derives that key takes all it holds, above all 2,652,633 gamiusdc and 1,562,707 gamicUSPC.
 
 ## Evidence
 
@@ -254,12 +292,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,652,633 gamiusdc ($3.0M), 1,562,707 gamicUSPC ($1.6M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: a user's. The vault 0x22f99228 counts 4,560,925 USDC and keeps it in this Safe. All its shares belong to one plain account, 0x9c8e9423, which paid the USDC in. That account isn't the Safe's owner, 0x5dae2715, and Etherscan's lists show no payment between the two.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-01: a Lagoon vault names this Safe as its custody, and its only depositor isn't the owner, so `whose` is the users; the title and the front say it (#6610).
