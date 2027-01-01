@@ -287,6 +287,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owners, threshold 2, legacy check, holdings and both pass-through checks hold; 0x48b53733 (an account paying 195+ recipients) paid the owner $9.4M, so part is untied and mixed stands."
   claims: "48920054f468c8c6125826527cb7970b267eb5f44fc2be8e3fede0b55e9dbe98"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sentence matches through-owners/shares.tsv (1.0/1.0/0.6259; 0.6226/0.6216/0.6226 if taken-out money returns first); 37.8% untied in that reading, so mixed holds; new holdings re-read."
+  claims: "52030890cf97f1ec7a9b25910f724aa5ed648846473d58ed2f7fa71c1f1513d5"
 related: []
 ---
 

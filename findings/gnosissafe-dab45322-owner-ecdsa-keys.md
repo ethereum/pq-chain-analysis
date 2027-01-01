@@ -293,6 +293,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The Safe, run, refusal, stake checks and holdings hold; mixed stands on the hop-by-hop rule: the outsiders' $2.6M left with an owner and came back as USDY, a step shares.tsv (99.99%) omits."
   claims: "eedec5011963479b0a2605d3450e368b1fc3963287866057d09cd1a73c7fec45"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card says 'otherwise 100%', matching the shares.tsv row (0.9999/1.0/0.9997); its 54.9/55.6/54.9% is the viaowner reading, 55% in the README; untied ~45%, so mixed holds; stake checks pass."
+  claims: "b448b8f698c4820491d7585c2bb21bb22453cea90b3ca00b26f58d0fdabb6888"
 related: []
 ---
 

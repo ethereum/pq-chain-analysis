@@ -255,6 +255,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mixed holds: held-today gives owners 47/48/42% of $11.5M, over 1% in all three, 52-58% not theirs; 0xebe1495e $4.62M and owners' $2.9M/$2.2M reproduce on Etherscan."
   claims: "76c332a05531f66a1ce9aa740d08097e74558e224b64376f0332459d92a6ff80"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.4702/0.4772/0.4209 = 47.0, 47.7, 42.1%); untied 52-58% under all three, so mixed holds; other-accounts $11.2M equals 4.8+4.6+1.8; nothing else changed."
+  claims: "d4e4d662a9cef23d39426619b3385e700394ebe3f0a03570d2a8d385bde784ce"
 related: []
 ---
 

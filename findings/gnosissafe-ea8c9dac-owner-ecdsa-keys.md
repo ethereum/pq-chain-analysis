@@ -277,6 +277,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owners, threshold 2, legacy signer check, holdings (senRLUSDv2 1.62M) and runs hold; mixed follows the replay: owners 99.4/99.4/95.96% today, about 4% untied under owners'-withdrawals-first."
   claims: "c0a25ce6d3074e624231d3caec598f2671c2523f3e561b2b1e52d2c1d747e0aa"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.9944/0.9944/0.9596 = 99.4, 99.4, 96.0%); untied 0.56%, 0.56% and 4.0%: mixed by the #7102 rule (some untied under one accounting) though not above 1% in all three."
+  claims: "3cd453ce1d8f520d8a2f4e13ae31294aec0af5830981b7de214018535a77a0ec"
 related: []
 ---
 

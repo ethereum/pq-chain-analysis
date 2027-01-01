@@ -282,6 +282,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Safe 1.3.0 (legacy check), owners, threshold 2, 4,318 aEthwstETH against $2.05M Aave debt and the validator record hold; mixed follows the replay: owners 95.7-96.0% today."
   claims: "a4c01fb620b9a693332c3f8640379e1ca69175f9e9284e19ada1e2d761ca814e"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.9574/0.9603/0.9573 = 95.7, 96.0, 95.7%); untied 4% under all three, so mixed holds; other-accounts $0.9M equals 0.3+0.6; nothing else changed."
+  claims: "18c117dc4503d71fe8730cf152595bf7a9fd6396add1b526983311b68b197bba"
 related: []
 ---
 

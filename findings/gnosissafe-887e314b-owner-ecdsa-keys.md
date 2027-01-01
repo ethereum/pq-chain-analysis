@@ -257,6 +257,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mixed holds: 0x3bedf712 relayed 57+38 ETH from exchange-like accounts to the owner, who paid it in 18 blocks later; owners, 1.3.0 selector, holdings and Aave debt verified."
   claims: "7ca72a994ab6a5616d9ba3e30dee4c09c800a409e3251f0d9aa451201401542b"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sentence matches through-owners/shares.tsv (0.9165/0.9145/0.9165 = 91.6, 91.5, 91.6%; pass-through $145,255); untied 8.4% under all three, so mixed holds; the checks pass."
+  claims: "03a83cbf459bf6c6765e0bef02460b2ec3c00f90b3f368bdeb25d0aeee88020a"
 related: []
 ---
 

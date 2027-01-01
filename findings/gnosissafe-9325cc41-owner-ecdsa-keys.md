@@ -314,6 +314,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mixed holds: owner 0x35c72072 paid in $1.9M while 0xb8dfe011 and others left untied $1.2M, matching the 67% share; role-limits line 109 of Roles.sol confirmed on Etherscan."
   claims: "185627c3cbe6818db7adbcaa1c9c9163ced6bb247ceb50ea88284387f6ed7893"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.673/0.6732/0.6728 = 67.3% in all three); untied 33% under all three, so mixed holds; other-accounts $1.2M equals 793k+390k; nothing else changed."
+  claims: "6814c4bbbdf9a13d45d0ec93cf3664e08fff7494a18964a280a91707ee589560"
 related: []
 ---
 

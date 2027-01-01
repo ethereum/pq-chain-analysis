@@ -257,6 +257,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mixed holds: former owners 0xdbf44183/0xec97b9de count as owners', untied 0xf6e65360 ($154k) and 0x7c56f195 fit the 81% share; 2-of-3, 1.3.0 selector, 720 aEthWETH, $0.5M debt verified."
   claims: "452384a49c1780463c249f63a67122ee89639a98b026bb436af40c1aefe1ce75"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.8086 in all three = 80.9%); untied 19% under all three, so mixed holds; other-accounts $178k equals 153k+25k; nothing else changed."
+  claims: "5ebbb74b956598f8baeef59061992ac923ddfdac7e6199f973311efc25620edf"
 related: []
 ---
 
