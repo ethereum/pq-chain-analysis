@@ -1,0 +1,651 @@
+{
+ "0xb12be28a24e11700bac8e9ab2117fafe3622eef3": {
+  "card": "gnosissafe-b12be28a-owner-ecdsa-keys",
+  "owners": [
+   "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f"
+  ],
+  "accounts_counted_as_the_owners": [
+   "0x0f0f3d3ea777871f528bfbc0e1dd71eb3c17ab3d",
+   "0x7b465368012542612165d93dc305f31fcb2a75d4",
+   "0xb38ce1bfb8077ad06814359ee3cc990845c9a9b9",
+   "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f"
+  ],
+  "outside_payers": [
+   "0x240cda79",
+   "0x4a0027ee"
+  ],
+  "no_longer_counted_as_the_owners": [
+   "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+   "0x4a0027ee503681611c64768f80e9080983761d2b"
+  ],
+  "week_in_blocks": 50400,
+  "paid_to_an_owner_by_them": [
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 23846719,
+    "usd_left_unmatched": 5746,
+    "payer": "0x4a0027ee503681611c64768f80e9080983761d2b",
+    "tx": "0x7bafbf7100ad5557df7cb3d3856f60cf4bd0866acde616e25fca645836d20fff"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 24599152,
+    "usd_left_unmatched": 99897,
+    "payer": "0x4a0027ee503681611c64768f80e9080983761d2b",
+    "tx": "0x3b5d0ee1017301e7b6ff559aac8f82baf89f9b1ee406004f6a0b2fc13a0add6f"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 24650079,
+    "usd_left_unmatched": 72453,
+    "payer": "0x4a0027ee503681611c64768f80e9080983761d2b",
+    "tx": "0x994f8a4c62e2a0738715477d14357cf257ca75f8a155d9713c53ceb18ed46cdb"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 24748440,
+    "usd_left_unmatched": 45399,
+    "payer": "0x4a0027ee503681611c64768f80e9080983761d2b",
+    "tx": "0x4759f994afe334930e3a02229435689614ea3e23fc5f34c95fd8d44a5ae01261"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 24828781,
+    "usd_left_unmatched": 60353,
+    "payer": "0x4a0027ee503681611c64768f80e9080983761d2b",
+    "tx": "0x5d54588206b1335fd90fd6fe99c23097d1461dc6fbfc95f5a1c8707f62998b41"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 24840509,
+    "usd_left_unmatched": 65330,
+    "payer": "0x4a0027ee503681611c64768f80e9080983761d2b",
+    "tx": "0xf64b830f788b9ad3715abbd7af0922a67cf3a153d00dc952ddc33c893db98151"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 24883835,
+    "usd_left_unmatched": 89347,
+    "payer": "0x4a0027ee503681611c64768f80e9080983761d2b",
+    "tx": "0xd8949fcdc69b41d29c155f508a93bec7b49a502f45ae43af262beff256ec7b05"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 24972675,
+    "usd_left_unmatched": 43510,
+    "payer": "0x4a0027ee503681611c64768f80e9080983761d2b",
+    "tx": "0x6d33b56950a535a85fc392060c7664bd62ef8ae0d90407b2a46039db7817940a"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 25101169,
+    "usd_left_unmatched": 57421,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x7c067fc62a982616b111f855564c0809008e9042ca0bc1e57741e74b43b00b46"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 25230578,
+    "usd_left_unmatched": 11559,
+    "payer": "0x4a0027ee503681611c64768f80e9080983761d2b",
+    "tx": "0x9ef7872f80afb13cab35e1adc5fc795f0cebb0e8a1230076f47181a392a5160a"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 25230666,
+    "usd_left_unmatched": 20179,
+    "payer": "0x4a0027ee503681611c64768f80e9080983761d2b",
+    "tx": "0xe37a48b406270e38288abba52f945ea5e919021030ec8aaf8d6ffb83e115d723"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 25345458,
+    "usd_left_unmatched": 76685,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x41c9a4f3083f63292fbfa97ec3754d2a564eaa427abd82e0068ae00168881a81"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 25379752,
+    "usd_left_unmatched": 76685,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0xc90d2b3e3b309e506c11bc07d917ac4a8e2a3e01ec9582dd6a348fe775a2103c"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 25543978,
+    "usd_left_unmatched": 76685,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x19d2fc49829dfe58857d52ca4091e2b4ee2894ba1767ec95b27d08734d1de556"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 25552771,
+    "usd_left_unmatched": 76685,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0xd3b53233f2f141108672aada69ab7f7a75f886122ef325e3792c1084b1c4263e"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 25605307,
+    "usd_left_unmatched": 76685,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0xcf29b84bcc2c9121925eadf8ea6d331d94a365335c13318f1b2e3d463cf8a917"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 25628314,
+    "usd_left_unmatched": 61932,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x5ffc26bccd26e583511b2488a47b32ea833b3b24e11661c00a7b55d88a4e7365"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 25651692,
+    "usd_left_unmatched": 49947,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x32d73a43a17e6a830864bef1d1c1d0b55b1956207944b2585028e8c9de149b4a"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 25852754,
+    "usd_left_unmatched": 99891,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x274af3fb3de002824abb5c868ecb7d6df466f96bfe010375d5fbf4f08b2ce12e"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26147638,
+    "usd_left_unmatched": 76685,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x5b273315d5e5cdb4bc4a55f7103599dd35061af64fc827f0c358776655470c9d"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26203285,
+    "usd_left_unmatched": 76685,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x34465f27642cea129e85ffbc866167b2012a3915504f14b24c097ad4137b6965"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26210488,
+    "usd_left_unmatched": 76685,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x62dcc1c7cf696d798365ce9c48a57da9e943f859c5de92abf5f4f4b149689914"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26264415,
+    "usd_left_unmatched": 76685,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x949fe8d91e414bd71dc8cf9f6466d8cbf88d2351fe79c00f54a965d7bd1ceffb"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26274983,
+    "usd_left_unmatched": 76685,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0xf37136618a8b123f7d58749cd2bda8e923155c42f88cab902f0a0df885459dc5"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26310921,
+    "usd_left_unmatched": 76685,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0xc84d79640696fbf3c4bd8747e26d21d844cb4026735cc4bbab24dad92b39c9e5"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26374610,
+    "usd_left_unmatched": 21781,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0xbdcec3f988b8bebe152d34ce859c42d41205e695528d7ce7043e1cc72d9e4652"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26376191,
+    "usd_left_unmatched": 20152,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0xa80294913b593617f5479d87110bf1b806f0f5c0437b63882170a60aa52c1e1f"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26482967,
+    "usd_left_unmatched": 76685,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0xe8d226713fe26bfe46c731aebddae38b84f722bf126c25e663a391e1effa0c3e"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26490570,
+    "usd_left_unmatched": 76685,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0xdb6d1f253f0764a05ad3578abc10040a22c8c584daca6c7f484ccf34ece8ffa3"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26493986,
+    "usd_left_unmatched": 9869,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x6fa9c70921a814f83dbef16e55cc9d95d36611de2d07c9f58efb41714ebe0ce4"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26500373,
+    "usd_left_unmatched": 46011,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0xef67898b27673d9fa192387d7bc64193610a0eca978374ef0a6f14e5ec2b07af"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26500942,
+    "usd_left_unmatched": 39843,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x5e9015945bc759eeb980fad72e657f5af160d0ba5a2856c4e4d741b7c818ad91"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26547851,
+    "usd_left_unmatched": 50236,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0xdac35ec15ac887edbb563fff2141208a6ac0cee01a6f58611d0d3387ee4cc1b2"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26548203,
+    "usd_left_unmatched": 34719,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x430b985c8c75ffbf13a4abfc623d1e4746c3548be3f9763275313078e4422aee"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26549463,
+    "usd_left_unmatched": 37563,
+    "payer": "0x4a0027ee503681611c64768f80e9080983761d2b",
+    "tx": "0xd66fc34f4a7b120f83eb688180d814b3cc9829882f3bcd12ad6cf77e68de78b7"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26549697,
+    "usd_left_unmatched": 33012,
+    "payer": "0x4a0027ee503681611c64768f80e9080983761d2b",
+    "tx": "0x2ab03622facb67e1e99880b03aba30cc1fffb6bb4ab12070f619bd71d06d6fce"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26633897,
+    "usd_left_unmatched": 61349,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0xb7760f8af0a83c86dfb186c0bcefd9ed5ea1710cc4fe485a6bd4d20801186ecf"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26639202,
+    "usd_left_unmatched": 44788,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x3af49043e6105830b095e342ae6f8402a6b185b3ec97d1be84f0cf3841b8f31a"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26672794,
+    "usd_left_unmatched": 69017,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0xd86f604492523feb17a03a7fbc82547e94383c869f7a01ff72f909f1ccaf2d1a"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26679410,
+    "usd_left_unmatched": 69015,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0xf558628581e0345673b1dbeb6350bb6dd34da2d49cf2ebed2a91ffffe56fb260"
+   },
+   {
+    "owner": "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f",
+    "block": 26729485,
+    "usd_left_unmatched": 75152,
+    "payer": "0x240cda79512c58f40a8e466186ae39bb5519d2ff",
+    "tx": "0x50cd833f2d20593f672e683b0680e6dc25563f112f9bee8ab2936ea99422364f"
+   }
+  ],
+  "payments_that_carry_it": [
+   {
+    "block": 23846734,
+    "owner": "0xe77805e5",
+    "tx": "0xa4c9955e6c2230311b342d3b4c94a67a017736228896bbaae9c097335a717af0",
+    "usd": 5746,
+    "of_it_outside_usd": 5746
+   },
+   {
+    "block": 24599165,
+    "owner": "0xe77805e5",
+    "tx": "0xf6a35598b12df9b20bade9775a8947d7f8d26307b3fca767f36f83800bf3e52f",
+    "usd": 99897,
+    "of_it_outside_usd": 99897
+   },
+   {
+    "block": 24650089,
+    "owner": "0xe77805e5",
+    "tx": "0x34f8241e4e22d8467a535e56eb57e00be6472ae6f3ed31181f5bdc7569b7c361",
+    "usd": 72453,
+    "of_it_outside_usd": 72453
+   },
+   {
+    "block": 24748448,
+    "owner": "0xe77805e5",
+    "tx": "0xd2b83cb2c7a1bf69f1cfd6df5cfa2269ad4fe541ef1093ff6a345fa2dd2b01c3",
+    "usd": 45399,
+    "of_it_outside_usd": 45399
+   },
+   {
+    "block": 24836247,
+    "owner": "0xe77805e5",
+    "tx": "0x433b6c20c8971fde845808c1364db325f46a40e8f79aa47ebeb3e3a0a9c7be58",
+    "usd": 16816,
+    "of_it_outside_usd": 16816
+   },
+   {
+    "block": 24840551,
+    "owner": "0xe77805e5",
+    "tx": "0xc5109f10e951709df408ccf3f2a54f3d1914d32ffdb93271ade0b2f40f7b239c",
+    "usd": 65330,
+    "of_it_outside_usd": 65330
+   },
+   {
+    "block": 24854510,
+    "owner": "0xe77805e5",
+    "tx": "0xe8c6d2209de25a23140e7708712eae3038db4cb04d50bb62b52c5df83e706857",
+    "usd": 33404,
+    "of_it_outside_usd": 33404
+   },
+   {
+    "block": 24883845,
+    "owner": "0xe77805e5",
+    "tx": "0x55adc44778d0182d2942a05f808551c9a5e299051f16c83fe8fbd856691dd10c",
+    "usd": 89347,
+    "of_it_outside_usd": 89347
+   },
+   {
+    "block": 24972683,
+    "owner": "0xe77805e5",
+    "tx": "0xa880380a88e725402da40b0c7c5e2af1181bd56327b877c1c2f37e682d81ba44",
+    "usd": 43510,
+    "of_it_outside_usd": 43510
+   },
+   {
+    "block": 25101220,
+    "owner": "0xe77805e5",
+    "tx": "0x63919004959477745f734259fb91425262c50128bb16c7d94e8647c446c7344c",
+    "usd": 57421,
+    "of_it_outside_usd": 57421
+   },
+   {
+    "block": 25230590,
+    "owner": "0xe77805e5",
+    "tx": "0x71a12fc4b8325a81948cbb435172f103555fd3f797df46791d174d588738286e",
+    "usd": 11559,
+    "of_it_outside_usd": 11559
+   },
+   {
+    "block": 25230671,
+    "owner": "0xe77805e5",
+    "tx": "0x008e0f20d22da27657191cd9d4db1826993db9ca376d789cb452d977a472ffc7",
+    "usd": 20179,
+    "of_it_outside_usd": 20179
+   },
+   {
+    "block": 25345486,
+    "owner": "0xe77805e5",
+    "tx": "0x322e2e9a18cfb14de6fa685d2b7551a4f67adff8f483bfe8d2286a3b02c967e2",
+    "usd": 76686,
+    "of_it_outside_usd": 76685
+   },
+   {
+    "block": 25379770,
+    "owner": "0xe77805e5",
+    "tx": "0xe58d81f018ff63f7b9c4fb7526779c18b09d481eba7a94366a85df746d840376",
+    "usd": 76686,
+    "of_it_outside_usd": 76685
+   },
+   {
+    "block": 25544023,
+    "owner": "0xe77805e5",
+    "tx": "0x8126b4077e733c58568d2c85c9786ff86ca9595459a54114ba93eecd4e524a7e",
+    "usd": 76686,
+    "of_it_outside_usd": 76685
+   },
+   {
+    "block": 25552817,
+    "owner": "0xe77805e5",
+    "tx": "0xac1efcfc083dafa7e4cfc1b4ad9132e7faa69c5c3ef1d5d1ec2625527acfe05e",
+    "usd": 76686,
+    "of_it_outside_usd": 76685
+   },
+   {
+    "block": 25607445,
+    "owner": "0xe77805e5",
+    "tx": "0x3a8d41992d1b2883bf09d0d0bc7c671a318358372daaf28c526b0bec308a379c",
+    "usd": 76686,
+    "of_it_outside_usd": 76685
+   },
+   {
+    "block": 25628448,
+    "owner": "0xe77805e5",
+    "tx": "0x19d37815d14b54cfbab8d3f30d895195ec818e6eee08eae86f7c377837c0d18b",
+    "usd": 61932,
+    "of_it_outside_usd": 61932
+   },
+   {
+    "block": 25651758,
+    "owner": "0xe77805e5",
+    "tx": "0x84ef1e225260f92793c356db52736da4fcbf35ae3a6646e3976df3337dad57be",
+    "usd": 55338,
+    "of_it_outside_usd": 49947
+   },
+   {
+    "block": 25852797,
+    "owner": "0xe77805e5",
+    "tx": "0x992a76ea2140f82278df599e269d3c14d7a3f81109e735204438168e4cf204a2",
+    "usd": 99891,
+    "of_it_outside_usd": 99891
+   },
+   {
+    "block": 26147815,
+    "owner": "0xe77805e5",
+    "tx": "0xeeaddae74dc09d69506eb9e01430feff700af8e9bf37084b2332cb4085f39505",
+    "usd": 76686,
+    "of_it_outside_usd": 76685
+   },
+   {
+    "block": 26203699,
+    "owner": "0xe77805e5",
+    "tx": "0x841d7fec879a32b0e3bf8f15f9663e1309d8a6c80f60da8c8bb02fa77128fa1e",
+    "usd": 76686,
+    "of_it_outside_usd": 76685
+   },
+   {
+    "block": 26210963,
+    "owner": "0xe77805e5",
+    "tx": "0xfcce476187e3ee3cc99532ec4217d9cfe5b1bb3b2076be7b720ed42dffadc9db",
+    "usd": 76686,
+    "of_it_outside_usd": 76685
+   },
+   {
+    "block": 26267139,
+    "owner": "0xe77805e5",
+    "tx": "0x2da01c35bfeebb5fe1f827f798c55cc113ce3c221616ce7db717315b4b2ec5e7",
+    "usd": 76686,
+    "of_it_outside_usd": 76685
+   },
+   {
+    "block": 26275580,
+    "owner": "0xe77805e5",
+    "tx": "0xfe6dff166ad116d065a56cb7e4e930649d1624f0c1bf2830540822cbdbfe84a8",
+    "usd": 76686,
+    "of_it_outside_usd": 76685
+   },
+   {
+    "block": 26311071,
+    "owner": "0xe77805e5",
+    "tx": "0x17bb6dd79fb855c69f60d26340a469b77e70b4987116867b9eb895053fe9f6a2",
+    "usd": 76686,
+    "of_it_outside_usd": 76685
+   },
+   {
+    "block": 26375732,
+    "owner": "0xe77805e5",
+    "tx": "0x21d3fe80430b63040f8fb759314f58c586a02d3aee6a79365ab3710a7372e393",
+    "usd": 21781,
+    "of_it_outside_usd": 21781
+   },
+   {
+    "block": 26376470,
+    "owner": "0xe77805e5",
+    "tx": "0xc4f2f77dc759748bb8ae782f57d12e5449a820b18a6cfa5c9f945b97c6f89f96",
+    "usd": 20398,
+    "of_it_outside_usd": 20152
+   },
+   {
+    "block": 26486097,
+    "owner": "0xe77805e5",
+    "tx": "0xda02bbf2e99e0428908cd1c1d4aa9848144a0ba01e0144422a4a4cfee1eed3a7",
+    "usd": 76686,
+    "of_it_outside_usd": 76685
+   },
+   {
+    "block": 26490611,
+    "owner": "0xe77805e5",
+    "tx": "0xb1e0c33f5f771b98c24762cefb4c4d3ff57728e3ec452dc8359d54b767472f09",
+    "usd": 76686,
+    "of_it_outside_usd": 76685
+   },
+   {
+    "block": 26500587,
+    "owner": "0xe77805e5",
+    "tx": "0x5c02612f8e070e436aec4df0938d6201e8a7d4a978ef2afe82beb45a1938b558",
+    "usd": 46012,
+    "of_it_outside_usd": 46012
+   },
+   {
+    "block": 26501148,
+    "owner": "0xe77805e5",
+    "tx": "0x0a1508a584f82805098939c6783ec7c10c26bc66720021cea8e4d7a72c945598",
+    "usd": 39843,
+    "of_it_outside_usd": 39843
+   },
+   {
+    "block": 26536276,
+    "owner": "0xe77805e5",
+    "tx": "0x97949b6d0b25b1516337888c1de2d76d9710ad67dcb9687ad53ec379c6775abc",
+    "usd": 47581,
+    "of_it_outside_usd": 9868
+   },
+   {
+    "block": 26548155,
+    "owner": "0xe77805e5",
+    "tx": "0x0bc10ceaa0fecbab4cdcc4ca7ecb80948faa347f34b0e997085e4c145d63a3b9",
+    "usd": 54876,
+    "of_it_outside_usd": 50236
+   },
+   {
+    "block": 26548331,
+    "owner": "0xe77805e5",
+    "tx": "0x7a09131a4b5da72dd774c5ff670d922e7768e43a01bc49824a309f7ec6c3ccb2",
+    "usd": 34718,
+    "of_it_outside_usd": 34718
+   },
+   {
+    "block": 26549726,
+    "owner": "0xe77805e5",
+    "tx": "0x75ebf4b0e1a68645f42178ab6c3e4c3a5fed873e3e795692ce6050427b61f7b5",
+    "usd": 70575,
+    "of_it_outside_usd": 70575
+   },
+   {
+    "block": 26549770,
+    "owner": "0xe77805e5",
+    "tx": "0x638a926426326804c29ca88320b149dcde20e8a46f23e011724616b17da63ec6",
+    "usd": 38894,
+    "of_it_outside_usd": 0
+   },
+   {
+    "block": 26634011,
+    "owner": "0xe77805e5",
+    "tx": "0x67a49e514d479386b2279a1717d32465d8f307ded6fc70a2faed79ec9d9f183e",
+    "usd": 54213,
+    "of_it_outside_usd": 54213
+   },
+   {
+    "block": 26640256,
+    "owner": "0xe77805e5",
+    "tx": "0x9e428661c2673815c8a274812414dad7575731b58c82d8e45698e154433d12fd",
+    "usd": 44785,
+    "of_it_outside_usd": 44785
+   },
+   {
+    "block": 26672929,
+    "owner": "0xe77805e5",
+    "tx": "0xf59bf8a9ce72467fabe12f10185f8b42dbe2a15911962aceb810ad3925149e11",
+    "usd": 69017,
+    "of_it_outside_usd": 69017
+   },
+   {
+    "block": 26679917,
+    "owner": "0xe77805e5",
+    "tx": "0xee2a8e95427cb3e2c5a378f9fa3632bea673273b621acb0c055559c8d7e83907",
+    "usd": 69017,
+    "of_it_outside_usd": 69017
+   },
+   {
+    "block": 26729864,
+    "owner": "0xe77805e5",
+    "tx": "0xc60770ce5d69182315dcecd714e8b88ab80cf3c602a71996a9b12e5261e8218e",
+    "usd": 75152,
+    "of_it_outside_usd": 75152
+   }
+  ],
+  "in_hand_usd": 2888003,
+  "sent_to_protocols_and_not_back": {
+   "proportional": [
+    {
+     "usd": 2030583,
+     "to": "0x0000000000",
+     "owners_share": 0.919
+    }
+   ],
+   "newest_first": [
+    {
+     "usd": 2030583,
+     "to": "0x0000000000",
+     "owners_share": 0.917
+    }
+   ],
+   "owners_withdrawals_first": [
+    {
+     "usd": 2030583,
+     "to": "0x0000000000",
+     "owners_share": 0.919
+    }
+   ]
+  },
+  "prices_usd": {
+   "0x0b925ed163218f6662a35e0f0371ac234f9e9371": 1918.5672736318613,
+   "0x10ac93971cdb1f5c778144084242374473c350da": 47773.71578683701,
+   "0x18084fba666a33d37592fa2633fd49a74dd93a88": 47773.71578683701,
+   "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": 47915.19045225,
+   "0x23878914efe38d27c4d67ab83ed1b93a74d4086a": 0.99892,
+   "0x2b591e99afe9f32eaa6214f7b7629768c40eeb39": 0.00039049826321720544,
+   "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8": 1531.30629662,
+   "0x5ee5bf7ae06d1be5997a1a72006fe6c607ec6de8": 47915.19045225,
+   "0x6df1c1e379bc5a00a7b4c6e67a203333772f45a8": -0.9992378286248352,
+   "0x72e95b8931767c79ba4eee721354d6e99a61d004": -0.9997149869361366,
+   "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0": 1918.5672736318613,
+   "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9": 91.2704067,
+   "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": 0.9997990299,
+   "0xa700b4eb416be35b2911fd5dee80678ff64ff6c9": 91.2704067,
+   "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": 1533.8281964501343,
+   "0xdac17f958d2ee523a2206206994597c13d831ec7": 0.99892
+  },
+  "eth_usd": 1533.7177
+ }
+}

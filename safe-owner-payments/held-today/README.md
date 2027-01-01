@@ -49,3 +49,7 @@ what an owner had taken out of the wallet as coming back.
 `gnosissafe-7b852ebc`: $3.5M is in hand, and about $22.2M went into Liquity, Compound and Aave and isn't back. The owners'
 share is 98.0 to 99.5% in each of those, so its loans don't change the picture: 1.6 to 1.8% of the whole is the outsiders'.
 Its debts aren't taken off, and no side is charged with them.
+
+`through-owners-b12be28a/` has the same for `gnosissafe-b12be28a`, where `0x240cda79` and `0x4a0027ee` passed $2.4M through
+its owner. Run it with `PYTHONHASHSEED=0`: the order in which the script visits accounts moves this wallet's result by up
+to half a percentage point.
