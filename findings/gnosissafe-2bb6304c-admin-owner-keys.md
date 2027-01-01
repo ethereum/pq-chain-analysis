@@ -2,7 +2,7 @@
 id: gnosissafe-2bb6304c-admin-owner-keys
 format: 2
 title: "Six forged keys can take the ETH of Everstake's pool and send away its stake"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys replace both contracts' code at once; the Safes behind it can swap to post-quantum owners."
 category: quantum-exposure
@@ -478,8 +478,14 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
-related: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Safe, both owner Safes (3 of 5, 3 of 7, 12 ECDSA keys with public keys), proxy admin, vault ETH, 17,078 validators, run records and pool books all hold; $857.36M = 556,912 ETH at the feed, within $95."
+  claims: "a9e6cadac85a87219d27ed8e2fbdd91fc660772833887c85c896dec671be2642"
+related: [gnosissafe-482baa3f-admin-owner-keys]
 ---
 
 ## What happens
