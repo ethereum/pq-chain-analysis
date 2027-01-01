@@ -1,0 +1,79 @@
+Compiling 1 files with Solc 0.8.39
+Solc 0.8.39 finished in 646.56ms
+Compiler run successful!
+
+Ran 3 tests for test/MintersBelow6.t.sol:MintersBelow6
+[PASS] test_373c863e() (gas: 1565113)
+Logs:
+  reported supply, whole tokens: 1115355574
+  local supply, whole tokens: 752555162
+  held, whole tokens: 0
+  required: 0
+  optional needed: 2
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 0
+  optional needed: 2
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1115355574
+  RAW GOT: 1115355574642008000
+  local supply grew, raw: 1115355574642008000
+
+[PASS] test_d0c3a7d0() (gas: 1535508)
+Logs:
+  supply, whole tokens: 52403
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x231A5C32e8792C327F4ECDc15aA3B6e82bC7F105
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x231A5C32e8792C327F4ECDc15aA3B6e82bC7F105
+      quorum: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 52403
+  RAW GOT: 52403000000
+  supply grew, raw: 52403000000
+
+[PASS] test_e0f9483d() (gas: 2067306)
+Logs:
+  supply, whole tokens: 63926
+  held, whole tokens: 0
+  required: 2
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xc61aF5706b80Ca941a0aAb1C7B3D7a953E4dD8C4
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xc61aF5706b80Ca941a0aAb1C7B3D7a953E4dD8C4
+      quorum: 1
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 63926
+  RAW GOT: 63926489753
+  supply grew, raw: 63926489753
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 1.05s (1.16s CPU time)
+
+Ran 1 test suite in 1.05s (1.05s CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
