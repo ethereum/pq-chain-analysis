@@ -12,7 +12,7 @@ as_of: 2026-12-27
 block: 26724900
 contract:
   address: "0x2e8ec51f3f7b230bc211a06fc51a8be4b0a15a23"
-  name:
+  name: "LockMintBridge"
   project:
   label:
   code: bytecode
@@ -134,6 +134,13 @@ checks:
   has: "reg.wrapped.bridgeMint(recipient, amount);"
   says: "the wrapped coins go to the user who locked the originals"
   for: [whose, notes]
+- id: name
+  source: "0x47ab5ce1fba3b429634bfd51c35cdccf51ffe8c4"
+  file: LockMintBridge.sol
+  line: 28
+  has: "contract LockMintBridge is AccessControl, Pausable, ReentrancyGuard {"
+  says: "the contract's name in its verified source, which is that of the same code at another address"
+  for: [name]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-27
@@ -183,3 +190,4 @@ Rated LOW (exposure rubric, step 3; the census rule on #209, 2026-12-26: a setti
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26724900.
 - 2026-12-28: MEDIUM to LOW at step 3: first rated for the relayer's key being forgeable too, which the fork run shows; the admin can give that role to a post-quantum account by one call (the census rule on #209, 2026-12-26).
 - 2026-12-28: a check now shows whose money it is (the census on #6115).
+- 2027-01-01: contract.name filled in from the source of the contract with the same code (#7253).
