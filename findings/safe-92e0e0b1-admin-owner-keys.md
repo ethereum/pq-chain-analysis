@@ -313,7 +313,7 @@ checks:
   for: [justification, notes]
 - id: project
   ref: "https://github.com/megaeth-labs/documentation/blob/e87c97995eb8353b9fe3bb74c0e6bb32b62628e5/docs/user/force-inclusion.md?plain=1#L29"
-  says: "MegaETH's own documentation at this commit names this address as its mainnet OptimismPortal (line 29)"
+  says: "MegaETH's own documentation names the portal 0x7f82f57f, which this Safe upgrades, as its mainnet OptimismPortal (line 29)"
   for: [project]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -366,3 +366,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 
 - 2026-12-31: read and confirmed for #6869.
+- 2027-01-01: the team's source check says what its line names: the portal, not this Safe (#7270).
