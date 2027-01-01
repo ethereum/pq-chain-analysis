@@ -42,8 +42,8 @@ reviews:
   date: 2027-01-01
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,752,100: ecrecover in the purchase recovers the slot-6 signer; the signed quote sets the ETH price (0.005218 ETH) while the vault's 117,000 MOMO stays fixed; the owner can upgrade."
-  claims: "27daaf57c8e1eb2677f296539e12b0d160484975f59e0dea831f75b432c49ce6"
+  note: "tools/verify_card.py, another model, from --prepare: All 22 checks hold at block 26,752,100: the slot-6 key signs the quote's ETH price, the vault's Unpaused and Paused logs sit in the purchase's block, and the owner can upgrade."
+  claims: "42ae6f883df592ae0c522a6e28d1e48aa0748d7b6eb89c8be57d49172964e03a"
 related: []
 checks:
 - id: signer
@@ -147,7 +147,25 @@ checks:
   call: "0x33d849f2e794f6c231f87342504ce1f679042a03"
   fn: "paused()(bool)"
   is: true
-  says: "the vault is paused between sales; the shop unpauses it around each purchase"
+  says: "the vault is paused at the block"
+  for: [notes]
+- id: vault-unpaused
+  logs: "0x33d849f2e794f6c231f87342504ce1f679042a03"
+  topic: "0x5db9ee0a495bf2e6ff9c91a7834c1ba4fdd244a5e8aa4e537bd38aeae4b073aa"
+  from: 26741978
+  to: 26741978
+  count: 1
+  has: "105214d238443cc0f7d95b612e89913e10e674fc"
+  says: "the vault's one Unpaused event in the purchase's block names the shop"
+  for: [notes]
+- id: vault-repaused
+  logs: "0x33d849f2e794f6c231f87342504ce1f679042a03"
+  topic: "0x62e78cea01bee320cd4e420270b5ea74000d11b0c9f74754ebdbfc544b05a258"
+  from: 26741978
+  to: 26741978
+  count: 1
+  has: "105214d238443cc0f7d95b612e89913e10e674fc"
+  says: "the vault's one Paused event in the purchase's block names the shop"
   for: [notes]
 - id: expired
   call: "0x105214d238443cc0f7d95b612e89913e10e674fc"
@@ -222,9 +240,9 @@ Rating: the owner can fix it with an upgrade. MEDIUM.
 - Sourcify for 0x105214d238443cc0f7d95b612e89913e10e674fc: verified, name TransparentUpgradeableProxy
 - Sourcify and Etherscan for 0x924b79617fa5927bbbabccb5760915de53c3569f: not verified
 - value at block 26,752,100: 0.62 ETH + 0 priced tokens = $977
-- The quote path is live at the block: the shop is not paused, and the shop unpauses the vault (its own) before buying and pauses it after (the trace of the purchase), so the vault's pause does not close it. A quote's own deadline is in the quote; the purchase read is refused at the block because its deadline passed.
-- The purchase paid 0.005218 ETH (the signed quote price) and 117,000 MOMO; the shop paid the vault its 0.0002925 ETH fee and kept the rest. The vault 0x33d849f2 held 1,295 NFTs at the block and is owned by the shop.
-- The quote's price and times are signed: changing the price is refused as an invalid signature (0x89fb51b5); one digit of the signature changed is refused with ECDSA: invalid signature; a zero payment is refused with the expected price (0x0dd992ac).
+- The quote path is live at the block: the shop is not paused, and the purchase transaction unpauses the vault before buying and pauses it after (its Unpaused and Paused events for the shop in the purchase's block), so the vault's pause does not close it. A quote's deadline is in the quote; the purchase read is refused at the block as its deadline passed.
+- The purchase paid 0.005218 ETH (the signed quote price) and 117,000 MOMO; the shop paid the vault its 0.0002925 ETH fee and kept the rest. The vault 0x33d849f2 held 1,295 NFTs at the block and the shop owns it.
+- The quote's price and times are signed: changing the price is refused as an invalid signature (0x89fb51b5); one signature digit changed is refused with ECDSA: invalid signature; a zero payment is refused with the expected price (0x0dd992ac).
 - The forged key sets the ETH price only: the vault's 117,000 MOMO per NFT and its fee are fixed, so the buyer pays about 0.002925 ETH in MOMO by the vault's oracle plus almost no ETH.
 - Ruled out: an ERC-1271 path (no selector in the implementation) and any path that takes the MOMO price from the quote.
 - 200 purchases since block 25,983,987 went through it.
@@ -233,4 +251,4 @@ Rating: the owner can fix it with an upgrade. MEDIUM.
 
 - 2026-12-31: scaffolded by tools/new_finding.py at block 26752100.
 - 2026-12-31: found by the scan of code created or first called since block 26,731,354 (#209).
-- 2027-01-01: read again for #7116: the vault's fixed 117,000 MOMO and 0.0002925 ETH fee, the quote's signed price and its payment rule (0.005218 ETH for one NFT), the MOMO payment, and the admin's upgrade; corrected "for next to nothing" and the missing MOMO price.
+- 2027-01-01: read again for #7116: the vault's fixed 117,000 MOMO and 0.0002925 ETH fee, the signed price and its payment rule (0.005218 ETH for one NFT), the MOMO payment, the admin's upgrade; corrected "for next to nothing" and the missing MOMO price; the vault's pause around the purchase backed by its Unpaused and Paused events in that block.
