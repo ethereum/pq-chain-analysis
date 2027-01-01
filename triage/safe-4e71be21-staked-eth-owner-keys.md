@@ -253,19 +253,11 @@ checks:
   for: [what, notes]
 - id: paid-in
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
-  says: "who paid the stake's deposits: 2,496 ETH from one account"
+  says: "deposits that named this wallet, exited validators included: 2,496 ETH from one account"
   for: [whose, notes]
 - id: paid-from
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/51e7de06479641c3e01bb51c274eb7be96f8b19a/validator-withdrawals/who-paid.md"
   says: "where the payers had that ETH from"
-  for: [whose, notes]
-- id: sister-owners
-  call: "0xb9cae3a1b5b204a83f34efdee17d0354d11d0d9c"
-  fn: "isOwner(address)(bool)"
-  args: ["0xf274b459dc892f7eb919cabdc5126f0dfd1f010d"]
-  at: 23285177
-  is: true
-  says: "the paying Safe had this Safe's four owners when it paid"
   for: [whose, notes]
 - id: paid-b9cae3a1-f274b459
   tx: "0xac5ac0be5cb179a7a6f6fc2883d76585285fa356ba1780b6ebcfc52910ad6328"
@@ -320,6 +312,48 @@ checks:
   is: 1
   says: "the recovery key has sent 1 transaction"
   for: [what, notes]
+- id: stake-today
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/bc8c8c0a9c24f0a26981637b0b89b54284454671/validator-withdrawals/stake-today.tsv"
+  says: "today's stake by validator key: 2,080 ETH from 0xf30fbf7a, 1,983 from the Safe, 32 from 0xf274b459"
+  for: [whose, notes]
+- id: owners-at-stake
+  call: "0x4e71be217988d551eac4465bc40f330b8a2864dd"
+  fn: "getOwners()(address[])"
+  at: 23285177
+  is: ["0xf274b459dc892f7eb919cabdc5126f0dfd1f010d", "0xf30fbf7a57812a698832f4f900690fe7e92e151e", "0x18c5deae86447c083caeeef6afba93fe58ff4bbc", "0x5a1f53470795be49be040d2ff03f9054558ebd98"]
+  says: "this Safe's four owners when the largest payment came; 0xf30fbf7a and 0xf274b459 are two of them"
+  for: [whose, notes]
+- id: sister-owners-all
+  call: "0xb9cae3a1b5b204a83f34efdee17d0354d11d0d9c"
+  fn: "getOwners()(address[])"
+  at: 23285177
+  is: ["0xf274b459dc892f7eb919cabdc5126f0dfd1f010d", "0x5a1f53470795be49be040d2ff03f9054558ebd98", "0xf30fbf7a57812a698832f4f900690fe7e92e151e", "0x18c5deae86447c083caeeef6afba93fe58ff4bbc"]
+  says: "the paying Safe had the same four owners then"
+  for: [whose, notes]
+- id: sister-pays-1
+  tx: "0xdce5a1966cee4df0ab85cb6f47e35d82ba54b8ef667a4b73955a642272cdc53d"
+  to: "0xb9cae3a1b5b204a83f34efdee17d0354d11d0d9c"
+  ok: true
+  says: "0xb9cae3a1 paid this Safe 1,152 ETH, block 22,732,928"
+  for: [whose, notes]
+- id: sister-pays-2
+  tx: "0xaa3526d0c7f0a6154a736d06d62acd4771ebe16e0570ebe9b0f69b89e9346f4f"
+  to: "0xb9cae3a1b5b204a83f34efdee17d0354d11d0d9c"
+  ok: true
+  says: "0xb9cae3a1 paid this Safe 816 ETH, block 23,097,996"
+  for: [whose, notes]
+- id: sister-pays-3
+  tx: "0xdf7a2da66946b99266bac1e4afa138e49bca2dd8b7acb0e45b1018b93d18b2e8"
+  to: "0xb9cae3a1b5b204a83f34efdee17d0354d11d0d9c"
+  ok: true
+  says: "0xb9cae3a1 paid 0xf30fbf7a 2,048 ETH, block 23,285,177"
+  for: [whose, notes]
+- id: owner-stakes
+  tx: "0x7a4f9a768a92e9995a64ade51e5ec31efee9b10b2a57f4ba5a6632ca27ba6bee"
+  to: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  ok: true
+  says: "0xf30fbf7a staked those 2,048 ETH for this Safe, block 23,285,436"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -355,7 +389,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 4,096.96 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $50,362 at the block (32.8 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: 0xf30fbf7a, not an owner, 2,496 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: partly the owners'. 2,048 ETH came from Safe `0xb9cae3a1`, which had the same four owners when it paid. Owner `0xf274b459` had put 3,014 ETH into that Safe; services had paid it about 1,300 ETH directly. The owners are behind 35% to 55% of what that Safe sent. Read for the stake, not for what the Safe holds.
+- Who paid for today's stake: `0xf30fbf7a` 2,080 ETH, the Safe itself 1,983 ETH and `0xf274b459` 32 ETH. Both accounts were owners then; all four owners of that time have been replaced since. Read from Etherscan's lists and the deposit contract's logs up to block 26,738,500; who paid what is in the record stake-today. Whose money: partly those owners'. Safe `0xb9cae3a1` paid for nearly all of it, with 2,048 ETH to `0xf30fbf7a` and 1,968 ETH to this Safe, and had the same four owners at each of the three payments. Owner `0xf274b459` had put 3,014 ETH into that Safe; services had paid it about 1,300 ETH directly. The owners are behind 35% to 55% of what that Safe sent. Read for the stake, not for what the Safe holds.
 - The module 0x414b4701 is a Zodiac Delay: a recovery key, 0xc50d0e9a, may queue any order, which runs after 56 days. The owners can stop it by skipping the order, if they notice in time. That key has sent transactions, so its public key is known.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
@@ -365,3 +399,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 2,560 ETH, because the source repeats rows (#7049).
 - 2026-12-31: `whose` is mixed now, after the helper's trace on #7039 and a second reading of the same transfers.
 - 2027-01-01: the shares of the stake added, after the helper's recheck (#6921).
+- 2027-01-01: who paid read again by validator key, for the stake of today only, after the helper's second recheck (#7039).

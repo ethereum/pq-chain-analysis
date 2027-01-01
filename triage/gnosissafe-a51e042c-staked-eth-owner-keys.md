@@ -203,7 +203,7 @@ checks:
   for: [what, notes]
 - id: paid-in
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
-  says: "who paid the stake's deposits: 512 ETH from one account"
+  says: "deposits that named this wallet, exited validators included: 512 ETH from one account"
   for: [whose, notes]
 - id: paid-from
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/51e7de06479641c3e01bb51c274eb7be96f8b19a/validator-withdrawals/who-paid.md"
@@ -228,6 +228,28 @@ checks:
   at: 16703913
   is: true
   says: "0x7b138a31 is the owner"
+  for: [whose, notes]
+- id: stake-today
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/bc8c8c0a9c24f0a26981637b0b89b54284454671/validator-withdrawals/stake-today.tsv"
+  says: "today's stake by validator key: 1,536 ETH in 48 deposits, all sent by 0x0174e509"
+  for: [whose, notes]
+- id: paid-first
+  tx: "0x19556cc4bfee4adfd67a6bdbbd049e7670c9d043d1279569fa204ff42c207a72"
+  to: "0x0174e509dd97794f4aaebc7ebc6b26099b3d5a98"
+  ok: true
+  says: "0xbd2db078 paid the staking account 32.01 ETH, block 16,380,586"
+  for: [whose, notes]
+- id: paid-third
+  tx: "0x3ca847195f1ee112588b7c9f3b556d0a90be3aaf14453a01e1e68ed60b9e4b39"
+  to: "0x0174e509dd97794f4aaebc7ebc6b26099b3d5a98"
+  ok: true
+  says: "0xbd2db078 paid it 256.2 ETH, block 16,703,899"
+  for: [whose, notes]
+- id: paid-fourth
+  tx: "0x13558babe58ede6632a844222e0a852aec225356817c166f09d9cea717848225"
+  to: "0x0174e509dd97794f4aaebc7ebc6b26099b3d5a98"
+  ok: true
+  says: "0xbd2db078 paid it 256 ETH, block 16,723,002"
   for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -264,7 +286,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 1,536.34 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $314,901 at the block (205 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: 0x0174e509, not an owner, 512 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owner's own. `0xbd2db078` sent `0x0174e509` the ETH for these deposits in the week before. The same account gave the only owner, `0x7b138a31`, the ETH for all its runs of this Safe, so it counts as the owner's. All but 0.2% at most of the stake is the owner's. Read for the stake, not for what the Safe holds.
+- Who paid for today's stake: `0x0174e509`, not an owner, all 1,536 ETH, for 48 validators. 32 of them were deposited without naming this Safe, which became their withdrawal address later. Read from Etherscan's lists and the deposit contract's logs up to block 26,738,500; who paid what is in the record stake-today. Whose money: the owner's own. `0xbd2db078` sent `0x0174e509` the ETH for all of these deposits, each time minutes to hours before. The same account gave the only owner, `0x7b138a31`, the ETH for all its runs of this Safe, so it counts as the owner's. All but 0.2% at most of the stake is the owner's. Read for the stake, not for what the Safe holds.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### History
@@ -273,3 +295,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 896 ETH, because the source repeats rows (#7049).
 - 2026-12-31: `whose` is operator now, after the helper's trace on #7039 and a second reading of the same transfers.
 - 2027-01-01: the shares of the stake added, after the helper's recheck (#6921).
+- 2027-01-01: who paid read again by validator key, for the stake of today only, after the helper's second recheck (#7039).
