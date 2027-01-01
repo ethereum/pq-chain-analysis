@@ -183,7 +183,7 @@ checks:
   for: [what, notes]
 - id: guard-rule
   source: "0x5cfe246e7f5d2473e34d0f2b33552076a682d68c"
-  file: safe/contracts/MixinSafeGuard.sol
+  file: contracts/MixinSafeGuard.sol
   line: 67
   has: "if (currentSigner == observer) {"
   says: "the guard checks the wait only when that owner is one of the first two signers"
