@@ -2,7 +2,7 @@
 id: nttmanager-6be6cc38-guardian-mint
 format: 2
 title: "LOOPIN could be minted on forged Wormhole guardian signatures once unpaused"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "13 forged keys mint LOOPIN once the owner unpauses; a second verifier fixes it once a post-quantum one exists."
 category: quantum-exposure
@@ -89,6 +89,19 @@ checks:
   is: 13
   says: "a message needs 13 of 19 guardians"
   for: [what, evidence-2]
+- id: core-impl
+  storage: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000003c3d457f1522d3540ab3325aa5f1864e34cba9d0"
+  says: "the code the core bridge runs"
+  for: [notes]
+- id: recover
+  source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
+  file: "/contracts/Messages.sol"
+  line: 93
+  has: "if(ecrecover(hash, sig.v, sig.r, sig.s) != guardianSet.keys[sig.guardianIndex]){"
+  says: "it recovers each guardian signature with ecrecover"
+  for: [what, evidence-2, justification, notes]
 - id: guardians
   call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   fn: "getGuardianSet(uint32)((address[],uint32))"
@@ -207,7 +220,13 @@ sources:
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read: paused today, the owner key can unpause, one transceiver on Wormhole's 13 of 19, ecrecover line (added), queue pays after a day; the run mints once unpaused and refuses 12 signatures"
+  claims: "87d2fb65351da4ba76420bbf6b4a39af0e091c6d37f455d329c66389a0d7c727"
 related: []
 ---
 
