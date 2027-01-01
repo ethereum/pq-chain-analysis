@@ -17,7 +17,7 @@ for a in open(sys.argv[2]).read().split():
     if lo>.99: who='operator';L+="No other account left money here. So the money is read as the owners' own."
     elif lo>.01 and hi<.99: who='mixed';L+=f"Of what it holds today, {lo*100:.0f} to {hi*100:.0f}% is the owners' by three ways of counting. The rest came from other accounts, the most from {', '.join(f'{p[:10]} ({M(v)})' for p,v in ot[:3])}; nothing shows whose it is. So part is the owners' own and part isn't shown to be."
     else: who='';L+=f"Of what it holds today, {lo*100:.0f} to {hi*100:.0f}% is the owners' by three ways of counting. The rest came from other accounts, the most from {', '.join(f'{p[:10]} ({M(v)})' for p,v in ot[:3])}. Nothing shows whose that is."
-    s=s.replace('\n\n### Questions','\n'+L+'\n\n### Questions',1);s=re.sub(r'(?m)^  whose:.*$','  whose: '+who if who else '  whose:',s,count=1)
+    k='### Questions' if '### Questions' in s else '### History';s=s.replace('\n\n'+k,'\n'+L+'\n\n'+k,1);s=re.sub(r'(?m)^  whose:.*$','  whose: '+who if who else '  whose:',s,count=1)
     ck=f'- id: who-paid\n  ref: "https://github.com/ethereum/pq-chain-analysis/blob/{SHA}/safe-cards/whose/{DIR}.md"\n  says: "who paid in and took out, and the owners\' share of what it holds today"\n  for: [{"whose, " if who else ""}notes]\n'
     s=s.replace('\nsources:\n','\n'+ck+'sources:\n',1)
     if who: s=re.sub(r'### Questions\n\n.*?\n\n### History','### History',s,flags=re.S)
