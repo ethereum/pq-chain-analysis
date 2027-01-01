@@ -346,6 +346,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26,615,000: exitTokens is RootChainManager-only, which proves the exit into a RootChain checkpoint that StakeManager passes on 2/3+1 of the stake's ECDSA signatures; ow"
   claims: "705caa1cd3221eec787e7618f0c851f5fe529e27aab18e208c2cf3a9c74212fb"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: GFARM2 (35,528.34, balance check ok) and DIMO (440.76M) are the two largest holdings: $8.73M and $4.43M at DefiLlama; both are named as outside value.usd; the third, MOCA, is $0.13M."
+  claims: "e142dbeb3963cc6f5bea703553de4de22845b6116fcbe5d1eaea14ab7f741f09"
 related:
 - erc20predicateproxy-40ec5b33-checkpoint-validator-keys
 - etherpredicateproxy-8484ef72-checkpoint-validator-keys
