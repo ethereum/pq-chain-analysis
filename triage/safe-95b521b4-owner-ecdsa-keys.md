@@ -356,6 +356,32 @@ checks:
   has: "00000000000000000000000000000000000000000001a784379d99db42000000"
   says: "and 2,000,000 sUSDS"
   for: [whose, notes]
+- id: redeem-tx
+  tx: "0xab9cb556c23265b550422e834ebe1fd0f6b9bb42068a50fd1431e2aefb4c44c5"
+  to: "0x95b521b4f55a447db89f6a27f951713fc2035f3f"
+  ok: true
+  says: "one transaction of this Safe, in block 26,656,078, makes the two payments that follow"
+  for: [whose, notes]
+- id: redeem-in
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000037305b1cd40574e4c5ce33f8e8306be057fd7341", "0x00000000000000000000000095b521b4f55a447db89f6a27f951713fc2035f3f"]
+  from: 26656078
+  to: 26656078
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000da298d5a00"
+  says: "0x37305b1c pays this Safe 937,000 USDC"
+  for: [whose, notes]
+- id: redeem-out
+  logs: "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000095b521b4f55a447db89f6a27f951713fc2035f3f", "0x0000000000000000000000000000000000000000000000000000000000000000"]
+  from: 26656078
+  to: 26656078
+  min: 1
+  has: "00000000000000000000000000000000000000000000b1215d9f916cd47f698f"
+  says: "and the Safe gives up 836,474 sUSDS for it, which are burned"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
@@ -393,8 +419,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module is enabled. The guard, HypernativeGuard, lets a transaction through when a keeper approved or signed it. Two ways in: five owner keys and the keeper's at once, or five owner keys alone, which start the guard's removal and wait ten days. In those ten days the real owners and the keeper can still act. Without the keeper, a swap of the owners also has to wait for the guard's removal.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: sUSDS $3.1M, USDT $500k, USDC $2k; $3.6M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - The simulation writes test keys into the owner list, and into the guard what the keeper's approveHash writes and changes nothing else.
-- Whose money: Lido's own. Lido's documentation says its Labs BORG Foundation uses this Safe "to hold and manage the Lido Labs BORG's operational budget", paid from the DAO's treasury (named). That treasury contract, 0x3e40d73e, paid in 36.2 million USDC, 10.4 million sUSDS, 10.3 million USDT and 8.5 million DAI (budget-1 and budget-2 are two of the payments). A project's own treasury or budget counts as the operator's (the census on #6753).
+- Whose money: Lido's own. Lido's documentation says its Labs BORG Foundation uses this Safe "to hold and manage the Lido Labs BORG's operational budget", paid from the DAO's treasury (named). That treasury contract, 0x3e40d73e, paid in 36.2 million USDC, 10.4 million sUSDS, 10.3 million USDT and 8.5 million DAI (budget-1 and budget-2 are two of the payments). The plain account 0x37305b1c paid in 29.4 million USDC, but only in exchange: it redeems the Safe's own sUSDS and DAI one to one, such as 836,474 sUSDS for 937,000 USDC in one transaction (redeem-tx, redeem-in, redeem-out). So that money is the Safe's own too. A project's own treasury or budget counts as the operator's (the census on #6753).
 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of 243 Safes of $2M to $5M without a card.
+- 2027-01-01: the notes name 0x37305b1c, which redeems the Safe's own sUSDS and DAI, as the census asked (#7319).
