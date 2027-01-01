@@ -201,6 +201,40 @@ checks:
   for:
   - evidence-2
   - what
+- id: module
+  call: "0xc06145782f31030db1c40b203be6b0fd53410b6d"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", 50]
+  is: [["0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"], "0x0000000000000000000000000000000000000001"]
+  says: "one module is enabled, the Allowance Module"
+  for: [notes]
+- id: delegates
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getDelegates(address,uint48,uint8)(address[],uint48)"
+  args: ["0xc06145782f31030db1c40b203be6b0fd53410b6d", 0, 50]
+  is: [["0x0a194847ec1164fe51ddabf19dd65b5d4333687b"], 0]
+  says: "it has one delegate for this Safe"
+  for: [notes]
+- id: delegate-tokens
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokens(address,address)(address[])"
+  args: ["0xc06145782f31030db1c40b203be6b0fd53410b6d", "0x0a194847ec1164fe51ddabf19dd65b5d4333687b"]
+  is: ["0x0000000000000000000000000000000000000000"]
+  says: "whose only allowance is for ETH"
+  for: [notes]
+- id: allowance
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0xc06145782f31030db1c40b203be6b0fd53410b6d", "0x0a194847ec1164fe51ddabf19dd65b5d4333687b", "0x0000000000000000000000000000000000000000"]
+  is: [0, 0, 0, 0, 1]
+  says: "and that allowance is zero, so the delegate can send nothing"
+  for: [notes]
+- id: no-guard
+  storage: "0xc06145782f31030db1c40b203be6b0fd53410b6d"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: 0
+  says: "no transaction guard is set"
+  for: [notes]
 - id: legacy
   source: '0x41675c099f32341bf84bfc5382af534df5c7461a'
   file: contracts/interfaces/ISignatureValidator.sol
@@ -332,8 +366,8 @@ The Safe can also order the stake merged into a validator of the attacker's (EIP
 
 - `value.usd` is the stake the run orders out, 69,658.04 ETH at $1,533.11 (census ruling on #209, 2026-12-31). The Safe itself holds 68,501.90 ETH.
 - Header facts: this address alone, at block 26,738,500.
-- Ruled out: key-state: all seven owners are EOAs with empty code; five have sent transactions (nonces 927, 6, 4, 1, 3), so four keys are exposed even ignoring signatures posted in Safe calldata.
-- Ruled out: direct-path: an enabled module, 0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134 (NAME 'Allowance Module', VERSION 0.1.0, one delegate 0x0a194847ec1164fe51ddabf19dd65b5d4333687b), can spend allowances the Safe set, on the delegate's ECDSA signature. It is a separate contract with its own exposure and only reaches what the allowances allow; it does not change this card. No guard is set (guard slot 0x4a20...34c8 is zero).
+- Ruled out: key-state: all seven owners are EOAs with empty code; five have sent transactions (nonces 928, 6, 4, 1, 3), so four keys are exposed even ignoring signatures posted in Safe calldata.
+- Ruled out: another way in. The Allowance Module is enabled, with one delegate, whose allowance is zero (module to allowance). No guard is set (no-guard).
 
 ### History
 
