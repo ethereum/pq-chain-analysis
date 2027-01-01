@@ -2,7 +2,7 @@
 id: contract-d0ce021b-fixed-signer
 format: 2
 title: Calls signed by the fixed signer stop if that key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Calls from others need a signature from one fixed key; if its account takes real code, they revert.
 category: migration-notice
@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds: the account's 23-byte delegation runs the 19,276-byte delegate whose guard skips self-calls, calls ecrecover with all gas and compares the recovered address with the fixed signer 0x135e...6bfb; the signer has no code and nonce 0, the account holds no ETH, and the unguarded arms reach only attached value or the router with zero allowances. PQ-17 INFORMATIONAL with unfixed third-party is supported; the evidence and mechanism match the checks."
   claims: "a47ff0b4153fb7aaa32586ef47c71d3342b29a9a52524fd7511c78b2ce167995"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the 7702 delegate skips the signature only when the account calls itself; the one other open path reaches a fixed router the account has no stablecoin allowance to; no ETH."
+  claims: "6580fc50ff6651f4d15b3921d1349aecfb4d3d85e4f3d11f2bb104147e85be11"
 related: []
 ---
 
@@ -191,3 +197,4 @@ The account's code is the 23-byte EIP-7702 designation to 0x2e13de8763a53a6af340
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

@@ -2,7 +2,7 @@
 id: contract-ccb0161c-fixed-signer
 format: 2
 title: Digital-will contract stops if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A signed message must recover to the constant signer; if that account takes real code, the signed
   path reverts.
@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm constant signer 0x55c8972d, selector 0xe86bb14d with ecrecover, getter return, no setter/upgrade/ERC-1271; PQ-17 unfixed third-party fits."
   claims: "5ecd7e51569d5203f7d0ee3078b8897efdec12ee7412c47d67c1873e78ad48aa"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signer is a constant in the code next to the ecrecover call and the getter returns it; no setter, proxy or ERC-1271 path; the contract isn't paused."
+  claims: "0ddcad8fdb647e7cc17f553c24e5e81b7ec6ab5b1d0def05f4d8e3d67a190951"
 related: []
 ---
 
@@ -176,3 +182,4 @@ The runtime code at 0xccb0161cbe20f6f35c8f86be58c07e3af464be4e is 9842 bytes. It
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

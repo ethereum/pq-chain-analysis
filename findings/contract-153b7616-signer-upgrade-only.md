@@ -2,7 +2,7 @@
 id: contract-153b7616-signer-upgrade-only
 format: 2
 title: Replace the fundraising diamond's signer key before that account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks until the signer account takes real code; users' vouchers then fail until the owner
   upgrades the diamond.
@@ -325,6 +325,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: the diamond's raise functions recover an EIP-712 voucher and require the signer role, held by an account with no code; users submit the vouchers and cannot make the signer vouch, so unfixed third-party fits; the owner 2-of-4 Safe can replace facets by diamondCut; candidate because the code is unverified bytecode; no other card covers this contract."
   claims: "58f39f42cea8c78da9e7d9da93aea8d7d24b7cdb115535ff6af2f28dcce08619"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the facets recover an EIP-712 signer and look its role up in storage; grant and revoke aren't routed; the 2-of-4 owner Safe can swap facets; the signer signed a real finishRaise."
+  claims: "a2881e360d5321a290e2bb914dc11bf40f7f3764d00af34a07b96f4dcd33f60d"
 related: []
 ---
 
