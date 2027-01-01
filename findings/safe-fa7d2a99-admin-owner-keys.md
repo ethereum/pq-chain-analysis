@@ -319,6 +319,50 @@ checks:
   is: 0
   says: "Polygon's Timelock has no wait"
   for: [notes]
+- id: timelock-order
+  call: "0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0xfa7d2a996ac6350f4b56c043112da0366a59b74c"]
+  is: true
+  says: "this Safe orders there"
+  for: [notes]
+- id: timelock-run
+  call: "0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0xfa7d2a996ac6350f4b56c043112da0366a59b74c"]
+  is: true
+  says: "and runs what it ordered"
+  for: [notes]
+- id: timelock-bridge-1
+  call: "0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf"
+  fn: "proxyOwner()(address)"
+  is: "0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef"
+  says: "the Timelock may replace the token bridge's code"
+  for: [notes]
+- id: timelock-bridge-2
+  call: "0x8484ef722627bf18ca5ae6bcf031c23e6e922b30"
+  fn: "proxyOwner()(address)"
+  is: "0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef"
+  says: "the Timelock may replace the ether bridge's code"
+  for: [notes]
+- id: users-in
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: [null, "0x00000000000000000000000040ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf"]
+  from: 26732801
+  to: 26740000
+  count: 16
+  says: "in the day before the block there were 16 payments of USDC into the token bridge"
+  for: [whose, notes]
+- id: users-out
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000040ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf"]
+  from: 26732801
+  to: 26740000
+  count: 13
+  says: "in the day before the block there were 13 payments of USDC out of the token bridge"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -338,6 +382,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: the 5-of-9 Safe is sole admin of both bridges, can grant the payout role, five test keys take 83,329 ETH and 937.5M USDC, and the Timelock's delay is 0."
   claims: "3561c9d31fac9c054681df39a0c308ca775832ffc71c2d47648aa7dd96372d0f"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main is the Timelock role and bridge-owner checks, two logs checks and one 'whose' line; 16 in and 13 out are real transfers by 6 senders and 5 receivers; selector backed; MEDIUM."
+  claims: "a71a2d4c485ad31d1983731eac25339d3304307d6f6eaef538c0b8356562c8d8"
 related: [etherpredicateproxy-8484ef72-checkpoint-validator-keys, erc20predicateproxy-40ec5b33-checkpoint-validator-keys]
 ---
 
@@ -361,6 +411,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the bridges' users'. They lock tokens to use them on Polygon and take them back when they leave.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
@@ -372,3 +423,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: the Timelock's wait of zero checked (#6803).
+- 2026-12-31: the Timelock's roles and its hold on both bridges' code checked (#6815)

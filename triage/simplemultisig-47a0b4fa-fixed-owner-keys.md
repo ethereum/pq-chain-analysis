@@ -219,6 +219,20 @@ checks:
   says: the first owner here is no owner there; neither are the other four
   for:
   - notes
+- id: held-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x47a0b4fa5711e22dd11c7893f373c5ee0d48c151"]
+  is: 1499999996763
+  says: "the wallet holds 1.5 million USDT"
+  for: [what, notes]
+- id: held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x47a0b4fa5711e22dd11c7893f373c5ee0d48c151"]
+  is: 499999998172
+  says: "and 0.5 million USDC"
+  for: [what, notes]
 ---
 
 ## What happens
@@ -253,6 +267,7 @@ execute hashes the destination, value, data, nonce, executor and gas limit under
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26740000.
 - 2026-12-30: filed with its checks and runs (#209).
+- 2027-01-01: a check for both amounts on the front (#209).
 
 ### Questions
 

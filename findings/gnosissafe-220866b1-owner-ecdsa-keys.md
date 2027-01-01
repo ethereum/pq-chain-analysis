@@ -8,8 +8,8 @@ justification: Four forged owner keys move everything; the fix needs the owners 
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-29
+block: 26738500
 contract:
   address: '0x220866b1a2219f40e72f5c628b65d54268ca3a9d'
   name: GnosisSafe
@@ -19,12 +19,12 @@ contract:
   copies: 1
   upgradeable: 'yes'
 value:
-  usd: 404620801
+  usd: 343759892
   basis: held
 activity: {}
 impact: funds-loss
 action: Replace each owner with swapOwner by a post-quantum signer contract that answers the legacy isValidSignature(bytes,bytes).
-evidence_level: source
+evidence_level: executed
 checks:
 - id: exec
   source: '0x34cfac646f301356faa8b21e94227e3583fe3f5f'
@@ -275,6 +275,39 @@ checks:
   says: the Safe has executed 20 transactions
   for:
   - notes
+- id: holds
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x220866b1a2219f40e72f5c628b65d54268ca3a9d"]
+  is: "224223257540588280552032"
+  says: "the Safe holds 224,223 ETH"
+  for: [what, notes]
+- id: validators
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/220866b1.tsv"
+  says: "the Safe's 218 active validators at the block, with 6,978 ETH; the credentials name this Safe"
+  for: [what, evidence-3, notes]
+- id: beacon-root
+  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
+  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
+  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
+  says: "the chain names the same beacon block as the validators' record"
+  for: [notes]
+- id: exits-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt"
+  says: "four test keys order all 218 validators to exit, then send away the ETH and the stake; with one key fewer it is refused"
+  for: [what, evidence-3, notes]
+- id: exits-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/All.t.sol"
+  says: "the test behind that output"
+  for: [notes]
+- id: merge-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/output.txt"
+  says: "four test keys order one of its validators merged into another wallet's validator, and the request goes out"
+  for: [notes]
+- id: exit-queue
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/README.md"
+  says: "how long exits and merges wait, by the consensus spec and the exits scheduled at the block"
+  for: [what, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -312,18 +345,24 @@ reviews:
     signer contracts with real code that answer the legacy isValidSignature(bytes,bytes) (0x20c13b0b; the final
     selector is absent), not a singleton swap alone (Claude''s action fix after the refuter). whose not established
     (question kept). Two refuters agree on the final card; Claude read the sheet.'
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: Safe 1.1.1 proxy, 4-of-6 ECDSA owners, no modules, 224,223 ETH held, 218 validators; exits run recorded."
+  claims: "4428edd0bcea691e8591f2ed13a8eaf6aab4fd9bef9787eb0efdc1999b43c9fe"
 related: []
 ---
 
 ## What happens
 
-This Safe multisig runs any transaction once four of its six owners approve it. All six owners are ECDSA keys, one of them with an EIP-7702 delegation, and no module is enabled. Whoever forges four owners' signatures with a quantum computer can move everything it holds.
+This Safe runs what four of its six owners approve, all with ECDSA keys. A quantum attacker who derives four of them takes all it holds, above all 224,223 ETH. It can also order the Safe's validators to exit, and their 6,978 ETH then arrives in the Safe three to five weeks later.
 
 ## Evidence
 
 - [checkSignatures](https://etherscan.io/address/0x34cfac646f301356faa8b21e94227e3583fe3f5f#code) recovers each owner's approval with ECDSA and matches it against the owner list.
 - [The Safe](https://etherscan.io/address/0x220866b1a2219f40e72f5c628b65d54268ca3a9d#readProxyContract) needs 4 of 6 owners; all six are ECDSA keys and no module is enabled.
-- [swapOwner](https://etherscan.io/address/0x34cfac646f301356faa8b21e94227e3583fe3f5f#code) replaces an owner by a Safe transaction; a contract owner is asked only through the legacy isValidSignature(bytes,bytes).
+- The [active validators](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/220866b1.tsv) pay out to this Safe. On a fork, four test keys in the owners' places order [all 218](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt) to exit; with one key fewer it's refused.
 
 ## Reviewer notes
 
@@ -331,20 +370,24 @@ This Safe multisig runs any transaction once four of its six owners approve it. 
 
 execTransaction (GnosisSafe.sol 774-800) hashes the transaction with the nonce and calls checkSignatures (849-919), which walks threshold-many 65-byte slots. v == 0: the owner named in r is asked through isValidSignature (ERC-1271, legacy bytes form, line 895). v == 1: the owner named in r is msg.sender or has called approveHash (901). v > 30: ecrecover of the eth_sign hash (908). Otherwise ecrecover(dataHash, v, r, s) (911). Each result must be an owner in ascending order (913-916). With threshold 4 met, execute runs any call or delegatecall from the Safe. Owners, threshold and the singleton change only through the Safe calling itself (authorized, line 7: swapOwner 392, addOwnerWithThreshold, removeOwner, changeThreshold, changeMasterCopy 27-33), so the same four approvals are needed. At the block: proxy slot 0 is the 1.1.1 singleton 0x34cfac64, threshold 4, six owners: 0xd8da6bf2 carries an EIP-7702 delegation to 0x5a7fc113 (still an ECDSA key), the other five have no code. getModules is empty, so no module can execute without owner approval. A CRQC that recovers four owner keys signs a transaction that moves everything or replaces the owners.
 
+The Safe is also the withdrawal address of 218 validators. A withdrawal address can order an exit without the validator's key (EIP-7002). The exits already scheduled fill about 20 days, this Safe's own take 0.1 more at 256 ETH an epoch, then come a fixed delay of 1.1 days and up to about six days until the sweep pays it out. The wait is no defence: nothing in the spec undoes an accepted exit, and the attacker holds the Safe when the ETH arrives.
+
+The Safe can also order the stake merged into a validator of the attacker's (EIP-7251), and then it never passes through the Safe. An order for one of its validators ran on a fork. What the beacon chain does with either order follows from its spec and wasn't run.
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- `value.usd` doesn't count the 6,977.57 ETH in validators (census ruling on #209, 2026-12-31).
+- Header facts: this address alone, at block 26,738,500.
 - Ruled out: an ERC-1271 owner already: none of the six owners has real code (five have none, one has an EIP-7702 delegation, which is still its ECDSA key).
 - Ruled out: a module that executes without owner approvals: getModules returns an empty list; Safe 1.1.1 has no guard.
-- Ruled out: the approved-hash path (v == 1) as protection: it needs the owner's own account to call approveHash or execTransaction, which a recovered ECDSA key also controls.
-- Ruled out: the EIP-8151 replay in the dossier: it is another Safe of the same singleton, signed by an address that is not an owner here; not cited.
 - Ruled out: a singleton not in use: this proxy holds its own state (nonce 20, threshold 4, slot 0 the 1.1.1 singleton) and its own funds.
 
 ### Questions
 
-- Whose funds does this Safe hold (a team treasury, an exchange's reserve, users' deposits)? No read at the block shows it, so whose is left empty.
+- Whose money is it, the stake included (a team treasury, an exchange's reserve, users' deposits)? No read at the block shows it, so whose is left empty.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: the validators' stake added, and every state read again at block 26,738,500 (#6709).

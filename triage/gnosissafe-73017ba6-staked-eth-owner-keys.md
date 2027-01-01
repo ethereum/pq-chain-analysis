@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
+action: "Swap each owner for a post-quantum signer that answers isValidSignature(bytes,bytes), and remove the AllowanceModule's delegates."
 evidence_level: executed
 checks:
 - id: exec
@@ -251,6 +251,53 @@ checks:
   has: "require(safe.execTransactionFromModule(token, 0, data, Enum.Operation.Call)"
   says: "or it calls a token to transfer"
   for: [notes]
+- id: stakers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b231195c2cbec0d1d86050b26e2885fd98c913b4/validator-withdrawals/stakers.md"
+  says: "who paid for the validators staked today, matched by public key"
+  for: [notes]
+- id: delegate-1
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x73017ba6eb80acece9ef55ee25e843c1df50f51c", "0xd51a7f85976cf41670b0968fb00b1a0c56815569", "0x0000000000000000000000000000000000000000"]
+  is: ["3000000000000000000", "0", "1440", "29975287", "2"]
+  at: 26740000
+  says: "delegate 0xd51a7f85 may take 3 ETH every 1 day"
+  for: [action, notes]
+- id: delegate-2
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x73017ba6eb80acece9ef55ee25e843c1df50f51c", "0xf8ab7b2f5bf9a36200018bccad9525a9473864a4", "0x0000000000000000000000000000000000000000"]
+  is: ["3000000000000000000", "0", "1440", "29975281", "22"]
+  at: 26740000
+  says: "delegate 0xf8ab7b2f may take 3 ETH every 1 day"
+  for: [action, notes]
+- id: delegate-3
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x73017ba6eb80acece9ef55ee25e843c1df50f51c", "0xb8856a3624836a024705a8b953446ddd42699aac", "0x0000000000000000000000000000000000000000"]
+  is: ["3000000000000000000", "0", "1440", "29975273", "3"]
+  at: 26740000
+  says: "delegate 0xb8856a36 may take 3 ETH every 1 day"
+  for: [action, notes]
+- id: delegate-run
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000260000000000000000000000000cfbfac74c26f8647cbdb8c5caf80bb5b32e431340000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001844515641a00000000000000000000000073017ba6eb80acece9ef55ee25e843c1df50f51c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000014324db779171000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008c00f9f87910b5309bfa9456ea62ea4718e1679c0000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000004138944a5af71f9d167b3c68dd32997e6e2845ef40b85731531d5f10bfdf3201f1793ef0cd4acab46e7a58e4ace17fa0f76d37d26fa5b3a91441ce8980fc16184e1c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000244d2301cc000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000"
+  from: "0xbebebebebebebebebebebebebebebebebebebebe"
+  override:
+    "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134":
+      stateDiff:
+        "0xb99c996cc9d6c41a139b1495bad13e27daa07d4ba5a07db48ae148f028f2690c": "0x0000000000000000000000008c00f9f87910b5309bfa9456ea62ea4718e1679c"
+        "0x162995e8a451e49b97f9bf3b58ccdf23d087fe154c9205f2c74f2af09bc4a244": "0x000201b0b61705a0000000000de0b6b3a76400000000000029a2241af62c0000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000014324db779171000"
+  says: "with a test key in the place of delegate 0xd51a7f85, its signature alone moves 1.46 ETH from the Safe to an attacker"
+  for: [what, notes]
+- id: delegate-refused
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  data: "0x4515641a00000000000000000000000073017ba6eb80acece9ef55ee25e843c1df50f51c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000014324db77917100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d51a7f85976cf41670b0968fb00b1a0c568155690000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000004138944a5af71f9d167b3c68dd32997e6e2845ef40b85731531d5f10bfdf3201f1793ef0cd4acab46e7a58e4ace17fa0f76d37d26fa5b3a91441ce8980fc16184e1c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0xbebebebebebebebebebebebebebebebebebebebe"
+  reverts_with: "expectedDelegate == signer"
+  says: "with the real delegate the test key's signature is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -263,7 +310,7 @@ related: []
 
 ## What happens
 
-This Safe is the withdrawal address of validators with 448 ETH staked. It obeys two of its three ECDSA keys. A quantum attacker who derives two has the stake merged into his own validators, or exits it to the Safe and takes it, over weeks. It also holds $2,231 itself.
+This Safe is the withdrawal address of validators with 448 ETH staked. It obeys two of its three ECDSA keys. A quantum attacker who derives two merges the stake into his own validators, or exits it to the Safe and takes it, over weeks. It also holds 1.5 ETH, which one delegate's key takes alone.
 
 ## Evidence
 
@@ -287,7 +334,8 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - What the Safe holds itself isn't in `value.usd`: $2,231 at the block (1.5 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - No deposit names this Safe: its validators got this withdrawal address later, so the deposits don't show who paid.
-- The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
+- The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. Three delegates, each with one key, may take 3 ETH a day each. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
+- Who paid for the validators staked today, matched by public key (stakers): 0x2953fe67, never an owner, 448 ETH.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### Questions
@@ -297,3 +345,5 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
+- 2027-01-01: who paid is read for the validators staked today, and by who owned the wallet then (#7054); the action names the AllowanceModule's delegates too (#209).
+- 2027-01-01: the front says what one delegate's key takes, with a run (#209).

@@ -2,7 +2,7 @@
 id: gnosissafe-46f8e38c-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -254,7 +254,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 31 checks re-ran ok: 1-of-1 Safe, a key with a 7702 delegation, 1,536 spWETH; its vault came from 0x691cf5a1, whose 0.1 ETH paid for every run of the Safe."
+  claims: "36cfe3feb3444fcd35ada6f2c7f59d5d0ba5cb9b88d96a7f268d44a43fd86dd0"
 related: []
 ---
 

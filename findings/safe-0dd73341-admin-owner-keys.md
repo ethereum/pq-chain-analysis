@@ -2,7 +2,7 @@
 id: safe-0dd73341-admin-owner-keys
 format: 2
 title: "Five forged keys can take depositors' money from four Mellow vaults"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -387,7 +387,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check and header fact re-reads at the block; whose users rests on the share, fee and holder checks (fee account under 1%); MEDIUM as the owners can swap to post-quantum signers."
+  claims: "4d521035ee29245e089c90742ea0c1db7ed334e74fe116c0df735e7799c2ea00"
 related: [gnosissafe-81698f87-vault-owner-keys]
 ---
 

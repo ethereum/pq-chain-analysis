@@ -287,7 +287,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - The code this Safe runs isn't verified at its own address. It is byte for byte that of 0x9fa3e935, a verified GnosisSafe 1.3.0, whose source the checks cite.
 - The public keys: these five Safes and their owners have sent no transaction. The same four keys also sign for the five 4-of-7 Safes that pay from the vaults, and those signatures show all four public keys (owner-keys).
 - The payer Safes can pay only KuCoin's own listed wallets, so they are no shorter way.
+- Whose money: customers'. KuCoin's proof of reserves of 30 November 2026, by Hacken, lists the vault among the wallets that back its customers' balances (project).
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2027-01-01: whose money it is, stated from the check project (#209).

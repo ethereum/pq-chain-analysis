@@ -2,7 +2,7 @@
 id: safe-d48b7e87-admin-owner-keys
 format: 2
 title: "Three forged keys can empty a WETH vault after twelve hours"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds after twelve hours; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -282,7 +282,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 34 checks re-ran ok: 3-of-5 plain-key Safe over a 12-hour timelock that can open the vault's manage to anyone; the run takes all 1,030 WETH; the depositors' shares back it."
+  claims: "75a0783c2886e5eb5f20c5362b91da376c88f5ff172d826c0e1fb2150ece1dcd"
 related: []
 ---
 

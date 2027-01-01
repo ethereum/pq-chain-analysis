@@ -34,21 +34,21 @@ action: "Swap each owner of this Safe for a post-quantum signer contract that an
 evidence_level: executed
 checks:
 - id: exec
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/GnosisSafe.sol
   line: 145
   has: checkSignatures(txHash, txHashData, signatures);
   says: execTransaction checks the owners' signatures before it executes
   for: [what, justification]
 - id: execute
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/GnosisSafe.sol
   line: 176
   has: success = execute(to, value, data, operation
   says: then it executes the signed call or delegatecall
   for: [what, justification]
 - id: legacy1271
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/GnosisSafe.sol
   line: 285
   has: require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE,
@@ -56,35 +56,35 @@ checks:
   says: a contract signature (v == 0) is checked by the owner's isValidSignature(bytes,bytes)
   for: [action, justification, notes]
 - id: magic
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/interfaces/ISignatureValidator.sol
   line: 6
   has: bytes4 internal constant EIP1271_MAGIC_VALUE = 0x20c13b0b;
   says: the magic value is the legacy one of isValidSignature(bytes,bytes)
   for: [action, notes]
 - id: approved
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/GnosisSafe.sol
   line: 291
   has: require(msg.sender == currentOwner || approvedHashes[currentOwner][dataHash] != 0, "GS025");
   says: v == 1 accepts an owner that sends the transaction or approved the hash on-chain
   for: [notes]
 - id: ethsign
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/GnosisSafe.sol
   line: 295
   has: currentOwner = ecrecover(keccak256(abi.encodePacked(
   says: v > 30 recovers an eth_sign signature with ecrecover
   for: [evidence-1, notes]
 - id: ecdsa
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/GnosisSafe.sol
   line: 299
   has: currentOwner = ecrecover(dataHash, v, r, s);
   says: otherwise the owner is recovered with ecrecover from the transaction hash
   for: [what, evidence-1, justification]
 - id: member
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/GnosisSafe.sol
   line: 301
   has: require(currentOwner > lastOwner && owners[currentOwner] != address(0) && currentOwner != SENTINEL_OWNERS,
@@ -92,18 +92,18 @@ checks:
   says: the recovered or named address only has to be an owner
   for: [what, evidence-1, justification]
 - id: sel-legacy
-  selector: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  selector: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   fn: isValidSignature(bytes,bytes)
   says: the singleton's code holds the legacy selector 0x20c13b0b
   for: [action, notes]
 - id: sel-final
-  selector: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  selector: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   fn: isValidSignature(bytes32,bytes)
   absent: true
   says: the final ERC-1271 selector 0x1626ba7e is not in the singleton's code
   for: [action, notes]
 - id: swap
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/base/OwnerManager.sol
   lines:
   - 94
@@ -112,7 +112,7 @@ checks:
   says: swapOwner replaces an owner and is authorized only
   for: [action, justification]
 - id: selfauth
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/common/SelfAuthorized.sol
   line: 8
   has: require(msg.sender == address(this), "GS031");
@@ -405,6 +405,30 @@ checks:
   is: 0
   says: "this key has sent 0 transactions"
   for: [notes]
+- id: owner-1-seen
+  tx: "0x32bb82fffd370c31dbd83dbd608285cf753bdcb51bb18f07ad7c9e5b830bff6c"
+  to: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
+  ok: true
+  says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
+  for: [notes]
+- id: owner-5-seen
+  tx: "0x8c6682a1b422cc31ccbe2a129125d2cb5be441d452500f6f3c431377dba38255"
+  to: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
+  ok: true
+  says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
+  for: [notes]
+- id: owner-6-seen
+  tx: "0x4e070fa177b7a2febea15b887129f9b88a9f04f7b0e8fc6905219f176921a250"
+  to: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
+  ok: true
+  says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
+  for: [notes]
+- id: timelock-admin-owners
+  call: "0x65c595ee5df3c91deb44343a7ebd99dc857c9482"
+  fn: "getOwners()(address[])"
+  is: ["0x6ea2a40a95f9f059e816c69c5644f9f15407df6d", "0x1c3dcb2304faf7442d0edd5d3aca8a8397a275f5", "0x63f1efdbefdb03d0ca80fdae9b744ec998eb377f", "0xc2318a9b81e51ce1848e87f40921a9b641e376d6", "0x797e471be2afc083cdb84e0040de3a0d23711853", "0xb6d5b00b79c5daa1f01d104b26120d6ff289ba64", "0xcd75216a03fea4b8438f4047055a967ee425b76f"]
+  says: "and it has seven owners"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -424,7 +448,13 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: the 3-of-6 plain-key Safe orders and runs in the 48-hour timelock, the 14-day admin timelock takes orders from the 3-of-7 Safe, and the run shows 33.9M OALS2T and about $0.8M USDC leaving."
   claims: "7d5a999b26931ca7a8275fd8463807691272d8202e9e686db33cf735cf954e3e"
-related: []
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Singleton 0xfb1bffc9 is Safe L2 1.3.0, asks legacy isValidSignature(bytes,bytes) (0x20c13b0b; no 0x1626ba7e); all 12 code checks read it. Value $904,160 matches the node at the block; MEDIUM holds."
+  claims: "cf7d9c19a855b8f770489b261c973b432bafed6a85eb1fc44abd5e7e77609f50"
+related: [safe-65c595ee-admin-owner-keys]
 ---
 
 ## What happens
@@ -457,11 +487,13 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - `value.usd` counts only the USDC and USDT the runs took from five vaults. OALS2T has no price on chain; the vault counts 30.7 million shares against it, so it stands for about $30 million if a share is worth a dollar. Its issuer may be able to block transfers; that was not looked for.
 - The second run is through another timelock, 0x8faacdc6, with the same wait; only this Safe can cancel there. It takes 7.4 million nPRIME, shares of another Nest vault, 0.1 million nAPRIME and $111,710.
 - Nobody reacts in the runs.
-- The timelock's admin role belongs to another timelock, 0x442fc595, which waits 14 days and takes orders from the 3-of-7 Safe 0x65c595ee.
+- The timelock's admin role belongs to another timelock, 0x442fc595, which waits 14 days and takes orders from the 3-of-7 Safe 0x65c595ee. Three forged keys of that Safe take the same vault's USDC after sixteen days; it has a card of its own.
 - The vault held 790,667 USDC at the card's block (held-usdc); the run is of another block and took 792,450.
-- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Two of the six owner keys have sent transactions of their own. The others show their public keys only in signatures for this Safe.
+- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Two of the six owner keys have sent transactions of their own. Owners 1, 5 and 6 show their public keys in signatures for this Safe (checks owner-1-seen, owner-5-seen, owner-6-seen). No signature of owner 2 was found.
 
 ### History
 
 - 2026-12-30: found by reading who owns the vaults of other systems (#209).
 - 2026-12-31: the USDC amount in Evidence rounded, because run and card are of different blocks; the 14-day admin timelock checked (#6803).
+- 2026-12-31: three keys' signatures named, the fourth narrowed; the other Safe's owners checked (#6815)
+- 2026-12-31: the checks of the Safe's code read the code it runs, 0xfb1bffc9 (#6876).

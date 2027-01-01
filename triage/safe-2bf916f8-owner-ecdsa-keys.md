@@ -1,10 +1,10 @@
 ---
 id: safe-2bf916f8-owner-ecdsa-keys
 format: 2
-title: Two forged owner keys take this Safe's ETH and its validators' stake
+title: One forged key takes 1,000 ETH a day from this Safe; two take its stake
 status: candidate
 severity: MEDIUM
-justification: Two forged owner keys take its ETH and its validators' stake; the owners can swap in post-quantum signers.
+justification: One forged delegate key takes its ETH, two owner keys also its stake; the owners can replace all of these keys.
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
@@ -24,7 +24,7 @@ value:
 activity:
   txs_90d: 1476
 impact: funds-loss
-action: Use swapOwner to replace each ECDSA owner with a post-quantum signer contract that answers ERC-1271 isValidSignature(bytes32,bytes).
+action: Remove the AllowanceModule's delegates, then swap each owner for a post-quantum signer that answers isValidSignature(bytes32,bytes).
 evidence_level: executed
 checks:
 - id: version
@@ -306,6 +306,73 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/README.md"
   says: "how long exits and merges wait, by the consensus spec and the exits scheduled at the block"
   for: [what, notes]
+- id: delegate-run
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000260000000000000000000000000cfbfac74c26f8647cbdb8c5caf80bb5b32e431340000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001844515641a0000000000000000000000002bf916f8169ed2a77324d3e168284fc252ae40870000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003635c9adc5dea00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008c00f9f87910b5309bfa9456ea62ea4718e1679c000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000416cfa2ab12b6b788189bad57f886b428d7eb10b85edc303fa8cff5e4b4c5974c6680a04537de3c0316e11710345cd15bbebe33ac7581ba45770654367e57b52551c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000244d2301cc000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000"
+  from: "0xbebebebebebebebebebebebebebebebebebebebe"
+  override:
+    "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134":
+      stateDiff:
+        "0xab8288e87b5cb79d0a88ab38731f5e498b5852eae1e5bc240d91cb34c915ed1c": "0x0000000000000000000000008c00f9f87910b5309bfa9456ea62ea4718e1679c"
+        "0xa37177d10eb89551a0efc9259396f9b9bcd834c75a32b2de87fc8ac27a0a7ac0": "0x000801bf8d0105a00000003635c9adc5dea000000000003635c9adc5dea00000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000003635c9adc5dea00000"
+  says: "with a test key in the place of delegate 0xd656374c, its signature alone moves 1,000 ETH from the Safe to an attacker"
+  for: [what, evidence-2, justification, notes]
+- id: delegate-refused
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  data: "0x4515641a0000000000000000000000002bf916f8169ed2a77324d3e168284fc252ae40870000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003635c9adc5dea0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d656374ceb16e2df41e8c66eb71b8f30a63b422d000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000416cfa2ab12b6b788189bad57f886b428d7eb10b85edc303fa8cff5e4b4c5974c6680a04537de3c0316e11710345cd15bbebe33ac7581ba45770654367e57b52551c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0xbebebebebebebebebebebebebebebebebebebebe"
+  reverts_with: "expectedDelegate == signer"
+  says: "with the real delegate the test key's signature is refused"
+  for: [evidence-2, notes]
+- id: delegate-3
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x2bf916f8169ed2a77324d3e168284fc252ae4087", "0x2b6c7dd3aeb3a9793151156ad124368b58891af2", "0x0000000000000000000000000000000000000000"]
+  is: ["1000000000000000000000", "0", "1440", "29975571", "10"]
+  says: "delegate 0x2b6c7dd3 may take 1,000 ETH, again every 1,440 minutes"
+  for: [what, evidence-2, justification, action, notes]
+- id: delegate-3-key
+  code: "0x2b6c7dd3aeb3a9793151156ad124368b58891af2"
+  is: empty
+  says: "it has no code: a plain ECDSA key"
+  for: [what, notes]
+- id: delegate-9
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x2bf916f8169ed2a77324d3e168284fc252ae4087", "0xb0555c4c2f8ad5a562a69f217598eee0585cc8d3", "0x0000000000000000000000000000000000000000"]
+  is: ["1000000000000000000000", "0", "1440", "29975607", "14"]
+  says: "delegate 0xb0555c4c may take 1,000 ETH, again every 1,440 minutes"
+  for: [what, evidence-2, justification, action, notes]
+- id: delegate-9-key
+  code: "0xb0555c4c2f8ad5a562a69f217598eee0585cc8d3"
+  is: empty
+  says: "it has no code: a plain ECDSA key"
+  for: [what, notes]
+- id: delegate-10
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x2bf916f8169ed2a77324d3e168284fc252ae4087", "0xd656374ceb16e2df41e8c66eb71b8f30a63b422d", "0x0000000000000000000000000000000000000000"]
+  is: ["1000000000000000000000", "0", "1440", "29975809", "8"]
+  says: "delegate 0xd656374c may take 1,000 ETH, again every 1,440 minutes"
+  for: [what, evidence-2, justification, action, notes]
+- id: delegate-10-key
+  code: "0xd656374ceb16e2df41e8c66eb71b8f30a63b422d"
+  is: empty
+  says: "it has no code: a plain ECDSA key"
+  for: [what, notes]
+- id: delegate-14
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x2bf916f8169ed2a77324d3e168284fc252ae4087", "0x7b904b0ebbdeac5798c4207d8eb838568feee40f", "0x0000000000000000000000000000000000000000"]
+  is: ["1000000000000000000000", "0", "1440", "29975621", "3"]
+  says: "delegate 0x7b904b0e may take 1,000 ETH, again every 1,440 minutes"
+  for: [what, evidence-2, justification, action, notes]
+- id: delegate-14-key
+  code: "0x7b904b0ebbdeac5798c4207d8eb838568feee40f"
+  is: empty
+  says: "it has no code: a plain ECDSA key"
+  for: [what, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -359,29 +426,29 @@ related: []
 
 ## What happens
 
-This Safe obeys two of its four owners, all ECDSA keys. A quantum attacker who derives two of them takes the 31,669 ETH it holds. It can also order the Safe's validators to exit, and their 188,645 ETH then arrives in the Safe three to five weeks later. Another 32,294 ETH is already on its way there.
+This Safe holds 31,669 ETH. Each of four delegates may take 1,000 ETH a day with one ECDSA key, so a quantum attacker who derives one empties it in a month. With two of the four owners' keys he takes all at once and orders its validators to exit; their 188,645 ETH arrives in three to five weeks.
 
 ## Evidence
 
 - [checkNSignatures](https://etherscan.io/address/0xff51a5898e281db6dfc7855790607438df2ca44b#code) recovers each owner's signature with ECDSA and then asks only whether that address is an owner.
-- [This Safe](https://etherscan.io/address/0x2bf916f8169ed2a77324d3e168284fc252ae4087) runs version 1.5.0, needs two of four owners and has no transaction guard. None of the four has code.
+- [This Safe](https://etherscan.io/address/0x2bf916f8169ed2a77324d3e168284fc252ae4087) runs version 1.5.0, needs two of four owners and has no guard. In a simulation, a test key in a delegate's place takes 1,000 ETH from it; with the real delegate it's refused.
 - On a fork, two test keys in the owners' places order [all 5,894 active validators](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt) to exit; with one key it's refused. These are [the validators](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/2bf916f8.tsv) whose withdrawals go to this Safe.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The proxy delegates to the Safe 1.5.0 singleton (slot 0). execTransaction (Safe.sol 115-212) checks the owners' signatures over the transaction hash (line 147), then executes the call or delegatecall the owners signed (line 180); no guard is set. checkNSignatures (287-341) asks isValidSignature(bytes32,bytes) only of an owner that is a contract (line 270); otherwise it recovers the address with ecrecover (line 336), which must be an owner (line 338). All four owners are plain ECDSA keys, so two recovered keys run any call.
+execTransaction (Safe.sol 115-212) checks the owners' signatures (line 147), then runs the call they signed (line 180). checkNSignatures (287-341) asks isValidSignature(bytes32,bytes) only of an owner that is a contract (line 270). Otherwise it recovers the address with ecrecover (line 336), which must be an owner (line 338). Two keys run any call.
 
-The Safe is also the withdrawal address of 6,903 validators. A withdrawal address can order an exit without the validator's key (EIP-7002). The exits already scheduled fill about 20 days, this Safe's own take 3.3 more at 256 ETH an epoch, then come a fixed delay of 1.1 days and up to about six days until the sweep pays it out. The wait is no defence: nothing in the spec undoes an accepted exit, and the attacker holds the Safe when the ETH arrives.
+The Safe is also the withdrawal address of 6,903 validators. A withdrawal address can order an exit without the validator's key (EIP-7002). The exits already scheduled fill about 20 days, this Safe's own take 3.3 more at 256 ETH an epoch, then come a fixed delay of 1.1 days and up to about six days until the sweep pays it out. Nothing in the spec undoes an accepted exit.
 
 The Safe can also order the stake merged into a validator of the attacker's (EIP-7251), and then it never passes through the Safe. An order for one of its validators ran on a fork. What the beacon chain does with either order follows from its spec and wasn't run.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,738,500. `value.usd` is the stake the run orders out, 188,644.56 ETH at $1,533.11 (census ruling on #209, 2026-12-31). The Safe itself holds 31,668.61 ETH. The validators were read at epoch 499,359, state root 0x2f2fad061f610da6cc20d0c6aa7e5dea3ae8419b6f9cab85fae02665b1e79a22.
-- Ruled out: a dead setter: tx 0x18dd460e… called swapOwner on this Safe and replaced one owner, so the path is live.
-- Ruled out: AllowanceModule 0xcfbfac74… is enabled with 15 delegates; it moves funds under allowances the owners set, by its own signature check, a separate path.
+- Header facts: this address alone, at block 26,738,500. `value.usd` is the stake the run orders out, 188,644.56 ETH at $1,533.11 (census ruling on #209, 2026-12-31). The Safe itself holds 31,668.61 ETH, and 32,294 ETH more is leaving its validators already. The validators were read at epoch 499,359, state root 0x2f2fad061f610da6cc20d0c6aa7e5dea3ae8419b6f9cab85fae02665b1e79a22.
+- The owners did replace a key with swapOwner (tx 0x18dd460e).
+- A second way in: AllowanceModule 0xcfbfac74 is enabled with 15 delegates, and it asks only the delegate's ECDSA signature. Four of them may take 1,000 ETH a day, the others up to 5. It sends ETH without data, so it can't order an exit. The rating stays: the owners can remove a delegate in one transaction.
 - Whose money: read from Etherscan's full lists up to block 26,738,500 and from 32 of the 74 transactions that made its validators, not re-run here. No owner's own money is shown.
 
 ### Questions
@@ -395,3 +462,4 @@ The Safe can also order the stake merged into a validator of the attacker's (EIP
 - 2026-12-31: the validators' stake added, and every state read again at block 26,738,500; the card had 27,027 ETH at block 26,438,999 (#6709).
 - 2026-12-31: `whose` left open and the card back to a candidate, by the census's ruling on #6709: the stake passed through an owner (#6921).
 - 2026-12-31: epoch and state root of the validator reading named (#6964).
+- 2027-01-01: the front names the four delegates who may take 1,000 ETH a day with one key each, with a run (#209).

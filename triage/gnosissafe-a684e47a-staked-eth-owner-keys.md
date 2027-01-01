@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 67618038
-  whose:
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -251,6 +251,37 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/19826af2d9dfab21547854874f970950b5f9ab26/validator-withdrawals/validators/669d422a.tsv"
   says: "the other Safe's 15 validators with 30,544 ETH, which makes 74,649 ETH for the two"
   for: [what, notes]
+- id: stakers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b231195c2cbec0d1d86050b26e2885fd98c913b4/validator-withdrawals/stakers.md"
+  says: "who paid for the validators staked today, matched by public key"
+  for: [notes]
+- id: sole-owner
+  call: "0xa684e47a0906f320960fa0487ace021535ad0e54"
+  fn: "getOwners()(address[])"
+  is: ["0xbd3a980ad6b668c3c088defab9cbed8e1aae5f7e"]
+  at: 17556911
+  says: "when the first stake was paid, the Safe had one owner, 0xbd3a980a"
+  for: [whose, notes]
+- id: owner-had
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xbd3a980ad6b668c3c088defab9cbed8e1aae5f7e"]
+  is: "6459278372308101304720"
+  at: 17514338
+  says: "that owner held 6,459 ETH before his first deposit"
+  for: [whose, notes]
+- id: owner-staked
+  tx: "0xb6b10e6d6cd457440f640e9b2d5c6220d1cf42ed35968afc4cbdad227bcfe823"
+  to: "0xfa5f9eaa65ffb2a75de092eb7f3fc84fc86b5b18"
+  ok: true
+  says: "he paid 3,200 ETH of stake from it"
+  for: [whose, notes]
+- id: owner-staked-2
+  tx: "0xd03cb5f5134be41f4f25b3a79a51823be784728e56d1ffe15ce42b68d180b21b"
+  to: "0xfa5f9eaa65ffb2a75de092eb7f3fc84fc86b5b18"
+  ok: true
+  says: "and 3,200 ETH more; 1,327 ETH had come to him from 0xa8e80231 minutes before"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -286,16 +317,14 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 44,105.02 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $2,672,607 at the block (1,743 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: 0xa8e80231, not an owner, 19,200 ETH; 0xdbe3c041, not an owner, 9,600 ETH; the Safe itself 8,503 ETH; two more accounts 9,728 ETH (one of them an owner). That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Who paid for the validators staked today, matched by public key (stakers): 0xa8e80231, never an owner, 17,248 ETH; the Safe itself 13,360 ETH; 0xdbe3c041, never an owner, 8,992 ETH; 0xbd3a980a, the only owner then, not one today, 5,792 ETH; 0xa46680f6, an owner, 2,624 ETH.
+- Whose money: partly the owners'. 0xbd3a980a held 6,459 ETH before his first deposit and got 1,327 ETH from 0xa8e80231 during them. So about 4,460 ETH, 9% of the 48,016 ETH deposited, was an owner's (sole-owner, owner-had). The owners have taken out 1,745 ETH. Nothing shows whose the ETH of 0xa8e80231 and 0xdbe3c041 is.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 - Safes with the same three owners and the same number of approvals: 0x669d422a.
-
-### Questions
-
-- Whose money is it: the owners' own, or that of whoever paid the stake in? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 66,231 ETH, because the source repeats rows (#7049).
 - 2026-12-31: the other Safe's stake has its own record (#209).
+- 2027-01-01: `whose` set to mixed: a payer had been read as no owner, and it was the Safe's only owner when it paid (#7054).
