@@ -8,8 +8,8 @@ justification: "Forged guardian keys fake every message, upgrades included; only
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-30
+block: 26740000
 contract:
   address: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   name: Wormhole
@@ -20,9 +20,9 @@ contract:
   copies: 1
   upgradeable: 'yes'
 value:
-  usd: 6
+  usd: 408138595
   whose: users
-  basis: held
+  basis: escrow
 activity: {}
 impact: funds-loss
 action: Upgrade this contract to post-quantum guardian signatures by a guardian-signed governance message while
@@ -88,37 +88,37 @@ checks:
 - id: gidx
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: getCurrentGuardianSetIndex()(uint32)
-  is: 7
-  says: the current guardian set is 7
+  is: 8
+  says: the current guardian set is 8
   for:
   - evidence-3
 - id: gset
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: getGuardianSet(uint32)((address[],uint32))
   args:
-  - 7
+  - 8
   is:
   - - '0x5893B5A76c3f739645648885bDCcC06cd70a3Cd3'
     - '0xfF6CB952589BDE862c25Ef4392132fb9D4A42157'
     - '0x114De8460193bdf3A2fCf81f86a09765F4762fD1'
     - '0x107A0086b32d7A0977926A205131d8731D39cbEB'
     - '0x8C82B2fd82FaeD2711d59AF0F2499D16e726f6b2'
-    - '0x42579bFFbCF4276E290aB8E4C162bd4052b97970'
+    - '0xD6F87B891281c60CA7bfA29f6E0841CcC44bea47'
     - '0x938f104AEb5581293216ce97d771e0CB721221B1'
     - '0xF3ea0AD4FFB5a178AE4EBc21861651B25BdcbB91'
     - '0x9D16870160e703324D057c3361c34C5beFBa2c34'
     - '0x000aC0076727b35FBea2dAc28fEE5cCB0fEA768e'
-    - '0xAF45Ced136b9D9e24903464AE889F5C8a723FC14'
-    - '0xf93124b7c738843CBB89E864c862c38cddCccF95'
+    - '0xFcdfb20f61B97344b2F96cF5c27054641349DbBF'
+    - '0x9f7b6D72f80Eb007Ed4D2171Cd3845beb8c095D1'
     - '0xD2CC37A4dc036a8D232b48f62cDD4731412f4890'
     - '0xDA798F6896A3331F64b48c12D1D57Fd9cbe70811'
-    - '0xaE565927Bb8dB25CD8Bf3e7BB663D70023e4Ea78'
+    - '0x19f2632345169199706289289Ca794b14b30FD26'
     - '0x3F851Ad586A47ceF8d04748f33ab0D71395f06b4'
     - '0x178e21ad2E77AE06711549CFBB1f9c7a9d8096e8'
     - '0x7899cEAB1DC961Dae9defDB7A4f521269a5448FC'
     - '0x61D9800f9FCb4160FB0C6cf3A0902592bAC2B434'
   - 0
-  says: guardian set 7 holds 19 keys and does not expire
+  says: guardian set 8 holds 19 keys and does not expire
   for:
   - evidence-3
   - what
@@ -152,8 +152,8 @@ checks:
   fn: balanceOf(address)(uint256)
   args:
   - '0x3ee18b2214aff97000d974cf647e7c347e8fa585'
-  is: '48661498388110000000000'
-  says: the token bridge holds 48,661 WETH
+  is: '52107836302490000000000'
+  says: the token bridge holds 52,108 WETH
   for:
   - what
   - whose
@@ -166,6 +166,66 @@ checks:
   for:
   - justification
   - notes
+- id: run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/366dd334dba1df144bba5d5442766ef2ae5e31e7/multisig-power/fork/second-escrows-wormhole.txt"
+  says: "on a fork, one message per token with 13 test guardian signatures empties the token bridge and the M portal; 12 are refused"
+  for: [what, evidence-3, justification, notes]
+- id: run-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/366dd334dba1df144bba5d5442766ef2ae5e31e7/multisig-power/fork/second-escrows-wormhole.py"
+  says: "the script that made it"
+  for: [notes]
+- id: run-governance
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/366dd334dba1df144bba5d5442766ef2ae5e31e7/multisig-power/fork/second-escrows-governance.txt"
+  says: "on a fork, 13 test guardians' orders empty the Monad bridge and the AAVE manager through Wormhole's governance"
+  for: [what, evidence-3, notes]
+- id: m-locked
+  call: "0x866a2bf4e572cbcf37d5071a7a58503bfb36be1b"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd"]
+  is: 156251513732495
+  says: "M^0's hub portal holds 156,251,514 M"
+  for: [what, evidence-3, notes]
+- id: monad-locked
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x556790e948b9920a8868bcafcc87d25e82e8a075"]
+  is: 5752998019210000000000
+  says: "the Monad bridge holds 5,753 WETH"
+  for: [notes]
+- id: governance-owns
+  call: "0x556790e948b9920a8868bcafcc87d25e82e8a075"
+  fn: "owner()(address)"
+  is: "0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf"
+  says: "Wormhole's governance owns the Monad bridge"
+  for: [notes]
+- id: token-depositors
+  source: "0x381752f5458282d317d12c30d2bd4d6e1fd8841e"
+  file: "contracts/bridge/Bridge.sol"
+  line: 256
+  has: "SafeERC20.safeTransferFrom(IERC20(token), msg.sender, address(this), amount);"
+  says: "a user who sends tokens to another chain pays them into the token bridge"
+  for: [whose, notes]
+- id: m-depositors
+  source: "0xf1c63a35b68a5513b97e05fa2e111d7cc55beaee"
+  file: "lib/m-portal-v2/evm/src/Portal.sol"
+  line: 545
+  has: "IERC20(sourceToken).safeTransferFrom(msg.sender, address(this), specifiedAmount);"
+  says: "a user who sends M to another chain pays it into M^0's portal"
+  for: [whose, notes]
+- id: monad-depositors
+  source: "0xbd62568e7f561f2067d6916d9cbd6217b4f46127"
+  file: "src/MultiTokenNtt/MultiTokenNtt.sol"
+  line: 567
+  has: "IERC20(params.args.token).safeTransferFrom("
+  says: "so does a user who sends tokens to Monad, into its bridge"
+  for: [whose, notes]
+- id: aave-depositors
+  source: "0x7f4821e8d71f7588b6333c7b1d169f6bcf340743"
+  file: "src/NttManager/NttManager.sol"
+  line: 409
+  has: "IERC20(token).safeTransferFrom(msg.sender, address(this), amount);"
+  says: "a user who sends AAVE to another chain pays it into its manager"
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -206,36 +266,34 @@ reviews:
   date: 2026-12-27
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: 12 checks re-ran ok at block 26,438,999: parseAndVerifyVM needs quorum 13 of 19 guardian ECDSA signatures; upgrades and guardian-set changes run only on governance VAAs the current set signs."
+  note: "tools/verify_card.py, another model, from --prepare: 12 checks re-ran ok at block 26,740,000: parseAndVerifyVM needs quorum 13 of 19 guardian ECDSA signatures; upgrades and guardian-set changes run only on governance VAAs the current set signs."
   claims: "ed8ed44492b93483002870ac11984f5bd852e03c6be154013e12bf751ce57804"
 related: []
 ---
 
 ## What happens
 
-Wormhole's core bridge accepts a message when 13 of its 19 guardians sign it with ECDSA. A quantum attacker who recovers 13 guardian keys can forge any message, including one that upgrades this contract. Wormhole's token bridge, which holds 48,661 WETH, verifies its messages here.
+Wormhole's core bridge accepts a message when 13 of its 19 guardians sign it with ECDSA. A quantum attacker who recovers 13 guardian keys can forge any message, including one that upgrades this contract. The bridges that trust it hold $408 million, which forged messages pay out.
 
 ## Evidence
 
 - [verifySignatures](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) matches each ECDSA recovery with the guardian key at its index; two thirds of the keys plus one must sign.
 - [submitContractUpgrade](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) replaces this contract's code on a message signed by the current guardian set.
-- [Guardian set 7](https://etherscan.io/address/0x98f3c9e6e3face36baad05fe09d375ef1464288b#readProxyContract) is current and holds 19 keys; 13 signatures make a quorum.
+- [Guardian set 8](https://etherscan.io/address/0x98f3c9e6e3face36baad05fe09d375ef1464288b#readProxyContract) holds 19 keys; 13 make a quorum. In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/366dd334dba1df144bba5d5442766ef2ae5e31e7/multisig-power/fork/second-escrows-wormhole.txt) 13 test keys empty [the token bridge](https://etherscan.io/address/0x3ee18b2214aff97000d974cf647e7c347e8fa585) and [M^0's portal](https://etherscan.io/address/0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd); 12 are refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Proxy 0x98f3c9e6 (EIP-1967) runs implementation 0x3c3d457f. parseAndVerifyVM -> verifyVM (Messages.sol 28-66) loads the guardian set named by the VAA, rejects an expired non-current set, requires quorum(n) = 2n/3+1 signatures (line 175; 13 of 19), then verifySignatures (74-100) requires ecrecover(hash, v, r, s) == guardianSet.keys[index] for every signature, indices strictly ascending. There is no other way to validate a VAA. Governance (Governance.sol) acts on VAAs that pass verifyVM, are signed by the current set (line 198) and come from governance chain 1, contract 0x04: submitContractUpgrade (27-49) swaps the implementation, submitNewGuardianSet (79-112) installs a new key set. So 13 recovered guardian keys forge both transfer messages consumed by integrators (the token bridge 0x3ee18b22 has wormhole() = this proxy) and the governance messages that would fix it. Rated HIGH (step 3; the owner's census session, 2026-12-26): only a message signed by 13 of the 19 independent guardians can fix it, and more than ten is many. Current set index 7, 19 keys, all without code at the block; sets 0-6 have expiration times before the block timestamp (1794969479).
+Proxy 0x98f3c9e6 (EIP-1967) runs implementation 0x3c3d457f. parseAndVerifyVM -> verifyVM (Messages.sol 28-66) loads the guardian set named by the VAA, rejects an expired non-current set, requires quorum(n) = 2n/3+1 signatures (line 175; 13 of 19), then verifySignatures (74-100) requires ecrecover(hash, v, r, s) == guardianSet.keys[index] for every signature, indices strictly ascending. There is no other way to validate a VAA. Governance (Governance.sol) acts on VAAs that pass verifyVM, are signed by the current set (line 198) and come from governance chain 1, contract 0x04: submitContractUpgrade (27-49) swaps the implementation, submitNewGuardianSet (79-112) installs a new key set. So 13 recovered guardian keys forge both transfer messages consumed by integrators (the token bridge 0x3ee18b22 has wormhole() = this proxy) and the governance messages that would fix it. Rated HIGH (step 3; the owner's census session, 2026-12-26): only a message signed by 13 of the 19 independent guardians can fix it, and more than ten is many. Current set index 8, 19 keys, all without code at the block; sets 0-7 have expiration times before the block timestamp (1798596023).
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,740,000.
 - Ruled out: ERC-1271 or another path for a guardian with code: verifySignatures has none, only ecrecover compared with the stored key (Messages.sol line 93).
-- Ruled out: Unused implementation: this is the proxy in use; the trace window shows 7,327 transactions and 19 distinct recovered guardians.
-- Ruled out: Key state: getGuardianSet(7) returns 19 keys and every one has no code at block 26,438,999 (cast codesize); older sets 0-6 all expired before the block's timestamp.
 - Ruled out: Fixed gas: Solidity's ecrecover forwards all available gas; there is no constant gas amount for the precompile in Messages.sol.
-- Ruled out: Replays: both listed replays revert under EIP-8151 with guardians that are plain accounts, using about 3,300 more gas; that is a sender gas-limit issue (relayers' gas limits), separate from this exposure, for the reviewer to link as its own finding. Not cited here.
-- Ruled out: Value: the core itself holds about $6; the funds at stake sit in integrators such as the token bridge, which this card does not total.
+- Ruled out: Replays: both listed replays revert under EIP-8151 on their senders' gas limits, a separate issue.
+- Value: $408.1 million, as escrow: the token bridge, $242.7 million (card bridgeimplementation-3ee18b22-guardian-signatures); M^0's hub portal, $156.3 million, M at its $1 peg (wormholebridgeadapter-acffec28-guardian-signatures); and through Wormhole's governance (governance-23fea551-governance-executor) the Monad bridge, $8.9 million (multitokenntt-556790e9-guardian-signatures), and the AAVE manager, $0.4 million (nttmanager-197a0364-guardian-signatures). Those cards count the same money. The core itself holds about $6. Other contracts trust it too and have cards of their own; what no run here released isn't counted. Whose money: users', who lock it to have it on another chain.
 
 ### History
 
@@ -243,3 +301,4 @@ Proxy 0x98f3c9e6 (EIP-1967) runs implementation 0x3c3d457f. parseAndVerifyVM -> 
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-26: MEDIUM to HIGH (the owner's census session, 2026-12-26): only 13 of the 19 guardians together can sign the fix.
+- 2027-01-01: value 6 to 408,138,595: what forged messages release, by the census's ruling on #209 (8274906180); the block moved to 26,740,000. HIGH stands.
