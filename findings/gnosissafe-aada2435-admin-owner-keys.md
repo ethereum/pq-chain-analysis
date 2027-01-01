@@ -2,7 +2,7 @@
 id: gnosissafe-aada2435-admin-owner-keys
 format: 2
 title: "Eight forged keys can replace the code of Usual's USD0 and its minting"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Eight forged keys rewrite USD0's code, at once; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -399,13 +399,52 @@ checks:
   reverts: true
   says: "with seven of the eight test keys among the owners it is refused too"
   for: [evidence-3, notes]
+- id: treasury-threshold
+  call: "0xdd82875f0840aad58a455a70b88eed9f59cec7c7"
+  fn: "getThreshold()(uint256)"
+  is: 8
+  says: "the treasury Safe also needs eight of its fifteen owners"
+  for: [notes]
+- id: roles-threshold
+  call: "0x6e9d65ec80d69b1f508560bc7aea5003db1f7fb7"
+  fn: "getThreshold()(uint256)"
+  is: 8
+  says: "the Safe that hands out the roles also needs eight of its fifteen owners"
+  for: [notes]
+- id: usd0-in
+  source: "0x0eec861d49f15f585d6bb4301fc4f89bce22af4e"
+  file: src/daoCollateral/DaoCollateral.sol
+  lines: [425, 427]
+  has: "safeTransferFrom(msg.sender, $.treasury, amount);"
+  says: "whoever mints USD0 pays the collateral into the treasury"
+  for: [whose, notes]
+- id: usd0-out
+  source: "0x0eec861d49f15f585d6bb4301fc4f89bce22af4e"
+  file: src/daoCollateral/DaoCollateral.sol
+  line: 549
+  has: "safeTransferFrom($.treasury, msg.sender, returnedCollateral);"
+  says: "whoever redeems USD0 is paid out of the treasury"
+  for: [whose, notes]
+- id: usual-team
+  source: "0x81221180b4b2fc01975817d4b7e1f4adadcf8388"
+  file: src/registry/RegistryContract.sol
+  line: 15
+  has: "/// @author  Usual Tech team"
+  says: "the verified source of Usual's registry names Usual's team"
+  for: [project]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d30a-6d66-7324-b1f8-e5448f0ecf50, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims hold on the node at block 26,738,500: the Safe's 8-of-15 owners are ECDSA keys with no module or guard; it owns the proxy admins of USD0, its minting contract, the registry and the role contract, and the one-call run points USD0 at code that writes a balance, restores its real code, makes the role contract answer yes, redeems 27,480,868.98 USUALM (unwrapped to wM) and sells USD0 for 615,621.22 USDC, with 7 keys or the real owners refused; no timelock or canceller sits on the path; whose users is read from USD0's supply and the reserve's backing; the same $28.1M is named on the other two cards; project usual is backed by the registry's verified source."
+  claims: "e365ed45ea211aeff8dc8a52e57c2f1cdfd9bae769762335c706b56c30574078"
 related: [gnosissafe-6e9d65ec-admin-owner-keys, gnosissafe-dd82875f-owner-ecdsa-keys, usd0pp-35d89493-permit-ecdsa-only]
 ---
 
@@ -429,12 +468,14 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- The simulation writes test keys into the owner list, puts two pieces of the attacker's code at empty addresses, and runs the signed call, the redemption and the sales in one call.
-- What the new USD0 turns into at once (taken, its last two numbers): Usual's mint contract redeems it for all 27,480,868 USUALM of the reserve, and two pools, of Uniswap and Curve, pay 615,621 USDC. That is `value.usd`, with USUALM at the $1 Usual counts it at. The USYC and USTBL can't go to a stranger, the mint contract may not move the U0R, and the eUSD0-4 is USD0 again. What USD0's holders lose beyond that is not counted: the 534,228,804 USD0 there are would have no fixed backing.
-- Three Safes of Usual each need eight of fifteen keys, and eleven owners sit on all three: this one, gnosissafe-6e9d65ec, which hands out the roles, and the treasury gnosissafe-dd82875f. So one set of eight stolen keys can command all three, and with the treasury take the rest of the reserve that can move.
-- No module and no guard at the block, so no other key set moves the Safe. Nobody can cancel: every step is one transaction, with no timelock.
-- Whose money: the reserve backs USD0, which its users hold, and the pools hold their depositors' money.
+- The simulation writes test keys into the owner list, puts two pieces of the attacker's code at empty addresses, and runs the signed call (which points USD0 at code that writes a balance, points it back at its real code, and points the role contract at code that answers yes), the redemption, the unwrap and the sales in one call.
+- What the run takes, token by token (taken): the reserve's 27,480,868 USUALM, unwrapped to 27,480,868.98 wM (M (Wrapped) by M0); 536,814.89 USDC from a Uniswap pool and 78,806.33 USDC from a Curve pool, 615,621.22 USDC in all. That is `value.usd`, with USUALM at the $1 Usual's oracle counts it at. The rest of the reserve is not in this run and not counted; what USD0's holders lose beyond that is not counted either: the 534,228,804 USD0 there are would have no fixed backing.
+- Three Safes of Usual each need eight of fifteen keys (threshold, treasury-threshold, roles-threshold), and eleven owners sit on all three (owners, treasury-owners, roles-owners): this one, gnosissafe-6e9d65ec, which hands out the roles, and the treasury gnosissafe-dd82875f. So one set of eight stolen keys can command all three, and with the treasury take the rest of the reserve that can move.
+- The admin path: the Safe owns the proxy admins of USD0 (usd0-admin, usd0-owner), of its minting contract (minter-admin, minter-owner), of the registry (registry-admin, registry-owner) and of the role contract (roles-admin, roles-owner). The run upgrades USD0 and the role contract through two of them in the Safe's signed call (taken). No module and no guard is set on the Safe (no-modules, no-guard). Every step runs in one call at the block (taken): no timelock, delay or canceller stands on the path.
+- Same money: gnosissafe-6e9d65ec's card counts the same $28,096,490 (the 27,480,868 USUALM of the reserve and the two pools' 615,621 USDC), and gnosissafe-dd82875f's card names the same 27,480,868 USUALM among what the reserve holds. Count them once: don't add them.
+- Whose money: users. USD0's 534,228,804 supply is held by its holders, and the reserve is the backing for it: whoever mints USD0 pays the collateral into the treasury, and whoever redeems USD0 is paid out of it (usd0-supply, usd0-in, usd0-out). The two pools hold their depositors' money.
 
 ### History
 
 - 2027-01-01: found while checking what the keys of Usual's treasury reach (#6610).
+- 2027-01-01: confirmed; owners and thresholds, the admin path, the run token by token and whose read at the block.
