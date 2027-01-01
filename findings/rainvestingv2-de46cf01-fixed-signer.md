@@ -2,7 +2,7 @@
 id: rainvestingv2-de46cf01-fixed-signer
 format: 2
 title: "RAIN vesters who haven't registered lose out if one fixed key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Tokens held for vesters who haven't registered would lock: registering needs the fixed key, and nothing replaces it."
 category: migration-notice
@@ -154,6 +154,12 @@ reviews:
     nothing locks). Candidate: whether any allocation still waits to be registered (vesting ended in 2022). Reader
     correction from the refuter: action added (register the rest, or withdraw and redeploy with a new signer, backed
     by the immutable signer and the owner''s withdraw).'
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim matches the source and the node at block 26,438,999: the immutable signer is the only registration path, registered vesters claim without it, and the owner's withdraw takes the tokens."
+  claims: "097821c6d28ffbdbf1669ae51987f42764f6be4448763ef6bbc6ad191ee7ac1b"
 related: []
 ---
 
@@ -187,3 +193,4 @@ addBeneficiary (lines 64-99) builds an EIP-712 digest of (beneficiary, amount) a
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).
 - 2026-12-28: INFORMATIONAL to CRITICAL: an unregistered vester needs the fixed key, as the census ruled for vesting-d6443008 (#6088); this contract has no upgrade.
+- 2027-01-01: #6089: confirmed by a second reader (not the finder): every fact and check re-read at the block; CRITICAL stands.
