@@ -32,7 +32,7 @@ activity:
 impact: funds-loss
 action: Revoke every guardian, since Argent guardians sign only by ECDSA and recovery needs one, or move the funds
   to post-quantum control.
-evidence_level: source
+evidence_level: executed
 checks:
 - id: project-argent
   source: "0x584eaaabf2e13f5542b03548021a292b8f5da423"
@@ -99,6 +99,7 @@ checks:
   is: "2"
   says: the wallet has two guardians
   for:
+  - evidence-2
   - what
   - justification
 - id: guardians
@@ -125,7 +126,7 @@ checks:
   min: 1
   says: the second guardian has signed transactions, exposing its ECDSA key
   for:
-  - evidence-1
+  - evidence-2
   - justification
   - what
 - id: executerecovery-src
@@ -174,8 +175,7 @@ checks:
   says: the owner can start revoking the exposed guardian directly
   for:
   - action
-  - evidence-2
-  - what
+  - evidence-3
 - id: confirmrevoke-src
   source: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
   file: contracts/modules/SecurityManager.sol
@@ -184,18 +184,104 @@ checks:
   says: after the security period, anyone can confirm the revocation and remove the exposed guardian
   for:
   - action
-  - evidence-2
-  - what
+  - evidence-3
 - id: multicall-src
   source: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
   file: contracts/modules/TransactionManager.sol
   line: 68
   has: function multiCall(
-  says: the owner's own signature alone, relayed, lets the wallet move its funds out while unlocked
+  says: multiCall is how the owner moves the wallet's funds
   for:
   - action
-  - evidence-2
+  - evidence-3
+- id: owner-signs-alone
+  source: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
+  file: contracts/modules/ArgentModule.sol
+  lines: [74, 86]
+  has: return (1, OwnerSignature.Required);
+  says: the owner's signature alone is enough to move funds or to ask for a guardian's revocation
+  for:
+  - action
+  - evidence-3
+- id: trusted-only
+  source: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
+  file: contracts/modules/TransactionManager.sol
+  lines: [80, 83]
+  has: isWhitelisted(_wallet, spender)
+  says: with that signature alone the wallet pays only a trusted address or an authorised app
+  for:
+  - evidence-3
+  - notes
+- id: trusted-wait
+  source: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
+  file: contracts/modules/TransactionManager.sol
+  line: 166
+  has: uint256 whitelistAfter = block.timestamp + whitelistPeriod;
+  says: a new trusted address counts only after a wait
+  for:
+  - evidence-3
+  - notes
+- id: revoke-wait
+  source: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
+  file: contracts/modules/SecurityManager.sol
+  line: 297
+  has: config.pending[id] = block.timestamp + securityPeriod;
+  says: a revocation can be confirmed only after a wait
+  for:
+  - evidence-3
+  - notes
+- id: recovery-locks
+  source: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
+  file: contracts/modules/SecurityManager.sol
+  line: 131
+  has: _setLock(_wallet, block.timestamp + lockPeriod, SecurityManager.executeRecovery.selector);
+  says: starting a recovery locks the wallet at once
+  for:
   - what
+  - evidence-3
+  - notes
+- id: open-move
+  call: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
+  data: "0xa5efb235000000000000000000000000584eaaabf2e13f5542b03548021a292b8f5da42300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  says: at the block the wallet is unlocked, and multiCall (here with no calls) runs
+  for:
+  - action
+  - notes
+- id: locked-move
+  call: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
+  data: "0xa5efb235000000000000000000000000584eaaabf2e13f5542b03548021a292b8f5da42300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
+  override:
+    "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1":
+      stateDiff:
+        "0x7a03539493c39d18ae35220ab35a620c1cee5b568aabec0c13fbe3553ed78cb4": "0x0000000000000000000000000000000000000000b0ba4da0ffffffffffffffff"
+  reverts_with: "BM: wallet locked"
+  says: with the lock that a recovery sets, the same multiCall is refused
+  for:
+  - evidence-3
+  - notes
+- id: cancel-needs
+  call: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
+  data: "0x3b73d67f000000000000000000000000584eaaabf2e13f5542b03548021a292b8f5da42300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000024c90db447000000000000000000000000584eaaabf2e13f5542b03548021a292b8f5da42300000000000000000000000000000000000000000000000000000000"
+  override:
+    "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1":
+      stateDiff:
+        "0xbb1beded0408f9ed98b59bf423040bd196a158ad09e0ba8f6e29392a485a07b3": "0x00000002ffffffffffffffff00000000000000000000000000000000000a77ac"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002"
+  says: with a recovery under way, cancelling it takes two signatures, so the owner alone can't
+  for:
+  - evidence-3
+  - notes
+- id: recovery-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9660e6eeed508b43e5f0a6a0edf79c4f9e3c08ea/argent-recovery/run.txt"
+  says: on a fork, test keys in the guardians' places take all its ETH; the owner alone can't stop it
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -216,33 +302,45 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The team line holds: the proxy's own verified source is copyright Argent Labs (line 1); the guardian, recovery and majority checks re-run at the block."
   claims: "d9aadb8d6e2a62454a1af07523ce0a6b10505e8deffe3c9cfae41b315fcd7363"
+- who: "skylenet:T-01a2d09f-2588-7597-ac78-f2fe64b47251, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1 of 2 guardians exposed, majority 1; executeRecovery locks at once and finalizeRecovery sets a new owner after 48h; multiCall refused while locked and cancel needs 2 signatures."
+  claims: "dfe618013b627889bb2d174c614dc3ea45036bab7466561399504280736e248c"
 related: []
 ---
 
 ## What happens
 
-This Argent wallet's recovery lets a majority of its guardians replace the owner with no owner signature. One of its two guardians has already signed a transaction, exposing the ECDSA key a quantum computer would need to forge; that alone meets the majority.
+In this Argent wallet, a majority of the guardians can replace the owner without his signature. One of its two guardians has signed seven transactions, which shows the ECDSA key a quantum attacker needs. That one is enough: the wallet locks at once, and the attacker owns it after 48 hours.
 
 ## Evidence
 
 - [executeRecovery and finalizeRecovery](https://sourcify.dev/server/repo-ui/1/0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1) set a new owner from a guardian majority, recovered by ECDSA, with the owner's own signature disallowed.
 - One of the wallet's two [guardians](https://etherscan.io/address/0x8831cf5235ffc41e0a7b7c2a4389576d8a06e7cd) has sent 7 transactions, exposing its key; the 1-of-2 majority needs only one.
-- The owner can [revoke every guardian, which stops recovery, or move the wallet's funds out](https://sourcify.dev/server/repo-ui/1/0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1); a new guardian would still sign by ECDSA.
+- The owner can [revoke every guardian or move the funds](https://sourcify.dev/server/repo-ui/1/0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1), each in about 36 hours. In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/9660e6eeed508b43e5f0a6a0edf79c4f9e3c08ea/argent-recovery/run.txt), once a recovery starts he alone can't move the funds or cancel it.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The proxy's implementation (read live from the proxy, matching its own storage slot 0) runs BaseWallet, which declares no upgrade function, so the implementation is fixed; ArgentModule is an authorised module on the wallet. Recovery runs inside ArgentModule: executeRecovery (SecurityManager.sol line 127) is reachable only through the relayer (onlySelf), which requires, per getRequiredSignatures (ArgentModule.sol lines 91-96), a majority of guardian signatures (ceil(guardianCount/2)) and disallows the owner's signature. Each guardian signature is recovered with plain ECDSA (Utils.sol line 56). Once executeRecovery records a pending new owner, finalizeRecovery (SecurityManager.sol lines 140-148) is callable by anyone, with no signature, once the security period has passed, and calls BaseWallet.setOwner. The wallet has two guardians, and one of them has already sent 7 transactions, exposing its public key on chain; a quantum computer recovering that one key meets the wallet's own 1-of-2 majority, with no need to forge the owner's key or wait for it to move anywhere. The owner, while still in control, can revokeGuardian (line 290) and, after the security period, have anyone call confirmGuardianRevokation (line 307) to drop the exposed guardian; it can also use multiCall (TransactionManager.sol line 68) with its own single signature to move the wallet's funds to a safer wallet, all while the wallet is unlocked (no recovery is pending at the block read).
+The proxy runs BaseWallet, which has no upgrade function, so its code is fixed. Recovery runs in ArgentModule, one of its authorised modules. executeRecovery is reachable only through the relayer, which asks for a majority of guardian signatures and refuses the owner's (SecurityManager.sol line 127, ArgentModule.sol lines 91-96). Each is recovered with ECDSA (Utils.sol line 56). A contract guardian counts only through its owner's signature (line 149), so no guardian can be post-quantum. After the recovery period anyone can finish it, and the new owner is set (SecurityManager.sol lines 140-148).
+
+The majority is one of two, and the other guardian has sent no transaction.
+
+Rating: before an attack the owner can fix it alone, without a protocol change. MEDIUM.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,588,000; the family's deployer (2021-02) created this family's code. This wallet shares its implementation with the fourth family (same BaseWallet deployment).
 - Not uniform: richer wallets of this deployer were skipped as parents where the guardian majority is not shown exposed, or where the wallet runs an older module (a VersionManager) instead of ArgentModule.
-- Ruled out: the owner's own key being the forgeable one: this card is about the guardian path, which needs no owner signature at all (OwnerSignature.Disallowed) and so stays open after the owner alone migrates.
-- Undercounted, not ruled out: a guardian key that has signed only relayed (meta-)transactions shows nonce 0 on chain and is not counted as exposed here; the first guardian (nonce 0) is treated as not exposed on that basis.
-- Ruled out: funds being unreachable to a fix: the wallet is not locked and no recovery is pending, so the owner's revokeGuardian and multiCall paths are both open today.
+- This card is about the guardian path. It needs no owner signature, so it stays open after the owner alone migrates.
+- Possibly undercounted: a guardian that has signed only relayed transactions shows nonce 0 and isn't counted as exposed here, though its key may be known from those.
+- The fix is open today: the wallet isn't locked and no recovery is pending, so the owner can revoke guardians, or add a trusted address and pay it. Each takes about 36 hours, so it has to be done before an attack.
+- Who can stop a recovery: not the owner alone. He can with one honest guardian, in this order: ask to revoke the forged, confirm after 36 hours, then cancel together before the 48 hours end. If they cancel first, the attacker starts again.
 
 ### History
 
 - 2026-12-09: filed from the verified ArgentModule, BaseWallet and GuardianStorage reads at block 26,588,000.
+- 2027-01-01: the card said the owner can revoke the guardians or move the funds out, but not that this fails once a recovery starts. Run on a fork and corrected (#7179, found by skylenet's sweep, #7165).

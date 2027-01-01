@@ -2,7 +2,7 @@
 id: gnosissafe-8434dc70-admin-owner-keys
 format: 2
 title: "Three forged keys can empty Hemi's bridge and portal at once"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the ETH and tokens at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -328,7 +328,13 @@ sources:
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3 of 8 plain keys, no guard, module or wait; one ProxyAdmin owns both proxies; the run, $422,108 (I reproduce $367,993 and $54,113) and both deposit lines hold."
+  claims: "4d37c1036038508c38c300d29bebe9535111716d589fec7816252e074aa9dbc1"
 related: []
 ---
 

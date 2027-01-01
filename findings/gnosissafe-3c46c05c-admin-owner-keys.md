@@ -304,6 +304,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Amounts and ownership reproduce: the token bridge 0x3b95bc95 has proxy admin 0xa2dca85b (owner is this Safe), its messenger names the same portal, and its 8 tokens price to $3,256,316 exactly."
   claims: "e5ff64b1180ee67687305c46fa36e17ca4e8fae507b1241cd1588d05f7377d5a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The run record pays six more tokens of the bridge (wstETH, WBTC, DAI, weETH, rETH, UNI); at the card's block feeds they total $83,591, so 'about $84,000' is right. Only the sentence changed."
+  claims: "65029d758b5d5fdfa7ed972a350a0f552bd6d1996189cae1ca7bd1009b8bbc0a"
 related: []
 ---
 
@@ -315,7 +321,7 @@ This Safe can replace the code of a second chain's withdrawal portal and token b
 
 - [This Safe](https://etherscan.io/address/0x3c46c05c2eba8edd0b0f0c8b1d2fbf9fc53ea01e) needs five of its seven owners, all ECDSA keys. It has no guard, module or wait.
 - It owns [the proxy admin](https://etherscan.io/address/0xa2dca85bb892de55d8b262d1806114733106e8d1) of the contract, which can replace its code.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt), five forged keys take all 8,437 ETH of [the portal](https://etherscan.io/address/0x9168765ee952de7c6f8fc6fad5ec209b960b7622). In [another run](https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/3c46c05c.txt) they also take 2,015,701 USDT and 1,159,320 USDC of [the bridge](https://etherscan.io/address/0x3b95bc951ee0f553ba487327278cac44f29715e5). With four, the Safe refuses.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt), five forged keys take all 8,437 ETH of [the portal](https://etherscan.io/address/0x9168765ee952de7c6f8fc6fad5ec209b960b7622). In [another run](https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/3c46c05c.txt) also 2,015,701 USDT, 1,159,320 USDC and six more tokens of [the bridge](https://etherscan.io/address/0x3b95bc951ee0f553ba487327278cac44f29715e5). With four, the Safe refuses.
 
 ## Reviewer notes
 
@@ -339,3 +345,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2027-01-01: the run now covers the other escrows that the same keys open (#209). `value.usd` from 12,989,168 to 16,245,484. The rating stands.
+- 2027-01-01: the census's small notes on #7187: the run takes six more tokens, about $84,000 together.

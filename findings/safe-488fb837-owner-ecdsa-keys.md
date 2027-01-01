@@ -247,6 +247,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/README.md"
   says: "how long exits and merges wait, by the consensus spec and the exits scheduled at the block"
   for: [what, notes]
+- id: held-today
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/98167a8c6cc62f9a84cdd898d841d091996e0f12/safe-owner-payments/held-today/shares.tsv"
+  says: "the owners' share of what this Safe holds now: 95.7%, 96.0% and 95.7%"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -278,6 +282,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Safe 1.3.0 (legacy check), owners, threshold 2, 4,318 aEthwstETH against $2.05M Aave debt and the validator record hold; mixed follows the replay: owners 95.7-96.0% today."
   claims: "a4c01fb620b9a693332c3f8640379e1ca69175f9e9284e19ada1e2d761ca814e"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.9574/0.9603/0.9573 = 95.7, 96.0, 95.7%); untied 4% under all three, so mixed holds; other-accounts $0.9M equals 0.3+0.6; nothing else changed."
+  claims: "18c117dc4503d71fe8730cf152595bf7a9fd6396add1b526983311b68b197bba"
 related: []
 ---
 
@@ -312,8 +322,8 @@ What the beacon chain does with the order follows from its spec and wasn't run.
 - value at block 26,738,500: 77.80 ETH + 3 priced tokens = $121,488
 - No module and no guard at the block, so no other key set moves the money.
 - Aave counts $8.3M of deposits against $2.1M of debt, so $6.2M there is the Safe's own.
-- The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of ETH and of about 280 priced tokens into or out of the Safe, matched by full address and counted once by transaction hash and log index at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. 0xf0e2c7e7, an owner before, left $5.9M. Other accounts left $0.9M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- The simulation writes test keys into the owner list and changes nothing else.
+- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of ETH and of about 280 priced tokens into or out of the Safe, and what a protocol paid straight to an owner in the Safe's own transactions. 0xf0e2c7e7, an owner before, left $5.9M. Other accounts left $0.9M, and nothing shows whose that is. Of what it holds now, 95.7%, 96.0% and 95.7% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -322,3 +332,4 @@ What the beacon chain does with the order follows from its spec and wasn't run.
 - 2026-12-31: `whose` figures counted again by full address and with about 280 tokens (#6709); `mixed` holds.
 - 2026-12-31: `whose` kept: 0xba5012c5 and 0xa1ba2632 left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).
 - 2026-12-31: the validators' stake added (#6709).
+- 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands.

@@ -368,6 +368,31 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/266b93169c240c3c176030a04571591c8a4d8c53/pool-money/README.md"
   says: "25,516 accounts hold the 78 tokens, the largest 6.3%"
   for: [whose, notes]
+- id: second-cancels
+  call: "0x3715b2154d2ff4c5b027c7a1f734b53f27bc34f1"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0x2e55b738f5969eea10fb67e326bee5e2fa15a2cc"]
+  is: true
+  says: "the second Safe may cancel an order in the timelock"
+  for: [notes]
+- id: other-cancels
+  call: "0x3715b2154d2ff4c5b027c7a1f734b53f27bc34f1"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0xff1621ee754512b34a6bd62a941cc4d5e4d0b85b"]
+  is: true
+  says: "this account may cancel an order in the timelock"
+  for: [notes]
+- id: second-swap
+  call: "0x2e55b738f5969eea10fb67e326bee5e2fa15a2cc"
+  data: "0xe318b52b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000007d72d4c9c660d8118b9ac440037f7d6cff40c8d2000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0x2e55b738f5969eea10fb67e326bee5e2fa15a2cc"
+  is: "0x"
+  says: "the second Safe can replace an owner at once, on one owner's approval"
+  for: [notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, one forged key replaces all nine owners of the second Safe in one block"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -401,7 +426,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the market value of 78 tokens, their supply at DefiLlama's prices, an upper bound: nobody could sell them all. The largest are IVVon ($63.4 million) and SPYon ($48.2 million).
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - The run did three things, each with the same four keys: new code for the tokens, and the right to mint USDon and IVVon, with a billion of each minted.
-- Who can stop it in the two hours: any one of the nine owners of `0x2e55b738`, or the account `0xff1621ee`, can cancel an order, if they notice it.
+- Who can stop it in the two hours: the account `0xff1621ee`, which can cancel an order. The second Safe, `0x2e55b738`, can cancel too, but any four of this Safe's keys include three of its owners, and one of those is enough to replace all its owners with no wait (second-swap).
 - The same four keys take 20.0 million USDC at once, with no wait: this Safe gives out the right to withdraw it from the Safe `0x3312cc37` (usdc-taken). That isn't added.
 - Five keys of `0xcd35671d`, the timelock's admin, can do the same.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
@@ -412,3 +437,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who holds the rights to move what contracts hold (#209).
 - 2027-01-01: whose money it is, read from the tokens' holders (#7105).
+- 2027-01-01: the card counted on the owners of the second Safe to cancel. The same forged keys can replace them first (#6869).

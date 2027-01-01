@@ -134,6 +134,20 @@ checks:
   says: an admin key can stretch the exit wait to 1,000,000 blocks, the contract's maximum
   for:
   - notes
+- id: holds-qnt
+  call: "0x4a220e6096b25eadb88358cb44068a3248254675"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208"]
+  is: "130295855144109500202424"
+  says: "the exchange holds 130,296 QNT"
+  for: [evidence-3, notes]
+- id: sends-qnt
+  call: "0x4a220e6096b25eadb88358cb44068a3248254675"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee000000000000000000000000000000000000000000001b975a3adc8a6002fdb8"
+  from: "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the exchange send all of them"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-26
@@ -158,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold: the live owner removes an admin or hands over its role by direct calls, a stranger is refused; withdraw needs no signature; MEDIUM as no operator is named; value $24,297,059 recomputed."
   claims: "b4c16578437327b1cdba8dcf41373fbf16bb8775db56302bf2d85581e45eec8a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: QNT 130,296 matches the node; ETH $24.2M and QNT $14.8M are the two largest holdings; my sum of the unpriced tokens at DefiLlama's block-26,738,500 price is $17.19M, the card's 'about $17M'."
+  claims: "7453996b3d252fbe632f34eb40f685a9528bcc1f912f185363c2dac6eebdea97"
 related:
 - exchange-2a0c0dbe-signed-shortcut-lost
 ---
@@ -170,7 +190,7 @@ This closed exchange still holds users' deposits. A trade needs an admin as send
 
 - [trade](https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208#code) checks the maker's and the taker's signatures with ecrecover and nothing else about them.
 - [onlyAdmin](https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208#code) lets the owner or a listed admin send that trade; these are ordinary accounts.
-- The [exchange](https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208) holds 15,492 ETH that its depositors have not withdrawn.
+- The [exchange](https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208) holds 130,296 QNT, and 15,492 ETH that its depositors have not withdrawn.
 
 ## Reviewer notes
 
@@ -190,6 +210,7 @@ trade recovers the maker (line 164) and the taker (166). The attacker is the tak
 - owner() at block 26,700,000: 0x6b770f1a6bff9151f437f2eab907fff132dd86a5
 - Sourcify for 0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208: verified, name Exchange
 - value at block 26,700,000: 15,492.69 ETH + 14 priced tokens = $24,297,059
+- `value.usd` leaves out tokens our tool does not price, about $17M in all; the QNT is about $14.8M of it. The prices are DefiLlama's at block 26,738,500, which no check re-runs.
 
 ### History
 
@@ -197,3 +218,4 @@ trade recovers the maker (line 164) and the taker (166). The attacker is the tak
 - 2026-12-25: judgment written; the forged trade executed on a fork.
 - 2026-12-26: finder: checks added for facts the notes stated without one.
 - 2026-12-27: second reading (#5786): MEDIUM stands; fixer checks added.
+- 2026-12-31: the QNT it holds named (#209).

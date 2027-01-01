@@ -234,6 +234,10 @@ checks:
   is: [110427936044997, 54885305499994, 34561322696453, 8400, 8100, 1690060125069498253]
   says: "Aave counts $1.1M of this Safe's deposits and $0.5M of its debt"
   for: [what, justification, notes]
+- id: held-today
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/98167a8c6cc62f9a84cdd898d841d091996e0f12/safe-owner-payments/held-today/shares.tsv"
+  says: "the owners' share of what this Safe holds now: 80.9%, 80.9% and 80.9%"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -253,6 +257,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mixed holds: former owners 0xdbf44183/0xec97b9de count as owners', untied 0xf6e65360 ($154k) and 0x7c56f195 fit the 81% share; 2-of-3, 1.3.0 selector, 720 aEthWETH, $0.5M debt verified."
   claims: "452384a49c1780463c249f63a67122ee89639a98b026bb436af40c1aefe1ce75"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.8086 in all three = 80.9%); untied 19% under all three, so mixed holds; other-accounts $178k equals 153k+25k; nothing else changed."
+  claims: "5ebbb74b956598f8baeef59061992ac923ddfdac7e6199f973311efc25620edf"
 related: []
 ---
 
@@ -287,10 +297,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,104,279 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $1.1M of deposits against $0.5M of debt, so $0.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. 0xdbf44183 left $336k and 0xec97b9de left $100k, and each was an owner before. Other accounts left $178k, the largest 0xf6e65360 with $153k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. 0xdbf44183 left $336k and 0xec97b9de left $100k, and each was an owner before. Other accounts left $178k, the largest 0xf6e65360 with $153k, and nothing shows whose that is. Of what it holds now, 80.9%, 80.9% and 80.9% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: `whose` kept: 0x7c56f195 left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).
+- 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands.
