@@ -254,6 +254,34 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send all 2,227,492 fUSDC to a stranger"
   for: [what, notes]
+- id: holds-note-1
+  call: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc9442e6eecd5389d73322e965cd3fa488aaeee20"]
+  is: 160484048884715076134
+  says: "the Safe holds 160 wstETH"
+  for: [notes]
+- id: holds-note-2
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc9442e6eecd5389d73322e965cd3fa488aaeee20"]
+  is: 300000000000
+  says: "the Safe holds 300,000 USDT"
+  for: [notes]
+- id: holds-note-3
+  call: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc9442e6eecd5389d73322e965cd3fa488aaeee20"]
+  is: 81769627591927857026
+  says: "the Safe holds 81.77 stETH"
+  for: [notes]
+- id: holds-note-4
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc9442e6eecd5389d73322e965cd3fa488aaeee20"]
+  is: 45059162647
+  says: "the Safe holds 45,059 USDC"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30

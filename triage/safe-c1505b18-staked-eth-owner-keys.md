@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1500250
-  whose:
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -240,11 +240,23 @@ checks:
 - id: paid-in
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
   says: "who paid the stake's deposits: 1,027 ETH from two accounts"
-  for: [notes]
+  for: [whose, notes]
 - id: paid-from
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f99fd94fc43c3b96f7ece48513d7844dbbae118/validator-withdrawals/who-paid.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/51e7de06479641c3e01bb51c274eb7be96f8b19a/validator-withdrawals/who-paid.md"
   says: "where the payers had that ETH from"
-  for: [notes]
+  for: [whose, notes]
+- id: service-a9d1e08c
+  source: "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43"
+  file: src/HotWallet.sol
+  line: 9
+  has: "contract HotWallet"
+  says: "the payer is an exchange-type hot wallet, by its verified name"
+  for: [whose, notes]
+- id: paid-43f236bc-a9d1e08c
+  tx: "0xd97b28912cdac802d7e2c41ae775db78f78e6bf330297b9ef0012827a081b609"
+  ok: true
+  says: "the largest of its payouts to the owner's own account: 704 ETH, block 18,389,969"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -280,14 +292,12 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 978.56 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $1,311 at the block (0.86 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: owner 0x43f236bc 704 ETH; the Safe itself 323 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Where it came from: 704 ETH had come to the owner and 277 ETH to the Safe from Coinbase's account `0xa9d1e08c`, most of it just before.
+- Who paid the stake's deposits: owner 0x43f236bc 704 ETH; the Safe itself 323 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: partly the owner's. It withdrew 704 ETH from Coinbase's account `0xa9d1e08c` to its own account and staked it. The same account paid 277 ETH straight into the Safe, which names no owner. Of what the Safe staked itself, 62% to 89% is that account's. Read for the stake, not for what the Safe holds.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
-
-### Questions
-
-- Whose money is it: the owners' own, or that of the accounts the ETH came from? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: `whose` was operator, because an owner sent the deposits. The ETH came from elsewhere, so it is open (#7049).
+- 2026-12-31: `whose` is mixed now, after the helper's trace on #7039 and a second reading of the same transfers.
+- 2027-01-01: the shares of the stake added, after the helper's recheck (#6921).

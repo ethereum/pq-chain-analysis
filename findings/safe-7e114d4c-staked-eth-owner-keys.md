@@ -2,7 +2,7 @@
 id: safe-7e114d4c-staked-eth-owner-keys
 format: 2
 title: "Three forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1997620
-  whose:
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -263,7 +263,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold on the node at block 26,738,500: threshold 3 of 4 plain-key owners, exit and merge simulations pass and one key fewer reverts, 1,303 ETH stake and 2.3 ETH held match, and whose matches the deposits and the Safe's ETH sources."
+  claims: "14768e0ece586f492874c30a1b8b49f5940576f209a6c8de1fa6a2853f955379"
 related: []
 ---
 
@@ -292,14 +298,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 1,302.98 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $3,496 at the block (2.3 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: the Safe itself 580 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Whose money: mixed. All six deposits, 1,300 ETH, came from the Safe: 580 ETH in three deposits naming the Safe (blocks 26,048,054, 26,156,734 and 26,403,623) and 720 ETH in three top-ups with 0x00 credentials to the same validator (blocks 26,302,359, 26,550,977 and 26,631,013), which owner 0x51901295 ran through the Safe. The Safe's ETH came mostly from the owners: 1,218.71 ETH from owner 0x4c3cadb4 and 1,296.42 ETH from his contract 0xdb1c873c, whose 38 validators (1,216 ETH, block 19,800,734) were funded from the Safe. The owner's ETH was its own, held since 2017 and 2019 (800 ETH from 0x181aa4c4 at block 4,235,078; 151.13 ETH from 0xe28a4b54 at block 9,111,014). The rest, 132.4 ETH (5%): 79.66 ETH from Coinbase's account 0xa9d1e08c, 50.52 ETH from 0x4a6c312e and 2.2 ETH of dust.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
-
-### Questions
-
-- Whose money is it: the owners' own, or that of whoever paid the stake in? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).
+- 2026-12-31: `whose` read as mixed, 95% the owners' own and 5% from other accounts (#7049).

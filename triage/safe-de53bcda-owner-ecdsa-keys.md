@@ -295,6 +295,13 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send 28.00 spwstETH to a stranger"
   for: [what, notes]
+- id: holds-note-1
+  call: "0xcc9ee9483f662091a1de4795249e24ac0ac2630f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xde53bcda6527d2aa15ec733352c8d393c2e0ec99"]
+  is: 200705564022079308944
+  says: "the Safe holds 201 aEthrETH"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30

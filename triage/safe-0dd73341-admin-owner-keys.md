@@ -331,6 +331,56 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: inner-1
+  call: "0x3d561e1e0204d47b45c23b65356a4536c36d1af6"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe3e0111e31fa3aeb7a528128f2dbae1c15397242"]
+  is: 47722893561472328521085679
+  says: "one contract holds all Experimental earnUSD"
+  for: [whose, notes]
+- id: inner-1-of
+  call: "0xe3e0111e31fa3aeb7a528128f2dbae1c15397242"
+  fn: "vault()(address)"
+  is: "0x014e6da8f283c4af65b2aa0f201438680a004452"
+  says: "it belongs to the vault of Lido Earn USD"
+  for: [whose, notes]
+- id: inner-2
+  call: "0xd9543aff8a859f6b34f80a9a230b277c89acdda4"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x77b9441d5cb89fca435190a9b6d108ad4b00ccfd"]
+  is: 4010274615429310017000251
+  says: "one contract holds all Conservative earnUSD"
+  for: [whose, notes]
+- id: inner-2-of
+  call: "0x77b9441d5cb89fca435190a9b6d108ad4b00ccfd"
+  fn: "vault()(address)"
+  is: "0x014e6da8f283c4af65b2aa0f201438680a004452"
+  says: "it belongs to the vault of Lido Earn USD too"
+  for: [whose, notes]
+- id: fee-to
+  call: "0xed4fac879ee86f3ab0101993a3713e7caa0488e1"
+  fn: "feeRecipient()(address)"
+  is: "0xccf2daba8bb04a232a2fda0d01010d4ef6c69b85"
+  says: "Lido Earn ETH pays its fees to this account"
+  for: [whose, notes]
+- id: fee-held
+  call: "0xbbfc8683c8fe8cf73777fede7ab9574935fea0a4"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xccf2daba8bb04a232a2fda0d01010d4ef6c69b85"]
+  is: 249742207721532951876
+  says: "which holds 0.3% of the Lido Earn ETH shares"
+  for: [whose, notes]
+- id: fee-held-usd
+  call: "0x4ce1ac8f43e0e5bd7a346a98af777bf8fbea1981"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xccf2daba8bb04a232a2fda0d01010d4ef6c69b85"]
+  is: 90391650141933436802086
+  says: "and 0.2% of the Lido Earn USD shares"
+  for: [whose, notes]
+- id: holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/266b93169c240c3c176030a04571591c8a4d8c53/pool-money/README.md"
+  says: "2,789 accounts hold Lido Earn ETH and 553 hold Lido Earn USD; redeem queues paid 1,444 and 496 accounts"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -368,7 +418,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - paid-0 checks three of the largest holdings in one call; the run covers all four vaults.
 - `0x81698f87` can replace the code of the same vaults.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
+- Whose money: depositors'. 2,789 accounts hold Lido Earn ETH and 553 hold Lido Earn USD, which owns all shares of the two earnUSD vaults. Redeem queues have paid 1,444 and 496 accounts. The fee account holds 0.3% and 0.2%.
 
 ### History
 
 - 2026-12-31: found by reading who holds the rights to move what contracts hold (#209).
+- 2027-01-01: whose money it is, read from the tokens' holders (#7105).

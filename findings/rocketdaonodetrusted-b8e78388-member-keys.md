@@ -2,9 +2,9 @@
 id: rocketdaonodetrusted-b8e78388-member-keys
 format: 2
 title: "Five forged committee keys can take the stake in most Rocket Pool minipools"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Five forged keys take most of the stake after two weeks; members can move to post-quantum accounts one by one."
+justification: "Five forged keys take most of the stake after two weeks, unless vetoed; members can move to post-quantum accounts."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -324,12 +324,26 @@ checks:
   args: [0]
   is: "0x6c565af34f15de064b56afedf7b0f59c15bb20fe"
   says: "the security council has one member, this Safe"
-  for: [notes]
+  for: [what, justification, notes]
 - id: council-count
   call: "0x84ae6d61df5c6ba7196b5c76bcb112b8a689ad37"
   fn: "getMemberCount()(uint256)"
   is: 1
   says: "and no other"
+  for: [notes]
+- id: veto-propose
+  source: "0x950baf0358164339114914169bf16754789b5dc4"
+  file: "contracts/contract/dao/security/RocketDAOSecurityUpgrade.sol"
+  line: 86
+  has: "return daoProposal.add(msg.sender, \"rocketDAOSecurityUpgrade\", _proposalMessage, block.timestamp + 1,"
+  says: "a council member's veto can be voted on one second after it is proposed"
+  for: [what, notes]
+- id: no-bootstrap
+  call: "0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46"
+  fn: "getBool(bytes32)(bool)"
+  args: ["0x494718c7c464396b7012d362f062efd07dfc04bf72a43beadd17f1b4cba78e89"]
+  is: true
+  says: "the start-up mode, in which the guardian's one key could upgrade at once, is switched off"
   for: [notes]
 - id: council-need
   call: "0x6c565af34f15de064b56afedf7b0f59c15bb20fe"
@@ -374,13 +388,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok: 5 of 9 plain-key members pass an upgrade; 7+7 days of waits; only the council's 2-of-3 Safe can veto, now on the front; start-up mode is off. Recount: 60 sampled minipools always run the newest code, 15 don't, three megapools hold 1,728 ETH, $476,772,631 in all. The committee's own votes make the fix: MEDIUM."
+  claims: "3cbf5593aaf077d2e8d4cbf902e72966c5bc478f7b9ab9e6d79906181d3125de"
 related: [rocketmegapoolproxy-b8dff64d-stored-bls-key]
 ---
 
 ## What happens
 
-This committee votes on new code for Rocket Pool's contracts. Its nine members are plain accounts, and five votes pass. A quantum attacker who derives five ECDSA keys puts his own code into most staking pools after two weeks and has their 309,696 ETH of stake merged into his validators.
+Five of this committee's nine plain accounts pass new code for Rocket Pool's contracts. A quantum attacker who derives five ECDSA keys puts his own code into most staking pools after two weeks, unless a Safe vetoes it, and has their 309,696 ETH of stake merged into his validators.
 
 ## Evidence
 
@@ -404,7 +424,8 @@ Rating: members can be replaced one by one with post-quantum accounts, without a
 - Not counted: 53 megapools with 103,549 ETH. Their operators chose fixed code, but the committee can let that code expire in 120 days, and then they run the newest too. The run shows it.
 - Not counted: 947 minipools on code their operator chose, 30,304 ETH. That code never expires, so the committee doesn't reach them.
 - The same five keys can mint rETH without limit, and took 8,631,706 RPL of operators' stake out of the vault in the run. rETH isn't added, because mostly the same ETH stands behind it.
-- Who can stop it: the security council, in the last seven days. Its one member is the 2-of-3 Safe 0x6c565af3.
+- Who can stop it: the security council, in the last seven days. Its one member is the 2-of-3 Safe 0x6c565af3, which can propose a veto, vote for it and run it without a wait.
+- Ruled out: a faster way in. The guardian, one plain account, could upgrade at once in the start-up mode, but that is switched off (check no-bootstrap).
 - A node operator's key alone can't order a megapool's exit or merge: the code has no such function.
 - The megapools' own cards are about a stored BLS key and count only what each contract holds.
 - Whose money: rETH holders' and node operators', all of them users. 18,283 accounts hold rETH, the largest 6% of it, and 4,177 operators are registered.
@@ -413,3 +434,4 @@ Rating: members can be replaced one by one with post-quantum accounts, without a
 ### History
 
 - 2026-12-31: found by reading who can move the stake of Rocket Pool's megapools (#209).
+- 2026-12-31: confirmed by a second reader (not the finder): every fact and check re-read at the block, 75 of the listed minipools sampled, and the veto added to the front (#7070).

@@ -2,7 +2,7 @@
 id: burnminttokenpool-99bb52aa-ccip-commit-signers
 format: 2
 title: "An unused xSolvBTC CCIP pool keeps its right to mint"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "It serves no chain and nothing routes to it; only CCIP's and Solv's own administrations could open it."
 category: quantum-exposure
@@ -137,7 +137,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no off-ramp reaches it: it lists no chain, and the registry and the old lists name other pools; only CCIP's timelock and Solv can change that, and it strands nobody: LOW."
+  claims: "e5a53f1206287bcfa9b2fcb265e3e5c2eaea79fed76aca314c6aaeca64b88261"
 related: []
 ---
 
@@ -177,3 +183,4 @@ Rating: every guard is shut, only the token's and CCIP's own administrations can
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: xSolvBTC row of #6611's queue; judgment and checks written.
 - 2026-12-31: the registry's administrator for xSolvBTC read and added, closing the card's question (#7094).
+- 2026-12-31: confirmed by a second reader, outside its finder's sessions (#7094).
