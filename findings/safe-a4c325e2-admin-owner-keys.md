@@ -343,6 +343,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Whose line and four checks hold: counterpart and inbox name an Arbitrum token gateway, 32 USDC in and 14 out re-ran ok, the line matches; users/escrow is backed; the rest is as I accepted; MEDIUM."
   claims: "59703297f70fc57f1bbc37a7b8f5b81f306b2ae3712bfbbf0d29a51eea8694bb"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SX claim checks out: bridge 0xa104c042 holds 894,573,878 SX (90.57% of supply), its rollup's owner is the executor the Safe orders, and the run empties it with 3 keys, two refused. Value stays."
+  claims: "8ed0767d1e2f58efa8a56a08cbd5737559ad3d6df73a6c41ff8d3f529f02e826"
 related: []
 ---
 

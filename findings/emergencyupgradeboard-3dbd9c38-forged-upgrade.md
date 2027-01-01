@@ -478,6 +478,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the board runs any upgrade at once on 6 council Safes and 3 Foundation owners, nine plain keys (runs-it, any-call, member-*-key, foundation-key-*); those Safes can swap owners (*-owners)"
   claims: "f2955544d88a6f82cf54f4b5d05e29683a77ae3ce0f83af106c9e2350d89ae47"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Added escrows hold: Lido's bridge trusts Era's diamond, the USDC bridge the Bridgehub, and the handler owns the Bridgehub's ProxyAdmin and Era's chain-type manager. $398,158 = $244,680 + $153,478."
+  claims: "4a3eb4232bc52aa5ade17471fda9f15384fa2734f87f022a66a641122f95477e"
 related: [l1nativetokenvault-bed1eb54-snark-proof-release]
 ---
 
