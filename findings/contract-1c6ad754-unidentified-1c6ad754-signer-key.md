@@ -2,7 +2,7 @@
 id: contract-1c6ad754-unidentified-1c6ad754-signer-key
 format: 2
 title: Empty paymaster trusts one ECDSA verifying signer its owner can replace
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'LOW: the owner, a plain account, can replace the verifying signer with one call.'
 category: quantum-exposure
@@ -143,6 +143,12 @@ reviews:
     and an owner-managed tx.origin allow-list; deposit and ETH are zero; the owner (a plain account) can set a keyless
     signer or keep the deposit empty, closing the path by a setting: LOW (candidate). The refuter''s objection (rotating
     to another ECDSA key fixes nothing) was applied to the action by the reader. Re-rated MEDIUM to LOW.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the owner, a plain key, can store another verifying signer and nobody else can; the EntryPoint deposit and the ETH balance are zero, as the card says."
+  claims: "fd6873b092eb14a86835acbd1739ca3f817ff5621c4db7383bc1142e77e04b1e"
 related: []
 ---
 
@@ -170,3 +176,4 @@ Unverified code; the decompiled reading is a lead. validatePaymasterUserOp (0xf4
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

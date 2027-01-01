@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so three owners approve them
   for: [action, justification]
 - id: threshold
   call: "0x6870289efc708e41a97ad5068a9f84b0dd2bfaed"
@@ -270,11 +270,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $13,612,783 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. No owner paid in. Tokens worth $26.3M were minted to it in calls of others. Nothing shows whose that is.
 
 ### Questions
 
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: who paid in read; `whose` stays open (#6881).

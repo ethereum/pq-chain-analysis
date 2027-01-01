@@ -234,6 +234,7 @@ Rating: replaceOwner puts another account in an owner's place by an order of the
 - Routescan for 0x51b4096d4bde1b883f6d6ca3b1b7eb54dc20b913: verified, name MultiSigWallet
 - value at block 26,738,500: 54,965.82 ETH + 1 priced token = $84,268,893
 - The simulation gives three owner accounts a few bytes of code that pass on a call. That stands for a transaction each forged key would send. Nothing in the wallet is changed.
+- The run moves all 54,966 ETH; no other priced token stays, and the stake follows the exits run above.
 - The wallet holds $84,268,893, all ETH. `value.usd` is the stake the run orders out, 210,572.11 ETH at $1,533.11 (census ruling on #209, 2026-12-31).
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. Other accounts left $393.1M, the largest 0x835033bd with $392.8M. Nothing shows whose that is.
 

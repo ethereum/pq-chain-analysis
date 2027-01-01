@@ -259,6 +259,14 @@ checks:
   is: 113984571600000
   says: "the Safe holds 113,984,572 BUIDL-I"
   for: [what, notes]
+- id: issuer-refuses
+  call: "0x6a9da2d710bb9b700acde7cb81f10f1ff8c89041"
+  fn: "transfer(address,uint256)(bool)"
+  args: ["0x9999999999999999999999999999999999999999", 1000000]
+  from: "0x68a99f89e475a078645f4bac491360afe255dff1"
+  reverts_with: "Wallet not in registry service"
+  says: "BUIDL-I refuses to move from the Safe to an account its issuer hasn't registered"
+  for: [what, notes]
 - id: holds-2
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: "getEthBalance(address)(uint256)"
@@ -362,3 +370,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: written again at block 26,738,500, with a check for each owner and a run with test keys (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
+- 2026-12-31: a check shows that BUIDL-I refuses an account its issuer hasn't registered (#6964).

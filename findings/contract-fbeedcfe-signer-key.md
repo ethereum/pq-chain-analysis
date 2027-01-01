@@ -2,7 +2,7 @@
 id: contract-fbeedcfe-signer-key
 format: 2
 title: 1inch maker trusts one hardcoded ECDSA key a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: The signer is a bytecode constant with no setter; MEDIUM, only a new deployment can replace it.
 category: quantum-exposure
@@ -163,6 +163,12 @@ reviews:
   note: 'kept: Quantum exposure (PQ-4): an unverified 1inch maker contract compares the recovered signer to a constant
     in its code; no ERC-1271 call, no setter; two real fills show the path is live. Only a new deployment replaces
     the signer: MEDIUM kept. Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run with a test key in the constant's place: its signature gets the ERC-1271 answer, another key's doesn't; the router then calls the maker, which approves the tokens for that fill."
+  claims: "ff4b0632b701dd67b2f4549b6d1e834242b4acb9271385152e06ce767c47edba"
 related: []
 ---
 
@@ -193,3 +199,4 @@ Unverified, non-proxy contract (20,373 bytes). isValidSignature(bytes32,bytes) (
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

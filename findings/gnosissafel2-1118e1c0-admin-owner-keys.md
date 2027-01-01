@@ -155,13 +155,13 @@ checks:
   args: ["0x0000000000000000000000000000000000000001", 50]
   is: [["0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"], "0x0000000000000000000000000000000000000001"]
   says: "one module is enabled"
-  for: [notes]
+  for: [evidence-1, notes]
 - id: guard
   storage: "0x1118e1c057211306a40a4d7006c040dbfe1370cb"
   slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
   is: 0
   says: "no transaction guard is set"
-  for: [notes]
+  for: [evidence-1, notes]
 - id: swap-run
   call: "0x1118e1c057211306a40a4d7006c040dbfe1370cb"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000b7b543337539219a5a1326acb71dba8bba408bc8000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -196,7 +196,7 @@ checks:
   args: ["0x01980bd1b58313bd3767f6adc75af8b6464f3db7"]
   is: 660247346634054336715
   says: "the wrapper holds 660 wstETH"
-  for: [evidence-3, notes]
+  for: [what, evidence-3, notes]
 - id: paid-0
   call: "0x1118e1c057211306a40a4d7006c040dbfe1370cb"
   data: "0x82ad56cb0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000028000000000000000000000000001980bd1b58313bd3767f6adc75af8b6464f3db70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000644f1ef2860000000000000000000000003333333333333333333333333333333333333301000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001980bd1b58313bd3767f6adc75af8b6464f3db7000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000084191ba4ed000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000a77ac00000000000000000000000000000000000000000000000000000000000000010000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca0000000000000000000000000000000000000000000000000000000000000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a0823100000000000000000000000001980bd1b58313bd3767f6adc75af8b6464f3db700000000000000000000000000000000000000000000000000000000"
@@ -290,6 +290,55 @@ checks:
   reverts: true
   says: "with the real owners the same signatures are refused"
   for: [notes]
+- id: module-delegates
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getDelegates(address,uint48,uint8)(address[],uint48)"
+  args: ["0x1118e1c057211306a40a4d7006c040dbfe1370cb", 0, 50]
+  is: [["0xf9e5af16243041ce3141284d225cafc0fc749a10"], 0]
+  says: "the module lets one account spend for this Safe, one of its owners"
+  for: [evidence-1, notes]
+- id: module-spend
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x1118e1c057211306a40a4d7006c040dbfe1370cb", "0xf9e5af16243041ce3141284d225cafc0fc749a10", "0x0000000000000000000000000000000000000000"]
+  is: [2000000000000000000, 0, 10080, 29975022, 10]
+  says: "that account may send 2 ETH each 10,080 minutes, a week"
+  for: [evidence-1, notes]
+- id: module-tokens
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokens(address,address)(address[])"
+  args: ["0x1118e1c057211306a40a4d7006c040dbfe1370cb", "0xf9e5af16243041ce3141284d225cafc0fc749a10"]
+  is: ["0x0000000000000000000000000000000000000000"]
+  says: "ETH is all it may send"
+  for: [notes]
+- id: own-holds-2
+  call: "0xc6132faf04627c8d05d6e759fabb331ef2d8f8fd"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x1118e1c057211306a40a4d7006c040dbfe1370cb"]
+  is: 1989737549677974111435734
+  says: "and 1,989,738 stSPK"
+  for: [what, notes]
+- id: own-holds-3
+  call: "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x1118e1c057211306a40a4d7006c040dbfe1370cb"]
+  is: 10478399936752885554
+  says: "and 10.5 aEthWETH"
+  for: [what, notes]
+- id: own-holds-4
+  call: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x1118e1c057211306a40a4d7006c040dbfe1370cb"]
+  is: 7716745650510488419
+  says: "and 7.7 stETH"
+  for: [what, notes]
+- id: own-holds-5
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x1118e1c057211306a40a4d7006c040dbfe1370cb"]
+  is: 704560310385747025
+  says: "and 0.70 ETH"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -320,11 +369,11 @@ related: []
 
 ## What happens
 
-This Safe can replace the code of a wstETH yield wrapper, which holds 660 wstETH of depositors. It obeys three of its five owners, four of them ECDSA keys. A quantum attacker who derives three installs code of his own and takes all of it at once. It also holds $102,422 itself.
+This Safe can replace the code of a wstETH yield wrapper, which holds 660 wstETH of depositors. It obeys three of its five owners, four of them ECDSA keys. A quantum attacker who derives three installs code of his own and takes all of it at once. It also holds about $136,000.
 
 ## Evidence
 
-- [This Safe](https://etherscan.io/address/0x1118e1c057211306a40a4d7006c040dbfe1370cb) needs three of its five owners, four of them ECDSA keys. It has no guard, module or wait.
+- [This Safe](https://etherscan.io/address/0x1118e1c057211306a40a4d7006c040dbfe1370cb) needs three of its five owners, four of them ECDSA keys. It has no guard and no wait. Its one module lets one of these keys alone take 2 ETH a week.
 - It can replace the code of [the wrapper](https://etherscan.io/address/0x01980bd1b58313bd3767f6adc75af8b6464f3db7), with no wait.
 - In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt), three forged keys take all 660 wstETH. With one fewer, the Safe refuses.
 
@@ -338,14 +387,15 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
-- What the Safe holds itself, about $102,422 at block 26,738,500, isn't in `value.usd`: spETH $57,113, aEthWETH $16,071, stETH $11,801, spUSDT $6,304, spUSDC $3,808 and smaller amounts. The tool doesn't price spETH, aEthWETH, spUSDT; those are DefiLlama's or the vaults' own prices. The same keys send it away at once; the run does it for spETH.
+- What the Safe holds itself, about $135,965, isn't in `value.usd`: spETH $57,333, stSPK $30,204, aEthWETH $16,132, stETH $11,893, spUSDT $7,308, spUSDC $4,725, FT $3,058, 0.70 ETH ($1,085) and smaller amounts, at DefiLlama's prices of the block. stSPK counts at SPK's price: one share stands for one SPK. The same keys send it away at once; the run does it for spETH.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
+- The module is Safe's AllowanceModule (module-spend). Through it owner `0xf9e5af16` may send 2 ETH every seven days on its own signature, and no token. The Safe holds 0.70 ETH.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
-
 - Whose money: the wrapper holds 660 wstETH of its depositors; the run takes it at block 26,740,000.
 
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: what the Safe holds itself added to the front and the notes (#6922).
+- 2027-01-01: the card had said there is no module; what it allows added. The Safe's own holdings read at the card's block, stSPK included; they were $102,422 (the census, #6969).

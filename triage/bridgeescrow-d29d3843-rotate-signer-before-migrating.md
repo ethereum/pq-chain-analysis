@@ -213,7 +213,7 @@ related:
 
 ## What happens
 
-This escrow holds users' USDC while it crosses a bridge. Every payout, every refund and every change of notaries needs signatures from two of three notaries, checked with ECDSA only. Once two notaries' accounts take real code, deposits lock: users can't make a notary vouch.
+This escrow keeps users' USDC while it crosses a bridge; it is empty now. Every payout, every refund and every change of notaries needs signatures from two of three notaries, checked with ECDSA only. Once two notaries' accounts take real code, deposits lock: users can't make a notary vouch.
 
 ## Evidence
 
@@ -244,3 +244,4 @@ deposit pulls USDC from the user (lines 276-298 of the published file). It leave
 - 2026-12-27: filed for #5740; skylenet's scan named it too (its lead on that task).
 - 2026-12-28: deposits, withdrawals, the cap and the balance are now read (#6034).
 - 2026-12-29: checks added that it has no owner, no proxy and no upgrade, and that a refund needs the notaries' signatures (batch 28, #6034).
+- 2026-12-31: the front says that it is empty (#209).

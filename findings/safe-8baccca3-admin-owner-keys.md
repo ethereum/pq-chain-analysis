@@ -476,6 +476,20 @@ checks:
   count: 38
   says: "in the day before the block there were 38 payments of USDC out of Compound's USDC market"
   for: [whose, notes]
+- id: own-holds-2
+  call: "0x207158a267cbd2598bb3d611d8cbdee2709f2f8c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x8baccca3e83843555867b3865d7689d099406567"]
+  is: 353160134961
+  says: "and 353,160 ciUSDCv3, a deposit in its own USDC market"
+  for: [what, notes]
+- id: own-holds-3
+  call: "0xc00e94cb662c3520282e6f5717214004a7f26888"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x8baccca3e83843555867b3865d7689d099406567"]
+  is: 20433407901973032437078
+  says: "and 20,433 COMP"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -500,7 +514,7 @@ related: [cometwithextendedassetlist-c3d688b6-oracle-committee-price, cometwithe
 
 ## What happens
 
-This Safe orders changes to Compound's USDC, USDT, WETH and two older markets, which hold users' money. It obeys five of its eight owners, six of them ECDSA keys. Whoever derives five takes what the markets hold after three days, unless another Safe cancels on day one. It also holds $5.2 million.
+This Safe orders changes to Compound's USDC, USDT, WETH and two older markets, which hold users' money. It obeys five of its eight owners, six of them ECDSA keys. Whoever derives five takes what the markets hold after three days, unless another Safe cancels on day one. It also holds $5.0 million.
 
 ## Evidence
 
@@ -518,7 +532,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
-- What the Safe holds itself, about $5,216,223 at block 26,738,500, isn't in `value.usd`: USDC $4,663,995, ciUSDCv3 $353,083, COMP $199,145. The tool doesn't price ciUSDCv3; those are DefiLlama's or the vaults' own prices. The same keys send it away at once; the run does it for USDC.
+- What the Safe holds itself, about $5,027,953, isn't in `value.usd`: USDC $4,472,076, ciUSDCv3 $353,071, COMP $202,806, at DefiLlama's prices of the block. The same keys send it away at once; the run does it for USDC.
 - Whose money: the markets' users'. They supply tokens and pledge collateral, and take both back.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
@@ -532,3 +546,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: both waits given in seconds, and the canceller's keys named as forgeable too (the census, #209).
 - 2026-12-31: what the Safe holds itself added to the front and the notes (#6922).
+- 2027-01-01: that amount read at the card's block; it was $5.2 million, of an earlier block (the census, #6969).

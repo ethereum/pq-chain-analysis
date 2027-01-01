@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -222,6 +222,64 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0x6dc58a0fdfc8d694e571dc59b9a52eeea780e6bf"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x4402fe14c4c3ad83e468b426966b49195257e470"]
+  is: 589594129661467010219315
+  says: "the Safe holds 589,594 senRLUSDv2"
+  for: [what, notes]
+- id: taken-2
+  call: "0x4402fe14c4c3ad83e468b426966b49195257e470"
+  data: "0x6a7612020000000000000000000000006dc58a0fdfc8d694e571dc59b9a52eeea780e6bf0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000007cd9f63963866e5b3d33000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082b8d4b55f43542d080954eaf467f493ee351fefdc9521c4f18803a0c7b13e3cea36ddc38620537be1537ae1e626b861d8fb2d03e2034302546058dce0d0050ec11cba196fe84e097ed423f2fcb880c7fe4db1b59192843d0b7340fadc7aee7953ee7d419d55316128563ada80958957313025796ae958de771657dbb734c6805f4e1c000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x4402fe14c4c3ad83e468b426966b49195257e470":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 589,594 senRLUSDv2 to a stranger"
+  for: [what, notes]
+- id: funded-1
+  tx: "0x63638a4809bacd0d9b1b95464da3436f01b63e3e9d1fdf94852cfad059dc0bce"
+  to: "0x82b7ab2ef4e553a443c6cc05b1577f0b5267bf86"
+  ok: true
+  says: "0xf05ae39b sent owner 0x82b7ab2e 0.84 ETH with this transaction, at block 24,677,953"
+  for: [whose, notes]
+- id: ran-after
+  tx: "0x521f62e6a8abd6db175fe16e4419c446157e38a53f7ec2caf74b5312bf2dbe8f"
+  to: "0x4402fe14c4c3ad83e468b426966b49195257e470"
+  ok: true
+  says: "that owner ran a transaction of the Safe after that, at block 25,093,615"
+  for: [whose, notes]
+- id: paid-tied
+  logs: "0x58d97b57bb95320f9a05dc918aef65434969c2b2"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000f05ae39ba4443d5af2d344c1208888dc5a25c971", "0x0000000000000000000000004402fe14c4c3ad83e468b426966b49195257e470"]
+  from: 24677949
+  to: 24677949
+  has: "000000000000000000000000000000000000000000000e3b564caf4cf22c2e29"
+  says: "0xf05ae39b paid in 67,208 MORPHO, the larger of its two MORPHO payments"
+  for: [whose, notes]
+- id: paid-other
+  logs: "0x6dc58a0fdfc8d694e571dc59b9a52eeea780e6bf"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000617c34a9b6f080a0f25988db6c903a8348d41081", "0x0000000000000000000000004402fe14c4c3ad83e468b426966b49195257e470"]
+  from: 26600460
+  to: 26600460
+  has: "0000000000000000000000000000000000000000000076860b1a78e426440ca2"
+  says: "0x617c34a9, which isn't shown to be an owner's, paid in 559,712 senRLUSDv2"
+  for: [whose, notes]
+- id: paid-wsteth
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000040326059f14c9c23e3b9e76c37282b8798138e0f", "0x0000000000000000000000004402fe14c4c3ad83e468b426966b49195257e470"]
+  from: 20461623
+  to: 20461623
+  has: "00000000000000000000000000000000000000000000000474dc3cec2f4bdd9c"
+  says: "0x40326059 paid in 82.2 wstETH"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -235,12 +293,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-2 Safe, two plain-key owners; two test keys send all 1,463,292 senPYUSDmain, refused with real owners and one key short; no module or guard; operator whose reading stated."
   claims: "0b10ed08e16013912265ed229c1d9d437a1525548d1b8df7a94a99a3340d03f8"
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the new 589,594 senRLUSDv2 holding matches the balance and test-run checks; whose operator follows from the owners' payments."
+  claims: "8eaf85deeda15e06f458bee493b0c160d473b82497144ed23f81d6940dda08fd"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The 82.2 wstETH is real: 0x40326059 sent it in block 20,461,623 and got nothing back (only later transfer to it is the stEUR swap); $157.6k at the protocol rate vs the card's ~$153k. $165k holds."
+  claims: "4b20d4a1424e57756cd4e2bfc3c5bd589bf7bff806820502541a6c6b3bc85124"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction that both its owners sign. Both are ECDSA keys. A quantum attacker who derives both can take all it holds, above all 1,463,292 senPYUSDmain.
+This Safe runs any transaction that both its owners sign. Both are ECDSA keys. A quantum attacker who derives both can take all it holds, above all 1,463,292 senPYUSDmain and 589,594 senRLUSDv2.
 
 ## Evidence
 
@@ -266,11 +336,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,576,751 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,463,292 senPYUSDmain ($3.0M), 589,594 senRLUSDv2 ($0.6M), 97,472 MORPHO ($0.1M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $19.0M and took out $16.7M. 0x40326059 left $686k and 0x617c34a9 left $571k, and each had sent ETH to an owner who then ran the Safe. No other account paid in. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. It covers ETH and every token with a DefiLlama price or a vault's own rate. Owner 0x82b7ab2e paid in $19.6M and took out $16.9M. 0xf05ae39b left $269k, and it had given that owner most of the ETH it then ran the Safe with. 0x617c34a9 left $570k and 0x40326059 $165k. The second is 82.2 wstETH it paid in (check paid-wsteth) and about $12k more than it got in a swap, 458,212 steakUSDC for 442,552 stEUR. Each had sent that owner ETH too, but only a small part of what it ran the Safe with, so nothing shows whose that money is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to operator: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: `whose` operator to mixed: two payers aren't tied to an owner by the census's ruling on #6753 (#6921).

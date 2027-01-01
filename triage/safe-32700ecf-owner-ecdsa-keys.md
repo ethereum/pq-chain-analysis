@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so three owners approve them
   for: [action, justification]
 - id: threshold
   call: "0x32700ecfd84e4e5d6b1357c945cb27fbf7d173d5"
@@ -230,6 +230,26 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0x23878914efe38d27c4d67ab83ed1b93a74d4086a"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x32700ecfd84e4e5d6b1357c945cb27fbf7d173d5"]
+  is: 1654015623421
+  says: "the Safe holds 1,654,016 aEthUSDT"
+  for: [what, notes]
+- id: taken-2
+  call: "0x32700ecfd84e4e5d6b1357c945cb27fbf7d173d5"
+  data: "0x6a76120200000000000000000000000023878914efe38d27c4d67ab83ed1b93a74d4086a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000000000000001811b0380fd0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c3a1cabdc3da5fbbe4ee1d598ad8b3a43d3a5a9080a6052d862dbb8e274c4ddc8c256a584c4d118a472e7e70beb7fb4a107d97aa55226a0124962845c4c8a971281c7ff54d5a89c1681e45261c8e160e23939fa789b1479c4913a60c61656413047458304ce8a7ba7d507aeff0c2e54ef951b5ce0c4314d5dfab23c6b51e732340431bc0826a9dfd30b411d627bde184bcd9538b8f013797fc873bcbd9604f9942225e29eba0826c7e98ca32974ab8df829c5659df72ca791d1bf02fc7c9b616c313e61b0000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x32700ecfd84e4e5d6b1357c945cb27fbf7d173d5":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 1,654,016 aEthUSDT to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -242,7 +262,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that three of its five owners sign. All five owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 3,339,833 aEthUSDC.
+This Safe runs any transaction that three of its five owners sign. All five owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 3,339,833 aEthUSDC and 1,654,016 aEthUSDT.
 
 ## Evidence
 
@@ -268,7 +288,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $4,991,283 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,339,833 aEthUSDC ($3.3M), 1,654,016 aEthUSDT ($1.7M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -278,3 +298,5 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: one check named two owners where the Safe needs three (#209).

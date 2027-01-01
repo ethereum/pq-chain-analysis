@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x830e61cf1b9e8f73957781d75f01ee619e77bb64#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 230959
+  family: '0x3980451255e493e58008161f3645447b7f50756ea57a9af29b3dae54da936f0d'
   upgradeable: "no"
   admin:
 value:
@@ -87,8 +87,8 @@ checks:
   fn: "getUserAccountData(address)(uint256,uint256,uint256,uint256,uint256,uint256)"
   args: ["0x08e7d7c6ee9ffbdbcbc211284518b592e9d57f29"]
   is: [247066657920513, 213785884248364, 13515441038508, 9300, 9200, 1074776254166253888]
-  says: "on Spark it has $2,470,667 of deposits and $2,137,859 of debt"
-  for: [evidence-3, notes]
+  says: "on Spark it has $2,470,667 of deposits and $2,137,859 of debt, which leaves $332,808"
+  for: [what, evidence-3, notes]
 - id: taken
   call: "0x00000000000000000000000000000000000a77ac"
   data: "0x00000000"
@@ -172,3 +172,4 @@ Is the money the signers' own, or deposits of other people? The chain does not s
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by following the owners of contracts with deposits the value tool doesn't price (#209); judgment and checks written.
+- 2026-12-31: the check of the Spark account now names the equity (#209).
