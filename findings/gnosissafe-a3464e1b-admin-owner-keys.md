@@ -2,7 +2,7 @@
 id: gnosissafe-a3464e1b-admin-owner-keys
 format: 2
 title: "Three forged keys can send away the ETH staked for ankrETH"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys replace the code at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -279,7 +279,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-read; pinned runs and validator list match; 3 of 5 ECDSA keys upgrade Ankr's payout contract at once; whose users: ankrETH holders. MEDIUM, owners can swap keys."
+  claims: "c88941eb60ebae908cd7bd58119669945a494e19c6752955927395b96f7e4ed0"
 related: []
 ---
 
