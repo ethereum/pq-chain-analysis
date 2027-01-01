@@ -236,6 +236,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the new 316 wstETH in Morpho and $0.6M Morpho debt match the position, debt and run checks; whose operator follows from the owners' payments."
   claims: "26c6c91316cc9b98815ee079b328bf87182d473bf825b0e1d24488c1d2f0c58f"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Held-today shares are 100/100/100; owner 0x20811867 is the only payer; inflows from 0xc98b5ef1 are its own money back (each sent the other ~$34.3M); Aave $1.73M and Morpho ~381 WETH debts hold."
+  claims: "420bb96ab3513b57a81c485531c148ea4a01263b424d36ddc0d62c52b192b43e"
 related: []
 ---
 

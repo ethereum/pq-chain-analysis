@@ -242,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,738,500. The Safe runs the 1.4.1 code, which recovers each signature with ecrecover and only asks whether the address is an owner. One approval is enough, both owners are plain keys, and one of them has sent 63 transactions, so its public key is on chain. No module or guard acts without them. With a test key in an owner's place the Safe sends aEthWBTC to a stranger; with its real owners it refuses the same call. The Safe can put a contract in an owner's place, and this code asks it through isValidSignature(bytes,bytes), the form the action names. The gOHM, the USDC and both debts are as stated: Olympus's own accountPosition gives 3,201.97 gOHM against 9,345,041 USDS, and a call from the Safe moves all 6,262,285 USDC."
   claims: "c2a82fbfbd0199feea7db58edef04aea53f14f8c9630b13abcd5341bcabd5347"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mixed holds: owner 0x8ca3cff6 paid in $4.45M; plain accounts 0x659c3f3d and 0x837fe4e4 left $274k, incl. 18 WBTC, with no tie shown; Cooler debt 9,345,041 USDS, Aave debt $0.11M, 1.4.1 selector read."
+  claims: "2191ff16c41dac8f9796ec36cef310050e43527e5eb2903bd266e0700173263f"
 related: []
 ---
 

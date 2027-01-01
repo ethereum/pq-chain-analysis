@@ -283,6 +283,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 1-of-1 Safe whose single owner is a plain ECDSA key, no module or guard; simulation sends 31.66 aEthwstETH with one test key and refuses with the real owner."
   claims: "1ad47941967006dc76d3b9e7fcb20f73e32d399945a88bc2db4e41c4458f504d"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Held-today shares are 100/100/100; payers are only the owner and his own Safe 0x3310d950 (same owner, funded only by him); his weETH was a swap of his own stETH; Aave debt $1.65M read; selector ok."
+  claims: "9919b9e626fd27b2988da2995f07eeb1ea55e106fe6484147e8071d4f5b8f2c7"
 related: []
 ---
 
