@@ -308,6 +308,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own-holds (15,435,307 DOLO), own-taken and own-refused pass; DOLO is the largest of $797k (Dolomite margin account 0: USDC $212k, USD1 $206k, no debt); Safe 1.4.1 (bytes,bytes) right; MEDIUM stands."
   claims: "4df50c097e750ba768616daa38234ffb9ebd7abeb69082f259d854e82975b311"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Record: 2 of 3 keys replace every owner, old owners refused; no guard or module; cancel is DEFAULT_ADMIN_ROLE and this Safe is its only holder; 'nobody can stop it' is true."
+  claims: "10c9d2ec85a03e7a0d3da8e2c1a7198ea5e819abc4df6b2b8358aa05cb8e19c6"
 related: []
 ---
 

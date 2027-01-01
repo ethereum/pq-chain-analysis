@@ -355,6 +355,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-read; pinned runs and validator list match; 4 of 7 ECDSA keys take the queue and stake after 7 days; whose users: swETH holders. MEDIUM, owners can swap keys."
   claims: "1fa20f466b197c4e91387c40ebb1ec6ca6023a4288a43abdf9165a91fd91706e"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Run record: 4 keys of 7 (threshold 4), owners replaced, old owners refused; no guard or module; the timelock's admin is this Safe; the old-code-back sentence is gone; (bytes,bytes) fits 1.3.0."
+  claims: "7824d6a38632bc5b167517a64f5042fc185eda5848bf275fee887860e3d20c4d"
 related: []
 ---
 

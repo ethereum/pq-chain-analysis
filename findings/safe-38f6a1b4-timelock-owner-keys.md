@@ -415,6 +415,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,738,500. The fund's Safe has one owner, a contract that refuses every call, and one module, a roles module owned by a timelock. By all its role events, only Safe 0x8b884f80 may order or cancel on the timelock, nobody else holds its admin role, and anyone executes after three days. That Safe needs five of eight plain keys, has no module or guard, and all eight keys have sent transactions. With five test keys the order goes through; with four, or the real owners, it is refused. With the timelock's rights, one call sends ten tokens worth about $3.53M to a stranger. The owners can swap each key for a contract, and this code asks it through isValidSignature(bytes,bytes), as the action now says. The money is depositors': the fund names this Safe as its portfolio and sends deposits there."
   claims: "7164e080ab0f3c72da4001fac1b5844af686833e54d6ae8d77bb872eb5a8ef2e"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Record: 0x8b884f80 (5 of 8, no guard or module) has its owners replaced by 5 keys, old owners refused; it alone proposes and cancels on the timelock; the new sentence is true."
+  claims: "e492b8cc7ce8a817c0eb3102a12f2844ff8e90b90e40b914ac1d61bd1f3194f8"
 related: []
 ---
 

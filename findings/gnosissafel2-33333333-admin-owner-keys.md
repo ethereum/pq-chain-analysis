@@ -337,6 +337,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three of five owners, vault wait and auction calls read; checks read 8.6M waUSDC and 2.3M USDC in the auction; whose reading not contradicted."
   claims: "c5ec67d3bf098d09261674e9fbd51082fca31c26bf0ca80ce8dbd5497e674cfa"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Run record: 3 keys of 5 (threshold 3), owners replaced, old owners refused; no guard or module; both timelocks (0x3d3c4141, 0x1dccd462) have only this Safe as canceller; (bytes,bytes) fits 1.3.0 L2."
+  claims: "29e3450082b5feb5967dd2d32c49d6c2bb8118143a580088980e46b481f87484"
 related: []
 ---
 
