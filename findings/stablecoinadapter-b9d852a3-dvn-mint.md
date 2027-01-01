@@ -2,7 +2,7 @@
 id: stablecoinadapter-b9d852a3-dvn-mint
 format: 2
 title: "A forged message could mint SBC once its minter role returns"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -181,7 +181,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SBC refuses its mint today and one plain key can grant the role again; no other contract has it (I read every grant), so shut isn't shown to strand nobody: MEDIUM as if open."
+  claims: "01a6adae6a2b20f1c5eedd83ae9d50e07f0c6ced6836f63d35508ee395ef2597"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating]
 ---
 
@@ -221,3 +227,4 @@ Rating: the route is shut today, but the token's admin can reopen it with one ca
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2026-12-31: confirmed by a second reader, outside its finder's sessions (#7094).

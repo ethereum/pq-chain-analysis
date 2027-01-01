@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-b8545362-ccip-commit-signers
 format: 2
 title: "Forged CCIP messages release the TRUF this old pool locks"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged signer keys and a sender release locked TRUF; it is TRUF's only CCIP pool, so the fix is a new one."
 category: quantum-exposure
@@ -231,7 +231,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both old off-ramps have it release 50,000 TRUF, the limit; it holds 17.8 million and is TRUF's only pool, so dropping it closes the route: MEDIUM."
+  claims: "53ca6e525ca0cb036a796cc0e66e28e436d551336836a7e9685fd40484fb03ef"
 related: [commitstore-8dc27d62-ocr-don-ecdsa-signers, commitstore-9b2eed6a-ocr-don-ecdsa-signers]
 ---
 
@@ -271,3 +277,4 @@ Rating: the fix is a new pool with a post-quantum check, once one exists, that T
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found from parithosh's list of old pools that v1.2 off-ramps still name (#6611, comment 8219654383); judgment and checks written.
+- 2026-12-31: confirmed by a second reader, outside its finder's sessions (#7094).

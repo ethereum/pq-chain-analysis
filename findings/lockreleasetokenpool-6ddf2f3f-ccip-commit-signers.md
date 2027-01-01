@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-6ddf2f3f-ccip-commit-signers
 format: 2
 title: "CCIP's old DEXTF pool releases DEXTF on quantum-forgeable signatures"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Six forged signer keys and a sender take the 1,100 DEXTF it holds; CCIP can drop this replaced pool with one setting."
 category: quantum-exposure
@@ -265,7 +265,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both old off-ramps have it release all 1,100 DEXTF; the current pool serves Polygon and Avalanche, and the timelock drops this one with one call each: LOW."
+  claims: "6ed3dd48791667e2bb3aa6f2669e829c412321438e45784fe902fd6d00bd35a0"
 related: [commitstore-2aa101bf-ocr-don-ecdsa-signers, commitstore-d37a60e8-ocr-don-ecdsa-signers]
 ---
 
@@ -305,3 +311,4 @@ Rating: one known operator changes a setting, and that strands nobody: LOW.
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found from parithosh's list of old pools that v1.2 off-ramps still name (#6611, comment 8219654383); judgment and checks written.
+- 2026-12-31: confirmed by a second reader, outside its finder's sessions (#7094).
