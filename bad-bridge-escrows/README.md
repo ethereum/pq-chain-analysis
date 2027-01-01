@@ -18,6 +18,6 @@ A node of the Hub ran a `send_nft` from a real owner of a token to the escrow in
 
 - **The bridge goes one way.** The [source](https://github.com/reecepbcups/bad-bridge-eth/blob/8bd3ef33368a0a88fe275777459298f062c923b2/eth/src/BadBridge.sol) has no burn and no way back to the Hub, so a wrapped NFT never redeems the escrowed one.
 - **Each token id can be claimed once.** `submitBatch` keeps the first recipient a proof names for an id. A forger who names himself first holds the only wrapped NFT for that token, and its depositor can't claim.
-- **The escrow has no switch to stop deposits** ([source](https://github.com/reecepbcups/bad-bridge-eth/blob/8bd3ef33368a0a88fe275777459298f062c923b2/escrow/src/lib.rs)). Its admin on the Hub, `cosmos1reece3m8g4m3d0qrpj93rnnseudnpzhrey64rr`, can give an escrowed token back to its sender, and can replace the escrow's code. The contract on mainnet has no admin.
+- **The escrow has no switch to stop deposits** ([source](https://github.com/reecepbcups/bad-bridge-eth/blob/8bd3ef33368a0a88fe275777459298f062c923b2/escrow/src/lib.rs)). Its admin on the Hub, `cosmos1reece3m8g4m3d0qrpj93rnnseudnpzhrey64rr`, can give an escrowed token back to its sender, and can replace the escrow's code. The two BadBridge contracts on mainnet have no admin. `0x55aebb49` has an owner, and its code shows no function that changes the verifier.
 
 The source was read for the two BadBridge escrows, which run the same code (822). The test escrow runs an earlier code (821), whose source was not matched.
