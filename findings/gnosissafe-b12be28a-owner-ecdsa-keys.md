@@ -385,6 +385,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: New holds-2 and taken-2 pass; the run moves 158 of 315 aEthWETH, as stated; debt-aave $2.1M matches; aEthWBTC $2.4M and aEthWETH $0.5M are the largest; operator and MEDIUM unchanged."
   claims: "9399107cf736c51e3b977438c4397873338794e5f80f340e049f1b4cd7351ff6"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Shares match the record (0.7350/0.7019/0.7350 and 0.8688/0.8493/0.8688; passed-through $2,375,109 of $6,743,595); untied 26-30%, so mixed holds; the pass-through, nonce and module-wait checks pass."
+  claims: "bc65172257a349e48018d101f6d1bfdd2a5638fb2052324be1aae4517d4c059b"
 related: []
 ---
 
