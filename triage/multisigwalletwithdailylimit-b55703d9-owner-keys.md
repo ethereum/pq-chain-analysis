@@ -233,7 +233,7 @@ Rating: replaceOwner puts another account in an owner's place by an order of the
 - The run moves all 6,642 ETH; USDT stays.
 - What it holds, by our price list: ETH worth $10,183,709, USDT worth $3,346,218.
 - The code has a daily limit under which one owner could spend alone. It is zero.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. 0xab3d0458 left $146k, and it had sent ETH to an owner before. Other accounts left $40.5M, the largest 0x28c6c062 with $12.6M. Money that reached an owner from another plain account in the week before it paid in counts as passing through. Nothing shows whose that is.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. None of today's owners paid in. 0xab3d0458, an owner until block 17,662,420, left 95 ETH, about 0.4% of what came in. Other accounts left $40.5M, the largest 0x28c6c062 with $12.6M. Money that reached an owner from another plain account in the week before it paid in counts as passing through. Nothing shows whose that is.
 
 ### Questions
 
@@ -242,3 +242,4 @@ Rating: replaceOwner puts another account in an owner's place by an order of the
 ### History
 
 - 2026-12-31: filed for #209, from the search of contracts by what they hold.
+- 2027-01-01: who owned the wallet at each payment read; the sentence on owners corrected (#209).

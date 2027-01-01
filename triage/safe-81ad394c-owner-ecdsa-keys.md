@@ -356,7 +356,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,761,611 eUSD0-4 ($1.8M), 798,105 U0R ($0.8M), 761,326 USD0 ($0.8M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. No owner paid in. Others left $16.8M: 0xb4fb31e7 $5.9M and 0xa55af35e $2.5M the most. The total counts only part of what the bUSD0 token's contract 0x35d89493 sent, 27.4M USD0 in all. Nothing shows whose that is.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. None of today's owners paid in. 0x10dceb0d, an owner until block 21,944,814, paid in $948. Others left $16.8M: 0xb4fb31e7 $5.9M and 0xa55af35e $2.5M the most. The total counts only part of what the bUSD0 token's contract 0x35d89493 sent, 27.4M USD0 in all. Nothing shows whose that is.
 
 ### Questions
 
@@ -372,3 +372,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
 - 2026-12-31: `project` emptied: Safe wrote the code and doesn't hold these keys (#6921).
 - 2026-12-31: the bUSD0 contract named among those that paid in (#6964).
+- 2027-01-01: who owned the wallet at each payment read; the sentence on owners corrected (#209).
