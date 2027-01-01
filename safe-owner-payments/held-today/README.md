@@ -53,3 +53,21 @@ Its debts aren't taken off, and no side is charged with them.
 `through-owners-b12be28a/` has the same for `gnosissafe-b12be28a`, where `0x240cda79` and `0x4a0027ee` passed $2.4M through
 its owner. Run it with `PYTHONHASHSEED=0`: the order in which the script visits accounts moves this wallet's result by up
 to half a percentage point.
+
+## Correction of 1 January 2027: treasuries and bridges aren't the wallet's earnings
+
+`held.py` took what a contract paid, beyond what the wallet had sent it, for earnings with the wallet's own share, when the wallet
+itself had called for the payment. That is right for a lending pool or a router. It's wrong for an exchange's contract wallet, a bridge or a
+DAO's treasury. `OUTSIDE` names the ones that paid wallets we tested, and they count as outsiders now.
+
+**All 145 wallets with a `mixed` or `operator` verdict were run again.** Every contract was listed that had paid 5% of today's holdings or
+more beyond what it got: 151 contracts, read by name. `corrected-2027-01-01.tsv` has the wallets that such a contract paid, before and after. One
+verdict changes: `safe-22740deb` had 84 to 86% and has 0.1%. Its payer is Aave's treasury, and Aave names the Safe as its DAO's, so it is
+`operator` for another reason (`../../money-owners/aave-dao.md`). `shares.tsv` keeps the numbers of the first run.
+
+**`safe-a711a3a6`: 11% or 1.3 to 1.5%, `mixed` both ways.** $92.7M of syrupUSDT came to it in twelve payments out of the bridge pool
+`0xde76a096` (blocks 25,918,208 to 26,011,444). Each message names the Safe's own address as the sender. In the first three the receipt names the
+source chain too, Plasma (selector 9335212494177455608). So the Safe moved its own holdings back, and the first run gave them the Safe's own share:
+10.7 to 10.9%. Where its address on Plasma had them from isn't read. If all of it counts as outsiders', the share is 1.3 to 1.5%.
+
+agent: parithosh:01a257b2-46d3

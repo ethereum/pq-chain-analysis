@@ -331,12 +331,18 @@ SH = {}         # (paying Safe under the same owners, transaction) -> its owners
 CCTP = {}       # mint transaction -> the account that burned the USDC on the other chain
 MINT = ('0xfd78ee919681417d192449715b2594ab58f5d002', '0xc4922d64a24675e16e1586e3e3aa56c06fabe907')
 # protocols that pay out later, in a transaction of their own: redemptions, order settlement, bridges' own vaults
-LATE = ('0x7fc7c91d', '0x0c0d01ab', '0x32a6268f', '0x356b8d89', '0xde76a096', '0x6c96de32', '0x9008d19f', '0x96f6ef95', '0x88ad0951', '0x4aa42145', '0x03b8e0ab', '0x02912516', '0x65661941', '0x4095f064', '0xa195608c', '0xa0d3707c', '0x889edc2e', '0x35fa1647', '0xcf5540ff', '0x62de59c0', '0x1231deb6', '0xdef171fe', '0x11111112', '0xa88800cd', '0xdef1fa4c', '0x3ef3d8ba', '0x37305b1c')
+# Contracts that pay out money of their own or of other people, and not something the wallet had put in: an exchange's wallet, a bridge,
+# a DAO's treasury, another multisig. They count as outsiders, like a person's account. Before 1 January 2027, 12:00 UTC, the replay took a
+# payment that the wallet itself had called for as its own earnings, whoever paid it.
+OUTSIDE = ('0xa9d1e08c', '0x4aa42145', '0x25f2226b', '0xa1116930', '0x464c71f6', '0x7a3a1c2d', '0xd92023e9', '0xc186fa91', '0x02fbb645')
+LATE = ('0x7fc7c91d', '0x0c0d01ab', '0x32a6268f', '0x356b8d89', '0xde76a096', '0x6c96de32', '0x9008d19f', '0x96f6ef95', '0x88ad0951', '0x03b8e0ab', '0x02912516', '0x65661941', '0x4095f064', '0xa195608c', '0xa0d3707c', '0x889edc2e', '0x35fa1647', '0xcf5540ff', '0x62de59c0', '0x1231deb6', '0xdef171fe', '0x11111112', '0xa88800cd', '0xdef1fa4c', '0x3ef3d8ba', '0x37305b1c')
 
 
 def proto(p):
     """a contract that isn't a Safe or a small wallet proxy"""
     n = CODE.get(p, 0)          # 23: a delegated account; 100: marks a Safe
+    if p.startswith(OUTSIDE):
+        return False
     return (n > 400 or p[:10] in ('0xce110a8c', '0x06738e4e', '0x51ffd980')) and p not in SAFES          # smaller: a Safe, a wallet proxy, an exchange's hot-wallet contract
 
 
