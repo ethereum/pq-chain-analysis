@@ -58,3 +58,7 @@ Twelve Safes let a recovery key queue any order in a Zodiac Delay module, which 
 | Not named | 9 | 9,951 | 0.49% | one `RestakingPod` with 9,537 ETH, and eight small ones |
 
 ether.fi's nodes hand their ETH to its pool `0x308861a4`. The pool counts 2,341,870 ETH staked at the block, more than these pods hold, and all of it backs eETH, whose holders can ask for their ETH back. Kelp mints rsETH for a deposit and pays it back the same way.
+
+## The deposits behind today's stake
+
+`stake-today.tsv`: for seven wallets, every deposit of a validator that is still staked at block 26,738,500, or that was merged into one. Found by validator key, so it also has deposits that didn't name the wallet, and leaves out validators that have exited. `paid_by` is the wallet when the deposit was its own transaction, otherwise the sender. Read from the deposit contract's logs on an archive node. `deposits.tsv` and `paid.tsv` list only deposits that named the wallet, those of exited validators included.
