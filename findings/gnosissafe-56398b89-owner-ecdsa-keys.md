@@ -2,7 +2,7 @@
 id: gnosissafe-56398b89-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -111,6 +111,11 @@ checks:
   has: function swapOwner( address prevOwner, address oldOwner, address newOwner ) public authorized {
   says: swapOwner replaces an owner and is authorized only
   for: [action, justification]
+- id: swap-sel
+  selector: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  fn: swapOwner(address,address,address)
+  says: "the singleton's code holds swapOwner's selector 0xe318b52b"
+  for: [action, notes]
 - id: selfauth
   source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
   file: contracts/common/SelfAuthorized.sol
@@ -247,9 +252,13 @@ checks:
   says: "and 30.35 WBTC"
   for: [what, notes]
 - id: named
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a79855d33ba874417cf20326ac2d348f148bd163/money-owners/project-pages/README.md"
-  says: "IQ's own supply script names this Safe as BrainDAO, whose IQ doesn't circulate"
+  ref: "https://github.com/IQIndustries/mindswap-api/blob/783bfc167bad4d97a0ee8349966b61269678f9bf/api/iq-circulating.js#L26-L28"
+  says: "IQ's own supply script reads this Safe as BrainDAO and takes its IQ balance out of IQ's circulating supply"
   for: [project, whose, notes]
+- id: counts
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a79855d33ba874417cf20326ac2d348f148bd163/money-owners/project-pages/README.md#L81-L83"
+  says: "parithosh's counts: 2,753,317,671 IQ minted to it; 0xaca39b18 paid in 30 WBTC, 4,051 sfrxETH and 18M FRAX"
+  for: [whose, notes]
 - id: payer-1
   logs: "0x579cea1889991f68acc35ff5c3dd0621ff29b0c9"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -266,7 +275,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d34d-c7a2-76d2-ba8e-815a02a7d9c9, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-5 Safe with five ECDSA owners, no module or guard, ecrecover checks membership only, three test keys move the sfrxUSD and WBTC while the real owners refuse; IQ's own supply script and parithosh's counts back operator."
+  claims: "1c0be8201a2a3480107418a224e61f1ebf1d33bfc0d4dadfb91f1563383d6c2a"
 related: []
 ---
 
@@ -294,12 +309,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x56398b89d53e8731bca8c1b06886cfb14bd6b654: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 25.99 ETH + 4 priced tokens = $1,502,364, of it $1 on deposit, net of debt
-- No module and no guard at the block, so no other key set moves the money.
+- No module and no guard at the block, so no other key set moves the money. The card names no canceller, guardian or pause, so there is nothing of the kind for forged keys to remove.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: sfrxUSD $4.7M, WBTC $1.5M, IQ $323k, KRWQ $140k, KRWQfrxUS $84k, ETH $40k, frxUSD $36k; $6.9M in all. `value.usd` counts only ETH and the tokens our tool prices, so it leaves out sfrxUSD ($4.7M), IQ ($323k), KRWQ ($140k), KRWQfrxUS ($84k), frxUSD ($36k).
-- Whose money: IQ's own supply script names this Safe as BrainDAO, IQ's DAO, and doesn't count its IQ as circulating. 2,753,317,671 IQ were minted to it. A project's own treasury or budget counts as the operator's (the census on #6753).
+- Whose money: IQ's own supply script names this Safe BrainDAO and takes its IQ balance out of IQ's circulating supply (check named). Parithosh's counts to block 26,740,000 (check counts): 2,753,317,671 IQ were minted to it; 0xaca39b18 paid in 30 WBTC, 4,051 sfrxETH, 18,065,811 FRAX and 3,273,980,206 IQ; exchange accounts paid the rest of its IQ. A project's own treasury or budget is its own money (the census on #6753), so the money is read as the operator's.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of Safes of $1M to $2M without a card.
 - 2027-01-01: `whose` is the operator: the project names this Safe as its own (#6610).
+- 2027-01-01: confirmed; owners, threshold and the run re-read at block 26,740,000, whose read from the project's own supply script and parithosh's counts.
