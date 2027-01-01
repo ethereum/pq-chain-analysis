@@ -121,6 +121,12 @@ checks:
   is: 1
   says: "it is a Safe with a one-key threshold"
   for: [what, evidence-1, notes]
+- id: owner-2-owners
+  call: "0x0706ffc1722d53a85ba90f32807880ccee968fed"
+  fn: "getOwners()(address[])"
+  is: ["0x45894cebad0a1298d44af2b528490693e58b322e", "0x825e868f5561352bc875e0c9d08d32e94f915e6b"]
+  says: "its two owners; neither owns 0x7b2c1cbb, so the smallest set of forged keys stays three"
+  for: [what, evidence-1, notes]
 - id: owner-3
   code: "0xdecf20b9213f5d7f16196420377d37ef5f8f9686"
   is: empty
@@ -314,6 +320,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Another Safe, 0x47203424 (2 of 4), reaches the same ETH by giving out a role. It has a card of its own.
+- One of the five owners is itself a Safe, 0x0706ffc1, which acts on one of its two keys. Neither key owns this Safe, so three forged keys stay the fewest (owner-2-safe, owner-2-owners).
 - Each key-seen check names a transaction whose signatures show an owner's public key.
 
 ### History
@@ -321,3 +328,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: Eclipse named, and whose ETH it is (#6869).
 - 2026-12-31: the check of the amount now names the part it backs (#209).
+- 2027-01-01: the owners of the fifth owner, a Safe, read (#6869).
