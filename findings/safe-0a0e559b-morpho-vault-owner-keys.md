@@ -523,6 +523,20 @@ checks:
   has: "function setFee(uint256 newFee) external onlyOwner {"
   says: "the owner alone sets the vault's fee, at once"
   for: [what, notes]
+- id: fee-half
+  source: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
+  file: src/libraries/ConstantsLib.sol
+  line: 19
+  has: "uint256 internal constant MAX_FEE = 0.5e18;"
+  says: "the fee may be half of the interest"
+  for: [what, notes]
+- id: fee-to
+  source: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
+  file: src/MetaMorpho.sol
+  line: 246
+  has: "function setFeeRecipient(address newFeeRecipient) external onlyOwner {"
+  says: "the owner alone names who gets the fee, at once"
+  for: [what, notes]
 - id: guardian-waits
   source: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
   file: src/MetaMorpho.sol
@@ -676,3 +690,4 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 
 - 2026-12-30: found by reading who owns the largest Morpho vaults (#209).
 - 2027-01-01: what a guardian can and can't stop, and the fee that needs no wait, from a run of the orders the owners can give (#209).
+- 2027-01-01: checks for the fee's limit and who gets it (#7171).
