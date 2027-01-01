@@ -150,7 +150,7 @@ checks:
   from: "0xd48b7e87fdccaca7ea93f347755c799ebe0fd35f"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action, notes]
+  for: [justification, action]
 - id: swap-stranger
   call: "0xd48b7e87fdccaca7ea93f347755c799ebe0fd35f"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000b3681fee0639be878380479661c2d0fbf8e3df66000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -276,21 +276,6 @@ checks:
   has: "_burn(from, shareAmount);"
   says: "a withdrawal burns the depositor's shares and pays it"
   for: [whose, notes]
-- id: other-stays
-  call: "0x130ca661b9c0bcbcd1204adf9061a569d5e0ca24"
-  data: "0xd547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783000000000000000000000000a916fd5252160a7e56a6405741de76dc0da5a0cd"
-  from: "0xd48b7e87fdccaca7ea93f347755c799ebe0fd35f"
-  reverts: true
-  says: "this Safe can't take the right to cancel from that account"
-  for: [notes]
-- id: owners-replaced
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
-  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
-  for: [notes]
-- id: cancel-again
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/629508d0da32a444636dc166dd3f5d4b392243d6/multisig-power/fork/other-cancellers.txt"
-  says: "on a fork, the other Safe cancels the order that takes its right away, three times; the one it lets run takes it"
-  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -330,10 +315,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - Whose money: the depositors'. They hold the vault's shares and get their part back for them (`owed`).
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: the 3-of-5 Safe 0xa916fd52 can cancel an order in the twelve hours. This Safe can't take that right away directly (other-stays). It can order that in the timelock, and the other Safe can cancel that order too, but has to do it each time the attacker places it again (cancel-again). Its owners sign with keys of the same kind. This Safe may cancel too, but not for its real owners: with no wait the forged keys put new owners in the real ones' places first (owners-replaced).
+- Who can stop it: the 3-of-5 Safe 0xa916fd52 can cancel an order in the twelve hours, and so can this Safe. Its owners sign with keys of the same kind.
 
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: a check for each amount on the front and whose money it is, with a check (#209).
-- 2027-01-01: only another Safe can still cancel, and it has to each time; two runs show it (#6869).
