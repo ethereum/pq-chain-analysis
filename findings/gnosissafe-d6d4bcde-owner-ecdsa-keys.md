@@ -2,7 +2,7 @@
 id: gnosissafe-d6d4bcde-owner-ecdsa-keys
 format: 2
 title: "Four forged owner keys can empty this 4-of-7 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -263,8 +263,8 @@ checks:
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
 - id: named
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/4b40e0f502b8174f1b9a24133de9202b5505b8c7/money-owners/project-pages/README.md"
-  says: "Maple's repository names this exact address its governor; and who paid in"
+  ref: "https://github.com/maple-labs/maple-core/blob/4577df4ac7e9ffd6a23fe6550c1d6ef98c5185ea/README.md#L57"
+  says: "Maple's own repository names this exact address its Governor (line 57)"
   for: [project, whose, notes]
 - id: treasury-1
   logs: "0x643c4e15d7d62ad0abec4a9bd4b001aa3ef52d66"
@@ -292,7 +292,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d257-bc8e-7488-9f6a-606c4a491085, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the Safe needs four of seven plain ECDSA owners, ecrecover only checks membership, no module or guard is set, swapOwner lets the owners put a contract signer in place, and the simulation sends the SYRUP and USDC with test keys and is refused with the real owners; the named check confirms Maple's own repository names this address its Governor and Maple's treasury 0xa9466eab is the largest payer."
+  claims: "599f747036bc10c25356dc4bc2e62cfab4fe6c2c9029c58cd3a16ba3bf092fb6"
 related: []
 ---
 
