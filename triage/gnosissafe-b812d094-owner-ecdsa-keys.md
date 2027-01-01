@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0xb812d0944f8f581dfaa3a93dda0d22ecef51a9cf"
   name: "GnosisSafe"
-  project: bgd-labs
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0xb812d0944f8f581dfaa3a93dda0d22ecef51a9cf#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2387596
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -234,7 +234,7 @@ checks:
 - id: named
   ref: "https://github.com/aave-dao/aave-permissions-book/blob/dd75864165bbaa209783baf8d2cdc8f723b9766e/helpers/configs/networks/mainnet.ts#L219"
   says: "Aave's permissions book labels this Safe BGD, one of its developers"
-  for: [project, whose, notes]
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -275,8 +275,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: AAVE $1.97M, WETH $387k, LINK $13k, USDC $11k, USDT $2k.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xf71fc92e paid in $183k; the owners took out $357k. One former owner counts as owner. Of what it holds today, 0 to 4% is shown to be the owners'. The rest came from other accounts, the most from 0x690c3eeb ($722k), 0xe26acd33 ($200k), 0x55ac902c ($50k). Aave's permissions book labels this Safe BGD, one of its developers (check named). So the money is read as that company's own.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xf71fc92e paid in $183k; the owners took out $357k. One former owner counts as owner. Of what it holds today, 4.4%, 0.0% and 4.0% is shown to be the owners' by the three accountings. The rest came from other accounts, the most from 0x690c3eeb ($722k), 0xe26acd33 ($200k), 0x55ac902c ($50k); nothing shows whose it is. Aave's permissions book labels this Safe BGD, one of its developers (check named), but that is a third party's list and no page of BGD Labs' own names this address, so whose is left open.
+
+### Questions
+
+- Team and whose: no page of BGD Labs' own names this address; Aave's permissions book (aave-dao/aave-permissions-book) labels it BGD, a third party's list. The owners' share of today's holdings is 4.4%, 0.0% and 4.0% (who-paid), and the largest payers are accounts nothing ties to an owner. Which team has to act, and whose is the money?
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-01: left in triage for #6677: the project check is Aave's permissions book, not BGD Labs' own page, and whose is open.

@@ -2,7 +2,7 @@
 id: safe-f89f49e2-owner-ecdsa-keys
 format: 2
 title: "Three forged keys are enough to empty this Safe owned by other Safes"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys move all it holds; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -261,7 +261,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d318-2b7d-7064-924d-028ea628b494, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: one owner Safe with three of five plain keys opens this Safe, no module or guard, and three test keys make the owner Safe approve the stETH transfer while two fail."
+  claims: "8856a1a489a2a0fed6d880d6c41411cab9c302a4d7b6898796b0a1cebc5f8776"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: gnosissafe-fd4838e0-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-2 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -278,7 +278,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d318-2b7d-7064-924d-028ea628b494, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 2-of-2 Safe with two plain ECDSA owners, Allowance Module delegate capped at 0.5 ETH a day, no guard, and two test keys move the USDC while the real owners refuse."
+  claims: "a11cc28eb2a36ffbfd96b5c6fe6fc707bd885bc17c17784df15a6e93b580bbe4"
 related: []
 ---
 

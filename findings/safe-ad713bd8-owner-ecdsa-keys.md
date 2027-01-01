@@ -2,7 +2,7 @@
 id: safe-ad713bd8-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -244,7 +244,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d318-2b7d-7064-924d-028ea628b494, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-5 Safe with five plain ECDSA owners, no module or guard, ecrecover checks membership only, and three test keys move the cbBTC while the real owners refuse."
+  claims: "e803fc0a6f2be741ab8e2fb26487b09c2f18fe493267c33ec928047173297cf9"
 related: []
 ---
 
