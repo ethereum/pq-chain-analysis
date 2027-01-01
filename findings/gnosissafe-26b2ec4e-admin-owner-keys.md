@@ -363,6 +363,13 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [notes]
+- id: pledgers
+  source: "0xa70dddb8ddd06b1c26061d998e041748b18ecf85"
+  file: "project/contracts/core/PoolManager.sol"
+  line: 912
+  has: "_transferFrom(collateralToken, _msgSender(), address(this), newColl);"
+  says: "users pay the WBTC and wstETH they pledge into the pool manager"
+  for: [whose, notes]
 - id: savers
   source: "0x9cfefd90d4c8428d4cbac9baaa6d52c6ba7897f9"
   file: "project/contracts/core/FxUSDBasePool.sol"
@@ -431,7 +438,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - Every owner key used has shown its public key in a transaction (owner-keys).
 - Two pools are counted: the pool manager, $17.7 million, and the stability pool, $19.6 million: 9,204,001 USDC that it holds and 10,441,687 that its strategy has in Aave. No other card counts them. The pool's 5.0 million fxUSD leave too, but the tool has no price for fxUSD.
 - Who can stop it: nobody. Only this Safe proposes and cancels, by the timelock's role events up to the block, and the attacker first puts his own keys in all its owners' places, which needs no wait (check swap-run). Once the wait is over, anyone may run the order.
-- Whose money: users'. They pledge the WBTC and wstETH and pay the stability pool's USDC in (check savers).
+- Whose money: users'. They pledge the WBTC and wstETH and pay the stability pool's USDC in (checks pledgers and savers).
 
 ### History
 
