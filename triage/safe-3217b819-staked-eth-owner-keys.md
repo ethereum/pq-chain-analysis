@@ -283,6 +283,10 @@ checks:
   reverts: true
   says: "with the real owners the same signatures are refused"
   for: [notes]
+- id: stakers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b231195c2cbec0d1d86050b26e2885fd98c913b4/validator-withdrawals/stakers.md"
+  says: "who paid for the validators staked today, matched by public key"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -319,6 +323,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - It holds 2,133 stETH, 2,054,501 sUSDS, 10.0 WBTC, 9.9 cbBTC.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - No deposit names this Safe: its validators got this withdrawal address later, so the deposits don't show who paid.
+- Who paid for the validators staked today, matched by public key (stakers): 0x0035fc52, an owner later, 320 ETH.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### Questions
@@ -328,3 +333,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
+- 2027-01-01: who paid is read for the validators staked today, and by who owned the wallet then (#7054).
