@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x8e03609ed680b237c7b6f8020472ca0687308b24"
   name: "GnosisSafe"
-  project:
+  project: api3
   label:
   code: verified
   code_url: https://etherscan.io/address/0x8e03609ed680b237c7b6f8020472ca0687308b24#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 6315419
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -243,6 +243,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/b23a76a41860fed2f4b68c839094b66b62626d36/safe-cards/whose/group-2.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
+- id: named
+  ref: "https://github.com/api3dao/api3-docs/blob/43f8646a344cbd17048cb651aa5f113d53a7a018/docs/dao/index.md#L39-L43"
+  says: "API3's documentation says this Safe holds the DAO's assets other than API3"
+  for: [project, whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -283,11 +287,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: wstETH $6.32M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xe0625a7b paid in $9k; the owners took out $238k. 0xbbe0de97, a wallet contract tied to the owners, paid in $9.1M; where that came from isn't read, so it doesn't count as theirs. Five former owners count as owners. Of what it holds today, under 1% is shown to be the owners'. The rest came from other accounts, the most from 0xa742e1d1 ($2.4M), 0x0c403076 ($241k), 0xd2448737 ($182k). Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xe0625a7b paid in $9k; the owners took out $238k. 0xbbe0de97, a wallet contract tied to the owners, paid in $9.1M; where that came from isn't read, so it doesn't count as theirs. Five former owners count as owners. Of what it holds today, under 1% is shown to be the owners'. The rest came from other accounts, the most from 0xa742e1d1 ($2.4M), 0x0c403076 ($241k), 0xd2448737 ($182k). API3's documentation calls this Safe the Vault, which holds the DAO's assets other than API3, and 0xbbe0de97, which paid in $9.1M, the DAO's Agent (check named). So the money is read as API3's own.
 
 ### History
 
