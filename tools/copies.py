@@ -589,7 +589,8 @@ def follows_parent(root: Path = ROOT) -> list[str]:
         if recipe:  # the guardian recipe writes these from the wallet's own guardians (guardian_parent)
             want = recipe_text(c)
             if want is None:
-                why.append("its guardian checks give no guardian count or exposed guardian, which its title and justification rest on")
+                why.append("its guardian checks are not what the guardian recipe writes for its own guardians, or do not meet the "
+                           "majority, and its title and justification rest on them")
             else:
                 why += [f"{k} is not what the guardian recipe writes for its own guardians" for k in ("title", "justification")
                         if c.get(k) != want[k]]
@@ -1017,16 +1018,55 @@ def guardian_justification(n: int, e: int) -> str:
     return f"{word(e, True)} of the wallet's {word(n)} guardians have already signed transactions; forging {forging} meets the {m}-of-{n} majority."
 
 
-def recipe_text(c: dict) -> dict | None:
-    """What the guardian recipe writes per wallet (title, justification), from a copy's own guardian checks: the count
-    of guardianCount, and one exposed guardian for each guardian whose nonce check asks at least one transaction."""
+GUARDIAN_CHECK = re.compile(r"^guardian(count|s|\d+-[a-z-]+)$")
+SAME_READ = ("id", "call", "fn", "args", "is", "min", "code", "nonce", "reverts")  # what guardian_checks() reads, compared
+
+
+def recipe_guardians(c: dict) -> dict | None:
+    """The wallet's guardians as read_guardians() gives them, rebuilt from a copy's own checks: the addresses of its
+    `guardians` check (distinct, as many as guardianCount), each guardian's kind, owner and nonce from its own checks,
+    and exposed by the recipe's rule. None unless guardian_checks() of that record gives the copy's guardian checks
+    exactly (no `min` left out or added, no check under another guardian's number, no check the recipe does not write)."""
     checks = [x for x in c.get("checks") or [] if isinstance(x, dict)]
-    n = next((x.get("is") for x in checks if x.get("id") == "guardiancount"), None)
-    exposed = {re.match(r"guardian(\d+)-", str(x.get("id")))[1] for x in checks
-               if re.fullmatch(r"guardian\d+-(owner-)?nonce", str(x.get("id"))) and x.get("min")}
-    if not str(n).isdigit() or not exposed:
+    by = {x.get("id"): x for x in checks}
+    n, addrs, a = (by.get("guardiancount") or {}).get("is"), (by.get("guardians") or {}).get("is"), get(c, "contract.address")
+    if not str(n).isdigit() or not isinstance(addrs, list) or len(addrs) != int(n) or len({str(x).lower() for x in addrs}) != len(addrs):
         return None
-    return {"title": GUARDIAN_TITLE, "justification": guardian_justification(int(n), len(exposed))}
+    gs = []
+    for i, addr in enumerate(addrs, 1):
+        kind = (by.get(f"guardian{i}-code") or {}).get("is")
+        if kind != "contract":
+            nonce = (by.get(f"guardian{i}-nonce") or {}).get("is")
+            if not isinstance(nonce, int) or isinstance(nonce, bool):
+                return None
+            gs.append({"addr": addr, "kind": kind, "owner": None, "key_kind": kind, "nonce": nonce, "exposed": nonce >= 1})
+            continue
+        owner = by.get(f"guardian{i}-owner") or {}
+        if owner.get("reverts"):
+            gs.append({"addr": addr, "kind": "contract", "owner": None, "key_kind": "contract", "nonce": 0, "exposed": False})
+            continue
+        key_kind = (by.get(f"guardian{i}-owner-code") or {}).get("is")
+        nonce = (by.get(f"guardian{i}-owner-nonce") or {}).get("is", 0) if key_kind != "contract" else 0
+        if not isinstance(nonce, int) or isinstance(nonce, bool):
+            return None
+        gs.append({"addr": addr, "kind": "contract", "owner": owner.get("is"), "key_kind": key_kind, "nonce": nonce,
+                   "exposed": key_kind != "contract" and nonce >= 1})
+    g = {"n": int(n), "guardians": gs}
+    pick = lambda x: {k: x[k] for k in SAME_READ if k in x}  # noqa: E731
+    if [pick(x) for x in guardian_checks(a, g)] != [pick(x) for x in checks if GUARDIAN_CHECK.match(str(x.get("id")))]:
+        return None
+    return g
+
+
+def recipe_text(c: dict) -> dict | None:
+    """What the guardian recipe writes for this wallet (title, justification), from its guardians as its own checks
+    show them (recipe_guardians): None when they are not consistent, or when the exposed guardians do not meet the
+    majority, where the recipe writes no card."""
+    g = recipe_guardians(c)
+    if g is None or sum(x["exposed"] for x in g["guardians"]) < max(1, majority(g["n"])):
+        return None
+    t = guardian_text(g)
+    return {"title": t["title"], "justification": t["justification"]}
 
 
 ETHERSCAN = "https://etherscan.io/address/"
@@ -1946,6 +1986,24 @@ def guardian_selftest() -> list[str]:
                 (r / "triage" / f"{c_id}-2-of-4.md").write_text(theirs)
                 if not any("justification is not what the guardian recipe writes" in x for x in follows_parent(r)):
                     bad.append(f"follows_parent() accepted a 2-of-4 wallet's card with its parent's 1-of-2 justification: {follows_parent(r)}")
+                # the copy's own guardian checks, tampered so that another count would fit: each is refused (#7152's review)
+                def tampered(change, e):
+                    h = yaml.load(t[4:t.find("\n---\n", 4)], Loader=build.Loader)
+                    change(h["checks"])
+                    h["justification"] = guardian_justification(4, e)
+                    return "---\n" + yaml.safe_dump(dated(h), sort_keys=False, allow_unicode=True, width=110) + t[t.find("\n---\n", 4) + 1:]
+                def drop_min(cs):
+                    next(x for x in cs if x["id"] == "guardian3-owner-nonce").pop("min")
+                def negative_min(cs):
+                    next(x for x in cs if x["id"] == "guardian2-nonce")["min"] = -1
+                def alias(cs):
+                    cs.append(dict(next(x for x in cs if x["id"] == "guardian1-nonce"), id="guardian5-nonce"))
+                for name, change, e in (("one min left out, for a 1-of-4 text", drop_min, 1),
+                                        ("a min of -1 on a guardian that never sent a transaction", negative_min, 3),
+                                        ("guardian 1's nonce check again as guardian 5", alias, 3)):
+                    (r / "triage" / f"{c_id}-2-of-4.md").write_text(tampered(change, e))
+                    if not any("not what the guardian recipe writes for its own guardians" in x for x in follows_parent(r)):
+                        bad.append(f"follows_parent() accepted a 2-of-4 wallet's card with {name}: {follows_parent(r)}")
         other_impl[0] = True
         if run([eoa(g1, 0), eoa(g2, 552)])[0]:
             bad.append("a card for a wallet that runs another implementation than the card's source checks read")
