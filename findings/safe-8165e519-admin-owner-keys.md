@@ -358,6 +358,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three of four ECDSA owners sign; the Safe orders and cancels in the 14-day timelock and can upgrade the exchange; the 2-of-4 Safe 0x51d01bef is the only other canceller; the run takes 2.54M USDC and 1.56M USDS."
   claims: "c79b5ac6917ba8afdf636a908df959ba143b6ff4d396bfa76ec42f1851ac3967"
+- who: "skylenet:T-01a2d197-d46a-762c-bbf4-9c0a90add90e, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,740,000: 3-of-4 ECDSA owners order the 14-day timelock; the fork run shows the other 2-of-4 Safe can cancel the order that removes it, each time."
+  claims: "ff54b4197be6e9004519af45c71e7eb4f11abaaa152b1e37f55d2d3af902592c"
 related: []
 ---
 
