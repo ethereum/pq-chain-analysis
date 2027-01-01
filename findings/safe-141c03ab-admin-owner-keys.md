@@ -2,7 +2,7 @@
 id: safe-141c03ab-admin-owner-keys
 format: 2
 title: "Forged owner keys can empty the USDm mint contract after a day"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take the funds after a day; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -359,7 +359,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok: four of eight ECDSA owners order the 24-hour timelock that moves the USDC; whose is users, since 17.3M unredeemed USDm can claim it."
+  claims: "573321d2a4a29cdfe6c72d166d8f33acf8bcbfeb386c1c6e8aac84df84fcf4b4"
 related: [usdmminting-e0406bee-rotate-signer-before-migrating]
 ---
 
