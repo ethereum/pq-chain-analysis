@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: mixed
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -212,6 +212,64 @@ checks:
   is: [182565801345123, 164979990001111, 4806205249853, 9500, 9300, 1051263921622851933]
   says: "Aave counts $1.8M of this Safe's deposits and $1.6M of its debt"
   for: [what, justification, notes]
+- id: paid-by-owner
+  logs: "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000c13e09c5baa0b807a0c03fa8f55b930265b30e86", "0x0000000000000000000000003b0e01854a746d0608f0137f68194e942249a0a6"]
+  from: 24371469
+  to: 24371469
+  min: 1
+  has: "0000000000000000000000000000000000000000000000022b1c8c1227a00000"
+  says: "owner 0xc13e09c5 paid 40 weETH into the Safe"
+  for: [whose, notes]
+- id: payer-funded
+  logs: "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000c13e09c5baa0b807a0c03fa8f55b930265b30e86", "0x0000000000000000000000003310d950c027c03bd2bb37f48b617aad773fa7fe"]
+  from: 24371542
+  to: 24371542
+  min: 1
+  has: "00000000000000000000000000000000000000000000000340130b00ae76b3cc"
+  says: "the owner paid 59.96 weETH into Safe 0x3310d950"
+  for: [whose, notes]
+- id: paid-by-safe
+  logs: "0x12b54025c112aa61face2cdb7118740875a566e9"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000003310d950c027c03bd2bb37f48b617aad773fa7fe", "0x0000000000000000000000003b0e01854a746d0608f0137f68194e942249a0a6"]
+  from: 24921669
+  to: 24921669
+  min: 1
+  has: "00000000000000000000000000000000000000000000000a8b4d58222b1bc0e0"
+  says: "Safe 0x3310d950 paid 195 spwstETH into this Safe"
+  for: [whose, notes]
+- id: payer-owner
+  call: "0x3310d950c027c03bd2bb37f48b617aad773fa7fe"
+  fn: "getOwners()(address[])"
+  is: ["0xc13e09c5baa0b807a0c03fa8f55b930265b30e86"]
+  at: 24921669
+  says: "that paying Safe had one owner then, 0xc13e09c5"
+  for: [whose, notes]
+- id: payer-need
+  call: "0x3310d950c027c03bd2bb37f48b617aad773fa7fe"
+  fn: "getThreshold()(uint256)"
+  is: 1
+  at: 24921669
+  says: "and needed one signature"
+  for: [whose, notes]
+- id: same-owner
+  call: "0x3b0e01854a746d0608f0137f68194e942249a0a6"
+  fn: "getOwners()(address[])"
+  is: ["0xc13e09c5baa0b807a0c03fa8f55b930265b30e86"]
+  at: 24921669
+  says: "this Safe had the same one owner then"
+  for: [whose, notes]
+- id: same-need
+  call: "0x3b0e01854a746d0608f0137f68194e942249a0a6"
+  fn: "getThreshold()(uint256)"
+  is: 1
+  at: 24921669
+  says: "and needed one signature"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -225,6 +283,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 1-of-1 Safe whose single owner is a plain ECDSA key, no module or guard; simulation sends 31.66 aEthwstETH with one test key and refuses with the real owner."
   claims: "1ad47941967006dc76d3b9e7fcb20f73e32d399945a88bc2db4e41c4458f504d"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Held-today shares are 100/100/100; payers are only the owner and his own Safe 0x3310d950 (same owner, funded only by him); his weETH was a swap of his own stETH; Aave debt $1.65M read; selector ok."
+  claims: "9919b9e626fd27b2988da2995f07eeb1ea55e106fe6484147e8071d4f5b8f2c7"
 related: []
 ---
 
@@ -259,9 +323,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,825,658 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $1.8M of deposits against $1.6M of debt, so $0.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $85k and took out nothing. Other accounts left $374k, the largest 0x3310d950 with $374k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here beyond the checks. Two accounts paid in, and none took anything out. The owner paid $85k (check paid-by-owner). Safe 0x3310d950 moved over a position: $374k of wstETH in Spark (paid-by-safe) with $275k of debt, so about $98k net. That Safe has the same one owner (payer-owner to same-need). He is the only account from outside that ever paid into it, $102k in all (payer-funded), and took out $6k. Nobody had sent him money in the week before either payment. So the money is read as the owner's own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
+- 2027-01-01: `whose` from mixed to operator: the other payer is a Safe of the same owner, and only he paid into it (#6709).
