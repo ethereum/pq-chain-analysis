@@ -3,9 +3,8 @@ id: spendverifier-5745a35b-proof-of-burn-groth16
 format: 2
 title: WORM BETH spend verifier accepts Groth16 proofs a quantum attacker could forge
 status: confirmed
-severity: CRITICAL
-justification: Forged spend proofs mint BETH; the verifying key is hard-coded, so only a new WORM deployment fixes
-  it
+severity: HIGH
+justification: "Forged proofs mint BETH that dilutes every holder; the key is hard-coded, so only a new WORM deployment fixes it."
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -100,6 +99,12 @@ checks:
   says: BETH supply at the block, in raw token units (18 decimals)
   for:
   - notes
+- id: no-reserve
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/18f308f2abcf81e2bc57ba744395746c21e5707c/beth-redemption/README.md'
+  says: no contract was found that holds ETH or tokens and pays them out for BETH
+  for:
+  - justification
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -145,6 +150,7 @@ BETH.spendCoin calls spendVerifier.verifyProof(pA, pB, pC, [commitment]). In Spe
 - Ruled out: The verifier itself holds no funds
 - Ruled out: No upgrade path or admin on the verifier
 - Ruled out: a forged proof mints new BETH (beth-mint) rather than releasing a pot the contract already holds, and that is not the permit AGENTS.md's market-cap basis names, so the card stays $0 held; BETH's supply at the block is recorded (beth-supply) and BETH is not priced by tools/tokens.json.
+- Rated HIGH (step 3, the census on #7302): a forged proof makes new BETH and releases no pooled value. Of the 22 contracts that BETH ever reached, none was found to pay out a reserve for it, and the four without source hold almost nothing (no-reserve). WORM's staking contract shares out small rewards, but only in BETH itself.
 
 ### History
 
@@ -152,3 +158,4 @@ BETH.spendCoin calls spendVerifier.verifyProof(pA, pB, pC, [commitment]). In Spe
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: re-checked for an escrow or market-cap value; kept $0 held, a mint has no pot and does not fit market-cap (active link to BETH.spendCoin added; BETH supply recorded, unpriced).
 - 2026-12-12: value.whose set to users and backed by the source line that mints BETH to the coin's owner (task #2225).
+- 2027-01-01: CRITICAL to HIGH, step 3: a forged proof mints new BETH and releases no pooled value (#7302).
