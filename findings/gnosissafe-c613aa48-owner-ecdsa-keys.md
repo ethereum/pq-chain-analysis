@@ -2,7 +2,7 @@
 id: gnosissafe-c613aa48-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can empty this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves all it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -227,7 +227,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,740,000: the Safe 1.3.0 proxy (singleton 0xd9db270c) needs one of its one plain ECDSA owner, 0x9093d319, with no module and no guard; it holds 5,128 stETH; one test key in the owner's place sends all the stETH to a stranger while the real owner is refused; the same owner also opens Safe 0xc4e0e96a (1-of-2, owners 0x9093d319 and 0xea99b4cd); swapOwner (0xe318b52b) puts a contract in an owner's place only through a Safe self-call, and the Safe asks a contract owner through isValidSignature(bytes,bytes) with magic 0x20c13b0b (the final 0x1626ba7e is not in the singleton). whose operator: the who-paid table at 62399901 shows the owners' share 99.7% under all three accountings, owner 0x9093d319 paid in $8.7M and took out nothing, no former owners, and other accounts left about $22k, under 1%; no canceller, guardian or pause is named, and none is set."
+  claims: "8d40868b65c58000e97b2aefd2e650f18c1aef9f8a4a4b8b40fe686e0f0bab44"
 related: []
 ---
 
