@@ -287,6 +287,16 @@ checks:
   for:
   - evidence-1
   - notes
+- id: payout
+  source: '0xbd62568e7f561f2067d6916d9cbd6217b4f46127'
+  file: src/MultiTokenNtt/MultiTokenNtt.sol
+  line: 839
+  has: 'address(recipient).call{value: untrimmedAmount}'
+  says: the ether goes to the recipient that the message names
+  for:
+  - whose
+  - what
+  - notes
 ---
 
 ## What happens
@@ -319,8 +329,10 @@ The inbound limit is 2,080.14 WETH per 24 hours. A larger transfer waits 24 hour
 - Rated HIGH as for the other managers this governance owns: an upgrade is possible, but only as a message that 13 guardians sign. Forging that message is a second way in.
 - Why no earlier search found it: it holds the money but knows only its message manager. The searches listed contracts that call Wormhole or Axelar themselves.
 - Not run: completing a queued transfer after 24 hours.
+- Whose money: users'. It is the WETH that people locked here when they bridged to Monad, and it leaves only to the recipient that a message from there names (payout).
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26740000.
 - 2026-12-30: judgment, checks and runs written (#209), from a search of contracts worth $1M or more that have no card.
+- 2027-01-01: whose money it is, with its check (#209).

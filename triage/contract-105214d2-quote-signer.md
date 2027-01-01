@@ -83,6 +83,14 @@ checks:
   is: "0x"
   says: "and can replace the contract's code"
   for: [action, justification, evidence-3]
+- id: booked
+  logs: "0x105214d238443cc0f7d95b612e89913e10e674fc"
+  topic: "0xc199d60f01c9b05e3220d72bd31595f8fa8397627f4ba2c6a864805ca929332b"
+  from: 26741978
+  to: 26741978
+  count: 2
+  says: "in that purchase the contract books its share of the price to the owner and one more account"
+  for: [whose, notes]
 ---
 
 ## What happens
@@ -114,8 +122,10 @@ Rating: the owner can fix it with an upgrade. MEDIUM.
 - The $977 of ETH in the contract isn't what a forged price takes. The NFTs are: the vault 0x33d849f2 held 1,295 at the block, the two sales read paid about 0.005 ETH, and value.usd doesn't count them.
 - A purchase with a forged low price wasn't run: the layout of the signed quote isn't known. The refusal above shows that the signer alone decides.
 - 200 purchases since block 25,983,987 went through it.
+- Whose money: the shop's. In the purchase read, the buyer got the NFT at once and the contract booked its 0.0049 ETH share of the price to the owner and to 0x2a366fa0 (booked). Up to the block ETH left only to these two accounts and to the vault.
 
 ### History
 
 - 2026-12-31: scaffolded by tools/new_finding.py at block 26752100.
 - 2026-12-31: found by the scan of code created or first called since block 26,731,354 (#209).
+- 2027-01-01: whose money it is, with its check (#209).

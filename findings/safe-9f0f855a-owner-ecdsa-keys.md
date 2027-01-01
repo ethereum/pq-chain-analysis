@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so one owner approves them
   for: [action, justification]
 - id: threshold
   call: "0x9f0f855a7370cc30e24924258214681a782a34ac"
@@ -274,6 +274,58 @@ checks:
   is: [643311692477993, 578837190214029, 19442683790504, 9500, 9300, 1055816934686103889]
   says: "Aave counts $6.4M of this Safe's deposits and $5.8M of its debt"
   for: [what, justification, notes]
+- id: holds-2
+  call: "0x115af1c2db26cd8eca3f29055e4e424af4edf616"
+  fn: "getUserSuppliedAssets(uint256,address)(uint256)"
+  args: [0, "0x9f0f855a7370cc30e24924258214681a782a34ac"]
+  is: 298591561668628155733
+  says: "the Safe has 299 PAXGy in Aave v4"
+  for: [what, notes]
+- id: taken-2
+  call: "0x9f0f855a7370cc30e24924258214681a782a34ac"
+  data: "0x6a761202000000000000000000000000115af1c2db26cd8eca3f29055e4e424af4edf6160000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000000640ad58d2f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000052e034dddbc126aa0000000000000000000000009f0f855a7370cc30e24924258214681a782a34ac000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041556b682ddcc6b456130fc648cf220b3be0829e550b39d80e76ac776d36c23a061016a63f1073b6479c435caf7faa1e0df6a0b6b6f44772df6562096b1f91e6281c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x9f0f855a7370cc30e24924258214681a782a34ac":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also take 5.97 PAXGy out of Aave v4"
+  for: [what, notes]
+- id: debt-morpho-1e9d
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "position(bytes32,address)(uint256,uint128,uint128)"
+  args: ["0x1e9d614631a7df0ec07fb05b2c8cb2491575fd1a63a33bf187a6afb295a4fc64", "0x9f0f855a7370cc30e24924258214681a782a34ac"]
+  is: [0, 1388350770253, 1666762]
+  says: "the Safe owes Morpho in this market: the middle number is its share of the loans"
+  for: [what, justification, notes]
+- id: debt-morpho-c498
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "position(bytes32,address)(uint256,uint128,uint128)"
+  args: ["0xc498f4bfdda99e60ea8eb04c1e145654a70bc59da76ef9c6ed54a1314d78e5b5", "0x9f0f855a7370cc30e24924258214681a782a34ac"]
+  is: [0, 149116077646962144, 158167633781414025044261]
+  says: "the Safe owes Morpho in this market: the middle number is its share of the loans"
+  for: [what, justification, notes]
+- id: debt-morpho-f135
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "position(bytes32,address)(uint256,uint128,uint128)"
+  args: ["0xf135feb27b5f2bd2d54f344fd38dbb5161ff7f0ef4494901fb23f2fe8e58145a", "0x9f0f855a7370cc30e24924258214681a782a34ac"]
+  is: [0, 160521782532899818421544200205, 210443647389177064140408]
+  says: "the Safe owes Morpho in this market: the middle number is its share of the loans"
+  for: [what, justification, notes]
+- id: debt-aave4
+  call: "0x115af1c2db26cd8eca3f29055e4e424af4edf616"
+  fn: "getUserTotalDebt(uint256,address)(uint256)"
+  args: [1, "0x9f0f855a7370cc30e24924258214681a782a34ac"]
+  is: 240512845005334974267
+  says: "the Safe owes 240.51 PAXG on Aave v4"
+  for: [what, justification, notes]
+- id: debt-aave4-asset
+  call: "0x115af1c2db26cd8eca3f29055e4e424af4edf616"
+  data: "0x77778db30000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x00000000000000000000000045804880de22913dafe09f4980848ece6ecbaf7800000000000000000000000062d63197660c080236193ca60b70e49a08e90368000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000"
+  says: "that debt is in PAXG: the reserve's first word names it"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -287,12 +339,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 1-of-2 Safe, two plain keys, MakinaX module (module-off ok), no guard; take, refused, swap-run ok; Aave $6.43M/$5.79M matches. Module key can't take it all alone (source read). MEDIUM."
   claims: "a22eb29015ab9537c6399c2c94ff99c71c5d4ab0fb14f8d28b71104b5bc09022"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Debts add up: Aave v3 $5.79M + v4 240.51 PAXG ($0.85M at $3,527) = $6.64M, Morpho $0.33M, read on the node. Singleton 0x41675c09 (1.4.1) asks the legacy selector, as the action says. mixed holds."
+  claims: "6513d341365fc5ba76ed53291b3041183b62ae7d16c94ed3f0fcb55897c482d8"
 related: []
 ---
 
 ## What happens
 
-This Safe obeys one of its two owners, both ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 3,773 aEthweETH, less the $5.8M it owes Aave. MakinaX's module also lets one more key swap its tokens and manage its positions, within limits.
+This Safe obeys one of its two owners, both ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 3,773 aEthweETH, less the $6.6M it owes Aave and $0.3M it owes Morpho. MakinaX's module also lets one more key swap its tokens and manage its positions, within limits.
 
 ## Evidence
 
@@ -310,15 +368,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
-- Sourcify for 0x9f0f855a7370cc30e24924258214681a782a34ac: verified, name SafeProxy
-- Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $318
 - MakinaX's module is a separate key set of one operator, found from the module's OperatorAdded events (one, block 25,575,439). It can swap at a loss of up to 0.5% each time, bridge tokens to this same address on four other chains, and run the instructions of a list for managing positions. That list was not read, so nothing here says how much this key alone can take. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $6,433,117 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,773 aEthweETH ($6.4M), 299 PAXGy in Aave v4 ($1.1M), 210,444 steakUSDC in Morpho ($0.2M), 158,168 steakEURCV in Morpho ($0.2M). It owes $6.6M to Aave, $5.8M on version 3 and 240.51 PAXG ($0.8M) on version 4, and $0.3M to Morpho. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $6.4M of deposits against $5.8M of debt, so $0.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $21.1M and took out $14.2M. Of that, $441k had reached an owner within the week before from 0xff341626 and 0xae0207c7, which had sent no owner ETH before the owner ran the Safe. Other accounts left $288k, the largest tokens supplied for it by 0xead0773b with $250k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
@@ -328,3 +381,5 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from operator to mixed: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2026-12-31: its Aave v4 debt checked (#6966).
