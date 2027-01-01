@@ -136,4 +136,4 @@ Tables: Xatu `canonical_beacon_validators`, `canonical_beacon_validators_pubkeys
 | `a684e47a` | `bd3a980a` | 5,792 | 17,556,911 to 17,577,607 | the only owner then, not one today |
 | `a684e47a` | `a46680f6` | 2,624 | 19,349,098 to 19,349,098 | an owner |
 
-Payers below 1% are left out. Of `b665c84e` the table shows the six largest: 28 accounts paid for it, 25 of them in November and December 2020, before the wallet was named.
+Payers below 1% are left out. Of `b665c84e` the table shows the six largest: 29 accounts paid for it, 26 of them in November and December 2020, before the wallet was named.
