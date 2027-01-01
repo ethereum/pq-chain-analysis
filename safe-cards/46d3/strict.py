@@ -11,7 +11,7 @@ def same(q,T):
     except Exception: return False
     return bool(o) and len(o-T)==0
 def go(a):
-    R=J(f'{G}R/{a[2:10]}.json');d=lst(a);T=set(R['tied']);own0=set(R['owners'])|set(R['former']);R['same']=sorted(((R['V'][p][0],p) for p in T-own0 if code(p)>23 and p in R['V'] and R['V'][p][0]>1000),reverse=True);T-={p for p in T-own0 if code(p)>23};P=collections.defaultdict(dict);own=set(R['owners'])|set(R['former'])
+    R=J(f'{G}R/{a[2:10]}.json');d=lst(a);T=set(R['tied']);own0=set(R['owners'])|set(R['former']);R['same']=sorted(((R['V'][p][0],p) for p in T-own0 if code(p)>23 and p in R['V'] and R['V'][p][0]>1000),reverse=True);T-={p for p in T-own0 if code(p)>23};T-={p for p in T-own0 if nonce(p)>20000};P=collections.defaultdict(dict);own=set(R['owners'])|set(R['former'])
     price({z['contractAddress'] for z in d['tok']})
     for k in d:
         for z in d[k]:
