@@ -2,7 +2,7 @@
 id: safe-1d2ee081-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can empty this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves all it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -206,7 +206,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d2a9-d9f5-70a6-beeb-e66bd5454798, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A 1-of-1 Safe 1.4.1 proxy with one plain ECDSA owner, no modules or guard; swapOwner and the simulation checks all ran."
+  claims: "0c44319a581f1f4ec2082a6b3046098f80006a42cabf3a3e9d96028f3a2c6fb5"
 related: []
 ---
 

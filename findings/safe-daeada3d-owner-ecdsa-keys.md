@@ -2,7 +2,7 @@
 id: safe-daeada3d-owner-ecdsa-keys
 format: 2
 title: "Five forged owner keys can empty this 5-of-9 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -268,7 +268,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d2a9-d9f5-70a6-beeb-e66bd5454798, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A 5-of-9 Safe with nine plain ECDSA owners, no modules or guard; swapOwner and the simulation match the checks and the chain."
+  claims: "f040c60a00a86dff8ac1db78697757fd057035666e354646c885de63a88bf47e"
 related: []
 ---
 
@@ -302,7 +308,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: WETH $1.22M, USDC $755k, wstETH $701k, AAVE $50k, WBTC $38k, rETH $30k. `value.usd` doesn't count AEVO $2.30M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. Seven former owners count as owners. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0x29ff0f59 ($1.1M), 0x28666c39 ($1.1M). Ribbon's own repository calls this Safe its DAO multisig (check named). So the money is read as the DAO's own.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. Seven former owners count as owners. Of what it holds today, none is shown to be the owners'. The rest came from other accounts and its own token: the largest not the owners' are $14.7M minted to it (RBN), $5.8M from 0xd25077e9, $5.3M from 0x42c1357a, $3.0M from 0x0b7ffc1f (EasyAuction), $1.1M from 0x29ff0f59 and $1.1M from 0x28666c39. Ribbon's own repository calls this Safe its DAO multisig (check named). So the money is read as the DAO's own.
 
 ### History
 
