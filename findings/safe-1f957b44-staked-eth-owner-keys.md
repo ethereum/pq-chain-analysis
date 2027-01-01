@@ -2,7 +2,7 @@
 id: safe-1f957b44-staked-eth-owner-keys
 format: 2
 title: "One forged recovery key can send away this Safe's staked ETH in 56 days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged recovery key takes the stake after 56 days, two owner keys sooner; the owners can replace them all."
 category: quantum-exposure
@@ -353,13 +353,23 @@ checks:
   reverts: true
   says: "with the real delegate the test key's signature is refused"
   for: [notes]
+- id: whose-bykey
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e0c40e76da09198f16dd7d23e3fa14c859352452/whose-7039/bykey.txt"
+  says: "the 100 validators staked today matched by public key to the deposits of 0xcd60766e and 0x7bff2ffd"
+  for: [whose]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose mixed: the 100 validators match 0xcd60766e's and 0x7bff2ffd's deposits (whose-bykey); the delegate's 40 ETH a month, the 56-day recovery and the action naming removeDelegate are checked."
+  claims: "215c7e79adc04c40789c733dce30673f8d278db3b6890404f32226b7b9d71fdd"
 related: []
 ---
 
