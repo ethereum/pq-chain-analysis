@@ -160,7 +160,7 @@ checks:
   from: "0x65c595ee5df3c91deb44343a7ebd99dc857c9482"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x65c595ee5df3c91deb44343a7ebd99dc857c9482"
   data: "0xe318b52b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000006ea2a40a95f9f059e816c69c5644f9f15407df6d000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -330,6 +330,10 @@ checks:
   is: "0x"
   says: "and the third Safe's"
   for: [what, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -343,6 +347,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three test keys give the first order at the block; that order can take the other Safes' right to cancel, so nobody else can stop it."
   claims: "e62ef09415e2a70133786a5a9d43ca2fc05a405a0f2704081f1b0b95b6a3ce3c"
+- who: "skylenet:T-01a2d084-3c82-74be-8746-3da7378b690f, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only this Safe cancels in the first timelock (may-cancel, first-only-1/2) and the pinned run replaces its seven owners in one block with three forged keys, so its real owners cannot cancel there; the second-timelock sentence is unchanged."
+  claims: "64a1336102eae3a4029be0efce9855c0b734b240fe02779e26edd1530726ccb7"
 related: [gnosissafel2-a08a0dc4-vault-owner-keys]
 ---
 
@@ -368,7 +378,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: only this Safe can cancel in the first timelock. The Safes 0xa08a0dc4 (3 of 6) and 0xa042a627 (2 of 3) can cancel in the second, but the first order can take that right from both (checks `revoke-1`, `revoke-2`). What 0xa08a0dc4 can do is use the fourteen days to move the money out itself.
+- Who can stop it: in the first timelock nobody. Only this Safe can cancel there, and with no wait the forged keys put new owners in the real ones' places first (owners-replaced). The Safes 0xa08a0dc4 (3 of 6) and 0xa042a627 (2 of 3) can cancel in the second, but the first order can take that right from both (checks `revoke-1`, `revoke-2`). What 0xa08a0dc4 can do is use the fourteen days to move the money out itself.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
 - Two of the seven owners' public keys are on chain, by every transaction of the Safe and of its owners. The Safe needs three signatures, so its next transaction shows a third.
 - Whose money: the depositors', who hold the vault's own share token.
@@ -377,3 +387,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: read for #6874: the other Safes can't stop it: the first order can take their right to cancel. A wait of fourteen days was called sixteen; the signer's interface corrected.
+- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).

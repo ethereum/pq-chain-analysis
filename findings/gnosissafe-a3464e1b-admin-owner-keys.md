@@ -151,7 +151,7 @@ checks:
   from: "0xa3464e1b86ee6941a600f9f69c61a47322af918f"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0xa3464e1b86ee6941a600f9f69c61a47322af918f"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000c63a2dc360707b718c534eec2f6dd09d4dd457c8000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -273,6 +273,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/55a8f3807cafa4bb99d19f97b7ba474cac0644c4/pool-money/README.md"
   says: "1,619 accounts hold ankrETH"
   for: [whose, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -286,6 +290,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-read; pinned runs and validator list match; 3 of 5 ECDSA keys upgrade Ankr's payout contract at once; whose users: ankrETH holders. MEDIUM, owners can swap keys."
   claims: "c88941eb60ebae908cd7bd58119669945a494e19c6752955927395b96f7e4ed0"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New sentence true: the Safe owns the ProxyAdmin (owner() read, no pending owner) of the withdrawal contract, the run shows exit and merge logged, and 3 of 5 keys replace all owners."
+  claims: "e79bec6be9315b5bdd4cc46910ea78000d403a60ff3ce9c693447c0fb09f3eee"
 related: []
 ---
 
@@ -311,7 +321,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - Whose money: the holders of ankrETH. 1,619 accounts hold 6,377 ankrETH, which stand for 7,934 ETH by the token's own ratio.
 - `value.usd` is the staked ETH of the 251 validators at block 26,738,500, at the tool's ETH price. The run asks for one of them; the new code works for all.
-- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
+- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back. The new code can order exits and merges from its first block. Nobody can undo that: only this Safe could put the old code back, and with no wait the forged keys put new owners in the real ones' places first (owners-replaced).
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Not looked at: what else this Safe controls.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
@@ -320,3 +330,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: whose stake it is, read from the pool's own books and its holders (#7003).
+- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).

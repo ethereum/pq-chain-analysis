@@ -319,7 +319,7 @@ reviews:
   date: 2026-12-26
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: LOW holds: router lists this Neo X off-ramp and newer OffRamp 2.0.0 0x408428bc, enabled for the chain; USD1 limit decoded 23.1 cap, ~0 left, 1 wei/s; value is LINK only ($2,507,416)"
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: router lists this Neo X off-ramp and newer OffRamp 2.0.0 0x408428bc, enabled for the chain; USD1 limit decoded 23.1 cap, ~0 left, 1 wei/s; value is LINK only ($2,507,248)"
   claims: "dba64492afca26398f4afcb7a49c8f39d8445efff9b5a1ae0919fb11fc4d76d6"
 - who: "CPerezz:census-01a28342-ConfirmB, Claude"
   date: 2026-12-30

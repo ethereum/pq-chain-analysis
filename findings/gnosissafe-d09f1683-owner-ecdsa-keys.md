@@ -266,6 +266,10 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send all 2,754 spwstETH to a stranger"
   for: [what, notes]
+- id: held-today
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/98167a8c6cc62f9a84cdd898d841d091996e0f12/safe-owner-payments/held-today/shares.tsv"
+  says: "the owners' share of what this Safe holds now: 64.4%, 62.9% and 64.2%"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -297,6 +301,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mixed holds: held-today gives owners 64/63/64% of $22.5M, over 1% in all three; 0x011d1941 $60M and owners' $9.5M/$1.4M reproduce. Singleton 1.3.0, legacy selector, as the action says."
   claims: "113d8230e02dbefc05390635c0c42ed41e3f565d63beb584250b87d5764aa68a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.6438/0.6289/0.6424 = 64.4, 62.9, 64.2%); untied 36-37% under all three, so mixed holds; other-accounts $125.3M equals 122.7+2.6; nothing else changed."
+  claims: "af766f2fa0f840489d1d59f611626924865103e60713c232eae0c4bc10f28956"
 related: []
 ---
 
@@ -327,8 +337,8 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 338 spcbBTC ($16.2M), 2,754 spwstETH ($5.3M), 834,847 USDC ($0.8M), 85.37 WETH ($0.1M). It owes $6.7M to Spark. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Spark counts $21.5M of deposits against $6.7M of debt, so $14.8M there is the Safe's own.
-- The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $9.5M and took out $1.4M. 0xf077da54 left $1.0M, and it was an owner before. Other accounts left $125.3M, the largest 0x011d1941 with $60.1M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- The simulation writes test keys into the owner list and changes nothing else.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens. The owners' accounts paid in $9.5M and took out $1.4M. 0xf077da54 left $1.0M, and it was an owner before. Other accounts left $125.3M, the largest 0x011d1941 with $60.1M, and nothing shows whose that is. Of what it holds now, 64.4%, 62.9% and 64.2% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -338,3 +348,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: #6656: confirmed again after the recount by a second reader (not the finder): owners and threshold, no module and no guard, every fact and check re-read at the block; whose read under the census's ruling of 17:10 on #6709, with nothing on the card or on chain against it; MEDIUM stands.
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: `whose` kept: 0xbf94eed1 left out of the owners' side (#6921).
+- 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands.

@@ -2,7 +2,7 @@
 id: gnosissafe-2bb6304c-admin-owner-keys
 format: 2
 title: "Six forged keys can take the ETH of Everstake's pool and send away its stake"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys replace both contracts' code at once; the Safes behind it can swap to post-quantum owners."
 category: quantum-exposure
@@ -135,7 +135,7 @@ checks:
   from: "0x2bb6304c9b7c96c41be6286cd586538caec104a5"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x2bb6304c9b7c96c41be6286cd586538caec104a5"
   data: "0xe318b52b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000007819efb501a85885f420e4e2ada390df8c440752000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -468,14 +468,24 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/55a8f3807cafa4bb99d19f97b7ba474cac0644c4/pool-money/README.md"
   says: "678 accounts paid in among the last 1,000 transactions of the pool"
   for: [whose, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
-related: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Safe, both owner Safes (3 of 5, 3 of 7, 12 ECDSA keys with public keys), proxy admin, vault ETH, 17,078 validators, run records and pool books all hold; $857.36M = 556,912 ETH at the feed, within $95."
+  claims: "a9e6cadac85a87219d27ed8e2fbdd91fc660772833887c85c896dec671be2642"
+related: [gnosissafe-482baa3f-admin-owner-keys]
 ---
 
 ## What happens
@@ -501,7 +511,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### Checks
 
 - Whose money: the depositors of Everstake's pool. The vault's 10,305 ETH is what the pool has set aside for withdrawals and depositors haven't collected: 389,631.47 ETH set aside less 379,326.43 ETH collected (pool-asked). The pool's books count 535,084 ETH staked for them and 21,557 ETH they have asked back and not collected: 556,641 of the 556,912 ETH in the vault and the validators, 99.95%. 678 accounts paid in among its last 1,000 transactions. The accounting contract's source isn't published. The names of its four figures are ours, from that match.
-- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs four to nine days more. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
+- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs four to nine days more. An accepted request can't be taken back. Nobody can undo it: only this Safe could put the old code back, and the forged keys can first put new owners in the real ones' places, with no wait (swap-run).
 - The staked ETH is counted for all validators, although the run asks for one: the new code works for each.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
@@ -513,3 +523,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: a staking contract behind the same proxy admin added: 546,607 ETH in validators (#209)
 - 2026-12-31: whose stake it is, read from the pool's own books and its holders (#7003).
 - 2027-01-01: a check that the vault's ETH is what depositors have asked back (#6853).
+- 2027-01-01: the card said this Safe's real owners can put the old code back. The same forged keys can replace them first (#6869).

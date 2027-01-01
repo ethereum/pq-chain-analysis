@@ -9,8 +9,8 @@ justification: One secp256k1 MPC key authorizes bridge calls; owner Safe can swi
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-30
+block: 26740000
 contract:
   address: '0x5523985926aa12ba58dc5ad00ddca99678d7227e'
   name: BridgeV2
@@ -22,9 +22,9 @@ contract:
   upgradeable: 'yes'
   admin: '0x1da522b35363c1eda4833bc121c8f3c67b2caa75'
 value:
-  usd: 849
+  usd: 1434772
   whose: users
-  basis: held
+  basis: escrow
 activity:
   txs_90d: 35235
 impact: funds-loss
@@ -106,10 +106,45 @@ checks:
   fn: balanceOf(address)(uint256)
   args:
   - '0x5523985926aa12ba58dc5ad00ddca99678d7227e'
-  is: '644400000'
+  is: '389200000'
   says: the contract holds this USDC at the block, the funds it pays out to its users
   for:
   - whose
+- id: run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/366dd334dba1df144bba5d5442766ef2ae5e31e7/multisig-power/fork/second-escrows-symbiosis.txt"
+  says: "on a fork, requests signed by one test key in the MPC key's place empty the Portal's priced tokens; another key is refused"
+  for: [what, evidence-2, justification, notes]
+- id: run-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/366dd334dba1df144bba5d5442766ef2ae5e31e7/multisig-power/fork/second-escrows-gnosis.py"
+  says: "the script that made it"
+  for: [notes]
+- id: portal-bridge
+  call: "0xb8f275fbf7a959f4bce59999a2ef122a099e81a8"
+  fn: "bridge()(address)"
+  is: "0x5523985926aa12ba58dc5ad00ddca99678d7227e"
+  says: "the Portal pays out only for this bridge"
+  for: [what, evidence-2, notes]
+- id: portal-listed
+  call: "0x5523985926aa12ba58dc5ad00ddca99678d7227e"
+  fn: "isTransmitter(address)(bool)"
+  args: ["0xb8f275fbf7a959f4bce59999a2ef122a099e81a8"]
+  is: true
+  says: "and this bridge may call it"
+  for: [what, notes]
+- id: portal-pays
+  source: "0x4387bd011de13db2e7f22878337e4152d870e89b"
+  file: "contracts/synth-core/Portal.sol"
+  line: 305
+  has: "TransferHelper.safeTransfer(_token, _to, _amount - _stableBridgingFee);"
+  says: "the Portal pays the named token to the named recipient"
+  for: [what, notes]
+- id: portal-depositors
+  source: "0x4387bd011de13db2e7f22878337e4152d870e89b"
+  file: "contracts/synth-core/Portal.sol"
+  line: 196
+  has: "TransferHelper.safeTransferFrom("
+  says: "a user who sends tokens to another chain pays them into the Portal"
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -130,17 +165,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this USDC at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "1e4234747cd78cf74328c528583488949db0504178ad0f2a9aafe052b949c954"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The Portal names this BridgeV2 as its bridge and lists it as a transmitter; its priced tokens ($1,434,803 by my sum, card $1,434,772) match the run: one key empties them, another is refused."
+  claims: "e5ca09702f6a3281adbca82e064000b8e6ee297b448e12599593b5678b075ed3"
 related: []
 ---
 
 ## What happens
 
-BridgeV2 executes cross-chain requests on whitelisted receive sides when they are signed by, or sent from, the mpc() address. A quantum attacker who derives the MPC key forges these signatures to run arbitrary calls on trusted receive sides or replace the MPC with changeMPCSigned.
+BridgeV2 executes cross-chain requests on whitelisted receive sides when they are signed by, or sent from, the mpc() address. A quantum attacker who derives the MPC key forges them: the Portal, which locks users' tokens, pays him $1.4 million, and he can name a new MPC.
 
 ## Evidence
 
 - [onlySignedByMPC](https://etherscan.io/address/0x1995bb51aabe557ce119249289c37e0bf5282f32#code) accepts a request when SignatureChecker validates the signature for mpc().
-- [_processRequest](https://etherscan.io/address/0x1995bb51aabe557ce119249289c37e0bf5282f32#code) calls the receive side with attacker-chosen calldata once it is a transmitter.
+- [_processRequest](https://etherscan.io/address/0x1995bb51aabe557ce119249289c37e0bf5282f32#code) calls the receive side with the signed calldata. In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/366dd334dba1df144bba5d5442766ef2ae5e31e7/multisig-power/fork/second-escrows-symbiosis.txt) one test key empties [the Portal](https://etherscan.io/address/0xb8f275fbf7a959f4bce59999a2ef122a099e81a8) this way; another key is refused.
 - [changeMPCSigned](https://etherscan.io/address/0x1995bb51aabe557ce119249289c37e0bf5282f32#code) lets a signature from the current MPC set a new MPC.
 
 ## Reviewer notes
@@ -151,11 +192,12 @@ receiveRequestV2Signed (line 137) is guarded by onlySignedByMPC (line 72-75), wh
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: The tokens at stake sit in the Portal receive side, not in BridgeV2 itself.
+- Header facts: this address alone, at block 26,740,000.
+- Value: $1.43 million, as escrow: the Portal's priced tokens (card portal-b8f275fb-mpc-signer counts them too). BridgeV2 itself holds under $1,000, which isn't counted. No limit or wait applies. Whose money: users', who lock it to have it on another chain.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2027-01-01: value 849 to 1,434,772: what forged requests release from the Portal, from a run, by the census's ruling on #209 (8274906180); the block moved to 26,740,000. MEDIUM stands.

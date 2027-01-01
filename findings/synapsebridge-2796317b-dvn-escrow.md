@@ -300,6 +300,34 @@ checks:
   says: a timelock with a three-minute delay
   for:
   - notes
+- id: holds-gohm
+  call: "0x0ab87046fbb341d058f17cbc4c1133f25a20a52f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2796317b0ff8538f253012862c06787adfb8ceb6"]
+  is: "852589220585750105579"
+  says: "the bridge holds 852.6 gOHM"
+  for: [evidence-3, notes]
+- id: holds-nusd
+  call: "0x1b84765de8b7566e4ceaf4d0fd3c5af52d3dde4f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2796317b0ff8538f253012862c06787adfb8ceb6"]
+  is: "1845696077107857865748727"
+  says: "the bridge holds 1,845,696 nUSD"
+  for: [evidence-3, notes]
+- id: pays-gohm
+  call: "0x2796317b0ff8538f253012862c06787adfb8ceb6"
+  data: "0x1cf5f07f000000000000000000000000000000000000000000000000000000000a77acee0000000000000000000000000ab87046fbb341d058f17cbc4c1133f25a20a52f00000000000000000000000000000000000000000000002e380d62e954cb8deb0000000000000000000000000000000000000000000000000000000000000000abababababababababababababababababababababababababababababababab"
+  from: "0x5ba000bb06230e0582e111f08e1f2f2f200005ba"
+  is: "0x"
+  says: "a withdraw call from the adapter pays all the gOHM to anyone"
+  for: [evidence-3, notes]
+- id: pays-nusd
+  call: "0x2796317b0ff8538f253012862c06787adfb8ceb6"
+  data: "0x1cf5f07f000000000000000000000000000000000000000000000000000000000a77acee0000000000000000000000001b84765de8b7566e4ceaf4d0fd3c5af52d3dde4f0000000000000000000000000000000000000000000186d762840cacbc7ab0f70000000000000000000000000000000000000000000000000000000000000000abababababababababababababababababababababababababababababababab"
+  from: "0x5ba000bb06230e0582e111f08e1f2f2f200005ba"
+  is: "0x"
+  says: "and all the nUSD"
+  for: [evidence-3, notes]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99"
   date: 2026-12-13
@@ -312,6 +340,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show withdraw needs NODEGROUP_ROLE, held by one adapter whose 17 pathways require two ECDSA DVNs (quorum 2 and 1); withdraw pays held WETH and USDC; not paused."
   claims: "987afd43d48e592f79def4e70cb91ea5d0f4901db14ab365c124c7784833dd63"
+- who: "skylenet:T-01a2d0ac-c4d9-763e-8797-cb2b059ba4d8, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: withdraw needs the adapter's node-group role, its DVNs recover ECDSA signers, and the bridge holds and pays out 852.6 gOHM and 1,845,696 nUSD."
+  claims: "5cc17066418b49b4c7b2436d0e0490c5d58835972af367486e1cd4cb2f6d0c19"
 related:
 - synapsebridgeadapter-5ba000bb-dvn-escrow
 ---
@@ -324,7 +358,7 @@ This Synapse bridge pays out held tokens when a node-group member calls withdraw
 
 - The [bridge](https://etherscan.io/address/0x5b0000258c622551a1c7c45b9f860ef90200005b#code) pays the token and recipient a node-group member names; its one member is the [adapter](https://etherscan.io/address/0x5ba000bb06230e0582e111f08e1f2f2f200005ba#code).
 - The adapter calls withdraw on a delivered message, and a DVN it requires recovers its [signers with ECDSA](https://etherscan.io/address/0x589dedbd617e0cbcb916a9223f4d1300c294236b#code).
-- It holds about 304 [WETH](https://etherscan.io/token/0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2?a=0x2796317b0ff8538f253012862c06787adfb8ceb6) and 120,303 [USDC](https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48?a=0x2796317b0ff8538f253012862c06787adfb8ceb6).
+- It holds 852.6 [gOHM](https://etherscan.io/token/0x0ab87046fbb341d058f17cbc4c1133f25a20a52f?a=0x2796317b0ff8538f253012862c06787adfb8ceb6), 1,845,696 [nUSD](https://etherscan.io/token/0x1b84765de8b7566e4ceaf4d0fd3c5af52d3dde4f?a=0x2796317b0ff8538f253012862c06787adfb8ceb6), 304 [WETH](https://etherscan.io/token/0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2?a=0x2796317b0ff8538f253012862c06787adfb8ceb6) and 120,303 [USDC](https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48?a=0x2796317b0ff8538f253012862c06787adfb8ceb6).
 
 ## Reviewer notes
 
@@ -343,9 +377,11 @@ SynapseBridge.withdraw is whenNotPaused and requires NODEGROUP_ROLE, then pays a
 - Node-group membership read at the block: one member, the adapter; no other account holds the role.
 - value.usd counts the priced tokens only; the bridge also holds tokens the price table lacks.
 - Rated MEDIUM like the adapter's card: the fix is a setting by the admin Safe or the adapter's delegate, once a post-quantum verifier exists.
+- The gOHM was worth about $3.0M and the nUSD $1.8M at block 26,738,500, by DefiLlama's prices, which no check re-runs.
 
 ### History
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment and checks written (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).
 - 2026-12-13: #2332 (parithosh:01a257b2-46d3): read all 17 peers' DVN configs, the DVN quorums, and the guards (governance, pause, delegate, proxy admin); checks g-* added. Confirmed.
+- 2026-12-31: the gOHM and the nUSD it holds named (#209).
