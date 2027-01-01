@@ -2,7 +2,7 @@
 id: contract-29abf1a0-bulletproof-confidential-pool
 format: 2
 title: This confidential pool's BN254 proofs are forgeable by a quantum computer
-status: candidate
+status: confirmed
 severity: HIGH
 justification: Deposit and transfer proofs rest on BN254 discrete logs; the contract is immutable, so only a redeploy fixes it.
 category: classical-exposure
@@ -90,6 +90,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecAdd/ecMul present, no ecPairing, proof revert strings, immutable, admin-only-param setters all check ok; HIGH fits (many independent depositors, no admin fix)."
   claims: "9018b13e58b7dd8d55ef28b00be7355bcf29affc259b0315ec9c74841d0f44e8"
+- who: "skylenet:T-01a2d0ac-d6d8-7653-afb7-677d510a5056, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 8 checks and header facts re-ran ok at block 26,720,000: BN254 ecAdd/ecMul with no pairing, revert strings, immutable with admin only on parameters, 1 USDT and 1,282 users; no other card covers it."
+  claims: "7f52d48e6988eb05185a729cc99d28ae17be036e2831d101c2b3617a8a315cfc"
 related: [contract-02b4e089-bulletproof-confidential-pool]
 ---
 
