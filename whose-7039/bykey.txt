@@ -1,0 +1,25 @@
+## dd3b1aa2 validators 2 3244.7 ETH | payers ['0xdd3b1aa2']
+   ETH staked today by who deposited the key {'0xdd3b1aa2 0x01/02 this wallet': 3244.7}
+    2299407 1622.5 0x02 act 455486 ('0xdd3b1aa2', 24955598, '0x6a48e4b20e3d1d635a63dea3f134ccbf04517cc0078b9de33b0d99c2b12f552e')
+    2299408 1622.2 0x02 act 455492 ('0xdd3b1aa2', 24955598, '0x6a48e4b20e3d1d635a63dea3f134ccbf04517cc0078b9de33b0d99c2b12f552e')
+   consolidation requests 0 | self switches 0 | merged sources by depositor {}
+   merge targets {}
+   deposits naming no merged or staked key {}
+## 3fd8462e validators 2 3215.0 ETH | payers ['0x338ad53f', '0x3fd8462e']
+   ETH staked today by who deposited the key {'0x338ad53f 0x01/02 this wallet': 3215.0}
+    487250 1166.7 0x02 act 166252 ('0x338ad53f', 16149142, '0xa2bbd16c8e5cab66f86775c5e73f0e894c4e8dc9aad62f3ba03b8be06ef5ce66')
+    1405738 2048.3 0x02 act 286062 ('0x338ad53f', 19927983, '0x4efc66ab372976fa0bdd9c7e37c575a2083f01884b528262cc00a144050157eb')
+   consolidation requests 97 | self switches 7 | merged sources by depositor {('0x338ad53f', 19900000, '0x338ad53f', 'names wallet'): 3, ('0x338ad53f', 16100000, '0x338ad53f', 'names wallet'): 87}
+   merge targets {'today a59af0999c': 56, 'today ad8698e0d8': 34}
+   deposits naming no merged or staked key {}
+## a76145bd validators 98 3136.8 ETH | payers ['0x1dd01835', '0xa76145bd']
+   ETH staked today by who deposited the key {'0x1dd01835 0x01/02 this wallet': 3136.8}
+   consolidation requests 0 | self switches 0 | merged sources by depositor {}
+   merge targets {}
+   deposits naming no merged or staked key {('0x1dd01835', 16100000): 2}
+## 1f957b44 validators 100 3200.0 ETH | payers ['0xcd60766e', '0x7bff2ffd', '0x1f957b44']
+   ETH staked today by who deposited the key {'0x7bff2ffd 0x01/02 this wallet': 800.0, '0xcd60766e 0x01/02 this wallet': 2400.0}
+   consolidation requests 0 | self switches 0 | merged sources by depositor {}
+   merge targets {}
+   deposits naming no merged or staked key {}
+== done 14:08

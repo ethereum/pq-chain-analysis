@@ -1,0 +1,38 @@
+# 2ef3e4bf and a09f3431: where the owners that paid the stake got the ETH (osrc.py: balance before the deposits and who sent ETH in the week and month before)
+
+## 2ef3e4bf owner 0xd2f35fc3ebc5ba2eba8df389790583c64d9e4659 deposits 11214967-18968016 3520.0 ETH | nonce now 996
+   balance at lo-1 304.8 | lo-7200 4.8 | lo-50400 4.8 | lo-216000 4.8
+   first ETH in at block 6095466
+   in week 0x651bbd829a7cbd32f35dfc099cbde1e04789393c Proxy Safe 2/3 4,800.0 ETH nonce 1
+   in week 0xea659c08320ef25d0dd893e8306119281ad417d3 key 1,932.0 ETH nonce 227
+   in week 0xd21b32470e1206e67cb3022e5fe1bbb494dd1aa5 key(7702) 0.5 ETH nonce 1536
+
+## 2ef3e4bf owner 0xd21b32470e1206e67cb3022e5fe1bbb494dd1aa5 deposits 18624480-18753684 2880.0 ETH | nonce now 1536
+   balance at lo-1 321.8 | lo-7200 1.8 | lo-50400 1.8 | lo-216000 1.8
+   first ETH in at block 5421289
+   in week 0x651bbd829a7cbd32f35dfc099cbde1e04789393c Proxy Safe 2/3 8,000.0 ETH nonce 1
+   in month 0xbca64e3a154593eadb9c6d84fbd2573633ef5035 key 0.0 ETH nonce 2
+
+## a09f3431 owner 0xd21b32470e1206e67cb3022e5fe1bbb494dd1aa5 deposits 18638742-18753311 3520.0 ETH | nonce now 1536
+   balance at lo-1 1921.7 | lo-7200 1.7 | lo-50400 1.8 | lo-216000 1.8
+   first ETH in at block 5421289
+   in week 0x651bbd829a7cbd32f35dfc099cbde1e04789393c Proxy Safe 2/3 8,000.0 ETH nonce 1
+   in month 0xbca64e3a154593eadb9c6d84fbd2573633ef5035 key 0.0 ETH nonce 2
+
+## a09f3431 owner 0xd2f35fc3ebc5ba2eba8df389790583c64d9e4659 deposits 18967749-18967872 1600.0 ETH | nonce now 996
+   balance at lo-1 4800.5 | lo-7200 0.1 | lo-50400 0.1 | lo-216000 0.1
+   first ETH in at block 6095466
+   in week 0x651bbd829a7cbd32f35dfc099cbde1e04789393c Proxy Safe 2/3 4,800.0 ETH nonce 1
+   in week 0xd21b32470e1206e67cb3022e5fe1bbb494dd1aa5 key(7702) 0.4 ETH nonce 1536
+
+## a09f3431 owner 0x6c26a07ccff2783577ee911d4c6907cf59775554 deposits 14697109-14734852 1280.0 ETH | nonce now 497
+   balance at lo-1 1160.7 | lo-7200 1160.7 | lo-50400 1160.7 | lo-216000 1142.1
+   first ETH in at block 4116026
+   in week 0xea659c08320ef25d0dd893e8306119281ad417d3 key 600.0 ETH nonce 227
+   in month 0xd21b32470e1206e67cb3022e5fe1bbb494dd1aa5 key(7702) 16.0 ETH nonce 1536
+   in month 0xfc6d4d8b0ea1bf18a12761e7fbcfbeb9caf69f4c key 2.7 ETH nonce 194
+
+# the Safe 0x651bbd82 that sent them most of it: owners it ever had (getOwners, AddedOwner and RemovedOwner), and how many the staked Safes share with it
+treasury Safe ever-owners 25
+0x2ef3e4bf ever-owners 28 shared with the treasury Safe 13 ['0x02cfd9e2', '0x12829b43', '0x132b7eb3', '0x2456634f', '0x2d23347b', '0x576726f8', '0x62da5185', '0x6c26a07c', '0xa55f31d6', '0xbe093180', '0xcec36f51', '0xd21b3247', '0xd2f35fc3']
+0xa09f3431 ever-owners 20 shared with the treasury Safe 13 ['0x02cfd9e2', '0x12829b43', '0x132b7eb3', '0x2456634f', '0x2d23347b', '0x576726f8', '0x62da5185', '0x6c26a07c', '0xa55f31d6', '0xbe093180', '0xcec36f51', '0xd21b3247', '0xd2f35fc3']

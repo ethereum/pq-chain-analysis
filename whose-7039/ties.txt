@@ -1,0 +1,116 @@
+# each stake payer that is not an owner, resolved from the stakers table where paid.tsv lacks the wallet (ptie2.py), then the ETH between it and the wallet's owners and former owners, both ways (ptie.py)
+1758f7c0 c06b403e 0xc06b403e665be625d08480041e878d917b20d597 960.0 11301053 11301160 -
+1758f7c0 bf5bd7dd 0xbf5bd7ddf5284ab302701571de1da59aa833d46b 960.0 11320201 11320292 -
+1758f7c0 de63e51f 0xde63e51f15cecd053fcbb8155b8fa2caa6c3600f 960.0 11395040 11395193 -
+237dee52 71ff41bf 0x71ff41bfe7bfb79e2ba77f9836b5203e6b75b2e5 1664.0 13805904 13805955 -
+30a5066b 5efaefd5 0x5efaefd5f8a42723bb095194c9202bf2b83d8eb6 3456.0 11302298 11302378 -
+4c696190 7badde47 0x7badde47f41ceb2c0889091c8fc69e4d9059fb19 3008.0 11298811 11298840 -
+b4da5233 dc96b01c 0xdc96b01c50c8765962358df59cff5e2904d0bdbd 2304.0 13805927 13805997 -
+c7599b60 e2c29d3f 0xe2c29d3f014001b1895bb4de2fba08e053491b45 6176.0 16089676 16190081 -
+c7599b60 ea5e89e3 0xea5e89e393c43e9c6ee71b84c488ee58b2f25a6f 384.0 11191772 12155647 -
+c7599b60 a7252dea 0xa7252dea6c5c93f47244d8b5c71d77728997e567 64.0 13513508 13519012 -
+21539334 4be833c2 0x4be833c2268376b5cb57cb9989e0a8135448fc64 2208.0 14366384 14366424 -
+735bfd34 5a436013 0x5a436013386f7d60b965e8ece3113036aa3cf212 480.0 25781390 26633948 -
+a4961892 ea09738a 0xea09738aaca3f6003ec2cbb0d9fd113fea974438 576.0 23441721 26249756 -
+a4961892 2e2f4dfa 0x2e2f4dfa542d6d8b4817ce45614016f452647439 32.0 12615433 12615433 -
+2ef3e4bf d2f35fc3 0xd2f35fc3ebc5ba2eba8df389790583c64d9e4659 3520.0 11214967 18968016 an owner later
+2ef3e4bf d21b3247 0xd21b32470e1206e67cb3022e5fe1bbb494dd1aa5 2880.0 18624480 18753684 an owner then, not today
+a09f3431 d21b3247 0xd21b32470e1206e67cb3022e5fe1bbb494dd1aa5 3520.0 18638742 18753311 an owner then, not today
+a09f3431 d2f35fc3 0xd2f35fc3ebc5ba2eba8df389790583c64d9e4659 1600.0 18967749 18967872 an owner later
+a09f3431 6c26a07c 0x6c26a07ccff2783577ee911d4c6907cf59775554 1280.0 14697109 14734852 an owner later
+## 1758f7c0 owners 5 former 0
+   0xc06b403e paid 960 ETH (0 deposits from 11301053) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+   0xbf5bd7dd paid 960 ETH (0 deposits from 11320201) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+   0xde63e51f paid 960 ETH (0 deposits from 11395040) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 1891aad7 owners 6 former 0
+   0x8e697774 paid 1280 ETH (40 deposits from 22075839) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 237dee52 owners 4 former 2
+   0x71ff41bf paid 1664 ETH (0 deposits from 13805904) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 2b920699 owners 6 former 0
+   0x8e697774 paid 1280 ETH (40 deposits from 22268151) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 2d889e57 owners 6 former 0
+## 2eb7f044 owners 6 former 0
+   0x8e697774 paid 1280 ETH (40 deposits from 20757678) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 2ef3e4bf owners 5 former 23
+## 30a5066b owners 6 former 5
+   0x5efaefd5 paid 3456 ETH (0 deposits from 11302298) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 4c696190 owners 6 former 0
+   0x7badde47 paid 3008 ETH (0 deposits from 11298811) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 5edd46e5 owners 5 former 0
+   0x50485839 paid 6176 ETH (4 deposits from 24944853) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 6ca0337c owners 6 former 0
+   0x8e697774 paid 1280 ETH (40 deposits from 22077827) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 77ac934d owners 6 former 0
+   0x5a436013 paid 1280 ETH (40 deposits from 20891170) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 7ebcb27e owners 3 former 0
+## 9e62b3e2 owners 6 former 0
+   0x5a436013 paid 1280 ETH (40 deposits from 21492825) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## a09f3431 owners 5 former 15
+## b4da5233 owners 5 former 1
+   0x03109245 paid 32 ETH (1 deposits from 23003498) | ETH it sent owners none | ETH owners sent it {'0xcb38e98a': 32.09}, 32.090 before it staked
+   0xde0ecff1 paid 32 ETH (1 deposits from 20380002) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+   0xdc96b01c paid 2304 ETH (0 deposits from 13805927) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## c5c158c0 owners 3 former 0
+## c7599b60 owners 6 former 0
+   0xe2c29d3f paid 6272 ETH (196 deposits from 16089676) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+   0xe2c29d3f paid 6176 ETH (0 deposits from 16089676) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+   0xea5e89e3 paid 384 ETH (0 deposits from 11191772) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+   0xa7252dea paid 64 ETH (0 deposits from 13513508) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## d469f29d owners 6 former 0
+   0x8e697774 paid 1280 ETH (40 deposits from 22073850) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## d530d401 owners 6 former 1
+   0xe2c29d3f paid 3072 ETH (96 deposits from 16231714) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## f4b7b786 owners 3 former 0
+## ffa35bd8 owners 6 former 0
+   0x8e697774 paid 1280 ETH (40 deposits from 20760915) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 13efe153 owners 6 former 0
+   0x5a436013 paid 1280 ETH (40 deposits from 24017257) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 165ff4d6 owners 4 former 0
+   0xeff281f1 paid 2016 ETH (63 deposits from 22196783) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+   0x1d907426 paid 32 ETH (1 deposits from 22160828) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 18b0946d owners 6 former 0
+   0x8e697774 paid 1280 ETH (40 deposits from 22284322) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 1ad23a52 owners 6 former 0
+   0x5a436013 paid 1280 ETH (40 deposits from 24968946) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 21539334 owners 5 former 4
+   0x4be833c2 paid 2208 ETH (0 deposits from 14366384) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 2873657a owners 6 former 0
+   0x5a436013 paid 1280 ETH (40 deposits from 23074152) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 31687cfd owners 6 former 0
+   0x5a436013 paid 1280 ETH (40 deposits from 23368498) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 36301dea owners 6 former 0
+   0x5a436013 paid 1280 ETH (40 deposits from 22416814) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 3bb66b84 owners 6 former 0
+   0x5a436013 paid 1280 ETH (40 deposits from 22130231) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 4249f7c4 owners 6 former 0
+   0x8e697774 paid 1280 ETH (40 deposits from 22275953) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 44d15f70 owners 6 former 0
+   0x8e697774 paid 1248 ETH (39 deposits from 26633100) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 4f745d7a owners 5 former 2
+   0xb81b3432 paid 2176 ETH (2 deposits from 21645729) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 5c5251ca owners 5 former 7
+## 735bfd34 owners 6 former 0
+   0x5a436013 paid 512 ETH (16 deposits from 25781390) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+   0x5a436013 paid 480 ETH (0 deposits from 25781390) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 73757504 owners 6 former 0
+   0x5a436013 paid 1280 ETH (40 deposits from 22123924) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## 85303c8e owners 6 former 0
+   0x5a436013 paid 1280 ETH (40 deposits from 23946158) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## a121ac60 owners 5 former 2
+   0x2a5d10d8 paid 3744 ETH (7 deposits from 20980422) | ETH it sent owners none | ETH owners sent it {'0x509b57ee': 32.1}, 32.100 before it staked
+## a4961892 owners 3 former 0
+   0xea09738a paid 128 ETH (4 deposits from 26230120) | ETH it sent owners none | ETH owners sent it {'0x8b021a0d': 568.82}, 557.150 before it staked
+   0xea09738a paid 576 ETH (0 deposits from 23441721) | ETH it sent owners none | ETH owners sent it {'0x8b021a0d': 568.82}, 301.510 before it staked
+   0x2e2f4dfa paid 32 ETH (0 deposits from 12615433) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## d5448b06 owners 6 former 0
+   0x8e697774 paid 1280 ETH (40 deposits from 22273518) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## dcf0e9ff owners 3 former 0
+   0x5cbe28a9 paid 1800 ETH (3 deposits from 23740841) | ETH it sent owners none | ETH owners sent it {'0x74a679cd': 32.101}, 32.101 before it staked
+## e1fdf98f owners 6 former 0
+   0x5a436013 paid 1280 ETH (40 deposits from 24417843) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+## f0a18d81 owners 6 former 0
+   0x8e697774 paid 1280 ETH (40 deposits from 22280590) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked
+
+# 0405b0a4 (first run)
+## 0405b0a4 owners 6 former 0
+   0x8e697774 paid 1280 ETH (40 deposits from 20568195) | ETH it sent owners none | ETH owners sent it none, 0.000 before it staked

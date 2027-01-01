@@ -1,0 +1,77 @@
+
+##### 5c5251ca 0x5c5251ca9019f1e4af49c2f96eeffe931713a2c0 owners 5 former 7 window 17694777-26211144
+   out 17694777 0x27e8321a9a 32.0 ETH {'from ERC1967ProxyWithRe 0xffee08': '100%', 'owner': '0%'}
+   out 17835582 0x3891309881 200.1 ETH {'from ERC1967ProxyWithRe 0xffee08': '100%', 'owner': '0%'}
+   out 18145159 0xddfdc597a4 300.0 ETH {'from ERC1967ProxyWithRe 0xffee08': '100%', 'owner': '0%', 'from DepositContract 0x000000': '0%'}
+   out 18521405 0xe1f6f1709b 250.1 ETH {'from ERC1967ProxyWithRe 0xffee08': '100%', 'owner': '0%', 'from DepositContract 0x000000': '0%'}
+   out 18803095 0x41ac0bce90 250.1 ETH {'from ERC1967ProxyWithRe 0xffee08': '100%', 'owner': '0%', 'from DepositContract 0x000000': '0%'}
+   out 19524481 0xf45c44899f 140.1 ETH {'from ERC1967ProxyWithRe 0xffee08': '97%', 'other 0x4a95a67d': '3%', 'owner': '0%', 'from DepositContract 0x000000': '0%'}
+   out 19660176 0xd13c9c00ac 4.6 ETH {'from ERC1967ProxyWithRe 0xffee08': '97%', 'other 0x4a95a67d': '3%', 'owner': '0%', 'from DepositContract 0x000000': '0%'}
+   out 19960254 0x19abafc08b 180.8 ETH {'from ERC1967ProxyWithRe 0xffee08': '83%', 'other 0x4a95a67d': '11%', 'owner': '3%', 'from AggregationRouterV 0x111111': '3%'}
+   out 20004936 0xe9d2daa7cd 292.3 ETH {'from ERC1967ProxyWithRe 0xffee08': '96%', 'other 0x4a95a67d': '2%', 'owner': '1%', 'from AggregationRouterV 0x111111': '1%'}
+   out 20132101 0xaa8ca50f40 322.7 ETH {'owner': '91%', 'from ERC1967ProxyWithRe 0xffee08': '9%', 'other 0x4a95a67d': '0%', 'from AggregationRouterV 0x111111': '0%'}
+   out 20184699 0x3ca81e5b54 153.0 ETH {'owner': '93%', 'other 0x4a95a67d': '7%', 'other 0x5f761b91': '0%', 'from ERC1967ProxyWithRe 0xffee08': '0%'}
+   out 20361228 0x04d2d368ce 158.7 ETH {'same-owner Safe': '57%', 'owner': '24%', 'tied payer': '19%', 'other 0x4a95a67d': '0%'}
+   out 20492821 0xc714820c41 5.0 ETH {'other 0x4a95a67d': '100%', 'same-owner Safe': '0%', 'owner': '0%', 'tied payer': '0%'}
+   out 20836459 0x15f8962d50 124.3 ETH {'from ERC1967ProxyWithRe 0xffee08': '89%', 'other 0x4a95a67d': '11%', 'same-owner Safe': '0%', 'owner': '0%'}
+   out 21018160 0xdb1d6995e3 2.9 ETH {'from GPv2Settlement 0x9008d1': '69%', 'other 0x4a95a67d': '29%', 'from SignedDistributor 0x863f22': '2%', 'from ERC1967ProxyWithRe 0xffee08': '0%'}
+   out 21132910 0x9afbb5ae0c 1.0 ETH {'from GPv2Settlement 0x9008d1': '68%', 'other 0x4a95a67d': '29%', 'from SignedDistributor 0x863f22': '2%', 'owner': '1%'}
+   out 21141660 0xd498f8a72e 34.8 ETH {'from GPv2Settlement 0x9008d1': '68%', 'other 0x4a95a67d': '29%', 'from SignedDistributor 0x863f22': '2%', 'owner': '1%'}
+   out 21141729 0xa275db3970 32.0 ETH {'owner': '100%', 'from GPv2Settlement 0x9008d1': '0%', 'other 0x4a95a67d': '0%', 'from SignedDistributor 0x863f22': '0%'}
+   out 21262667 0xa66f58cacc 5.0 ETH {'other 0x4a95a67d': '100%', 'owner': '0%', 'from GPv2Settlement 0x9008d1': '0%', 'from SignedDistributor 0x863f22': '0%'}
+   out 21278563 0x3ebc5d0078 10.0 ETH {'other 0x4a95a67d': '58%', 'tied payer': '42%', 'owner': '0%', 'from GPv2Settlement 0x9008d1': '0%'}
+   out 21419157 0x1ba19bc144 3.0 ETH {'other 0x4a95a67d': '100%', 'other 0xaa70023e': '0%', 'from ERC1967ProxyWithRe 0xffee08': '0%', 'tied payer': '0%'}
+   out 21419157 0x1ba19bc144 7.0 ETH {'other 0x4a95a67d': '100%', 'other 0xaa70023e': '0%', 'from ERC1967ProxyWithRe 0xffee08': '0%', 'tied payer': '0%'}
+   out 21478714 0x61356b25d8 32.0 ETH {'from BeaconProxy 0x70e56e': '100%', 'other 0x4a95a67d': '0%', 'other 0xaa70023e': '0%', 'from ERC1967ProxyWithRe 0xffee08': '0%'}
+   out 21525326 0x0c72db909b 165.1 ETH {'from ERC1967ProxyWithRe 0xffee08': '100%', 'from BeaconProxy 0x70e56e': '0%', 'other 0x4a95a67d': '0%', 'other 0xaa70023e': '0%'}
+   out 21669898 0xdd0b665c46 5.0 ETH {'from ERC1967ProxyWithRe 0xffee08': '92%', 'other 0x4a95a67d': '8%', 'from BeaconProxy 0x70e56e': '0%', 'other 0xaa70023e': '0%'}
+   out 21984200 0x38991816d8 100.0 ETH {'from ERC1967ProxyWithRe 0xffee08': '85%', 'other 0x4a95a67d': '15%', 'other 0xa026265a': '0%', 'from BeaconProxy 0x70e56e': '0%'}
+   out 21984200 0x38991816d8 42.2 ETH {'from ERC1967ProxyWithRe 0xffee08': '85%', 'other 0x4a95a67d': '15%', 'other 0xa026265a': '0%', 'from BeaconProxy 0x70e56e': '0%'}
+   out 22114161 0x2b69a67723 100.0 ETH {'from ERC1967ProxyWithRe 0xffee08': '90%', 'other 0x4a95a67d': '10%', 'other 0xa026265a': '0%', 'from BeaconProxy 0x70e56e': '0%'}
+   out 22114161 0x2b69a67723 123.2 ETH {'from ERC1967ProxyWithRe 0xffee08': '90%', 'other 0x4a95a67d': '10%', 'other 0xa026265a': '0%', 'from BeaconProxy 0x70e56e': '0%'}
+   out 22397915 0xf91b182019 100.0 ETH {'from ERC1967ProxyWithRe 0xffee08': '60%', 'tied payer': '29%', 'other 0x4a95a67d': '11%', 'other 0xa026265a': '0%'}
+   out 22636577 0x50a0186da4 100.0 ETH {'from ERC1967ProxyWithRe 0xffee08': '50%', 'from GPv2Settlement 0x9008d1': '40%', 'other 0x4a95a67d': '10%', 'tied payer': '0%'}
+   out 22936301 0x52960ab0eb 10.1 ETH {'other 0x4a95a67d': '100%', 'from ERC1967ProxyWithRe 0xffee08': '0%', 'from GPv2Settlement 0x9008d1': '0%', 'tied payer': '0%'}
+   out 23118241 0xe8f6e7d870 18.2 ETH {'owner': '55%', 'other 0x4a95a67d': '45%', 'from ERC1967ProxyWithRe 0xffee08': '0%', 'from GPv2Settlement 0x9008d1': '0%'}
+   out 23297733 0xf6cf3bd735 51.1 ETH {'owner': '98%', 'other 0x4a95a67d': '2%', 'from ERC1967ProxyWithRe 0xffee08': '0%', 'from GPv2Settlement 0x9008d1': '0%'}
+   out 23998232 0x187ae7523e 40.0 ETH {'from ERC1967ProxyWithRe 0xffee08': '100%', 'owner': '0%', 'other 0x4a95a67d': '0%', 'from GPv2Settlement 0x9008d1': '0%'}
+   out 24408652 0xceb8b4ce2a 50.0 ETH {'from ERC1967ProxyWithRe 0xffee08': '100%', 'owner': '0%', 'other 0x4a95a67d': '0%', 'from GPv2Settlement 0x9008d1': '0%'}
+   out 24579463 0x948340b682 75.0 ETH {'tied payer': '100%', 'other 0x987c071f': '0%', 'from ERC1967ProxyWithRe 0xffee08': '0%', 'owner': '0%'}
+   out 24672524 0x4202bf4105 2.8 ETH {'from ERC1967ProxyWithRe 0xffee08': '100%', 'tied payer': '0%', 'other 0x987c071f': '0%', 'owner': '0%'}
+   out 24672524 0x4202bf4105 47.2 ETH {'from ERC1967ProxyWithRe 0xffee08': '100%', 'tied payer': '0%', 'other 0x987c071f': '0%', 'owner': '0%'}
+   out 25235458 0x4a07536faf 100.0 ETH {'tied payer': '92%', 'from ERC1967ProxyWithRe 0xffee08': '8%', 'other 0x987c071f': '0%', 'owner': '0%'}
+   out 26211144 0x79105148d3 2,000.9 ETH {'other 0x28c6c062': '100%', 'tied payer': '0%', 'from ERC1967ProxyWithRe 0xffee08': '0%', 'other 0x987c071f': '0%'}
+  new prop: out 5,672.7 ETH {'from ERC1967ProxyWithRe 0xffee08': '43.9%', 'other 0x28c6c062': '35.3%', 'owner': '10.1%', 'tied payer': '4.1%', 'other 0x4a95a67d': '3.2%', 'same-owner Safe': '1.6%', 'from GPv2Settlement 0x9008d1': '1.2%'}
+  new newest: out 5,672.7 ETH {'from ERC1967ProxyWithRe 0xffee08': '43.9%', 'other 0x28c6c062': '35.3%', 'owner': '10.1%', 'tied payer': '4.1%', 'other 0x4a95a67d': '3.2%', 'same-owner Safe': '1.6%', 'from GPv2Settlement 0x9008d1': '1.2%'}
+  ret prop: out 5,672.7 ETH {'from ERC1967ProxyWithRe 0xffee08': '43.9%', 'other 0x28c6c062': '35.3%', 'owner': '10.1%', 'tied payer': '4.1%', 'other 0x4a95a67d': '3.2%', 'same-owner Safe': '1.6%', 'from GPv2Settlement 0x9008d1': '1.2%'}
+  ret newest: out 5,672.7 ETH {'from ERC1967ProxyWithRe 0xffee08': '43.9%', 'other 0x28c6c062': '35.3%', 'owner': '10.1%', 'tied payer': '4.1%', 'other 0x4a95a67d': '3.2%', 'same-owner Safe': '1.6%', 'from GPv2Settlement 0x9008d1': '1.2%'}
+
+##### 3fd8462e 0x3fd8462e467708e5d1dd4ad6becf4058d4ccbd8d owners 4 former 1 window 19927983-19927983
+   out 19927983 0x4efc66ab37 288.1 ETH {'from DepositContract 0x000000': '43%', 'owner': '24%', 'other 0xa80d0c69': '24%', 'from FeeDistributor 0x36c0a9': '5%'}
+  new prop: out 288.1 ETH {'from DepositContract 0x000000': '43.2%', 'owner': '24.1%', 'other 0xa80d0c69': '23.6%', 'from FeeDistributor 0x36c0a9': '4.6%', 'from FeeDistributor 0xee3136': '3.9%', 'other 0x95222290': '0.1%', 'other 0xbaf6dc2e': '0.1%'}
+  new newest: out 288.1 ETH {'from DepositContract 0x000000': '38.4%', 'other 0xa80d0c69': '26.2%', 'owner': '26.0%', 'from FeeDistributor 0x36c0a9': '5.1%', 'from FeeDistributor 0xee3136': '4.4%'}
+  ret prop: out 288.1 ETH {'from DepositContract 0x000000': '43.2%', 'owner': '24.1%', 'other 0xa80d0c69': '23.6%', 'from FeeDistributor 0x36c0a9': '4.6%', 'from FeeDistributor 0xee3136': '3.9%', 'other 0x95222290': '0.1%', 'other 0xbaf6dc2e': '0.1%'}
+  ret newest: out 288.1 ETH {'from DepositContract 0x000000': '38.4%', 'other 0xa80d0c69': '26.2%', 'owner': '26.0%', 'from FeeDistributor 0x36c0a9': '5.1%', 'from FeeDistributor 0xee3136': '4.4%'}
+
+##### dd3b1aa2 0xdd3b1aa220a65428ab96db2c8c02890cc513aa07 owners 3 former 0 window 17882261-24955598
+   out 17882261 0x6a27a2c0d2 32.0 ETH {'owner': '100%'}
+   out 17889111 0xf291dfd625 992.5 ETH {'owner': '100%'}
+   out 18161746 0x3f97a9dab1 576.3 ETH {'owner': '100%'}
+   out 18199815 0x48ac1ad733 448.2 ETH {'owner': '100%'}
+   out 22803388 0x05dd433d50 2,016.9 ETH {'owner': '99%', 'from DepositContract 0x000000': '1%', 'from ERC1967ProxyWithRe 0xffee08': '0%'}
+   out 22803427 0x0b54ba3a72 480.2 ETH {'owner': '99%', 'from DepositContract 0x000000': '1%', 'from ERC1967ProxyWithRe 0xffee08': '0%'}
+   out 22803560 0xdb550bbbec 704.3 ETH {'owner': '100%', 'from DepositContract 0x000000': '0%', 'from ERC1967ProxyWithRe 0xffee08': '0%'}
+   out 24955598 0x6a48e4b20e 3,201.5 ETH {'from ConsensusLayerFeeD 0x56a080': '99%', 'owner': '1%', 'from DepositContract 0x000000': '0%', 'from ERC1967ProxyWithRe 0xffee08': '0%'}
+  new prop: out 8,452.0 ETH {'owner': '62.1%', 'from ConsensusLayerFeeD 0x56a080': '37.6%', 'from DepositContract 0x000000': '0.2%', 'from ERC1967ProxyWithRe 0xffee08': '0.1%', 'other 0x95d47332': '0.0%'}
+  new newest: out 8,452.0 ETH {'owner': '61.9%', 'from ConsensusLayerFeeD 0x56a080': '37.9%', 'from DepositContract 0x000000': '0.2%', 'from ERC1967ProxyWithRe 0xffee08': '0.0%', 'other 0x95d47332': '0.0%'}
+  ret prop: out 8,452.0 ETH {'owner': '62.1%', 'from ConsensusLayerFeeD 0x56a080': '37.6%', 'from DepositContract 0x000000': '0.2%', 'from ERC1967ProxyWithRe 0xffee08': '0.1%', '?': '0.0%'}
+  ret newest: out 8,452.0 ETH {'owner': '61.9%', 'from ConsensusLayerFeeD 0x56a080': '37.9%', 'from DepositContract 0x000000': '0.2%', 'from ERC1967ProxyWithRe 0xffee08': '0.0%', '?': '0.0%'}
+
+##### f4b7b786 0xf4b7b7865f3f074ec88e370f168c29e22384adba owners 3 former 0 window 17606243-17608174
+   out 17606243 0xb1c99d7cdd 2,721.3 ETH {'other 0x658c2871': '100%'}
+   out 17608174 0xb064b1dfe4 1,184.6 ETH {'other 0x658c2871': '100%'}
+  new prop: out 3,905.8 ETH {'other 0x658c2871': '100.0%'}
+  new newest: out 3,905.8 ETH {'other 0x658c2871': '100.0%'}
+  ret prop: out 3,905.8 ETH {'other 0x28c6c062': '25.9%', 'other 0xdfd5293d': '25.9%', 'other 0x4862733b': '12.5%', 'other 0x7abe0ce3': '12.1%', 'other 0x50382897': '3.4%', 'other 0x2faf487a': '2.2%', 'other 0x2a645c27': '1.9%'}
+  ret newest: out 3,905.8 ETH {'other 0xdfd5293d': '99.8%', 'other 0x7abe0ce3': '0.2%', 'other 0xcf304823': '0.0%', 'other 0x71660c40': '0.0%', 'other 0x50382897': '0.0%', '?': '0.0%'}
+== done 13:59

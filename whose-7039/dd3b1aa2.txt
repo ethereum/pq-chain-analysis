@@ -1,0 +1,23 @@
+# dd3b1aa2: the Safe's deposit transactions and the addresses their calldata names (the regex reads 32-byte words unaligned, so a name can be off by a byte: 00bbb56e..69f is 0xbbb56e07..dbb69fb8, P2P's depositor, see the last line)
+17882261 0x6a27a2c0d23384139e8aec07002028bbd103314a9625833426d1662655241aa3 creds name ['00000000000000000000000001bc16d674ec8000', '000194512e77d798e4871973d9cb9d7ddfc0ffd8', 'dd3b1aa220a65428ab96db2c8c02890cc513aa07'] value in tx 0.0
+17889111 0xf291dfd625fa6a8b223fb14fe68eed3a7325b925d7e0b221b803bbd4c191bb08 creds name ['00000000000000000000000035c6c3f828a38000', '000194512e77d798e4871973d9cb9d7ddfc0ffd8', 'dd3b1aa220a65428ab96db2c8c02890cc513aa07'] value in tx 0.0
+18161746 0x3f97a9dab1cb055f9bcd057e148712be23f67e6a224c79d5badc9d649ea78eac creds name ['0000000000000000000000001f399b1438a10000', '000194512e77d798e4871973d9cb9d7ddfc0ffd8', 'dd3b1aa220a65428ab96db2c8c02890cc513aa07'] value in tx 0.0
+18199815 0x48ac1ad7338faf27dc4841bf227e32f15b7475c6294160749584989eecbe30e4 creds name ['00000000000000000000000018493fba64ef0000', '000194512e77d798e4871973d9cb9d7ddfc0ffd8', 'dd3b1aa220a65428ab96db2c8c02890cc513aa07'] value in tx 0.0
+22803388 0x05dd433d50e145b22e320a74dde2f8c9822d77a7999b28241ef312a17eb9a76a creds name ['00bbb56e071f33e020daeb0a1dd2249b8bbdb69f'] value in tx 0.0
+22803427 0x0b54ba3a7230766f08c9252ca87dc810d7249323b9f146fec1ba3b1d1554744f creds name ['00bbb56e071f33e020daeb0a1dd2249b8bbdb69f'] value in tx 0.0
+22803560 0xdb550bbbec242856cded2cb8908c55b801c19e3e38ac0c9746c918d2c493cb11 creds name ['00bbb56e071f33e020daeb0a1dd2249b8bbdb69f'] value in tx 0.0
+24955598 0x6a48e4b20e3d1d635a63dea3f134ccbf04517cc0078b9de33b0d99c2b12f552e creds name ['00000000000000000000000056bc75e2d6310000', '00ad1d64a4e6a93b79581a8a0aa5816b6e4552b8', 'dd3b1aa220a65428ab96db2c8c02890cc513aa07'] value in tx 0.0
+internal in 0x56a080fbb34c916054737ffca1fe9bf1c44ca3bc 3218.42 ETH first 23479187
+internal in 0xffee087852cb4898e6c3532e776e68bc68b1143b 4.62 ETH first 18347217
+
+# dd3b1aa2: the fee distributor's payments to the Safe up to block 24,955,598, and what fed each (first and last three)
+100 payments from the distributor to the Safe, 3218.42 ETH
+23479187 0x4ba6be2bddd2 32.135 tx from 0x95d99e49 to 0xdd3b1aa220 | internal [('0xbbb56e07', '', 0.0), ('0x029f5ca9', '0x56a080fb', 32.158), ('0x56a080fb', '0xdd3b1aa2', 32.135), ('0x56a080fb', '0x65eb1a5a', 0.024), ('0xbbb56e07', '', 0.0)]
+23479187 0x4ba6be2bddd2 32.189 tx from 0x95d99e49 to 0xdd3b1aa220 | internal [('0xbbb56e07', '', 0.0), ('0x029f5ca9', '0x56a080fb', 32.158), ('0x56a080fb', '0xdd3b1aa2', 32.135), ('0x56a080fb', '0x65eb1a5a', 0.024), ('0xbbb56e07', '', 0.0)]
+23479187 0x4ba6be2bddd2 32.135 tx from 0x95d99e49 to 0xdd3b1aa220 | internal [('0xbbb56e07', '', 0.0), ('0x029f5ca9', '0x56a080fb', 32.158), ('0x56a080fb', '0xdd3b1aa2', 32.135), ('0x56a080fb', '0x65eb1a5a', 0.024), ('0xbbb56e07', '', 0.0)]
+23479187 0x4ba6be2bddd2 32.236 tx from 0x95d99e49 to 0xdd3b1aa220 | internal [('0xbbb56e07', '', 0.0), ('0x029f5ca9', '0x56a080fb', 32.158), ('0x56a080fb', '0xdd3b1aa2', 32.135), ('0x56a080fb', '0x65eb1a5a', 0.024), ('0xbbb56e07', '', 0.0)]
+23479187 0x4ba6be2bddd2 32.135 tx from 0x95d99e49 to 0xdd3b1aa220 | internal [('0xbbb56e07', '', 0.0), ('0x029f5ca9', '0x56a080fb', 32.158), ('0x56a080fb', '0xdd3b1aa2', 32.135), ('0x56a080fb', '0x65eb1a5a', 0.024), ('0xbbb56e07', '', 0.0)]
+23479187 0x4ba6be2bddd2 32.293 tx from 0x95d99e49 to 0xdd3b1aa220 | internal [('0xbbb56e07', '', 0.0), ('0x029f5ca9', '0x56a080fb', 32.158), ('0x56a080fb', '0xdd3b1aa2', 32.135), ('0x56a080fb', '0x65eb1a5a', 0.024), ('0xbbb56e07', '', 0.0)]
+distinct transactions 1 ['0x4ba6be2bddd22affbc01e082492381685629883fc4b94e35ac118094644d4061']
+internal rows 400 ETH into the distributor 3221.67
+0xbbb56e071f33e020daeb0a1dd2249b8bbdb69fb8 in the 22,803,388 deposit calldata: True
