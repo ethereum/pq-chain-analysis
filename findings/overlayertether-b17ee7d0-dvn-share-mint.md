@@ -442,6 +442,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All three asks met: the delegate Safe (1.4.1, 4 of 6, six live key owners, nonce 20) is read; escrow 540 USDC is shown by escrow-run and its control; the only PeerSet is eid 30184. MEDIUM holds."
   claims: "12253830e4c8a0b085f6fbc77fbd1a187fc033e0b733293ceef4e6e72f8c40d5"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: collateral-in (8443-8449) and mint-pays-in (8323-8328) pass and show mint pulls the minter's USDC into the contract, so the users' basis is now backed by a check; value and run unchanged."
+  claims: "db97bab44d2f30d464d34cfc7c418acf97826577c0575bf476fb4490364e7507"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
