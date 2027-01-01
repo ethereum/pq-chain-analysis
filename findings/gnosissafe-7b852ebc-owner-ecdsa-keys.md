@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 8302
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -339,6 +339,34 @@ checks:
   reverts_with: "0x82b42900"
   says: "nobody else can"
   for: [notes]
+- id: came-from-outside
+  logs: "0xa258c4606ca8206d8aa700ce2143d7db854d168c"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000cb16f82e5949975f9cf229c91c3a6d43e3b32a9e", "0x000000000000000000000000e5ebcde141e98c23c150bc350b72c23fdcb747c1"]
+  from: 20534481
+  to: 20534481
+  min: 1
+  has: "0000000000000000000000000000000000000000000000caf5ea3ef50e7c63b6"
+  says: "0xcb16f82e paid owner 0xe5ebcde1 3,744 yvWETH"
+  for: [whose, notes]
+- id: passed-on
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e5ebcde141e98c23c150bc350b72c23fdcb747c1", "0x0000000000000000000000007b852ebc448b3638f971bac2c463db6578634f11"]
+  from: 20534994
+  to: 20534994
+  min: 1
+  has: "000000000000000000000000000000000000000000000022707106de1bf55902"
+  says: "513 blocks later the owner paid 635 wstETH into the Safe"
+  for: [whose, notes]
+- id: owner-trace
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d90f104b0288d293c1f8c1ddcce83502a1c87fd9/safe-owner-payments/held-today/asset-trace-7b852ebc/one-week.txt"
+  says: "the owner's account traced asset by asset: 99.8%, 99.8%, and 89.6% to 98.0% of what the Safe holds is his"
+  for: [whose, notes]
+- id: owner-trace-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d90f104b0288d293c1f8c1ddcce83502a1c87fd9/safe-owner-payments/held-today/asset-trace-7b852ebc/replay_owner.py"
+  says: "the script, which runs from the published transfer lists"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -352,6 +380,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: One test owner key sends 1,014 aEthweETH at the block; the Safe can hand over its three Liquity loans, 21.7M of collateral, and nobody else can."
   claims: "74c347f039f563b5d3f27ec2ab6a23a9307042d8ef721aa7aee148b764158ed3"
+- who: "skylenet:T-01a2d197-d46a-762c-bbf4-9c0a90add90e, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,738,500: the owner's share is 99.8%, 99.8% and 89.6-98.0% by the three accountings the census ruled on, so whose is mixed."
+  claims: "6ffe12e16b2cf316d42deb778681bcb071f85c6e596944ff3ae5d1d526f62618"
 related: []
 ---
 
@@ -375,10 +409,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x7b852ebc448b3638f971bac2c463db6578634f11: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $8,302
@@ -386,8 +417,8 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,457,944 at the block, by those protocols' own prices, before the debt against them.
 - Left out of that sum: three Liquity loans, $21.7M of collateral against $7.8M of debt, and Compound, $3.2M against $0.9M (checks `liquity-*`, `compound-*`).
 - Aave counts $3.5M of deposits against $0.7M of debt, so $2.8M there is the Safe's own.
-- The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $159M at Aave's prices at the block, of which $133M went back out. The payment cited is one of many. Private accounts' money that passed through the owner came from accounts that had sent it ETH before it ran the Safe, all but 0.2%. So the balance is read as the owner's own.
+- The simulation writes test keys into the owner list and changes nothing else. The amount in it is what passed, not the most that can leave.
+- Whose money: only the owner paid in, $159M at Aave's prices at the block over the Safe's whole life, and $133M went back out. Within a week before some of those payments he had received money from 0xac5406ae, 0xcb16f82e and 0x77ee52b2, which aren't shown to be his (came-from-outside, passed-on). Traced asset by asset through his account, the owner's share of what the Safe holds today is 99.8% if his spending takes from every source in proportion, 99.8% if the newest money goes first, and 89.6% to 98.0% if his own money goes first (owner-trace). So nearly all is his, and a small part isn't shown to be.
 
 ### History
 
@@ -395,3 +426,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is. `whose` stands.
 - 2026-12-31: #6709: corrected by its confirmer: it had missed the money in Liquity and Compound, the larger part of what the Safe holds. The rating stands.
+- 2027-01-01: `whose` from operator to mixed: money from three other accounts passed through the owner, traced asset by asset (#7102, #6921).
