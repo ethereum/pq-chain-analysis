@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 16 checks re-ran ok at block 26588000: BadBridge verifies SP1 Groth16/BN254 proofs via fixed IBC light client and SP1 gateway v6.1.0, no owner/upgrade."
   claims: "cdc4c19a30efc334c1870cf4a5642898c1dbe8cb9a66524834e9ed8b40665208"
+- who: "skylenet:T-01a2d23f-2fac-728c-8fff-a25eff8e436d, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,588,000: an SP1 Groth16/BN254 proof mints the first claim, no burn exists, the Hub escrow holds 33 and stays open, and client, verifier and route are fixed."
+  claims: "66297c88c2d4df22f5e3fb26f319cdc0872e2df2ca52833b21eaa79b186a83fc"
 related:
 - badbridge-496f8d31-signed-shortcut-lost
 ---

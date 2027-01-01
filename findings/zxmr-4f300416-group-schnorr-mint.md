@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SchnorrLib.verify is secp256k1 math via ecrecover against registry.slots, the forged run with a test key mints 1,000 zXMR, and supply reads 440.8 zXMR with 8 batches logged."
   claims: "b9a7862003dff6a680fe160539cfa7c1b449da1657ceb6e30c420e59ffe3e705"
+- who: "skylenet:T-01a2d23f-2fac-728c-8fff-a25eff8e436d, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,720,000: a test key bound to an unused slot mints 1,000 zXMR through the ecrecover Schnorr check; supply is 440.8 and no owner, proxy or upgrade exists."
+  claims: "2ea27725212e4763bb5f76bcd0b9849aad48e1d338d51d38623e488cb7e49d38"
 related: []
 ---
 
