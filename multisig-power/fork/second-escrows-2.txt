@@ -1,0 +1,33 @@
+## hop: Safe 0x1ec078551a5ac8f0f51fac57ffc48ea7d9a86e9d threshold 2 keys used 2 timelock wait 86400
+   USDC 0x3666f603cc164936c1b87e207f36beba4ac5f18a one key short refused: {'err': {'code': 3, 'message': 'execution reverted: Signatures data too short', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000 | run before the wait took effect: False | chains used [10] steps [True, True, True, True] | before 518080841585 left 0 test account got 518080841585
+   DAI 0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1 one key short refused: {'err': {'code': 3, 'message': 'execution reverted: Signatures data too short', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000 | run before the wait took effect: False | chains used [42161] steps [True, True, True, True] | before 290576597150714512738871 left 0 test account got 290576597150714512738871
+   USDT 0x3e4a3a4796d16c0cd582c382691998f7c06420b6 one key short refused: {'err': {'code': 3, 'message': 'execution reverted: Signatures data too short', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000 | run before the wait took effect: False | chains used [42161] steps [True, True, True, True] | before 256472649122 left 0 test account got 256472649122
+   MATIC 0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2 one key short refused: {'err': {'code': 3, 'message': 'execution reverted: Signatures data too short', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000 | run before the wait took effect: False | chains used [137, 100] steps [True, True, True, True, True, True, True, True] | before 371147358233908278684375 left 10000612792838651812 test account got 371137357621115440032563
+## custody vaults of 0x813405be3b0e28cb52994770f84ecaae2c4785f6 by Safe 0xc2a61fe73ae1542194027d0f6948a03898f7d0d6 threshold 3 keys used 3 vaults with money 22
+   vaults that name the multisig as owner: 22 of 22
+   one key short refused: GS020
+   new code for the multisig True
+   the new code withdraws True
+   0x117b95d47f2f47313acc4e4cc2e19e196bdc44ff before {'ETH': 2389600000000000000} left {'ETH': 0}
+   0x4f0894033e21621ebb64d70e738558463622f105 before {'USDT': 13967068338552, 'WBTC': 444466910, 'WETH': 100000000000, 'ETH': 28652651000000000000} left {'USDT': 0, 'WBTC': 0, 'WETH': 0, 'ETH': 0}
+   0xfa505b144a1dc721576a063e9b66f525480095d2 before {'USDT': 3587274394, 'USDC': 2108358299, 'WETH': 100000000000, 'ETH': 12548689462294335} left {'USDT': 0, 'USDC': 0, 'WETH': 0, 'ETH': 0}
+   0x84a4e9647c48e93b1a6b9834456f7980a9b85beb before {'WETH': 100000000000, 'ETH': 142768357474673601543} left {'WETH': 0, 'ETH': 0}
+   0xb023e95f42c3f9ae0c7de18644a250069bfc532a before {'ETH': 2087704993811078370} left {'ETH': 0}
+   0x87d5b3c37f07d8ca588623f5f6edf3b11398768a before {'USDT': 2517935253, 'ETH': 238303343160630077} left {'USDT': 0, 'ETH': 0}
+   0x8694cf7cc049b044f4723942e8d2be464109b3e0 before {'WETH': 100000000000, 'ETH': 73706385813975081434} left {'WETH': 0, 'ETH': 0}
+   0x44019382d56d0145f8b593670e96bd3a3ed12f31 before {'USDT': 770585972, 'WETH': 100000000000, 'ETH': 20626515443511636} left {'USDT': 0, 'WETH': 0, 'ETH': 0}
+   0x99dcc8ae004992bc39b8934fd8440d7335816f4a before {'WETH': 100000000000, 'ETH': 1969103423018847325} left {'WETH': 0, 'ETH': 0}
+   0x96d8c6ffe159f84b9b6bc038dc88a8fb024f18fb before {'USDC': 228839875336, 'LINK': 6420980295387290709633, 'PAXG': 10606353066109637689, 'XAUt': 37316707, 'WETH': 100000000000, 'ETH': 13000225405677340202} left {'USDC': 0, 'LINK': 0, 'PAXG': 0, 'XAUt': 0, 'WETH': 0, 'ETH': 0}
+   0xdae498fef7658202d9dd10657dec4cf7c84dae11 before {'ETH': 2694465110000000000} left {'ETH': 0}
+   0xf819b6a3954cfc25406483075b7c11ddf51b24c4 before {'USDT': 111257101241, 'ETH': 86} left {'USDT': 0, 'ETH': 0}
+   0xab0a97dcb25bf6564a38e9eb42411724b6d61fb4 before {'USDT': 32207518004, 'WETH': 100000000000, 'ETH': 267} left {'USDT': 0, 'WETH': 0, 'ETH': 0}
+   0x32ebaca3395c319b1c2dc56a48252bd79572e5e6 before {'USDT': 71000000000, 'USDC': 11000000000} left {'USDT': 0, 'USDC': 0}
+   0x09b07ece2225e0a38bba2cee2f2a8e30d6887190 before {'WETH': 100000000000, 'ETH': 1245749188995489005} left {'WETH': 0, 'ETH': 0}
+   0xc7e915d8408fb5fceecf403177a5296b48538826 before {'USDC': 14459815480, 'ETH': 1354006758121334038} left {'USDC': 0, 'ETH': 0}
+   0xbdedd88ea51c2074c1adc4c966c5dc6e547e2fd1 before {'ETH': 553031440000000000} left {'ETH': 0}
+   0xabda37bebe9af4891e8bf795a2d731ebf9b9e445 before {'USDT': 2298500000, 'WETH': 100000000000, 'ETH': 198} left {'USDT': 0, 'WETH': 0, 'ETH': 0}
+   0x23d7746eefc96431768aed91d5a48cdfbcc4fbaa before {'USDT': 3026387907968, 'ETH': 2000000000000} left {'USDT': 0, 'ETH': 0}
+   0x61372d4521889752efc8219b995b3f72cac33112 before {'WETH': 100000000000, 'ETH': 1178794314118042208016} left {'WETH': 0, 'ETH': 0}
+   0xe60e3bb0c21f736f74982f3d9d9e40e7edf244bd before {'USDT': 889549400000} left {'USDT': 0}
+   0xf56eb5350306233247aa7d477e1a1116dd2c29ca before {'USDT': 14296063441976, 'USDC': 6716533969, 'CRV': 13401945986212678678075, 'ETH': 163938423778237079} left {'USDT': 0, 'USDC': 0, 'CRV': 0, 'ETH': 0}
+END

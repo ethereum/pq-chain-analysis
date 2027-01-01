@@ -1,0 +1,7 @@
+## f(x) stability pool 0x65c9a641afceb9c0e6034e558a319488fa0fa3be by Safe 0x26b2ec4e02ebe2f54583af25b647b1d619e67bbf threshold 6 keys used 6 timelock wait 259200
+   USDC in the pool 9204000884242 in its Aave strategy 0xd023aac0e2d46c93d4c6e8e2a449bf2d4687804f 10441687442968 fxUSD in the pool 5044762463654187886358075
+   one key short refused: GS020
+   the strategy gives its USDC back to the pool, by order of the timelock True | run before the wait: False | USDC in the pool now 19648684367232
+   new code for the pool True
+   pays True | left USDC 0 fxUSD 0 | test account got USDC 19648684367232 fxUSD 5044762463654187886358075
+END
