@@ -617,6 +617,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Nine of twelve owners, governor power and zero wait read; pinned run matches 16,822 ETH; Safe code asks only isValidSignature(bytes,bytes); whose not contradicted."
   claims: "fc6cbd03a9ec073e3087ac7edee2ddb294bb0307489b15249754665e72254f3c"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The three checks now read the live older DAI bridge 0x9f96fe06: escrow() is 0x0437465d, deposit line 165 pulls the depositor's DAI, and the escrow gave it max allowance; every added bridge is covered."
+  claims: "816fbea9c8ed00ad0a29104791e30df183e158160f5344dd9e274a9ebe99a00e"
 related: [gnosissafe-83c0a700-admin-owner-keys]
 ---
 

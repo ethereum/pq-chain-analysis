@@ -601,6 +601,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two of six owners, executor wait and canceller read; pinned run matches 16,822 ETH after eight days; whose reading not contradicted."
   claims: "aca6e285437e70a2e07266badbe364a75321a5edf4810bd1feb7a9511f99a7ad"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The three checks now read the live older DAI bridge 0x9f96fe06: escrow() is 0x0437465d, deposit line 165 pulls the depositor's DAI, and the escrow gave it max allowance; every added bridge is covered."
+  claims: "941631d0ca5724a6843e50165fbf2cef647c0a561f7c4a0c4a52187fdef60852"
 related: [safe-15e8c684-admin-owner-keys]
 ---
 
