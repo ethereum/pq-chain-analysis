@@ -253,12 +253,14 @@ checks:
   says: "0x354235df was an owner when it paid"
   for: [whose, notes]
 - id: owner-had
-  call: "0xca11bde05977b3631167028862be2a173976ca11"
-  fn: "getEthBalance(address)(uint256)"
-  args: ["0x354235df7bca3897218395a6e413d0aa8be853fc"]
-  is: "615633235691000000000"
+  call: "0x2222222222222222222222222222222222222222"
+  data: "0x00"
+  override:
+    "0x2222222222222222222222222222222222222222":
+      code: "0x73354235df7bca3897218395a6e413d0aa8be853fc3160005260206000f3"
+  is: "0x0000000000000000000000000000000000000000000000215fa09e18a6636e00"
   at: 14014616
-  says: "it held 616 ETH a week before"
+  says: "it held 616 ETH a week before (the code only reads that account's balance)"
   for: [whose, notes]
 - id: owner-staked
   tx: "0x3e72df23a1dc9241caa12eb21e73d57efe6eaba2a4a67afcb1c2389eeee0400e"

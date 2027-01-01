@@ -438,7 +438,7 @@ This Safe holds 31,669 ETH. Each of four delegates may take 1,000 ETH a day with
 
 ### Mechanism
 
-execTransaction (Safe.sol 115-212) checks the owners' signatures (line 147), then runs the call they signed (line 180). checkNSignatures (287-341) asks isValidSignature(bytes32,bytes) only of an owner that is a contract (line 270). Otherwise it recovers the address with ecrecover (line 336), which must be an owner (line 338). Two recovered keys run any call.
+execTransaction (Safe.sol 115-212) checks the owners' signatures (line 147), then runs the call they signed (line 180). checkNSignatures (287-341) asks isValidSignature(bytes32,bytes) only of an owner that is a contract (line 270). Otherwise it recovers the address with ecrecover (line 336), which must be an owner (line 338). Two keys run any call.
 
 The Safe is also the withdrawal address of 6,903 validators. A withdrawal address can order an exit without the validator's key (EIP-7002). The exits already scheduled fill about 20 days, this Safe's own take 3.3 more at 256 ETH an epoch, then come a fixed delay of 1.1 days and up to about six days until the sweep pays it out. Nothing in the spec undoes an accepted exit.
 
