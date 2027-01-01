@@ -52,7 +52,13 @@ sources:
   verdict: confirmed
   rating: ''
   pattern: PQ-12
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 45 checks hold at block 26,740,000: each of the four hops held only the payer's ETH and sent it only to the signer, who set up this wallet with it; 52.2 of 525.3 ETH paid in is the signers' own, so mixed."
+  claims: "da7040d6eb64522a56b8c8015669186b021c33f36173c04f676b115d4eacc241"
 related:
 - walletsimple-004c2681-walletsimple-ecdsa-signers
 checks:
