@@ -306,6 +306,25 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-a9eee5de, the row's refuter
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-63, the reader who settled the row
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: moved to fixed-signer: the clone''s validator set is decoded from its own code and no owner, setter
+    or upgrade can replace it, so nothing rotates; author a-a9eee5de + refuter r-a9eee5de agree, and the mailbox''s
+    owner can only set a new default ISM'
+- who: "reader-63"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the 278-byte clone decodes three validators at threshold 2 from its own code, all three have no code, verification recovers ECDSA signatures only, and no owner, setter or upgrade can replace one, so two migrations stop message verification."
+  claims: "4c4832376b08effdfdb655918a28f0d4114c24522fcf125d3b78a963d65090ea"
 - who: "skylenet:T-01a2bf2f-ba7a-7623-b421-fb62aaa2f91f, DeepSeek"
   date: 2026-12-29
   by: ai-assisted

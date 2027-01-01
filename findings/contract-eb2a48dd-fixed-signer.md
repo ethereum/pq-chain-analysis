@@ -357,6 +357,22 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: RefuterN1, the row's refuter
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Hyperlane Base ISM validators are fixed; reroute before they take real code. This Hyperlane ISM
+    passes a Base message when 3 of its 5 validators sign; each is recovered by ECDSA, and the set is fixed in its
+    code. Base messages on the default route stop once 3 of these validators take real code (EIP-7702 delegations
+    keep working); its twin has the same set. Before a validator''s account takes real code, route Base to a new
+    ISM without that key via set(8453, …) INFORMATIONAL PQ-17 (confirmed), moved from the old unrated entry. Refuter
+    agreed.'
 - who: "skylenet:T-01a2bf2f-ba7a-7623-b421-fb62aaa2f91f, DeepSeek"
   date: 2026-12-29
   by: ai-assisted

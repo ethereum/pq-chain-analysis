@@ -128,6 +128,26 @@ sources:
   pattern: PQ-17
 related: []
 reviews:
+- who: r-ec653ad1, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-11, the reader who settled the row
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Unverified escrow: makeBid, upBid, cancelBid and claimBid all require ECDSA recovery equal to
+    the constant signer 0x3ab9…a04f (also the owner), which nothing can replace; ecrecover gets all gas. Migration
+    notice PQ-17 INFORMATIONAL, impact liveness (0 ETH, no calls in 90 days), re-rated from HIGH. Bytecode evidence,
+    stays candidate. Refuter agrees.'
+- who: "reader-11"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a bytecode or node check: ecrecover is compared with the constant signer, all four bid functions are present, the signer is the owner with no code and nonce 49, and the escrow holds 0 ETH. No other card covers this contract."
+  claims: "6fd1c91899b94875ec99775b60399a147c08667f0af83eb1485242026dbce176"
 - who: "skylenet:T-01a2bd7a-e8a0-70eb-9fba-4af11aa7fb49, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

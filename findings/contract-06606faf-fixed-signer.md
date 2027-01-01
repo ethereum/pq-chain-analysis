@@ -398,6 +398,39 @@ sources:
   pattern: PQ-19
 related: []
 reviews:
+- who: r-06606faf, the row's refuter
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: unfixed: the module''s key is replaced by one owner-gated call (setDefaultIsm by the Mailbox
+    owner, the validator itself; setInterchainSecurityModule by the route owner), so under PQ-17 and the 2026-12-23
+    ruling the amended text covers it; the card should move to fixed/ instead of carrying unfixed: third-party'
+- who: reader-60, the reader who settled the row (also its author)
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: moved: the row''s issue said signed-shortcut-lost, but the code shows a 214-byte MetaProxy clone
+    embedding its one validator (0xc04d2e2e) and threshold in its own code, which is fixed-signer (PQ-17). INFORMATIONAL,
+    impact funds-locked, unfixed third-party: a delivery transaction never runs the validator''s code, nothing replaces
+    it, and the routes'' users'' deliveries stall; the route 0xb54a4971''s owner can still recover its tokens without
+    a message (checked), so nobody''s funds lock for good — that rescue keeps the rating at INFORMATIONAL under
+    the owner''s R3 of 2026-12-25, whose HIGH reading would need the rescue absent. The refuter read the routes''
+    settings as the covered direct-call case; I kept third-party on the settled precedent for the same shape (contract-0f23d32c,
+    re-checked 2026-12-24): the settings belong to other contracts and re-point away from the module rather than
+    replacing its key.'
+- who: "reader-60"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the clone embeds its one validator in its own code with no setter; deliveries fail for the route that names it alone; the route owner's rescue keeps the escrow reachable, so the notice stands"
+  claims: "033c73b81a5bde696ccad9209ebfbeaabd878eece929f889b563a7d8c498ef22"
+- who: "skylenet:T-01a2acae-43ea-7059-92f3-8db447154a84, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the clone embeds its one validator in its own code with no setter; deliveries fail for the route that names it alone; the route owner's rescue keeps the escrow reachable, so the notice stands"
+  claims: "033c73b81a5bde696ccad9209ebfbeaabd878eece929f889b563a7d8c498ef22"
 - who: "siriusthemaster:reader, Grok"
   date: 2026-12-30
   by: ai-assisted

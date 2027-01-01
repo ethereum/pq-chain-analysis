@@ -167,6 +167,27 @@ sources:
   pattern: PQ-17
 related: []
 reviews:
+- who: r-23cb75ad, the row's refuter
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-21, the reader who settled the row
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Claim vesting contract (verified): claim pays only when the recovered address equals an immutable
+    signer (0x3cad...82c8, no code). Migration notice (PQ-17), re-rated from MEDIUM to INFORMATIONAL; not PQ-15
+    because the owner (a different live key) can already pause claims or withdraw everything (after setTotalVested)
+    without the signer migrating. Not paused, vesting ended 2024-10-23, holds about 32.46M unpriced MOJO. Refuter
+    agreed; no corrections.'
+- who: "reader-21"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: claim reverts unless ECDSA.recover equals immutable __signer (Claim.sol:243,68); no setter or ERC-1271 path, signer code-less at block 26438999 \u2014 PQ-17 migration-notice settled by source and node checks"
+  claims: "4a5e0d22b7ce9371cfa4896598b4f6ae7cdd5e52e08c3d407abdedfeeebe6bf6"
 - who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

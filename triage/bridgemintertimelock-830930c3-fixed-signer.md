@@ -269,6 +269,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2a5c2-fb3d-764f-b11f-9652b1492d93, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: approver and notary are immutables set in the constructor (lines 14-15, 49-50), bridge() checks both before it mints (118-123); the cited call recovered both keys"
+  claims: "41a3e7411c40d621bcab226f88f7046ae363a13bb0e733526a76bed818183792"
 ---
 
 ## What happens

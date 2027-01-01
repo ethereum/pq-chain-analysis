@@ -227,6 +227,12 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: "skylenet:T-01a2a6f0-05e7-71fa-81ca-a0f92f2499c8, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 attestors gate release, refund and rotation (rotate-signed refuses junk even from an attestor); confirm also passes from an unrelated account; emergencySweep moves the 0.001 ETH to 0xf8cfa890."
+  claims: "caab9353da820823e67b9682b1dc2e1ebc435b534823f651092786e069ddd17f"
 - who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

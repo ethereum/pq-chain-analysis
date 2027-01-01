@@ -326,6 +326,27 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-59f767ec, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-187, the reader who settled the row
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Kept as PQ-17 INFORMATIONAL migration notice with unfixed: third-party: the Ankr DOT pool proxy''s
+    claimBonds and claimFutures recover the signer with ecrecover and compare it with slot 252; initialize is locked
+    and only a proxy upgrade through the ProxyAdmin (owned by a 3-of-5 Safe) can replace the signer; users submit
+    the claims and cannot make the signer vouch. Candidate at bytecode evidence. Author and refuter agree; no reader
+    correction. Card checked with verify_card.py.'
+- who: "reader-187"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: claimBonds and claimFutures recover the signer with ecrecover and compare it with slot 252, which has no code; initialize is locked and only a proxy upgrade through the ProxyAdmin (owned by a 3-of-5 Safe) can replace the signer; users submit the claims and cannot make the signer vouch, so unfixed third-party fits; candidate at bytecode evidence; no other card covers this contract."
+  claims: "10ac95388bb72f238e278cc8bceefd9b444770928c84c28f26d53f778be66a25"
 - who: "skylenet:T-01a2c517-0eed-7570-be8f-9f7c6b926adc, DeepSeek"
   date: 2026-12-30
   by: ai-assisted

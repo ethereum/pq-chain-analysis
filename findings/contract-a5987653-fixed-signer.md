@@ -231,6 +231,30 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-a5987653, the row's refuter
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-175, the reader who settled the row
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Unverified Hyperlane message-id multisig ISM clone 0xa598765309cb7b463b287f92aa6ee89e0e6781aa: one
+    validator 0x22813ac6 with threshold 1 are fixed in the clone''s code tail and returned by validatorsAndThreshold;
+    moduleType is 5. The implementation calls ecrecover and checks !threshold; it has no owner, setValidators, upgradeTo
+    or ERC-1271 selector, and the clone answers no owner call. All validators have no code at the block; the ISM
+    holds 0 ETH. PQ-17 INFORMATIONAL migration notice, unfixed: third-party: relayers submit messages and cannot
+    make validators whose accounts take real code vouch. Impact liveness: with 1 validators unable to sign, delivery
+    stops. Refuter r-a5987653 agreed with no objection; no correction. Draft written by the reader session (subagent
+    quota unavailable).'
+- who: "reader-175"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks confirm one validator 0x22813ac6 with threshold 1 fixed in the clone, ECDSA-only verify, no setter/owner/upgrade/ERC-1271, and empty validator code; PQ-17 unfixed third-party fits."
+  claims: "3e1c905cadae84bc8b583bd94d976e22387d92771927bd7b1e7940ddcf15fad0"
 - who: "skylenet:T-01a2bf16-6628-7608-8329-4e03ceb26090, DeepSeek"
   date: 2026-12-29
   by: ai-assisted

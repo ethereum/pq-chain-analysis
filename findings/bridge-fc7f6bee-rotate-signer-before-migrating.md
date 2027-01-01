@@ -191,6 +191,33 @@ sources:
   pattern: PQ-17
 related: []
 reviews:
+- who: r-fc7f6bee, the row's refuter
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-132, the reader who settled the row
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: The HASHI bridge pays out, changes peers or migrates only on 3 ECDSA signatures of its 4 stored
+    peers; no ERC-1271 path. The peers can swap a key with addPeerByPeer and removePeerByPeer, so it breaks only
+    if two peers move to real code unprepared: a migration notice, PQ-17 INFORMATIONAL (was LOW). The refuter found
+    the four peers in the creation transaction still the whole set, all without code. It holds 0 ETH and 0 WANLOG.
+    The refuter agreed; no corrections.'
+- who: "reader-132"
+  date: 2026-12-16
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkSignatures (Bridge.sol:282-317) needs peersCount-(peersCount-1)/3 distinct ecrecover'd peers (3 of 4); add/removePeerByPeer rotate keys; slot 0 = 1 shows the path live"
+  claims: "7b1392212754ea92165fcb189c7faef3a69652e65f0442a97a4fe8ba23c0ca20"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: receiveByEthereumAssetAddress is open and pays recipients on 3 of 4 peer signatures (Bridge.sol:246-316); only peer-signed addPeerByPeer or removePeerByPeer change the set"
+  claims: "dd177dcefee530a190012cb3234878086f792ae5907a7f3e596d6081d78b9860"
 - who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
   date: 2026-12-28
   by: ai-assisted
