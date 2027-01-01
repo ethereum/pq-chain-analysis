@@ -2,7 +2,7 @@
 id: safe-96d32409-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -233,7 +233,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-4 EOA Safe 1.4.1, no module or guard; run and $2.74M reproduce; my replay with the pass-through rule gives owners 3.3-3.8% in all three accountings, the rest untied: mixed holds."
+  claims: "a7d4f71be4b47066d15bd40a07e01c7cf34504d78baf0d6a85b2bce8f934f1ef"
 related: []
 ---
 
