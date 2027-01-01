@@ -2,7 +2,7 @@
 id: gnosissafe-b67a9bf2-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 7799326
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -325,15 +325,66 @@ checks:
   for: [action, notes]
 - id: who-paid
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/ce106ba4ad818ff059c6b9b5db43e409f350e792/safe-cards/whose/group-46d3-1.md"
-  says: "who paid in and took out, and the owners' share of what it holds today"
+  says: "who paid in and took out"
   for: [notes]
+- id: whose-stake
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/7cd22513cccefc81d01c16e230900e3fb446f73b/whose-7292/b67a9bf2.txt"
+  says: "its 5,024.3 ETH validator exit is the stake it paid at blocks 17,038,013 and 17,038,046, and where that ETH came from"
+  for: [whose, notes]
+- id: whose-reading
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/7cd22513cccefc81d01c16e230900e3fb446f73b/whose-7292/holdings.txt"
+  says: "what it holds today by source: 0x97960149 85.5%, validator rewards 10.5%, 0xc065f11c 3.9% proportionally"
+  for: [whose, notes]
+- id: whose-wf
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/7cd22513cccefc81d01c16e230900e3fb446f73b/whose-7292/withdrawals-first.txt"
+  says: "the same shares with the owners' withdrawals taken off their side first"
+  for: [whose, notes]
+- id: whose-passthrough
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/7cd22513cccefc81d01c16e230900e3fb446f73b/whose-7292/passthrough.txt"
+  says: "each payment's own part, and 62.9% / 59.8% / 62.9% with all that came in the week before passed through"
+  for: [whose, notes]
+- id: stake-1
+  tx: "0x6a57db6b5548edf56e3b2059ce6627fb9b14fcfc6f33f5931a3de73b9f6e5aac"
+  to: "0xb67a9bf270fb32a8706cfc826a884f174c18cfe1"
+  ok: true
+  says: "the Safe runs its first stake through P2P's depositor, block 17,038,013"
+  for: [whose, notes]
+- id: pay-3000
+  tx: "0x43b923d3af2bdd04220180ff1e641a89403a9a5847d23e3d120ecb1fc549503a"
+  to: "0xb67a9bf270fb32a8706cfc826a884f174c18cfe1"
+  ok: true
+  says: "0x97960149 pays the Safe 3,000 ETH, block 13,829,269"
+  for: [whose, notes]
+- id: tie-1
+  tx: "0x3f00f99449ee6ca5eef2ad04df2edcfb988e87efee0e78d3c495510fc2734ec7"
+  to: "0x82e3ceac531c59e90ec57e884dc509330997853d"
+  ok: true
+  says: "0x97960149 sends owner 0x82e3ceac 0.1 ETH, block 13,804,232"
+  for: [whose, notes]
+- id: tie-2
+  tx: "0xfb688dec323a450dad1d2af1f0864602cda0e3ac65b0b42724757d0fb4247358"
+  to: "0xd99bcea3e0ab8bdb62c0170fe8bc77ff5094808b"
+  ok: true
+  says: "0x97960149 sends owner 0xd99bcea3 0.15 ETH, block 13,804,246"
+  for: [whose, notes]
+- id: tie-nonce
+  nonce: "0x97960149fc611508748de01202974d372a677632"
+  is: 181
+  says: "0x97960149 is a key that has sent 181 transactions, not a paying service"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose mixed settled: whose-7292 records give tied payer 0x97960149 85.5/85.1/85.5% (62.9/59.8/62.9% passed through) and untied 0xc065f11c 3.9-4.4%; taken run moves all 5,033.6 ETH"
+  claims: "f64d26bd20ce878f510b54c108cfa109e0c22c19f874a478ae9a55e36650c1ce"
 related: []
 ---
 
@@ -364,12 +415,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The Allowance Module is a second way in: three delegates, all of them owners, and each can send 10 ETH a day alone. No guard is set.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: ETH $7.7M, stETH $50k, BAL $4k; $7.8M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xd99bcea3 paid in $3.8M; the owners took out $12.2M. 0x97960149 paid in $16.4M, and gave an owner most of its ETH before that owner ran the Safe. No owner was ever removed. None of what it holds today is the owners' by three ways of counting. It came from other accounts, the most from 0x096a8465 ($15.5M), 0xdc7b2897 ($7.0M), 0xc065f11c ($5.2M). Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money (who-paid, whose-stake, whose-reading, whose-wf, whose-passthrough): all but 9 ETH of the 5,034 ETH is the 5,024.3 ETH exit of the stake the Safe paid through P2P at blocks 17,038,013 and 17,038,046 (stake-1). That ETH came from 0x97960149 (3,350 ETH in 2021, such as pay-3000, and 1,465 ETH in 2022) and 221 ETH from 0xc065f11c. 0x97960149, a key, gave owners 0x82e3ceac and 0xd99bcea3 their first ETH (tie-1, tie-2): all 0x82e3ceac held at each of its runs, and all 0xd99bcea3 held at its first run, the stake itself. So the owners' side is 85.5% proportional, 85.1% newest first and 85.5% owners' withdrawals first; 62.9% / 59.8% / 62.9% when all that reached 0x97960149 in the week before counts as passed through. The untied rest, 0xc065f11c (3.9-4.4%) and the stake's rewards (10.5%), makes it `mixed`.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of 95 Safes without a card.
+- 2027-01-01: confirmed; `whose` is `mixed`: today's ETH is the exit of the stake the Safe paid with ETH from 0x97960149, which funded two owners' runs (#7292).
