@@ -395,6 +395,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Rating line is backed: onlyOwner setters, bound at line 122, owner's simulated calls, stranger refused, quorum 6 of 11; run shows 6 oracles+manager merge, 5 or no manager refused; MEDIUM per #209."
   claims: "21b1415daba1dd3789c3fd637f5c457fff4c6d2e61b02d2198f5365192c3046e"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The whose checks hold: the table of all 21 vaults' holders, the paying line and a 10.86 ETH claim from the largest vault; operators count as users of this checker, so users covers all."
+  claims: "8b19eb431645453aa1603b21a42577b2ab2e0960e3834dca811842ed6b9129f2"
 related: []
 ---
 
