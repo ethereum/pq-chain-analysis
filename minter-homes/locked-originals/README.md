@@ -51,7 +51,7 @@ Three Axelar accounts could stop a payout. None has: nothing is paused, frozen o
 
 DefiLlama's prices at block 26,700,000: SHX $0.00278193, W $0.00634642.
 
-- SHX: 4,914,748,832 × $0.00278193 = $13,672,493, what the hub lets back from Ethereum.
+- SHX: 4,914,748,832 × $0.00278193 = $13,672,491, what the hub lets back from Ethereum.
 - W: 1,066,113,714 × $0.00634642 = $6,766,010, the supply on Ethereum. The lock holds more; part of that backs W on other chains.
 
 These are amounts at market price, not what a sale would bring. No payout was run on Stellar or Solana. Their state is of 1 January 2027, not of the cards' block.
