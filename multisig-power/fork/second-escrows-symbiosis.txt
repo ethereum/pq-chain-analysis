@@ -1,0 +1,9 @@
+## Symbiosis BridgeV2 0x5523985926aa12ba58dc5ad00ddca99678d7227e MPC key 0x6fa7e8fafa2bf1f0e0677d82716b0da405731f88 replaced by a test key in slot 102 True ; Portal paused: 0
+   USDT 0xdac17f958d2ee523a2206206994597c13d831ec7 held 71342313337 tracked 71342313337 floor 0 | another key refused: {'err': {'code': 3, 'message': 'execution reverted: | one forged request True | left 0 test account got 71342313337
+   USDC 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 held 1259775191056 tracked 1259742855207 floor 0 | another key refused: {'err': {'code': 3, 'message': 'execution reverted: | one forged request True | left 32335849 test account got 1259742855207
+   WETH 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 held 66977203106237813733 tracked 66977203106237813733 floor 0 | another key refused: {'err': {'code': 3, 'message': 'execution reverted: | one forged request True | left 0 test account got 66977203106237813733
+   WBTC 0x2260fac5e5542a773aa44fbcfedf7c193bc2c599 held 2141 tracked 2141 floor 0 | another key refused: {'err': {'code': 3, 'message': 'execution reverted: | one forged request True | left 0 test account got 2141
+   USDtb 0xc139190f447e929f090edeb554d95abb8b18ac1c held 100000000000000 tracked 0 floor 0 | another key refused: {'err': {'code': 3, 'message': 'execution reverted: | one forged request True | left 100000000000000 test account got 0
+   FRAX 0x853d955acef822db058eb8505911ed77f175b99e held 351879830420329103012 tracked 351879830420329103012 floor 0 | another key refused: {'err': {'code': 3, 'message': 'execution reverted: | one forged request True | left 0 test account got 351879830420329103012
+   APE 0x4d224452801aced8b2f0aebe155379bb5d594381 held 13292350946214718360804 tracked 13292350946214718360804 floor 0 | another key refused: {'err': {'code': 3, 'message': 'execution reverted: | one forged request True | left 0 test account got 13292350946214718360804
+END

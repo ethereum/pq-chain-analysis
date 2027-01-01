@@ -1,0 +1,10 @@
+## Safe 0x42f38ec5a75accec50054671233dfac9c0e7a3f6 threshold 8 of 15 keys used 8 | one key short refused: GS020 | adds four validators [True, True, True, True]
+## Gnosis AMB 0x4c36d2919e407f0cc2ee3c993ccf8ac26d9ce64e validators 7 needs 4 ; four test keys stand in the places of four real ones
+   Omnibridge, three signatures: refused: {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
+   a message in the name of a stranger: refused: the bridge ran the message, the receiver refused
+   bridge 0x95d4fae56f49c2fe6700a7135b6fb7a5aba5a450 DAI held 38079250000000000000000 True left 0 test account got 38079250000000000000000
+   Hop's ETH bridge 0xb8901acb165ed027e32754e0ffe830802919727f held 573636257851042469865 owed to Gnosis 126782814982015714223 | forged root True | withdrawal True | left 446853442869026755642 test account got 126782814982015714223
+   Hop's USDC bridge 0x3666f603cc164936c1b87e207f36beba4ac5f18a held 518080841585 owed to Gnosis 13876317740 | forged root True | withdrawal True | left 504204523845 test account got 13876317740
+   Hop's DAI bridge 0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1 held 290576597150714512738871 owed to Gnosis 79016968384015977703680 | forged root True | withdrawal True | left 211559628766698535035191 test account got 79016968384015977703680
+   Hop's USDT bridge 0x3e4a3a4796d16c0cd582c382691998f7c06420b6 held 256472649122 owed to Gnosis 15008910825 | forged root True | withdrawal True | left 241463738297 test account got 15008910825
+END

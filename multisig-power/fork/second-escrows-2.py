@@ -39,22 +39,28 @@ def gov(f):
         sn=f.rpc('evm_snapshot',[]); old='0x'+f.rpc('eth_getStorageAt',[a,'0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc','latest'])[-40:]; f.rpc('anvil_setBalance',[ME,hex(10**20)]); h=f.rpc('eth_sendTransaction',[{'from':ME,'data':N+encode(['address'],[old]).hex(),'gas':hex(5000000)}]); new=next(x for x in iter(lambda:(__import__('time').sleep(.5),f.rpc('eth_getTransactionReceipt',[h]))[1],0) if x)['contractAddress']; q=b(f,t,a); u=cd('upgrade(address)',(new,))
         s12=order(a,u,12); x=order(a,u); y=f.tx(ME,a,cd('go(address[],address)',([t],ME))); say(n,a,'12 signatures',res(s12),'| 13 signatures, new code',res(x),'| pays',res(y),'| before',q,'left',b(f,t,a),'test account got',b(f,t,ME)); f.rpc('evm_revert',[sn])
 def celer(f):
-    B_='0x5427fefa711eff984124bfbb1ab6fbf5e3da1820'; V='0x7510792a3b1969f9307f3845ce88e39578f2bae1'; A=[Account.from_key(keccak(b'test signer %d'%i)) for i in range(3)]; A.sort(key=lambda k:int(k.address,16)); from eth_abi.packed import encode_packed as ep
-    cur=f.sc(B_,'ssHash()'); sl=next(i for i in range(40) if f.rpc('eth_getStorageAt',[B_,hex(i),'latest'])==cur); ad=[k.address for k in A]; pw=[1,1,1]; f.store(B_,sl,int.from_bytes(keccak(b''.join(hb(x).rjust(32,b'\0') for x in ad)+b''.join(p.to_bytes(32,'big') for p in pw)),'big')); print('## Celer: vault',V,'asks',B_,'signer set replaced by three test keys, slot',sl,flush=True)
-    vi=lambda n:(bytes([n]) if n<128 else bytes([n&127|128])+vi(n>>7)); ld=lambda k,v:vi(k<<3|2)+vi(len(v))+v
-    for n,t in (('WETH',T_['WETH']),):
-        q=b(f,t,V); cap=int(f.sc(V,'epochVolumeCaps(address)',(t,)),16); dl=int(f.sc(V,'delayThresholds(address)',(t,)),16); per=int(f.sc(V,'delayPeriod()'),16); ep_=int(f.sc(V,'epochLength()'),16); say(n,'held',q,'cap per epoch',cap,'epoch seconds',ep_,'delay above',dl,'delay seconds',per)
-        got=0; rounds=0; take=min(x for x in(q,cap or q)) 
-        for i in range(3):
-            x=min(take,b(f,t,V)); 
-            if not x: break
-            req=ld(1,hb(ME))+ld(2,hb(t))+ld(3,x.to_bytes((x.bit_length()+7)//8,'big'))+ld(4,hb(ME))+vi(5<<3)+vi(137)+ld(6,keccak(b'ref %d'%i)); dom=keccak(ep(['uint256','address','string'],[1,V,'Withdraw'])); h=keccak(b'\x19Ethereum Signed Message:\n32'+keccak(dom+req)); sg=[(lambda s:s.r.to_bytes(32,'big')+s.s.to_bytes(32,'big')+bytes([s.v]))(Account.unsafe_sign_hash(h,k.key)) for k in A]; w_='withdraw(bytes,bytes[],address[],uint256[])'
-            if i==0: say('two of three signatures (not over two thirds)',res(f.tx(ME,V,cd(w_,(req,sg[:2],ad,pw)))))
-            r=f.tx(ME,V,cd(w_,(req,sg,ad,pw))); 
-            if r['ok'] and b(f,t,ME)<got+x and dl and x>dl: wid=keccak(ep(['address','address','uint256','address','uint64','bytes32','address'],[ME,t,x,ME,137,keccak(b'ref %d'%i),V])); warp(f,per+1); r2=f.tx(ME,V,cd('executeDelayedTransfer(bytes32)',(wid,))); say('round',i,'asked',x,res(r),'after the delay',res(r2))
-            else: say('round',i,'asked',x,res(r))
-            got=b(f,t,ME); warp(f,ep_+1)
-        say('left',b(f,t,V),'test account got',b(f,t,ME))
+    B_='0x5427fefa711eff984124bfbb1ab6fbf5e3da1820'; A=[Account.from_key(keccak(b'test signer %d'%i)) for i in range(3)]; A.sort(key=lambda k:int(k.address,16)); from eth_abi.packed import encode_packed as ep
+    cur=f.sc(B_,'ssHash()'); sl=next(i for i in range(40) if f.rpc('eth_getStorageAt',[B_,hex(i),'latest'])==cur); ad=[k.address for k in A]; pw=[1,1,1]; f.store(B_,sl,int.from_bytes(keccak(b''.join(hb(x).rjust(32,b'\0') for x in ad)+b''.join(p.to_bytes(32,'big') for p in pw)),'big')); print('## Celer: the cBridge',B_,'signer set replaced by three test keys, slot',sl,flush=True)
+    vi=lambda n:(bytes([n]) if n<128 else bytes([n&127|128])+vi(n>>7)); ld=lambda k,v:vi(k<<3|2)+vi(len(v))+v; f.rpc('anvil_setBalance',[ME,hex(10**21)]); RX='0x'+'c7'*20; w_='withdraw(bytes,bytes[],address[],uint256[])'; n_=0; first=True
+    for V in ('0x7510792a3b1969f9307f3845ce88e39578f2bae1','0xb37d31b2a74029b5951a2778f959282e2d518595'):
+        print('   vault',V,'asks',next((('0x'+r[-40:]) for r in(f.sc(V,'sigsVerifier()'),) if isinstance(r,str)),None),'paused',str(f.sc(V,'paused()'))[-1:],flush=True); ep_=int(f.sc(V,'epochLength()'),16); per=int(f.sc(V,'delayPeriod()'),16)
+        for s,t in T_.items():
+            q=b(f,t,V)
+            if not q: continue
+            cap=int(f.sc(V,'epochVolumeCaps(address)',(t,)),16); dl=int(f.sc(V,'delayThresholds(address)',(t,)),16); k=0; er=''; n0=NOW(f); few=cap and q>50*cap; e0=b(f,None,RX); g0=b(f,t,RX)
+            if few: say(s,t,'held',q,'cap per epoch of',ep_,'seconds',cap,'| not tried: more than 50 epochs'); continue
+            while k<50:
+                x=min(cap or 2**255,b(f,t,V))
+                if not x: break
+                n_+=1; rid=keccak(b'ref %d'%n_); req=ld(1,hb(t))+ld(2,hb(RX))+ld(3,x.to_bytes((x.bit_length()+7)//8,'big'))+ld(4,hb(RX))+vi(5<<3)+vi(137)+ld(6,rid); dom=keccak(ep(['uint256','address','string'],[1,V,'Withdraw'])); h=keccak(b'\x19Ethereum Signed Message:\n32'+keccak(dom+req)); sg=[(lambda s:s.r.to_bytes(32,'big')+s.s.to_bytes(32,'big')+bytes([s.v]))(Account.unsafe_sign_hash(h,a.key)) for a in A]
+                if first: say('two of three signatures (not over two thirds)',str(res(f.tx(ME,V,cd(w_,(req,sg[:2],ad,pw)))))[:110]); first=False
+                r=f.tx(ME,V,cd(w_,(req,sg,ad,pw)))
+                if not r['ok']: er=str(why(r))[:150]; break
+                if dl and x>dl:
+                    warp(f,per+1); a_=['address','address','uint256','address','uint64','bytes32']; v_=[RX,t,x,RX,137,rid]; ids=[keccak(ep(a_+['address'],v_+[V])),keccak(ep(a_,v_))]; r2=[f.tx(ME,V,cd('executeDelayedTransfer(bytes32)',(i,))) for i in ids]
+                    if not any(y['ok'] for y in r2): er='delayed: '+str(why(r2[0]))[:120]; break
+                k+=1; warp(f,ep_+1)
+            say(s,t,'held',q,'cap per epoch of',ep_,'seconds',cap,'delay above',dl,'| withdrawals',k,'in',round((NOW(f)-n0)/3600,1),'hours | left',b(f,t,V),'test account got',b(f,t,RX)-g0,'and wei of ETH',b(f,None,RX)-e0,er)
 if __name__=='__main__':
     f=Fork(BLK,int(sys.argv[1]))
     for n in sys.argv[2:] or ['hop','custody','gov','celer']:

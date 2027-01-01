@@ -1,0 +1,3 @@
+## mezo 0x98d8899c3030741925be630c710a98b57f397c7a threshold 4 of 7 keys used 4 guard 0
+   0xab13b8eecf5aa2460841d75da5d5d861fd5b8a39 new code True | through 0x82f08041, wait 1.0 days, before the wait: False | pays True | before {'USDT': 317.5146, 'USDC': 12.7303, 'WBTC': 4.1046, 'DAI': 17.4801, 'USDe': 1.0901, 'cbBTC': 0.0, 'tBTC': 4.2053, 'crvUSD': 16.54} ETH 0.0 | left {} 0
+END
