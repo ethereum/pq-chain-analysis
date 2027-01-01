@@ -2,7 +2,7 @@
 id: oftburnselfmint-07104f96-dvn-mint
 format: 2
 title: "A forged message could mint CADC once its bridge has a sender again"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -212,7 +212,13 @@ sources:
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Base route: 2 required (589dedbd, a59ba433) plus 1 of 3 optional DVNs = 4 ECDSA keys; plain-key admin reopens the peer and delegate switches verifiers; 74.98 CADC allowance matches run-5."
+  claims: "15272809f48a6fa16c663c8623bb1c7be3198c29ddbc2f85879b4e4d62a48987"
 related: [dvn-373a6e5c-dvn-ecdsa-signers, dvn-373a6e5c-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
