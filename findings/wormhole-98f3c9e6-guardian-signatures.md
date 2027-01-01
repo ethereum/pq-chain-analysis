@@ -279,6 +279,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 12 checks re-ran ok at block 26,438,999: parseAndVerifyVM needs quorum 13 of 19 guardian ECDSA signatures; upgrades and guardian-set changes run only on governance VAAs the current set signs."
   claims: "ed8ed44492b93483002870ac11984f5bd852e03c6be154013e12bf751ce57804"
+- who: "skylenet:T-01a2d0ac-d6d8-7653-afb7-677d510a5056, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at block 26,740,000, including the new AAVE deposit and TransferSent logs; guardian set 8, 13 of 19 quorum, the $408.1M escrow split and HIGH all hold, and the old review note is restored."
+  claims: "4d19a7e95a2dcf6f5d728905117579998c5a151f34eed4b1f4470dced7e7d9a6"
 related: []
 ---
 
