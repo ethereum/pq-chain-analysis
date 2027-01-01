@@ -101,3 +101,38 @@ The rest is mostly in the exit queues, for people who asked for their ETH back.
 | `0x75e4ce66` | 878 | 17.5% | 1,975 |
 | `0x9c4e4c15` | 285 | 13.0% | 500 |
 | `0xc81ab5de` | 418 | 53.2% | 1,109 |
+
+## StakeWise's vaults, behind the Keeper and the merge checker (#7024, #7025)
+
+Read at block 26,738,500. Shares from every vault's events (Xatu, `canonical_execution_logs`, distinct by block and log index: deposits, moves from StakeWise's old pool, fees, exits), and checked with `getShares()` for every account named here. "Own" is what the vault's admin, its fee account and accounts run by the same keys hold.
+
+| Vault | ETH | Holders | Largest holder | The operator's own |
+|---|--:|--:|---|---|
+| `0xac0f906e` | 141,335 | 1,435 | 19% | 328 ETH (fees) |
+| `0x4fef9d74` (MetaMask's) | 59,248 | 68,294 | 10% | 395 ETH (fees), 0.7% |
+| `0xe6d8d8ac` | 58,552 | 8,613 | 7% | 9 ETH |
+| `0xb266274f` | 24,515 | 22 | 9%; 66% is on its way out to people who asked for it | 16 ETH |
+| `0x663a8c9e` | 8,692 | 3 | 6,156 ETH, Safe `0xcfe9c9a8` | **all of it** |
+| `0x4aafdb91` | 8,175 | 31 | 7,208 ETH, account `0xbd540533`, not known | 0 |
+| `0x4c09bc47` | 5,924 | 1,915 | 4% | 3 ETH |
+| `0xb144b3b2` | 5,595 | 2 | 3,051 ETH, Safe `0xcfe9c9a8` | **all of it** |
+| `0xa8cb2e35` | 5,347 | 7 | 2,154 ETH, account `0x508a33e9`, not known | **481 ETH, the admin itself** |
+| `0x47fd7ac6` | 5,149 | 1 | 5,148 ETH, account `0x92a02cdc` | **all of it** |
+| `0x663580b3` | 3,259 | 38 | 18% | 1 ETH |
+| `0x4425bb38` | 2,337 | 4 | 2,127 ETH, multisig `0x66ca70f1`, not known | 0 |
+| `0xdbae7490` | 2,101 | 4 | 2,016 ETH, account `0x5bf29561`, not known | 53 ETH (fees) |
+| `0x729970a3` | 1,924 | 2 | 1,920 ETH, account `0x19634a3e`, not known | 1 ETH |
+| `0xb36fc5e5` | 1,655 | 44 | 29% | 0 |
+| `0x8a93a876` | 1,653 | 42 | 1,465 ETH, account `0x28a55c4b`, not known | 0 |
+| `0x8216e50b` | 906 | 5 | 896 ETH, the admin | **896 ETH** |
+| `0xb1e3ca42` | 750 | 1 | 750 ETH, Safe `0xcfe9c9a8` | **all of it** |
+| `0x1b3ce55d` | 478 | 63 | 37% | 5 ETH |
+| `0x5610297e` | 441 | 19 | 84% | 4 ETH |
+| `0x089a97a8` | 382 | 6 | 58% | 40 ETH |
+
+How the accounts are tied to the operators:
+
+- **`0x47fd7ac6`:** `0x92a02cdc`, which holds all its shares, is one of the two owners of the Safe `0x830b0c3f`, the vault's admin.
+- **`0x663a8c9e`, `0xb144b3b2`, `0xb1e3ca42`:** one admin, Safe `0x25854e2a`. The holder `0xb47b3eef` is a Safe whose three owners are all owners of that admin. The holder `0xcfe9c9a8` is a Safe with one owner, `0x93f96d07`, who is also the only owner of `0xcb915b7e`, the fee account of `0x663a8c9e`.
+
+Without MetaMask's vault, the twenty vaults have 280,979 ETH at stake. About 21,600 ETH of it, 8%, is the operators' own.
