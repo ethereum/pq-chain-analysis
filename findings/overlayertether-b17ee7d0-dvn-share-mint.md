@@ -404,6 +404,20 @@ checks:
   for:
   - evidence-2
   - notes
+- id: collateral-in
+  source: "0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc"
+  file: "OverlayerTether.sol"
+  lines: [8443, 8449]
+  has: "token.safeTransferFrom(msg.sender, recipient_, amount_);"
+  says: "the collateral is taken from whoever mints"
+  for: [whose, notes]
+- id: mint-pays-in
+  source: "0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc"
+  file: "OverlayerTether.sol"
+  lines: [8323, 8328]
+  has: "_transferCollateral( order_.collateralAmount, order_.collateral, address(this) );"
+  says: "a mint pays its collateral into this contract"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -450,7 +464,7 @@ OverlayerTether is an OFT over USDC collateral. _credit (lines 8499-8508) calls 
 
 ### Checks
 
-- Whose money: the token holders'. A forged mint is redeemed for USDC out of the collateral that backs every holder's USDT+ (`r1`, `escrow-run`).
+- Whose money: the token holders'. A forged mint is redeemed for USDC out of the collateral that backs every holder's USDT+ (`r1`, `escrow-run`), and they paid that collateral in when they minted (`mint-pays-in`, `collateral-in`).
 - eth_getCode at block 26,588,000: 24,325 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
