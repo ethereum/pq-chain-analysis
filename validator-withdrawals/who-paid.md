@@ -62,7 +62,7 @@ The helper's shares of 2027-01-01 (#6921, comment 8269283869), by two accounting
 | `0x3a4ba64a` | 8% | `mixed` |
 | `0x4c8939e9` | 62% | `mixed` |
 | `0xada80b6a` | 25% | `mixed` |
-| `0xc1505b18` | the owner staked 704 of 1,007 ETH; 62% to 89% of the wallet's own 303 ETH is Coinbase's | `mixed` |
+| `0xc1505b18` | the owner staked 704 ETH; 62% to 89% of what the wallet staked itself is Coinbase's | `mixed` |
 | `0x2bf395b8` | all but the service's 164 ETH, 7% | `mixed` |
 | `0x8318f571` | all but the private account's 8.18 ETH, 1.6% | `mixed` |
 | `0xa4e9f941` | 7% / 0% | open |
