@@ -346,6 +346,25 @@ checks:
   has: "deposits[_localToken][_remoteToken] = deposits[_localToken][_remoteToken] - _amount;"
   says: "the bridge pays a token back out of what its users deposited"
   for: [whose, notes]
+- id: portal-deposits
+  source: "0xe89f13c5ee4033b2d3cd76c9d6958efbfe26d3c2"
+  file: "src/L1/OptimismPortal2.sol"
+  line: 667
+  has: "function depositTransaction("
+  says: "the portals' ETH is what users pay in to have it on the other chain"
+  for: [whose, notes]
+- id: portal-code-1
+  storage: "0xd5ec14a83b7d95be1e2ac12523e2dee12cbeea6c"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000e89f13c5ee4033b2d3cd76c9d6958efbfe26d3c2"
+  says: "World Chain's portal runs that code"
+  for: [whose, notes]
+- id: portal-code-2
+  storage: "0xeb06ffa16011b5628bab98e29776361c83741dd3"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000e89f13c5ee4033b2d3cd76c9d6958efbfe26d3c2"
+  says: "the other chain's portal runs that code"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -401,3 +420,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: a check for each amount on the front and whose money it is, with a check (#209).
 - 2027-01-01: two portals under the same Safe added, each from a run: value 8,108,264 to 16,190,969 (#209). MEDIUM stands: the same swap of owners fixes all three.
+- 2027-01-01: a check that the two portals' ETH is users' deposits (#209).
