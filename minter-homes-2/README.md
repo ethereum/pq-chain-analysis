@@ -28,7 +28,7 @@ Anyone may call `instantRedeem` at each token's vault and gets USDC at once, as 
 
 ## Nothing is locked for the others
 
-- **aETH** (BNB Chain, Arbitrum, Optimism, Base, Blast), **MPRO** and **KOLZ** (Base), **USDm** (MegaETH): each other end burns and mints, and holds none. Blast's was not read for aETH.
+- **aETH** (BNB Chain, Arbitrum, Optimism, Base, Blast), **MPRO** and **KOLZ** (Base), **USDm** (MegaETH): each other end burns and mints, and holds none.
 - **BB** (BounceBit): the home contract locks, but holds no BB at the last block its public node has, of 19 August 2026, and refuses to pay one unit. Sending there from Ethereum is refused too: `Executor_EidNotSupported(30293)`.
 
 ## Is the mint itself capped?
