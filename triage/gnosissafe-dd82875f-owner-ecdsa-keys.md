@@ -575,7 +575,7 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews: []
-related: [safe-81ad394c-owner-ecdsa-keys, safe-81ad394c-vault-owner-keys]
+related: [gnosissafe-6e9d65ec-admin-owner-keys, gnosissafe-aada2435-admin-owner-keys, safe-81ad394c-owner-ecdsa-keys, safe-81ad394c-vault-owner-keys]
 ---
 
 ## What happens
@@ -606,7 +606,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, at the prices of Usual's own oracle: 444,700,000 U0R ($445.1M), 34,197,390 USTBL ($37.9M), 27,480,868 USUALM ($27.5M), 14,867,266 eUSD0-4 ($15.6M), 8,506,225 USYC ($9.8M) and 199,319 USUALUSDC ($0.2M). Our price list has none of them, so `value.usd` is 0.
 - What leaves in one signed call (taken): all the U0R, USUALM and USUALUSDC; the eUSD0-4 as 13,353,548 USD0, all the vault had free, and the other 2,102,913 shares; the USYC as 9,768,363 USDC, sold to its issuer by the Safe.
 - What stays: the USTBL (ustbl-stays). An attacker who swaps the owners locks it.
-- What the U0R is worth to a thief: one address alone can redeem it, and the vault had 39.07M USD0 free. Thirteen owners here also sit on the Safe that hands out Usual's roles (eight needed), and six of those on the one that owns U0R's vault (six needed). So the same eight keys can reach both, unwrap the USUALM and take the 39.07M (same-keys). The rest is lent out.
+- What the U0R is worth to a thief: one address alone can redeem it, and the vault had 39.07M USD0 free. Two more Safes of Usual need eight of fifteen keys, and eleven owners sit on all three: gnosissafe-6e9d65ec hands out the roles, gnosissafe-aada2435 upgrades the contracts. Six of the eleven also sit on the Safe that owns U0R's vault, which needs six. So the same eight keys can reach both, unwrap the USUALM and take the 39.07M (same-keys). The rest is lent out.
 - Whose money: Usual's registry 0x0594cb5ca47eFE1Ff25C7B8B43E221683B4Db34c names this Safe as CONTRACT_TREASURY. DaoCollateral 0xde6e1f680c4816446c8d515989e2358636a38b04 moves what a minter of USD0 pays into that treasury and pays redemptions out of it. So it is the money of USD0's holders.
 - The simulation writes test keys into the owner list and changes nothing else.
 
