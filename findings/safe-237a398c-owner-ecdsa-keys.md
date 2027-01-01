@@ -320,7 +320,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 0.09 ETH + 5 priced tokens = $230
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 805 spwstETH ($1.5M), Uniswap positions worth $1.2M ($1.2M), 103 aEthwstETH ($0.2M). It owes $1.4M to Spark and $0.2M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
-- The Uniswap backs the debt: in the runs none of it could leave before some of the debt is repaid.
 - Aave counts $0.2M of deposits against $0.2M of debt, so $0.0M there is the Safe's own.
 - Spark counts $1.5M of deposits against $1.4M of debt, so $0.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
@@ -334,3 +333,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: a check of what the Uniswap positions pay out added (#6933).
+- 2027-01-01: a line taken out that no check backed, on how much of a deposit can leave before the debt is repaid (#7096).
