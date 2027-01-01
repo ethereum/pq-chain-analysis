@@ -455,6 +455,13 @@ checks:
   is: empty
   says: "this owner has no code: a plain ECDSA key"
   for: [evidence-3, notes]
+- id: limit-cut
+  source: "0xda213f6af45a7d6dc728bab03fa4a1d81ff2b418"
+  file: src/WithdrawalOutbox.sol
+  line: 204
+  has: "function setBucketLimit(address recipient, address asset, uint64 capacity, uint64 refillRate)"
+  says: "the limit on payouts can be set to less"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
   date: 2026-12-16
@@ -491,6 +498,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The pause reading holds: the outbox queues orders while paused (lines 434-437), no function removes them, only the owner unpauses, and anyone then pays the queue; MEDIUM and the rest are unchanged."
   claims: "07162454e259ab205fdb8d79f7c78077feed5eefe12524a280a3e2aaf5e5bc9b"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The new limit-cut check is real (setBucketLimit, line 204, floor $100 an hour) and the Mechanism says 'cut its limit'; nothing else changed except my earlier review entry."
+  claims: "4e383a7196b381b99d2626e50f70bfdc07feb7f5bf87e9a03d50478d063532f0"
 related: [safe-62c004a8-admin-owner-keys, sp1verifier-c3c6ddda-sp1-verifier, gnosissafe-cafef00d-admin-owner-keys, safe-169a99b9-admin-owner-keys]
 ---
 
@@ -508,7 +521,7 @@ This vault holds the collateral of Derive's exchange. Withdrawals leave it only 
 
 ### Mechanism
 
-VerifiableApp 0xd330145c submitBatch checks the batch's SP1 proof through gateway 0x3b604117; the live batches use selector 0x5a093a2f, routed unfrozen to the v6.1.0 Plonk verifier 0xc3c6ddda (BN254). It then calls WithdrawalOutbox 0x7c743d79 executeWithdrawals, which pays each withdrawal from the asset's vault by transferFrom; this vault is the USDC asset's vault and approves the outbox without limit. A false proof can name any recipient and amount. Second checks: only the batch submitter 0x000000c8, a key, submits while set (anyone after an L1 action waits 28 days); a global limit of $2 million refilling about $1 million an hour, with the rest queued and paid later; a pauser, the guardian or the owner can pause payouts, and only the owner unpauses. An order sent while paused still joins the queue, and no function removes it, so the owner must replace the outbox's code before he unpauses (pause-run). Fix: the owner Safe 0x62c004a8 can call setVerifier, but no post-quantum verifier for this program exists, so the fix is a new proof system and prover first: MEDIUM. VerifiableApp's own comments (lines 104-106) say forging a Celestia header takes a third of the anchor's validator set; this card claims nothing about what the program checks, which is another issue.
+VerifiableApp 0xd330145c submitBatch checks the batch's SP1 proof through gateway 0x3b604117; the live batches use selector 0x5a093a2f, routed unfrozen to the v6.1.0 Plonk verifier 0xc3c6ddda (BN254). It then calls WithdrawalOutbox 0x7c743d79 executeWithdrawals, which pays each withdrawal from the asset's vault by transferFrom; this vault is the USDC asset's vault and approves the outbox without limit. A false proof can name any recipient and amount. Second checks: only the batch submitter 0x000000c8, a key, submits while set (anyone after an L1 action waits 28 days); a global limit of $2 million refilling about $1 million an hour, with the rest queued and paid later; a pauser, the guardian or the owner can pause payouts, and only the owner unpauses. An order sent while paused still joins the queue, and no function removes it, so the owner must first replace the outbox's code or cut its limit (pause-run). Fix: the owner Safe 0x62c004a8 can call setVerifier, but no post-quantum verifier for this program exists, so the fix is a new proof system and prover first: MEDIUM. VerifiableApp's own comments (lines 104-106) say forging a Celestia header takes a third of the anchor's validator set; this card claims nothing about what the program checks, which is another issue.
 
 The second route: one of two owners is enough for Safe 0x62c004a8. One is a timelock with a one-day wait, ordered by the 3-of-5 Safe 0x169a99b9; each of its five owners may run the order. The other is the 6-of-8 Safe 0x5f8d4061. A guard lets the Safe act only in a block a listed builder has marked; six keys remove the guard after seven days.
 
