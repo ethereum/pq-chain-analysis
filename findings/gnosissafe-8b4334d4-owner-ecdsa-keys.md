@@ -2,7 +2,7 @@
 id: gnosissafe-8b4334d4-owner-ecdsa-keys
 format: 2
 title: "Six forged owner keys can empty this 6-of-11 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -371,6 +371,14 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/68d7a2729d7a0783dd823ec2b7921e0083f7038f/money-owners/project-pages/README.md"
   says: "Tokemak's README names this exact address as its treasury; and who paid in"
   for: [project, whose, notes]
+- id: team-page
+  ref: "https://github.com/Tokemak/tokemak-smart-contracts-public/blob/59315d3224825d884565b7d1b96b20c788be7129/README.md#L19"
+  says: "Tokemak's own README lists this exact address as its Treasury Address (Multisig)"
+  for: [project, whose, notes]
+- id: whose-read
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/18a1cc20103e5327078e1dc4f7e9a3d5df4ccf2b/whose-7282/tokemak.txt"
+  says: "what it holds today by source, and what its delegate 0x123cc4af and 0x68ef5a0a took from it and sent back"
+  for: [whose, notes]
 - id: treasury-toke
   logs: "0x2e9d63788249371f1dfc918a52f8d799f4a38c94"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -397,7 +405,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Six test keys in the owners' slots move all 2,300 stETH (taken, one-short, refused); Tokemak's README line 19 names this Safe its Treasury (Multisig), so operator"
+  claims: "8ac7d3efd44deb234f48bea0e4a8aef0cc625be513f1140b5d39d6b33ebf7801"
 related: []
 ---
 
@@ -429,8 +443,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: stETH $3.5M, USDC $2.2M, morphoTenUSDC $66k, TOKE $48k, WETH $30k, ETH $1k; $5.8M in all. `value.usd` counts only ETH and the tokens our tool prices, so it leaves out morphoTenUSDC ($66k), TOKE ($48k).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: Tokemak's own. Tokemak's README names this address "Treasury Address (Multisig)" (named). All of the first TOKE supply came here, and so did the 14.2 million USDC that Tokemak's sale contract took from buyers (treasury-toke, treasury-sale). Who else paid in is listed in check who-paid. A project's own treasury or budget counts as the operator's (the census on #6753).
+- What it holds today (whose-read, team-page): most came back through 0x123cc4af, the delegate its owners let spend 200,000 USDC a day, which returned 3,615,594 USDC for the 3,615,000 it took from here, and through 0x68ef5a0a, which swapped the treasury's rewards for WETH; the rest is trades of its own sums and 987 ETH that 0x6d21266d paid in 2021. Nothing in it is a deposit anyone takes back.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of 95 Safes without a card.
 - 2027-01-01: whose money: open, now `operator`; the project's own page names this Safe as its treasury.
+- 2027-01-01: confirmed, with Tokemak's README cited at its line (#7282).
