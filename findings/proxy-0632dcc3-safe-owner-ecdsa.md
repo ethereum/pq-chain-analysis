@@ -2,7 +2,7 @@
 id: proxy-0632dcc3-safe-owner-ecdsa
 format: 2
 title: Safe wallet's funds move on two ECDSA owner keys a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged owner keys can take everything; the owners can fix it by swapping in post-quantum signer
   contracts.
@@ -558,6 +558,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Safe holds 4,598.55 ETH, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "5f40caee6acfdb6cfc4a570c3d1b545c874d6002d9beca9f29a5c583b5fbf1c0"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,738,500: the Safe runs Safe 1.3.0 needing two of its three plain ECDSA owners, with no module and no guard, and holds 9,059 stETH, 4,599 ETH and 184,825,674 REQ. whose operator: the payer multisig 0xdd76b55e sent 26,312.5 ETH in eight payments while it shared two of its three owners with the Safe (threshold 2 on both), and the REQ token sale sent 100,000 ETH to that multisig as its wallet; the sale's proceeds are the seller's."
+  claims: "50c3ccf4db86d5508c86ca45af046461d3a2c7a0484d50c1bb15642a44849a2f"
 related: []
 ---
 
