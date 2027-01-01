@@ -123,6 +123,7 @@ checks:
   says: the Safe holds 68,502 ETH
   for:
   - what
+  - evidence-2
 - id: eoa-1
   code: '0x5ed8cee6b63b1c6afce3ad7c92f4fd7e1b8fad9f'
   is: empty
@@ -309,12 +310,12 @@ related: []
 
 ## What happens
 
-This Safe obeys four of its seven owners, all ECDSA keys. A quantum attacker who derives four of them takes the 68,502 ETH it holds. It can also order the Safe's validators to exit, and their 69,658 ETH then arrives in the Safe three to five weeks later.
+This Safe obeys four of its seven owners, all ECDSA keys. A quantum attacker who derives four of them takes the 68,502 ETH it holds. It can also order the Safe's validators to exit, and their 69,658 ETH then arrives in the Safe three to four weeks later.
 
 ## Evidence
 
 - [checkNSignatures](https://etherscan.io/address/0x41675c099f32341bf84bfc5382af534df5c7461a#code) accepts an owner's ECDSA signature and never asks the owner's account.
-- [The Safe](https://etherscan.io/address/0xc06145782f31030db1c40b203be6b0fd53410b6d) needs 4 of its 7 owners; five owners have sent transactions, so their public keys are on-chain.
+- [The Safe](https://etherscan.io/address/0xc06145782f31030db1c40b203be6b0fd53410b6d) holds 68,502 ETH and needs 4 of its 7 owners; five owners have sent transactions, so their public keys are on-chain.
 - The [active validators](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/c0614578.tsv) pay out to this Safe. On a fork, four test keys in the owners' places order [all 34](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt) to exit; with one key fewer it's refused.
 
 ## Reviewer notes
