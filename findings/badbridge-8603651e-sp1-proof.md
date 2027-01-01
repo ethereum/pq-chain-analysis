@@ -3,8 +3,8 @@ id: badbridge-8603651e-sp1-proof
 format: 2
 title: BadBridge mints bridged NFTs on SP1 proofs a quantum computer could forge
 status: confirmed
-severity: CRITICAL
-justification: 'A forged proof mints escrowed NFTs to anyone; the bridge, its client and their verifier are fixed, and no admin exists.'
+severity: HIGH
+justification: 'A forged proof takes depositors'' one-time claims on their NFTs; the bridge, its client and verifier can''t change.'
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -138,6 +138,23 @@ checks:
   is: '0xcafef00d348adbd57c37d1b77e0619c6244c6878'
   says: the gateway's owner, a Safe
   for: [justification, notes]
+- id: first-claim
+  source: '0x8603651e21b427759eedd9ada07ccc8bb82fa1e5'
+  file: src/BadBridge.sol
+  line: 154
+  has: 'if (proven[tokenId] == address(0)) {'
+  says: the first recipient proven for a token id keeps it, so a later proof for the same id changes nothing
+  for: [what, justification, notes]
+- id: no-burn
+  selector: '0x8603651e21b427759eedd9ada07ccc8bb82fa1e5'
+  fn: burn(uint256)
+  absent: true
+  says: the contract has no function that burns a wrapped token, so none goes back to the Hub
+  for: [notes]
+- id: escrow-open
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/4afbc912112176370ee286a69566de427cd0b168/bad-bridge-escrows/README.md'
+  says: the Hub escrow holds tokens and still takes more; a simulated send by a real owner was accepted
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -162,13 +179,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 16 checks re-ran ok at block 26588000: BadBridge verifies SP1 Groth16/BN254 proofs via fixed IBC light client and SP1 gateway v6.1.0, no owner/upgrade."
   claims: "cdc4c19a30efc334c1870cf4a5642898c1dbe8cb9a66524834e9ed8b40665208"
+- who: "skylenet:T-01a2d23f-2fac-728c-8fff-a25eff8e436d, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,588,000: an SP1 Groth16/BN254 proof mints the first claim, no burn exists, the Hub escrow holds 33 and stays open, and client, verifier and route are fixed."
+  claims: "66297c88c2d4df22f5e3fb26f319cdc0872e2df2ca52833b21eaa79b186a83fc"
 related:
 - badbridge-496f8d31-signed-shortcut-lost
 ---
 
 ## What happens
 
-Anyone can submit BadBridge a batch of Cosmos Hub escrow entries with an SP1 membership proof, checked by its IBC light client's verifier, Succinct's SP1 gateway; the v6.1.0 route runs Groth16 on BN254. A quantum computer could forge such a proof and mint escrowed NFTs to a recipient of its choice.
+Anyone can submit BadBridge a batch of Cosmos Hub escrow entries with an SP1 membership proof, checked by its IBC light client's verifier, Succinct's SP1 gateway; the v6.1.0 route runs Groth16 on BN254. A quantum computer could forge one and take a depositor's only claim.
 
 ## Evidence
 
@@ -179,7 +202,9 @@ Anyone can submit BadBridge a batch of Cosmos Hub escrow entries with an SP1 mem
 
 ### Mechanism
 
-submitBatch (BadBridge.sol 136-161) checks the light client is not frozen, anchors the consensus state, requires the membership program's key, calls client.VERIFIER().verifyProof (146) and records each entry's recipient, first proof wins (155); claim mints the NFT to that recipient (168). A forged proof against a real consensus root names any recipient for an unclaimed token. BadBridge has no owner (49), its client is immutable (79) and so is the client's verifier, the gateway (client 40). Succinct can freeze the BN254 routes and add another (gateway 37, 54), but it doesn't administer this bridge, so that isn't its fix: CRITICAL, as on badbridge-496f8d31, whose client and verifier are the same.
+submitBatch (BadBridge.sol 136-161) checks the light client is not frozen, anchors the consensus state, requires the membership program's key, calls client.VERIFIER().verifyProof (146) and records each entry's recipient, first proof wins (155); claim mints the NFT to that recipient (168). A forged proof against a real consensus root names any recipient for an unclaimed token. BadBridge has no owner (49), its client is immutable (79) and so is the client's verifier, the gateway (client 40). Succinct can freeze the BN254 routes and add another (gateway 37, 54), but it doesn't administer this bridge, so that isn't its fix.
+
+Rated HIGH (step 3): a forged proof creates a new NFT for the forger and releases no pooled value. What the depositor loses is his claim: the bridge goes one way and no wrapped NFT is ever sent back (no-burn), but each token id can be proven once (first-claim), so a forger who names himself first holds the only wrapped NFT for it. The escrow on the Cosmos Hub holds tokens and still takes more (escrow-open). Its admin there can return a token to its sender or replace the escrow's code; no record says that it will.
 
 ### Checks
 
@@ -197,3 +222,4 @@ submitBatch (BadBridge.sol 136-161) checks the light client is not frozen, ancho
 - 2026-12-09: its light client has its own entry in #364 (sp1ics07tendermint-4bb8a05d-sp1-proof); name it in related once on main.
 - 2026-12-09: rated LOW (step 2): BadBridge and its client cannot change their verifier, and the gateway's owner can freeze the route a forged proof uses. That settles the earlier question on NFTs minted ahead of their owner, which no longer decides the rating.
 - 2026-12-26: LOW to CRITICAL: Succinct's freeze isn't this bridge's fix (AGENTS.md, the owner, 2026-12-25).
+- 2027-01-01: CRITICAL to HIGH, step 3: a forged proof mints the claim and releases no escrow (the census on #7302).
