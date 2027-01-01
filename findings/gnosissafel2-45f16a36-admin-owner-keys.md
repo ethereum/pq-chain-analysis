@@ -303,6 +303,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test keys name a new trusted sender at the block, and its message empties the bridge; the real owners refuse."
   claims: "786c0fd0b31ec62473755ef5345cc31d272a40efb17c82587295be93e4c2bf99"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The split note now names usdtproxyoft-672e6cab and beamproxyoft-7bb83ccb, both confirmed cards of those bridges, and adds them to related; nothing else changed."
+  claims: "a087cc80cec6ed2b7e771e8d9a553f791bc62a59d19e91b04774e2b58a0dc2ec"
 related: [usdcproxyoft-e3c3a57e-dvn-escrow, usdtproxyoft-672e6cab-dvn-escrow, beamproxyoft-7bb83ccb-dvn-escrow]
 ---
 

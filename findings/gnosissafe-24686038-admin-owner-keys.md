@@ -317,6 +317,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-5 Safe, five plain keys, no module/guard; holds the escrow's admin role (upgrade from the Safe runs, stranger refused); three test keys take it, one short refused; swap-run ok. MEDIUM."
   claims: "189e3a51ce4511465c5d89bdceebaacda71d9fcc8b6754e706cbbba98540eff2"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The split note now names ethcustodian-6bfad42c and erc20locker-23ddd3e3, both confirmed cards that count the same older bridges, and related lists them; nothing else changed."
+  claims: "bbef679c70f2ef6613fe309dfad748a1c5882d6c5b9a35b7cab56a21206a3146"
 related: [omnibridge-e00c629a-operator-key, ethcustodian-6bfad42c-near-validator-signatures, erc20locker-23ddd3e3-near-validator-signatures]
 ---
 
