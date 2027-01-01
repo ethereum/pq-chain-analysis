@@ -241,6 +241,20 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
   says: "who paid the stake's deposits: 512 ETH from one account"
   for: [notes]
+- id: holds-1
+  call: "0x0b925ed163218f6662a35e0f0371ac234f9e9371"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd965843689d87d0765d9c8cb900194ab9fca6c66"]
+  is: 131503403185012226046
+  says: "the Safe holds 131.50 aEthwstETH, a deposit in Aave"
+  for: [what, notes]
+- id: aave-account
+  call: "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2"
+  fn: "getUserAccountData(address)(uint256,uint256,uint256,uint256,uint256,uint256)"
+  args: ["0xd965843689d87d0765d9c8cb900194ab9fca6c66"]
+  is: [25277588117028, 12458322879710, 7510971732742, 8200, 7900, 1663757028622254614]
+  says: "on Aave it has $252,776 of deposits and $124,583 of debt"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -288,3 +302,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).
+- 2026-12-31: checks for its deposit and debt on Aave (#209).

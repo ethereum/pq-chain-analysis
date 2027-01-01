@@ -293,6 +293,13 @@ checks:
   reverts: true
   says: "with the real owners the same signatures are refused"
   for: [notes]
+- id: holds-3
+  call: "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x1d00477eaf0c0ddd989154c72eb8e69a09f405a0"]
+  is: 93179445984466166972
+  says: "the Safe holds 93 osETH"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -327,7 +334,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is what the Safe holds itself, $770,314, because that is more than the stake that can be ordered out: 471.00 ETH, $722,103 at $1,533.11. It isn't added. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - It holds 305 stETH, 172 rETH.
-- It also holds 93 osETH ($154,281), at DefiLlama's prices. The tool doesn't price these, so they aren't in the sum above, but the front counts them. That price says nothing about how much can be sold. The same keys send them away.
+- It also holds 93 osETH ($154,281), at DefiLlama's prices. The tool doesn't price these, so they aren't in the sum above, but the front counts them: $924,595 in all. That price says nothing about how much can be sold. The same keys send them away.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - Who paid the stake's deposits: 0xd454f36f, not an owner, 50 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
@@ -340,3 +347,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).
+- 2026-12-31: the front's amount added up in the notes, with a check for each part (#209).
