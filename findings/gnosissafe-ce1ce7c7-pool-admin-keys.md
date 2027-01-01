@@ -382,6 +382,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: the 3-of-5 plain-key Safe is operational admin, can set borrowers and pool delegates at once, and the run shows three test keys take 71.0M USDC, 63.6M USDT and 94.2M USDG."
   claims: "89e4ef6ec3431dead5e3fbbf13fba6eaf95b5163315a3d039850529e39262f7c"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main is one narrowed notes sentence and a History line; 'those three are enough' rests on threshold 3 and three live-key checks; action selector matches the d9db270c checks; MEDIUM stands."
+  claims: "d2ab6432c9089b3b95275124717b59b8d2f191d43121a6c4d7ca1ae349dc9839"
 related: []
 ---
 
@@ -415,9 +421,10 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - `value.usd` is what the run took, each token at $1. The three pools count $1.21 billion. The rest is lent out, or sits with strategies that had almost nothing to pay out at the block. As loans are repaid, that cash could be taken too; the run doesn't try.
 - No wait: every step ran in the same block. The upgrade path through Maple's governor waits three days and isn't used.
 - The pool delegates in office are plain keys. Alone, a forged delegate can lend only to a borrower Maple already accepts.
-- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Three of the five owner keys have sent transactions of their own. The others show their public keys only in signatures for this Safe.
+- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Three of the five owner keys have sent transactions of their own. Those three are enough. No signature of owners 1 and 5 was found in the Safe's last 1,000 transactions.
 
 ### History
 
 - 2026-12-30: found by reading who owns the vaults of other systems (#209).
 - 2026-12-31: the transaction counts of the two other owners checked (#6803).
+- 2026-12-31: the sentence on two unseen keys narrowed (#6815)
