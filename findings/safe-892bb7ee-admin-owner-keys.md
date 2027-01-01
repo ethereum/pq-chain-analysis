@@ -302,6 +302,32 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/Linea.t.sol"
   says: "the script that made it"
   for: [notes]
+- id: bridge-deposit
+  source: "0xf0e003f0de2d583ae28fa8cbf66aa096cdace3ff"
+  file: "src/bridging/token/TokenBridgeBase.sol"
+  line: 276
+  has: "safeTransferFrom(msg.sender, escrowAddress, _amount);"
+  says: "the token bridge takes the tokens from the user who sends them to Linea"
+  for: [whose, notes]
+- id: bridge-code
+  storage: "0x051f1d88f0af5763fb888ec4378b4d8b29ea3319"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000f0e003f0de2d583ae28fa8cbf66aa096cdace3ff"
+  says: "the token bridge runs that code"
+  for: [whose, notes]
+- id: eth-deposit
+  source: "0x052b73d934e9412045bf731574463fd026d74645"
+  file: "src/messaging/l1/L1MessageService.sol"
+  line: 77
+  has: "uint256 valueSent = msg.value - _fee;"
+  says: "the rollup takes ETH from whoever sends a message to Linea, and the message carries it there"
+  for: [whose, notes]
+- id: rollup-code
+  storage: "0xd19d4b5d358258f05d7b411e21a1460d11b0876f"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000052b73d934e9412045bf731574463fd026d74645"
+  says: "the rollup runs that code"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -340,6 +366,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the users of Linea. They pay the tokens into the bridge and the ETH into the rollup to use them there (bridge-deposit, eth-deposit).
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
@@ -352,3 +379,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: the two roles that the run uses are named and checked (#209).
 - 2027-01-01: the run now covers the other escrows that the same keys open (#209). `value.usd` from 30,744,519 to 39,870,728. The rating stands.
+- 2027-01-01: checks that show whose money it is, after the census's reading (#7187).
