@@ -711,6 +711,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: the 3-of-4 Safe is one key and two 1-of-N Safes, holds the beacon's manager role, twelve vaults use the beacon, and three test keys take them with no wait."
   claims: "c2f9609bc7190ad34c3e2098c46d4244ff2d903c3e8b2dcc7291e63143f2b180"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The new checks hold: both staking contracts belong to pools counting 194,216 and 112,588 ETH for shareholders, paid out by the cited lines; users now holds for the stake and the vaults."
+  claims: "95902603de32b91def427e9c83b6370bf0135ee4af7cf6ad5be9bd1cb51fbe91"
 related: []
 ---
 
