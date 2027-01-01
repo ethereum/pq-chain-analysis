@@ -3,8 +3,8 @@ id: bridge-b323692b-oracle-signatures
 format: 2
 title: TON bridge unlocks locked tokens on six of nine oracles' ECDSA signatures
 status: confirmed
-severity: MEDIUM
-justification: Forged oracle keys unlock the locked tokens; the fix is six oracles signing the tokens out to a new bridge.
+severity: CRITICAL
+justification: "Forged oracle keys unlock every held token; no owner or upgrade changes the check, and users can't leave without it."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -148,8 +148,54 @@ checks:
   says: the signed swap data names the TON transaction an unlock pays for
   for:
   - what
+- id: no-upgrade-call
+  selector: "0xb323692b6d4db96af1f52e4499a2bd0ded9af3c5"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0xb323692b6d4db96af1f52e4499a2bd0ded9af3c5"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0xb323692b6d4db96af1f52e4499a2bd0ded9af3c5"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+- id: held-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb323692b6d4db96af1f52e4499a2bd0ded9af3c5"]
+  is: "465923267915"
+  says: "the bridge holds 465,923 USDT at the block"
+  for: [what, notes]
+- id: held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb323692b6d4db96af1f52e4499a2bd0ded9af3c5"]
+  is: "56562013766"
+  says: "the bridge holds 56,562 USDC at the block"
+  for: [what, notes]
+- id: held-dai
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb323692b6d4db96af1f52e4499a2bd0ded9af3c5"]
+  is: "18018211896961552412318"
+  says: "the bridge holds 18,018 DAI at the block"
+  for: [what, notes]
+- id: held-wbtc
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb323692b6d4db96af1f52e4499a2bd0ded9af3c5"]
+  is: "53745815"
+  says: "the bridge holds 0.537 WBTC at the block"
+  for: [what, notes]
 sources:
-- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
+- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -177,7 +223,7 @@ This bridge holds tokens users lock to receive wrapped tokens on TON. unlock pay
 
 ### Mechanism
 
-unlock (Bridge.sol 101-110) is open to anyone. _generalVote (51-70) needs (2n+2)/3 signatures, six of the nine oracles at the block, sorted by signer, each an oracle, each checked by checkSignature (SignatureChecker.sol 7-39) with a plain ecrecover; the digest is then marked finished and the voted amount paid. allowLock and disabledTokens gate only lock, not unlock. voteForNewOracleSet (112-121), voteForSwitchLock and voteForDisableToken take the same vote, so the oracles can replace one another but not the signature scheme. Rated MEDIUM (exposure rubric, step 3): no upgrade, and a new oracle set is again ECDSA; the fix is a new bridge that six oracles move the held tokens to by signing unlocks to it. Users have no withdrawal of their own.
+unlock (Bridge.sol 101-110) is open to anyone. _generalVote (51-70) needs (2n+2)/3 signatures, six of the nine oracles at the block, sorted by signer, each an oracle, each checked by checkSignature (SignatureChecker.sol 7-39) with a plain ecrecover; the digest is then marked finished and the voted amount paid. allowLock and disabledTokens gate only lock, not unlock. voteForNewOracleSet (112-121), voteForSwitchLock and voteForDisableToken take the same vote, so the oracles can replace one another but not the signature scheme. Rated CRITICAL (exposure rubric, step 3, under R1, the owner, 2026-12-25): no upgrade and no owner; a new oracle set is again ECDSA, and six oracles signing the tokens to a new bridge is an ordinary payout, not a fix. Users have no withdrawal of their own.
 
 ### Checks
 
@@ -194,3 +240,5 @@ unlock (Bridge.sol 101-110) is open to anyone. _generalVote (51-70) needs (2n+2)
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1543 against verified source; tied the action to its checks and the TON link to the signed swap data.
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
