@@ -300,7 +300,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Questions
 
-- Whose money is the rest of the stake? Owners paid 512 ETH of deposits, but the stake is larger. The rating doesn't depend on it.
+- Whose money is the stake? An owner paid the deposits with ETH the Safe had just sent it, and nothing shows whose that was. The rating doesn't depend on it.
 
 ### History
 
@@ -308,3 +308,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).
 - 2026-12-31: checks for its deposit and debt on Aave (#209).
 - 2027-01-01: who paid is read for the validators staked today, and by who owned the wallet then (#7054).
+- 2027-01-01: the question no longer counts the owner's deposits as his own money (#7049).

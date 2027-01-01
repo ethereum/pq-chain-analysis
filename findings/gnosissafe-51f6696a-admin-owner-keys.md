@@ -253,8 +253,8 @@ checks:
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
 - id: project
-  ref: "https://github.com/ronin-chain/bridge-contract/blob/a305964635dfeadc67861cc941268ff178a5ca45/script/20240805-upgrade-v3.2.2-fix-mainnet/20240805-hotfix-v3.2.2-mainchain.s.sol"
-  says: "Ronin's own upgrade script names this address as the mainchain gateway and 0x2cf3cfb1 as the mainchain bridge manager"
+  ref: "https://github.com/ronin-chain/bridge-contract/blob/a305964635dfeadc67861cc941268ff178a5ca45/script/20240805-upgrade-v3.2.2-fix-mainnet/20240805-hotfix-v3.2.2-mainchain.s.sol#L49"
+  says: "Ronin's own upgrade script names this Safe its ETH multisig (line 49), 0x64192819 the mainchain gateway, 0x2cf3cfb1 the bridge manager"
   for: [project]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -269,6 +269,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three test keys replace the bridge manager's code, and through it the bridge's; the ETH and USDC leave with no wait."
   claims: "2429b8f56d902214665b6a4971d4028b86f2ff281f4927930abb31a9f02b5ed1"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pinned line 49 is `_multisigEth = 0x51F6696A\u2026` (this Safe, 'ETH Multisig'); pa-1 and pa-2 link it to the manager and gateway on the node; project backing holds. Only the anchor, says, History changed."
+  claims: "2d05504db793358eb68abbcfd1f9fb3b3287b542f4f9a352374c3444a878563c"
 related: [mainchaingatewayv3-64192819-operator-signatures]
 ---
 
@@ -302,3 +308,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: read for #6874: what the run leaves; the signer's interface corrected.
+- 2027-01-01: the team's source check says what its lines name: this Safe is the ETH multisig, not the gateway (#7270).

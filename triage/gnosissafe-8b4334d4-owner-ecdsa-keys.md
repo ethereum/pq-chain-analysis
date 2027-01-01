@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x8b4334d4812c530574bd4f2763fcd22de94a969b"
   name: "GnosisSafe"
-  project:
+  project: tokemak
   label:
   code: verified
   code_url: https://etherscan.io/address/0x8b4334d4812c530574bd4f2763fcd22de94a969b#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 5709539
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -366,7 +366,31 @@ checks:
 - id: who-paid
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/ce106ba4ad818ff059c6b9b5db43e409f350e792/safe-cards/whose/group-46d3-2.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
-  for: [notes]
+  for: [whose, notes]
+- id: named
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/68d7a2729d7a0783dd823ec2b7921e0083f7038f/money-owners/project-pages/README.md"
+  says: "Tokemak's README names this exact address as its treasury; and who paid in"
+  for: [project, whose, notes]
+- id: treasury-toke
+  logs: "0x2e9d63788249371f1dfc918a52f8d799f4a38c94"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000009e0bce7ec474b481492610eb9dd5d69eb03718d5", "0x0000000000000000000000008b4334d4812c530574bd4f2763fcd22de94a969b"]
+  from: 12961624
+  to: 12961624
+  min: 1
+  has: "00000000000000000000000000000000000000000052b7d2dcc80cd2e4000000"
+  says: "all 100,000,000 TOKE of the first supply were paid in"
+  for: [whose, notes]
+- id: treasury-sale
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000c803737d3e12cc4034dde0b2457684322100ac38", "0x0000000000000000000000008b4334d4812c530574bd4f2763fcd22de94a969b"]
+  from: 12975258
+  to: 12975258
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000cf37a73c1b1"
+  says: "Tokemak's sale contract paid in 14,239,871 USDC"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
@@ -404,12 +428,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The Allowance Module is a second way in, and the shorter one for the USDC: delegate 0x123cc4af, not an owner, can send 200,000 USDC a day and 12 stETH a week alone. Two more delegates, 0x8969ff7a and 0x6859e4d8, can send about 10 stETH each, once. No guard is set.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: stETH $3.5M, USDC $2.2M, morphoTenUSDC $66k, TOKE $48k, WETH $30k, ETH $1k; $5.8M in all. `value.usd` counts only ETH and the tokens our tool prices, so it leaves out morphoTenUSDC ($66k), TOKE ($48k).
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xaec19b0b paid in $63k; the owners took out $63k. 0x9e0bce7e paid in $820k, and gave an owner most of its ETH before that owner ran the Safe. 0x804986f8 paid in $30k, and gave an owner most of its ETH before that owner ran the Safe. Seven former owners count as owners. Of what it holds today, 0 to 2% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x0067a788 ($75.2M), 0x71660c40 ($2.5M), 0x123cc4af ($2.0M). Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: Tokemak's own. Tokemak's README names this address "Treasury Address (Multisig)" (named). All of the first TOKE supply came here, and so did the 14.2 million USDC that Tokemak's sale contract took from buyers (treasury-toke, treasury-sale). Who else paid in is listed in check who-paid. A project's own treasury or budget counts as the operator's (the census on #6753).
 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of 95 Safes without a card.
+- 2027-01-01: whose money: open, now `operator`; the project's own page names this Safe as its treasury.

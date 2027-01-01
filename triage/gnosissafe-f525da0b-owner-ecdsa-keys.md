@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0xf525da0b267550e9912968732dccec188dc81b90"
   name: "GnosisSafe"
-  project:
+  project: district0x
   label:
   code: verified
   code_url: https://etherscan.io/address/0xf525da0b267550e9912968732dccec188dc81b90#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 5146390
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -243,7 +243,17 @@ checks:
 - id: who-paid
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/ce106ba4ad818ff059c6b9b5db43e409f350e792/safe-cards/whose/group-46d3-2.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
-  for: [notes]
+  for: [whose, notes]
+- id: named
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/68d7a2729d7a0783dd823ec2b7921e0083f7038f/money-owners/project-pages/README.md"
+  says: "district0x's transparency page links this exact address as its project wallet; and who paid in"
+  for: [project, whose, notes]
+- id: sale-eth
+  tx: "0xaefc87ebf739f53d404c4a59dbb26e146076aefe2e2ea21711d4f94d2227d3bc"
+  to: "0xd20e4d854c71de2428e1268167753e4c7070ae68"
+  ok: true
+  says: "the multisig of district0x's 2017 token sale paid in 1,457.88 ETH"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
@@ -282,12 +292,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: cbBTC $3.6M, stETH $1.5M, DNT $494k, ETH $2k; $5.6M in all. `value.usd` counts only ETH and the tokens our tool prices, so it leaves out DNT ($494k).
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. No owner was ever removed. None of what it holds today is the owners' by three ways of counting. It came from other accounts, the most from 0x09732c94 ($13.3M). Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: district0x's own. Its transparency page says "Project contributions are stored in a multisig wallet at a single address" and links this one (named). The multisig that took the ETH of its 2017 token sale paid in first (sale-eth). Nearly all the rest came from 0x09732c94, an account that trades the same money: the sale's multisig sent it 11,000 ETH before (the record of check named). A project's own treasury or budget counts as the operator's (the census on #6753).
 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of 95 Safes without a card.
+- 2027-01-01: whose money: open, now `operator`; the project's own page names this Safe as its treasury.

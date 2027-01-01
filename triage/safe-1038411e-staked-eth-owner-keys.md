@@ -296,7 +296,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 470.74 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $132,089 at the block, of it $128,860 on deposit with lenders or vaults, net of debt (2.1 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid for the validators staked today, matched by public key (stakers): the Safe itself 460 ETH; 0x48390f8c, never an owner, 75 ETH; 0x7e9d7fc7, never an owner, 32 ETH. Where it came from: 451 ETH came into the Safe from Coinbase's account `0xa9d1e08c`, most of it just before.
+- Who paid for the validators staked today, matched by public key (stakers): the Safe itself 460 ETH; 0x48390f8c, never an owner, 75 ETH; 0x7e9d7fc7, never an owner, 32 ETH. Where it came from: 451 ETH came into the Safe from the account `0xa9d1e08c`, most of it just before.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### Questions

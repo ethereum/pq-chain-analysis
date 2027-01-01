@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x483413cccd796deddee88e4d3e202425d5e891c6"
   name: "Safe"
-  project:
+  project: sky
   label:
   code: verified
   code_url: https://etherscan.io/address/0x483413cccd796deddee88e4d3e202425d5e891c6#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 9461465
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -254,6 +254,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/62399901b084ac08a75fca6ae5a211261145f6b9/safe-cards/whose/group-1.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
+- id: named
+  ref: "https://github.com/sky-ecosystem/spells-mainnet/blob/6ab3130b2e4e8cbbfde56dd6735288d8ebf08cee/archive/2025-08-21-DssSpell/DssSpell.sol#L85-L111"
+  says: "Sky's governance order of 21 August 2025 grants this Safe 10,000,000 USDS and 200,000,000 SKY"
+  for: [project, whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -295,11 +299,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: sUSDS $9.41M, USDS $51k, SKY $4k. `value.usd` doesn't count staked SKY $9.23M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. One former owner counts as owner. Of what it holds today, none is shown to be the owners'. The rest came from other accounts. Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. One former owner counts as owner. Of what it holds today, none is shown to be the owners'. The rest came from other accounts. Sky's governance granted this Safe 10,000,000 USDS and 200,000,000 SKY by its order of 21 August 2025, as the Fortification Foundation's (check named). The money is the foundation's own, to spend on its work, and no deposit of a user.
 
 ### History
 

@@ -130,8 +130,8 @@ checks:
   call: "0xfa3bcd76ece333342a4d4c45e903a8446a417aee"
   fn: "nonce()(uint256)"
   is: 0
-  says: "it has run 0 transactions, so its owners act"
-  for: [action, notes]
+  says: "the Safe has run no transaction yet"
+  for: [notes]
 - id: singleton
   storage: "0xfa3bcd76ece333342a4d4c45e903a8446a417aee"
   slot: "0x0"
@@ -265,6 +265,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Safe, vault and amounts reproduce: 3-of-4 plain keys, no guard or module, vault 0xbee64116 upgrade is onlyOwner with this Safe as owner, 60.15M USDT = $60.09M at the feed, PoR lists it."
   claims: "90d1ec74e25e07fd68a2b1e4267abc245a45143b582631554f72b8899cdf1134"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: nonce() reads 0 on the node at block 26,740,000, so 'the Safe has run no transaction yet' is right; the action rests on swap-run, not the nonce; the diff is only that says and its `for`."
+  claims: "add60f45c39d878be1eb993d9f7514b6196f2ba0e138bae3c4e67447155641a8"
 related: [contract-eb009215-admin-owner-keys, contract-41af1f28-admin-owner-keys, contract-57ae11e0-admin-owner-keys, contract-2dfdc3ad-admin-owner-keys, contract-02f5aa2f-admin-owner-keys]
 ---
 
