@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so five owners approve them
   for: [action, justification]
 - id: threshold
   call: "0x0a0e559bc3b0950a7e448f0d4894db195b9cf8dd"
@@ -516,6 +516,31 @@ checks:
   has: "external onlyCuratorOrGuardianRole {"
   says: "the guardian, the curator and the owner can cancel a waiting cap"
   for: [notes]
+- id: fee-now
+  source: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
+  file: src/MetaMorpho.sol
+  line: 231
+  has: "function setFee(uint256 newFee) external onlyOwner {"
+  says: "the owner alone sets the vault's fee, at once"
+  for: [what, notes]
+- id: guardian-waits
+  source: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
+  file: src/MetaMorpho.sol
+  line: 266
+  has: "pendingGuardian.update(newGuardian, timelock);"
+  says: "an order to replace the guardian waits as long as a new cap"
+  for: [notes]
+- id: guardian-keeps
+  source: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
+  file: src/MetaMorpho.sol
+  line: 429
+  has: "function revokePendingGuardian() external onlyGuardianRole {"
+  says: "the guardian can cancel its own replacement"
+  for: [notes]
+- id: stop-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/40f1338ba7b3d074386b234b3a4054647adc4e75/morpho-vault-owners/stop-0a0e559b.txt"
+  says: "a run on a fork: what passes at once, what waits, and four of five new markets pass after one cancel"
+  for: [what, notes]
 - id: move
   source: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
   file: src/MetaMorpho.sol
@@ -606,7 +631,7 @@ related: []
 
 ## What happens
 
-This Safe owns six Morpho vaults such as 'Steakhouse USDT', with $156.9 million of deposits. It obeys five of its nine ECDSA keys. A quantum attacker who derives them names itself curator and, unless a guardian cancels, after seven days lends their money to a market of its own.
+This Safe owns six Morpho vaults such as 'Steakhouse USDT', with $156.9 million of deposits. It obeys five of nine ECDSA keys. A quantum attacker with them gets half of later interest at once and, after 3 to 7 days, lends their money to his own market, unless a guardian cancels each such order.
 
 ## Evidence
 
@@ -633,6 +658,8 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the run took, with stablecoins at $1 and ETH at the feed's price. The vaults' deposits were $156.9 million.
 - Two amounts: $156.9 million is deposited, $81.7 million is what the run took. The difference is out on loan in real markets; only what those markets hold unborrowed can move at once.
+- What a guardian can do, tried on every vault (stop-run): it can cancel each new market, and an order to replace it or to shorten the wait. But the attacker orders many markets at once and orders a cancelled one again at once. Of five, four passed after one cancel. The guardian can't remove the owner.
+- With no wait: the owners raise the vault's fee to half of the interest and name who gets it. Interest from before isn't touched.
 - Nobody reacts in the run. Depositors can withdraw during the wait, which takes the same cash first. A forger who keeps the vaults could take the rest as loans are paid back, which was not run.
 - Who could stop a change during the wait: each vault's guardian can cancel the cap; all were silent in the run. For five vaults it is a DAO that acts only on a vote of the vault's depositors, open for a day at least. Forging the owners' keys doesn't take it, but depositors must notice and vote within the wait. For 0xbeefb9f6 it is a Safe run by three Safes with plain keys, which the same attacker can forge.
 - Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. The owners' keys have sent no transactions of their own and are presumed live.
@@ -642,3 +669,4 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 ### History
 
 - 2026-12-30: found by reading who owns the largest Morpho vaults (#209).
+- 2027-01-01: what a guardian can and can't stop, and the fee that needs no wait, from a run of the orders the owners can give (#209).
