@@ -236,6 +236,24 @@ checks:
   ok: true
   says: "the transaction that carries that signature"
   for: [notes]
+- id: paid-1
+  tx: "0xb06d2688b9b8896c7c49dbe4dfbb12eee8b138ad9c738c339db875d74411e9d7"
+  ok: true
+  says: "0xf6299720, AliceNet's token contract, paid in 1 ETH, inside this transaction"
+  for: [whose, notes]
+- id: operational
+  call: "0xf6299720f0482c8ff96968a667035a5dbfd571cb"
+  fn: "operationalWallet()(address)"
+  is: "0x701e55ccf6ba23706cdff5db26e30c72f5d59eff"
+  says: "AliceNet's token contract names this multisig as its operational wallet"
+  for: [whose, notes]
+- id: destroy
+  source: "0xf6299720f0482c8ff96968a667035a5dbfd571cb"
+  file: "contracts/ALCB.sol"
+  line: 138
+  has: "return _burnToken(msg.sender, operationalWallet, amount_, true);"
+  says: "destroying tokens pays the ETH behind them to that wallet"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-28
@@ -248,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Key-exposure claim now backed: 32 checks ok; I recovered 2e83, 7383, 7525 from tx 0x68f510f9's Safe hash myself, so three keys are exposed and two suffice. PQ-12, MEDIUM and the fix hold."
   claims: "1a53e178a7db700ba1b47ac20fec5284525f82e2a0485cf71ddff6ed4a887280"
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks and header facts re-read; whose operator follows from the token contract paying its operational wallet; 2-of-5 ECDSA owners, owners can swap keys: MEDIUM."
+  claims: "bc60c9d9485a9d74e25929105807977e6f1edfb0f15b7fe78979f4e34af6935f"
 related: []
 ---
 
@@ -278,9 +302,11 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 - owner() and admin() at block 26,726,000: no answer
 - Sourcify for 0x701e55ccf6ba23706cdff5db26e30c72f5d59eff: verified, name AlicenetMultiSigWallet
 - value at block 26,726,000: 1.10 ETH + 1 priced token = $1,713
+- Whose money: read from Etherscan's full lists up to block 26,726,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. All 1.10 ETH came from AliceNet's token contract 0xf6299720. It names this multisig as its owner and its operational wallet, and pays it the ETH behind tokens that are destroyed, here when 0x3dfb4aea, which deployed the multisig, sent tokens to the bridge. So it is the project's own money.
 
 ### History
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726000.
 - 2026-12-28: judgment and checks written; found through cards whose fix rests on this multisig (#5908).
 - 2026-12-28: which owners' public keys are known restated from the transactions they sent or signed.
+- 2026-12-31: whose stays operator, from the first reading of who paid in (#6921).

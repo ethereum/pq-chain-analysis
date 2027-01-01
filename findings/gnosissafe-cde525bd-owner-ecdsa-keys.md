@@ -19,7 +19,7 @@ contract:
   copies: 1
 value:
   usd: 36009601
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d: 3
@@ -197,7 +197,6 @@ checks:
   - evidence-2
   - justification
   - what
-  - whose
 - id: owners
   call: '0xcde525bd723090284ee2f958c729d83cf117aff9'
   fn: getOwners()(address[])
@@ -437,6 +436,81 @@ checks:
   says: the family's third replay was sent to another Safe
   for:
   - notes
+- id: holds-xaut
+  call: "0x68749665ff8d2d112fa859aa293f07a622782f38"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xcde525bd723090284ee2f958c729d83cf117aff9"]
+  is: 6000005812
+  says: "the wallet holds 6,000.01 XAUt"
+  for: [what]
+- id: holds-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xcde525bd723090284ee2f958c729d83cf117aff9"]
+  is: 10000000253178
+  says: "the wallet holds 10,000,000.25 USDC"
+  for: [what]
+- id: holds-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xcde525bd723090284ee2f958c729d83cf117aff9"]
+  is: 1759000000000000000000
+  says: "the wallet holds 1,759.00 ETH"
+  for: [what]
+- id: paid-1
+  tx: "0x972644c824be714d8fb9152a21ab3bb40f9d48d07359b5cfc3a256fd59d300fe"
+  to: "0xcde525bd723090284ee2f958c729d83cf117aff9"
+  ok: true
+  says: "0x261fca35, an owner, paid in 13,298 ETH"
+  for: [whose, notes]
+- id: paid-2
+  logs: "0x68749665ff8d2d112fa859aa293f07a622782f38"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000651fac183d2ac9753bec39f7530adf1b873f0314", "0x000000000000000000000000cde525bd723090284ee2f958c729d83cf117aff9"]
+  from: 23588255
+  to: 23588255
+  has: "000000000000000000000000000000000000000000000000000000005ba311d3"
+  says: "0x651fac18 paid in 1,537.41 XAUt, part of the 6,000 the wallet holds"
+  for: [whose, notes]
+- id: sent-1
+  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000cde525bd723090284ee2f958c729d83cf117aff9", "0x000000000000000000000000651fac183d2ac9753bec39f7530adf1b873f0314"]
+  from: 19131538
+  to: 19131538
+  has: "0000000000000000000000000000000000000000000000d8d726b7177a800000"
+  says: "the wallet sent 0x651fac18 4,000 stETH, more than a year before that account paid in the XAUt"
+  for: [whose, notes]
+- id: sent-2
+  logs: "0xd5f7838f5c461feff7fe49ea5ebaf7728bb0adfa"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000cde525bd723090284ee2f958c729d83cf117aff9", "0x000000000000000000000000651fac183d2ac9753bec39f7530adf1b873f0314"]
+  from: 19203169
+  to: 19203169
+  has: "0000000000000000000000000000000000000000000000dff05acdabd5944125"
+  says: "the wallet sent 0x651fac18 4,130.94 mETH, more than a year before that account paid in the XAUt"
+  for: [whose, notes]
+- id: paid-3
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008196e0648cb16e9151c2920618a58605706b5836", "0x000000000000000000000000cde525bd723090284ee2f958c729d83cf117aff9"]
+  from: 17631721
+  to: 17631721
+  has: "000000000000000000000000000000000000000000000000000000e8d4a51000"
+  says: "0x8196e064, which isn't shown to be an owner's, paid in 1,000,000 USDC"
+  for: [whose, notes]
+- id: funded-1
+  tx: "0xdb562b9f6a06f31cffdb2fb9772297e260d8382e83f99f7b38a71e0a2b77f84a"
+  to: "0xdf6bb6cfe86f0c320940eca1cc239e477bc9c777"
+  ok: true
+  says: "0x651fac18 had sent 0xdf6bb6cf, an owner, 2,100 ETH, years before that owner ran this Safe"
+  for: [notes]
+- id: funded-2
+  tx: "0xdc8b2f425ec061db7b78dd46e61deef569af50b7872c63c32211b74dfa703aff"
+  to: "0xdf6bb6cfe86f0c320940eca1cc239e477bc9c777"
+  ok: true
+  says: "0x8196e064 had sent 0xdf6bb6cf, an owner, 3,000 ETH before that owner ran this Safe"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -480,12 +554,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: three owner approvals are needed, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "2fb435197a90cb7289b14187953cda240885cb88703911f50b48fddc5684d340"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 57 checks re-run ok: 3-of-6 Safe (five plain keys), 6,000 XAUt, 10M USDC and 1,759 ETH, and the operator reading from owner and funder payments."
+  claims: "b74132e1e81f904db85a6def3b81f02db908f70c4a2a639cac8482ff5fa02bb0"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 57 checks re-run at block 26,438,999: 3-of-6 Safe, five plain-key owners, 6,000 XAUt, 10M USDC and 1,759 ETH held; whose mixed: owners paid $27.3M, both funders' ETH didn't run the Safe."
+  claims: "82517c1a13297199fa3dd2b828437f68c641c7351d9136be01dfef244a8e928a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26,438,999. The Safe needs 3 of 6 owners, five of them plain keys that have sent transactions. mixed holds: owners paid in 13,298 ETH and 3M USDC, what 0x651fac18 returned is netted against what the Safe had sent it, and 0x8196e064's first 1M USDC came before the Safe had sent it anything."
+  claims: "969f314bc05865d7d96bbe32d1251af62ce62ab5296ce7aea4ac4d0f2d2a621e"
 related: [gnosissafe-705199fe-owner-ecdsa-keys]
 ---
 
 ## What happens
 
-This Safe multisig runs any transaction that three of its six owners approve, and counts an owner's ECDSA signature as approval. Five owners are ECDSA keys that have sent transactions; recovering three with a quantum computer moves all it holds. Upgrading an owner's account in place does not help.
+This Safe holds about 6,000 XAUt (tokenized gold), 10M USDC and 1,759 ETH, and runs any transaction that 3 of its 6 owners approve. Five owners are ECDSA keys that have sent transactions; recovering three with a quantum computer takes it all. Upgrading an owner's account in place does not help.
 
 ## Evidence
 
@@ -502,15 +594,14 @@ execTransaction (line 145) increments the nonce and calls checkSignatures, which
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an unused address: a proxy set up as a 3-of-6 Safe with nonce 30; called three times in 90 days, the last an execTransaction at block 26,302,122 that succeeded.
 - Ruled out: the contract-signature and approved-hash paths as a defence: they let contract owners sign, but the submitter picks each slot's v byte, so a forged ECDSA signature still counts for an owner without code (lines 257-301).
 - Ruled out: a guard or module that could stop a forged transaction: the guard slot is empty and getModulesPaginated returns none.
 - Ruled out: a singleton swap as the fix: 1.3.0 has no changeMasterCopy; a delegatecall Safe transaction can rewrite slot 0, but the ECDSA owners stay.
-- Ruled out: an EIP-8151 replay of this Safe: the family's three replays are other Safes' transactions (to 0x40a2...130d, 0x237d...5f91, 0x61a2...3cb2), so no sender-gas-limit case is shown for this address.
-- Ruled out: whose money: its owners' threshold moves what it holds, so the funds are the owners' (check whose); no project, label or other check shows who the owners are.
+- Whose money: from Etherscan's full lists up to block 26,438,999, not re-run here; ETH and priced tokens only. Owners 0x261fca35 and 0xdf6bb6cf paid in 13,298 ETH and $3.0M. What an account sends back counts as the Safe's own, up to what the Safe had sent it before, at that day's prices. 0x651fac18 was sent $52.0M and returned $46.9M, the 6,000 XAUt among it. 0x8196e064 was sent $19.0M and returned $19.9M, but its first 1M USDC came before the Safe had sent it anything, and nothing shows whose that is. Both had sent an owner ETH too, but nothing shows it ran the Safe with it. Replayed in order, owners are behind 91 to 93% of what the Safe holds now, and 0x8196e064 behind 6 to 8%. So part isn't shown to be the owners' own.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2027-01-01: whose users to mixed, from who paid in (#6921), money sent back netted as the census ruled.

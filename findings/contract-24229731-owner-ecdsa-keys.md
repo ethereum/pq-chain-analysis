@@ -13,7 +13,7 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: '0x242297314a03987a44b1fb65f97ed9b7cee140ad'
-  name: null
+  name: PolarMultiSigProxy
   project: null
   label: null
   code: verified
@@ -25,7 +25,7 @@ contract:
   admin: null
 value:
   usd: 2
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d: null
@@ -189,6 +189,15 @@ checks:
   reverts_with: '0xc928a8db'
   for:
   - notes
+- id: paid-1
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000002cf459c6bca5d93fcd9b375b1bb19d0be6dfc17a", "0x000000000000000000000000242297314a03987a44b1fb65f97ed9b7cee140ad"]
+  from: 26492848
+  to: 26492848
+  has: "000000000000000000000000000000000000000000000000000000000016e360"
+  says: "0x2cf459c6, an owner, paid in 1.5 USDT"
+  for: [whose, notes]
 sources:
 - who: skylenet:T-01a25beb-24ce-715d-b647-980772a81fba (Claude)
   date: 2026-12-09
@@ -212,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 ECDSA owners (all code-less) proven by a live checkSignatures and a real transaction, with no ERC-1271 or approved-hash path in the singleton"
   claims: "622511cd7f9ab8b91418f99d20872db3854cd8ffc775e6fb9332634f55beab85"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two ECDSA owners pass checkSignatures and no ERC-1271 path exists; I re-read the payers: owner 0x2cf459c6 sent the 1.5 USDT, and 0x4e2f99bd had funded that owner before it ran the wallet."
+  claims: "da08ac076e1ce1d715481df72e84153e18779af3a76c6e66c849bcaafd9eb60b"
 related: []
 ---
 
@@ -237,9 +252,11 @@ The proxy delegates to 0x856b330a64fa346f61916e13fd3305d15d2292f5 (VERSION 1.1.0
 - Ruled out: a contract owner already in place: all three owners have no code.
 - Ruled out: an unused wallet: nonce 2; the owners' signatures of 2026-11-25 still pass checkSignatures at the block.
 - Ruled out: an approved-hash or contract-signature route in the singleton (checks no-approve and v1-hash).
+- Whose money: read from Etherscan's full lists up to block 26,590,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owner 0x2cf459c6, which deployed and ran the wallet, paid in 1.5 USDT. 0x4e2f99bd paid in the ETH; it had sent that owner ETH before the owner ran the wallet. So the money is read as the owners' own.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and on-chain calls (task #557, row 90 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading; the approved-hash question answered from the singleton's bytecode and probe calls (task #849).
+- 2026-12-31: whose users to operator, from the first reading of who paid in (#6921). The name is filled: Etherscan now has the wallet's verified source.

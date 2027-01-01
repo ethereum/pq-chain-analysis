@@ -25,7 +25,7 @@ contract:
   admin: null
 value:
   usd: 3
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d: null
@@ -128,6 +128,12 @@ checks:
   says: owner changes need a wallet transaction
   for:
   - evidence-3
+- id: paid-1
+  tx: "0xf5535b57aaa6b53561c67580f7cd6056f8d35fd29f0ff2e798cdb87e7d5adfbd"
+  to: "0x716d04cff2b7da3a87dab93de909f1b69c4dd58b"
+  ok: true
+  says: "0x05503ab9, an owner, paid in 0.002 ETH"
+  for: [whose, notes]
 sources:
 - who: skylenet:T-01a25beb-24ce-715d-b647-980772a81fba (Claude)
   date: 2026-12-09
@@ -145,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkNSignatures loops ecrecover and requires each recovered signer to be an owner (NXV.sol 175-177); the only 0x1626ba7e text is an unused interface constant."
   claims: "819474a09dd776da2b7f485bde225e00e0be1c1388249bb46d0b57897b0ceaaa"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: NXV checks owners with ecrecover only (NXV.sol:175-177), 2 of 3 plain keys; I re-read the payers: the owner 0x05503ab9 deployed the wallet and sent its only 0.002 ETH, so operator holds."
+  claims: "546205336c4bc81c97934c0f46443bc3466c4704f34ec2da361498abffa148d1"
 related: []
 ---
 
@@ -168,9 +180,11 @@ XMultiSigProxy delegates every call to NXV 0x38e9e653ca941060d2454315eb260291746
 
 - Header facts: this address alone, at block 26,590,000.
 - Ruled out: a contract owner: all three owners have no code.
+- Whose money: read from Etherscan's full lists up to block 26,590,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owner 0x05503ab9, which deployed the wallet, paid in all 0.002 ETH. So the money is read as the owners' own.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source and on-chain calls (task #557, row 91 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading; no question was open (task #849).
+- 2026-12-31: whose users to operator, from the first reading of who paid in (#6921).
