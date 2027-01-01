@@ -291,6 +291,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: 3-of-5 plain ECDSA owners, no modules or guard, 338 spcbBTC and 2,754 spwstETH held, $6.7M Spark debt; test keys move them."
   claims: "55181140c72f27a903fd567a685095149e8a2fa0a6ec67e88cd6db2a29b58309"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mixed holds: held-today gives owners 64/63/64% of $22.5M, over 1% in all three; 0x011d1941 $60M and owners' $9.5M/$1.4M reproduce. Singleton 1.3.0, legacy selector, as the action says."
+  claims: "113d8230e02dbefc05390635c0c42ed41e3f565d63beb584250b87d5764aa68a"
 related: []
 ---
 

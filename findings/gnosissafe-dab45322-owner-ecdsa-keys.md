@@ -283,6 +283,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: three forged owner keys meet the 3-of-5 threshold, the owners can swap in signer contracts, and whose is mixed from the corrected whole-life reading."
   claims: "19f4afcaa43c724f9f9449d814fa5bd614999a586d7ac24c79fdfc7fdeae907f"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The Safe, run, refusal, stake checks and holdings hold; mixed stands on the hop-by-hop rule: the outsiders' $2.6M left with an owner and came back as USDY, a step shares.tsv (99.99%) omits."
+  claims: "eedec5011963479b0a2605d3450e368b1fc3963287866057d09cd1a73c7fec45"
 related: []
 ---
 

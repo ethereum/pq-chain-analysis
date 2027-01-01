@@ -272,6 +272,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: one forged owner key meets the 1-of-1 threshold, the owners can swap in signer contracts, and whose is operator from the corrected whole-life reading."
   claims: "cb423f4cf9a22f11b8b6412cb22a4b6b9617ec1f48824d4dbb2dd28297775cdf"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mixed holds: the card's checks show the owner's 200 ETH payment followed 78 blocks after 345 ETH from 0x20811867; facts, 1.5.0 selector, holdings and Aave debts verified."
+  claims: "dc33330770cb27d60ea7b566fb2f2b15a38a1fe399052f0d0af9584bef1dcac3"
 related: []
 ---
 

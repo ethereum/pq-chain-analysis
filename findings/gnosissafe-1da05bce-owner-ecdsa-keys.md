@@ -245,6 +245,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-4 GnosisSafe, four plain ECDSA owners; two test keys send all 3,173 stETH, refused with real owners or one key short; no modules or guard; swapOwner is a self-call; mixed whose reading in Checks."
   claims: "fdbfb87cf2682d61f13ce2b0f10535b0904b934a46ef59fc4ec995014089293e"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mixed holds: held-today gives owners 47/48/42% of $11.5M, over 1% in all three, 52-58% not theirs; 0xebe1495e $4.62M and owners' $2.9M/$2.2M reproduce on Etherscan."
+  claims: "76c332a05531f66a1ce9aa740d08097e74558e224b64376f0332459d92a6ff80"
 related: []
 ---
 

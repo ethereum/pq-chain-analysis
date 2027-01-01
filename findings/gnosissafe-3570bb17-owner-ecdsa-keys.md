@@ -291,6 +291,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the new 455,933 aEthUSDC holding matches the balance and test-run checks; whose mixed follows from the owners' payments and the other payers."
   claims: "64f765193d545fba610b09c5324182da383ccc892045b319815f58ff9b3dd406"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mixed holds: held-today gives owners 66/76/41% of $1.9M, over 1% in all three; 0x9e9c84b0 $34.4M and 0x21525b13 $33.5M reproduce on Etherscan. Singleton 1.3.0, legacy selector."
+  claims: "7fc0790b1077a9a9c1ee167e6f613cd5333afb98d7b861fc62c1b39ea6cd0b25"
 related: []
 ---
 

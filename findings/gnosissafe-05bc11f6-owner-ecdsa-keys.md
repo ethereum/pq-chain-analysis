@@ -297,6 +297,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the 4-of-8 Safe has eight plain ECDSA owners, no module or guard, and runs Safe 1.3.0 (singleton 0xd9db270c): its code holds legacy selector 0x20c13b0b and not 0x1626ba7e, so the action's isValidSignature(bytes,bytes) fits. The run sends all 14,469 stETH to a stranger; the Safe also has 2,169,929 USDC and 1,899,728 USDT in Aave v4 (both position checks pass), and a simulation takes the USDC out of Aave v4 with test keys. Whose mixed: owners paid in $31.7M and took out $9.1M, others left $181M; owners can swap in place."
   claims: "f76d269350be3ea9a32ea21254074d6fb5b92cf38761912c9f121910d7bbd433"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mixed holds: held-today gives owners 80/83/73% of $22.2M, over 1% in all three, 17-27% not theirs; payer 0x75e89d59 $131M and owners' $31.9M/$9.1M reproduce on Etherscan."
+  claims: "d7af1ba483520cceb9cd290c36892a033ac897bdb8e9db00fb136afe98fd97d4"
 related: []
 ---
 

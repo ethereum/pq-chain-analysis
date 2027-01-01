@@ -304,6 +304,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: holds-2/holds-3 (409,523 cUSDCv3, 401,771 aEthUSDT) and taken-2 pass; the front's 'above all' names the three largest; no Aave or Comet debt (I read zero); value, whose and MEDIUM unchanged."
   claims: "d05a12e3e1b5c36d73f5fa3f67169df62c7a826a504d3d015aa60e68ae5c5f19"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mixed holds: owner 0x35c72072 paid in $1.9M while 0xb8dfe011 and others left untied $1.2M, matching the 67% share; role-limits line 109 of Roles.sol confirmed on Etherscan."
+  claims: "185627c3cbe6818db7adbcaa1c9c9163ced6bb247ceb50ea88284387f6ed7893"
 related: []
 ---
 

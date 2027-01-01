@@ -247,6 +247,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 1-of-1 Safe, plain key, no module/guard; take, refused, swap-run ok. Aave $1.93M/$0.70M matches. `operator`: owners paid in $1.6M, took out $658k, no other payer (index). MEDIUM."
   claims: "5dce780bc13e652823c9301b3231a84455f9dac46a2661d019c39bd7c513294a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mixed holds: 0x3bedf712 relayed 57+38 ETH from exchange-like accounts to the owner, who paid it in 18 blocks later; owners, 1.3.0 selector, holdings and Aave debt verified."
+  claims: "7ca72a994ab6a5616d9ba3e30dee4c09c800a409e3251f0d9aa451201401542b"
 related: []
 ---
 

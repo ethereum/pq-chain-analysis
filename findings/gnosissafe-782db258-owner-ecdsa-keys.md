@@ -247,6 +247,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 Safe, three plain keys, no module/guard; take with two test keys, refused with real owners and one short; swap-run ok. Aave $1.10M/$0.55M matches. `mixed` uncontradicted. MEDIUM."
   claims: "1d777349a092badff9d3aca3125636aa25621065712dd96e7469e317c76a49d3"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mixed holds: former owners 0xdbf44183/0xec97b9de count as owners', untied 0xf6e65360 ($154k) and 0x7c56f195 fit the 81% share; 2-of-3, 1.3.0 selector, 720 aEthWETH, $0.5M debt verified."
+  claims: "452384a49c1780463c249f63a67122ee89639a98b026bb436af40c1aefe1ce75"
 related: []
 ---
 

@@ -267,6 +267,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the new 248,277 senPYUSDmain and 313,730 steakEURCV holdings match the balance and test-run checks; whose mixed follows from the owners' payments and other payers."
   claims: "63c3ea0f38a97e517b67dea94cbd97203d3319bfad33c43a17a823298269fa64"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owners, threshold 2, legacy signer check, holdings (senRLUSDv2 1.62M) and runs hold; mixed follows the replay: owners 99.4/99.4/95.96% today, about 4% untied under owners'-withdrawals-first."
+  claims: "c0a25ce6d3074e624231d3caec598f2671c2523f3e561b2b1e52d2c1d747e0aa"
 related: []
 ---
 

@@ -256,6 +256,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check and header fact re-reads; two ECDSA owners, no module or guard; owners can swap in contract signers, so MEDIUM; whose operator per the owners' own payments."
   claims: "070904e892eb1c6b1491b29cb65be1458eac4937c896c814393a8d7a1e06bf33"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owners, threshold 2, legacy check, holdings and both pass-through checks hold; 0x48b53733 (an account paying 195+ recipients) paid the owner $9.4M, so part is untied and mixed stands."
+  claims: "48920054f468c8c6125826527cb7970b267eb5f44fc2be8e3fede0b55e9dbe98"
 related: []
 ---
 
