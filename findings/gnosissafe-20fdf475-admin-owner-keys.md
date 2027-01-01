@@ -2,7 +2,7 @@
 id: gnosissafe-20fdf475-admin-owner-keys
 format: 2
 title: "Four forged keys can empty Swell's withdrawal queue and take its stake"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take the funds after seven days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -344,7 +344,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-read; pinned runs and validator list match; 4 of 7 ECDSA keys take the queue and stake after 7 days; whose users: swETH holders. MEDIUM, owners can swap keys."
+  claims: "1fa20f466b197c4e91387c40ebb1ec6ca6023a4288a43abdf9165a91fd91706e"
 related: []
 ---
 
