@@ -16,7 +16,9 @@ for a in open(sys.argv[2]).read().split():
     if hf: L+=f"{hf[0][1][:10]}, a wallet contract tied to the owners, paid in {M(hf[0][0])}; where that came from isn't read, so it doesn't count as theirs. "
     if R['former']: L+=f"{WD[len(R['former'])]} former owner{'s' if len(R['former'])>1 else ''} count{'s' if len(R['former'])==1 else ''} as owner{'s' if len(R['former'])>1 else ''}. "
     else: L+='No owner was ever removed. '
-    if lo>.99: who='operator';L+=(f"Other accounts left {M(sum(v for _,v in R['prop']['ot']))}, under 1%. " if sum(v for _,v in R['prop']['ot'])>1000 else "No other account left money here. ")+"So the money is read as the owners' own."
+    ov=json.load(open('sf/override.json')).get(a) if os.path.exists('sf/override.json') else None
+    if ov: who='';L+=ov
+    elif lo>.99: who='operator';L+=(f"Other accounts left {M(sum(v for _,v in R['prop']['ot']))}, under 1%. " if sum(v for _,v in R['prop']['ot'])>1000 else "No other account left money here. ")+"So the money is read as the owners' own."
     elif lo>.01 and hi<.99: who='mixed';L+=f"Of what it holds today, {lo*100:.0f} to {hi*100:.0f}% is the owners' by three ways of counting. The rest came from other accounts, the most from {', '.join(f'{p[:10]} ({M(v)})' for p,v in ot[:3])}; nothing shows whose it is. So part is the owners' own and part isn't shown to be."
     else: who='';L+=f"Of what it holds today, {'none' if hi<.001 else 'under 1%' if hi<.01 else f'{lo*100:.0f} to {hi*100:.0f}%'} is shown to be the owners'. The rest came from other accounts"+(f", the most from {', '.join(f'{p[:10]} ({M(v)})' for p,v in ot[:3])}" if ot else '')+". Nothing shows whose that is."
     if not who and '### Questions' not in s: s=s.replace('### History',"### Questions\n\n- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.\n\n### History",1)
