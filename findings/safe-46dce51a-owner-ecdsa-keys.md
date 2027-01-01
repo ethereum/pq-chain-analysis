@@ -2,7 +2,7 @@
 id: safe-46dce51a-owner-ecdsa-keys
 format: 2
 title: "Four forged owner keys can empty this 4-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -246,7 +246,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4-of-5, singleton 0x41675c09 (1.4.1), legacy (bytes,bytes) selector, no module or guard; SPK, USDS and MORPHO trace to Spark's own multisigs and proxy; the 600M SPK round trip returns; operator holds."
+  claims: "9ed183ff3669a8aacc1518c4aab7bfcd63f478f3c9423169cad5af25fd28b726"
 related: []
 ---
 
