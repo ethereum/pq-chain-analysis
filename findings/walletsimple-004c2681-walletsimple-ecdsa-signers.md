@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: '0x004c26816da9219cf3408e84edd9716df4b5739a'
   name: WalletSimple
-  project: bitgo
+  project: null
   label: null
   code: verified
   code_url: https://etherscan.io/address/0x004c26816da9219cf3408e84edd9716df4b5739a#code
@@ -54,6 +54,16 @@ sources:
   pattern: PQ-12
 related: []
 checks:
+- id: held
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x004c26816da9219cf3408e84edd9716df4b5739a'
+  is: 2121831285146839603751
+  says: "the wallet itself holds 2,122 ETH at the block, its largest holding"
+  for:
+  - what
+  - notes
 - id: recover
   source: '0xe8e847cf573fc8ed75621660a36affd18c543d7e'
   file: FlattenedWalletSimple.sol
@@ -224,7 +234,7 @@ checks:
         "0x65ce9354a1238628ce60944ea63b70226a13dfca0a7f0359e67317347e5b0898": "0x0000000000000000000000000000000000000000000000000000000000000001"
   is: "0x004c26816da9219cf3408e84edd9716df4b5739ab86887d0aa4f4318d4e18c563a8027603ccf62ac9854a22675708b24044f4e0b091e202e2200e7b4557d4288ba8c63510000000000000000"
   says: "two test keys in signers' places have the wallet order a validator to exit; the system contract passes it on"
-  for: [what, evidence-3, justification]
+  for: [what, evidence-3, justification, action]
 - id: order-exit-short
   call: "0xfffffffffffffffffffffffffffffffffffffffe"
   data: "0x000000000000000000000000004c26816da9219cf3408e84edd9716df4b5739a00000000000000000000000000000961ef480eb55e80d19ad83579a64c0070023912521500000000000000000000000000000961ef480eb55e80d19ad83579a64c007002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000056000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000038b86887d0aa4f4318d4e18c563a8027603ccf62ac9854a22675708b24044f4e0b091e202e2200e7b4557d4288ba8c6351000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041fd9e26232bff66c5321f03b983385d55674714b0095407b4e6a314016bb8dbfe10ce1c82f013df84f05fcf13eca11d6b37dfe1ca0090c62a94ee859843f4d3f21b00000000000000000000000000000000000000000000000000000000000000"
@@ -249,7 +259,7 @@ checks:
         "0x65ce9354a1238628ce60944ea63b70226a13dfca0a7f0359e67317347e5b0898": "0x0000000000000000000000000000000000000000000000000000000000000001"
   is: "0x004c26816da9219cf3408e84edd9716df4b5739ab86887d0aa4f4318d4e18c563a8027603ccf62ac9854a22675708b24044f4e0b091e202e2200e7b4557d4288ba8c6351958d1b2e82f60dca24da19ccd2ffaf3db7a4ef601140b27b437be181d150107e4498f359dc9c127fa671436c04f9ad12"
   says: "two test keys in signers' places have the wallet order a validator to merge into a stranger's; the system contract passes it on"
-  for: [what, evidence-3, justification]
+  for: [what, evidence-3, justification, action]
 - id: order-merge-short
   call: "0xfffffffffffffffffffffffffffffffffffffffe"
   data: "0x000000000000000000000000004c26816da9219cf3408e84edd9716df4b5739a0000000000000000000000000000bbddc7ce488642fb579f8b00f3a590007251391252150000000000000000000000000000bbddc7ce488642fb579f8b00f3a590007251000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000056000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000060b86887d0aa4f4318d4e18c563a8027603ccf62ac9854a22675708b24044f4e0b091e202e2200e7b4557d4288ba8c6351958d1b2e82f60dca24da19ccd2ffaf3db7a4ef601140b27b437be181d150107e4498f359dc9c127fa671436c04f9ad120000000000000000000000000000000000000000000000000000000000000041f05a1096c33c60a0f0787609e2511cd98d132a9c03636391176528feb2e850b74ca2762c36cd81633a33e2a49ee348dca728a0df851fa87d6243668f5a2557321c00000000000000000000000000000000000000000000000000000000000000"
@@ -297,12 +307,11 @@ The wallet is also the withdrawal address of its validators. The system contract
 
 ### Checks
 
-- `value.usd` is the stake that can be ordered out, 21,893.98 ETH at $1,539.49. The order works the same for each validator.
+- `value.usd` is the stake that can be ordered out, 21,893.98 ETH at $1,539.49.
 - What the wallet holds itself isn't in `value.usd`: $3,266,529, in ETH and tokens the tool prices. The same keys take it at once.
 - How fast it goes: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more.
-- Not counted: 1,696 ETH in 53 validators that already exit or can't take an order yet. What exits arrives in the wallet.
+- Not counted: 1,696 ETH in 53 validators that already exit or can't take an order yet.
 - EIP-1167 clone of 0xe8e847cf573fc8ed75621660a36affd18c543d7e (fixed in the code)
-- value at block 26,740,000: 2,121.83 ETH + 1 priced token = $3,266,529
 - The simulations add two test keys to the signers and clear the wallet's list of used sequence numbers.
 - Who paid in, over its whole life: 71,168 ETH from 0x70b2128d and 9,324 from 0x10a9309c, wallets of the same kind; the first ETH was the latter's (block 16,543,847). That one's came from 0x941b4fdb, a service's common account (6,045 payers, 6,862 paid). Whether this stake is its customers' or its own isn't shown.
 - Rated CRITICAL by the owner's ruling of 2026-12-29 (#6482): nobody can change the check or the signers, and the signers paying the money out is no fix. It would be MEDIUM if the money is shown to be the signers' own.
@@ -315,6 +324,7 @@ The wallet is also the withdrawal address of its validators. The system contract
 - 2026-12-30: HIGH to CRITICAL (step 4 and #6482, the census on #6612): `whose: users` rested on where a payout goes, not on whose money it is. Checks, runs and value written again at block 26,740,000; back to a candidate.
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
 - 2026-12-31: moved to findings/ as a candidate, as the parent of its copies; payers traced over the wallet's whole life (#7037).
+- 2027-01-01: a check added for the wallet's largest holding; `project` emptied, because the source names no team (#209).
 
 ### Questions
 
