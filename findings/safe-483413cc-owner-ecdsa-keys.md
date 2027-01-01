@@ -2,7 +2,7 @@
 id: safe-483413cc-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -264,7 +264,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-5 on singleton 0x41675c09 (1.4.1), legacy (bytes,bytes) selector, no module or guard; Etherscan names Safe/SafeProxy; holdings trace to Sky's 2025-08-21 grant and its own urn, so operator holds."
+  claims: "0395c4c4c4dd6302811d2cf6a53fc8cd330eb0b58d1652d1037758782cbefccb"
 related: []
 ---
 
