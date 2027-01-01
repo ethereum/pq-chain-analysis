@@ -2,7 +2,7 @@
 id: safe-4e71be21-staked-eth-owner-keys
 format: 2
 title: "One forged recovery key can send away this Safe's staked ETH in 56 days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged recovery key takes the stake after 56 days, three owner keys sooner; the owners can replace them all."
 category: quantum-exposure
@@ -360,7 +360,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 42 checks re-ran ok: 2,080, 1,983 and 32 ETH by validator; a Safe with the same four owners paid nearly all. Matches my trace."
+  claims: "7e7d0468f5937e292daf640df590c6b5343cbd5cba7566e4008f67d6ae8de5d3"
 related: []
 ---
 

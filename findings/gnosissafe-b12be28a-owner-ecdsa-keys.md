@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -186,6 +186,13 @@ checks:
   is: 3
   says: "that owner Safe acts on three of its owners"
   for: [what, action, notes]
+- id: module-wait
+  call: "0x287778f121f134c66212fb16c9b53ec991d32f5b"
+  fn: "entries(bytes4)(address,uint256,uint256,bool,bool,bool)"
+  args: ["0x0c1dc439"]
+  is: ["0x3727c31d4d4c5270290ffb20c4c358c84c0792c9", 604800, 0, false, false, true]
+  says: "a change of that executor in the registry waits 604,800 seconds, seven days"
+  for: [what, notes]
 - id: module-off
   call: "0xb12be28a24e11700bac8e9ab2117fafe3622eef3"
   data: "0xe009cfde00000000000000000000000000000000000000000000000000000000000000010000000000000000000000007407974ddbf539e552f1d051e44573090912cc3d"
@@ -323,6 +330,42 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send 158 aEthWETH to a stranger"
   for: [what, notes]
+- id: came-from-outside
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000240cda79512c58f40a8e466186ae39bb5519d2ff", "0x000000000000000000000000e77805e51f8c7dd32fa86a7adc9d3312ac27840f"]
+  from: 25852754
+  to: 25852754
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000174867a624"
+  says: "0x240cda79 paid owner 0xe77805e5 99,999 USDT"
+  for: [whose, notes]
+- id: passed-on
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e77805e51f8c7dd32fa86a7adc9d3312ac27840f", "0x000000000000000000000000b12be28a24e11700bac8e9ab2117fafe3622eef3"]
+  from: 25852797
+  to: 25852797
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000174867ab38"
+  says: "43 blocks later the owner paid 99,999 USDT into the Safe"
+  for: [whose, notes]
+- id: came-from-outside-2
+  tx: "0x994f8a4c62e2a0738715477d14357cf257ca75f8a155d9713c53ceb18ed46cdb"
+  to: "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f"
+  ok: true
+  says: "0x4a0027ee paid owner 0xe77805e5 47.24 ETH"
+  for: [whose, notes]
+- id: passed-on-2
+  tx: "0x34f8241e4e22d8467a535e56eb57e00be6472ae6f3ed31181f5bdc7569b7c361"
+  to: "0xb12be28a24e11700bac8e9ab2117fafe3622eef3"
+  ok: true
+  says: "10 blocks later the owner paid 47.24 ETH into the Safe"
+  for: [whose, notes]
+- id: held-today
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/7eb5cf99b03a4dc9682d1079cb30e41aa5f970f1/safe-owner-payments/held-today/through-owners-b12be28a/shares.tsv"
+  says: "the owner's share of what this Safe holds now: 73.5%, 70.2% and 73.5%"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -342,6 +385,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: New holds-2 and taken-2 pass; the run moves 158 of 315 aEthWETH, as stated; debt-aave $2.1M matches; aEthWBTC $2.4M and aEthWETH $0.5M are the largest; operator and MEDIUM unchanged."
   claims: "9399107cf736c51e3b977438c4397873338794e5f80f340e049f1b4cd7351ff6"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Shares match the record (0.7350/0.7019/0.7350 and 0.8688/0.8493/0.8688; passed-through $2,375,109 of $6,743,595); untied 26-30%, so mixed holds; the pass-through, nonce and module-wait checks pass."
+  claims: "bc65172257a349e48018d101f6d1bfdd2a5638fb2052324be1aae4517d4c059b"
 related: []
 ---
 
@@ -359,22 +408,18 @@ This Safe obeys its one owner, an ECDSA key. A quantum attacker who derives that
 
 ### Mechanism
 
-execTransaction hashes the call with the Safe's nonce, has checkNSignatures count 1 valid owner approval, then runs any call or delegatecall. An ordinary signature is recovered with ecrecover, and the address only has to be an owner; the owner's own account is never asked. A contract owner is asked through isValidSignature(bytes,bytes), but only when the submitter picks that form.
+execTransaction hashes the call with the Safe's nonce, has checkNSignatures count 1 valid owner approval, then runs any call or delegatecall. An ordinary signature is recovered with ecrecover, and the address only has to be an owner; the owner's own account is never asked.
 
 Rating: the owners can fix it in place by swapping each key for a contract that checks a post-quantum signature. MEDIUM.
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- Sourcify and Etherscan (a Similar Match only) for 0xb12be28a24e11700bac8e9ab2117fafe3622eef3: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
-- Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $0
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 50.20 aEthWBTC ($2.4M), 315 aEthWETH ($0.5M). It owes $2.1M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $2.9M of deposits against $2.1M of debt, so $0.7M there is the Safe's own.
-- The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $6.7M at Aave's prices at the block, of which $4.3M went back out. Up to $3.3M of it had come to the owner from private accounts that had sent it ETH before it ran the Safe, and $0.5M from two services (checks service-1, service-2): up to that block, 0xa4b9569b paid 142 accounts in 364 transfers since block 26,720,484, and 0xbed09508 paid 380 in 753 since block 26,681,602. So the balance is read as the owner's own.
+- The simulation writes test keys into the owner list and changes nothing else. The amount in it is what passed, not the most that can leave.
+- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500. Only the owner paid in: $6.7M at Aave's prices at the block, of which $4.3M went back out. $2.4M of it had come to the owner within a week before from 0x240cda79 and 0x4a0027ee, neither of which gave it most of its ETH apart from that money, so nothing shows whose that part is (checks came-from-outside, passed-on). $0.5M came from two services, which have sent over 30,000 transactions each (checks service-1, service-2). Of what it holds now, 73.5%, 70.2% and 73.5% is the owner's, by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). If money the owner had taken out counts as coming back first, it is 85 to 87%. So part is the owner's own and part isn't shown to be.
 
 ### History
 
@@ -382,3 +427,5 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is. `whose` stands.
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2026-12-31: `whose` from operator to mixed: part of what an owner paid in was others' money passing through (#6921).
+- 2027-01-01: the owner's share of today's holdings added, and a check for the seven-day wait (#7102).

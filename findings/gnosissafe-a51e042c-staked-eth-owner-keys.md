@@ -2,7 +2,7 @@
 id: gnosissafe-a51e042c-staked-eth-owner-keys
 format: 2
 title: "One forged key can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key orders the stake away over weeks; the owner can swap to a post-quantum signer in place."
 category: quantum-exposure
@@ -257,7 +257,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 28 checks re-ran ok: 0xbd2db078 paid for all 48 validators and for the only owner's runs, so the stake is the owner's. Matches my trace."
+  claims: "7957f81adbae2c006e3ab3dab40a9315396df5c2a4c922d029213d67a2c88514"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: safe-59c0e396-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-2 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -223,7 +223,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,740,000: the Safe 1.4.1 proxy (singleton 0x41675c09) needs two of its two owners, 0xec29d28e (an EIP-7702 delegation whose ECDSA key still signs here) and 0x81fefc1e (a plain ECDSA key), with no module and no guard; it holds 3,135,623 sUSDe; two test keys in the owners' places send all the sUSDe to a stranger while the real owners and one key fewer are refused; swapOwner (0xe318b52b) puts a contract in an owner's place only through a Safe self-call, and the Safe asks a contract owner through isValidSignature(bytes,bytes) with magic 0x20c13b0b (the final 0x1626ba7e is not in the singleton). whose operator: the who-paid table at b21bd900 shows the owners' share 100% under all three accountings, owner 0xec29d28e paid in $9.6M and the owners took out $2.0M, no former owners, and no other account left money; no canceller, guardian or pause is named, and none is set (no module, no guard)."
+  claims: "fd6e0806a943221be6cced86072b0929a6693bcc8e7316503a26f969ab7533c3"
 related: []
 ---
 

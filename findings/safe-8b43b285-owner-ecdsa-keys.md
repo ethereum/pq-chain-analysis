@@ -2,7 +2,7 @@
 id: safe-8b43b285-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can take the money of this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -335,7 +335,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 43 checks re-ran ok: 27% of today's holdings came from a Safe with the same five owners, the rest partly from outsiders."
+  claims: "bd72f04c5568c9101cfe49a3120fd8b5a97d8f0d296c15323951a6a3a160fca5"
 related: []
 ---
 
