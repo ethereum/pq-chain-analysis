@@ -21,7 +21,7 @@ The Spark and Maple names say what the Safe is for, not that its money is the pr
 
 ### Tokemak, `0x8b4334d4`
 
-3,964 token transfers read. The account `0x9e0bce7e`, which set up the token, paid in 100,003,590 TOKE, all of the first supply (the larger payment: block 12,961,624, `0xcf20db3e52…`). `0xc803737d`, which the same README names as Tokemak's sale contract ("Defi Contract", verified as DefiRound), paid in 14,239,871 USDC in block 12,975,258 (`0x20eec919ae…`): what buyers paid for TOKE. Plain accounts paid in smaller sums of USDC before the sale. The 65.4M USDC that `0x0067a788` paid in during May 2022 went on to `0xa86e4121` a hundred blocks after the last part came. What the Safe holds today, above all stETH and USDC, came through trades of these sums.
+3,964 token transfers read. The account `0x9e0bce7e`, which set up the token, paid in 100,003,590 TOKE, all of the first supply (the larger payment: block 12,961,624, `0xcf20db3e52…`). `0xc803737d`, which the same README names as Tokemak's sale contract ("Defi Contract", verified as DefiRound), paid in 14,239,871 USDC in block 12,975,258 (`0x20eec919ae…`): what buyers paid for TOKE. Plain accounts paid in smaller sums of USDC before the sale. In May 2022 the contract `0xa86e4121` sent 179.5M UST here. 174.5M of it was sold through `0x0067a788`, and the 65.4M USDC and 10.3M DAI that came back went on to `0xa86e4121` about a hundred blocks after the last part, so that money did not stay. What the Safe holds today, above all stETH and USDC, came through trades of these sums.
 
 ### district0x, `0xf525da0b`
 
