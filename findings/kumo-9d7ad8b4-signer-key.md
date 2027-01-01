@@ -3,8 +3,8 @@ id: kumo-9d7ad8b4-signer-key
 format: 2
 title: "KUMO mints on one of its validators' forgeable signatures"
 status: confirmed
-severity: CRITICAL
-justification: "One forged key mints the reserve; validators can only swap keys, and no signer can move the holders."
+severity: HIGH
+justification: "One forged key mints new KUMO up to the reserve, but releases nothing held; nobody can change the check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -54,6 +54,20 @@ checks:
   says: "a valid validator signature mints KUMO on the reserve curve"
   line: 56
   for: [what]
+- id: "mint-only"
+  source: "0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab"
+  file: "Kumo.sol"
+  line: 64
+  has: "_mint(msg.sender, kumoAmount);"
+  says: "all a signed withdrawal does is create new KUMO; it pays out nothing the contract holds"
+  for: [justification, notes]
+- id: "holds-nothing"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab"]
+  is: 0
+  says: "the contract holds no ETH"
+  for: [notes]
 - id: "add-validator"
   source: "0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab"
   file: "contracts/Kumo.sol"
@@ -135,7 +149,7 @@ This token mints KUMO to a miner whose points a registered validator signed with
 
 ### Mechanism
 
-withdraw(miner, points, start, end, signature) (Kumo.sol 23-65) recovers the signer of the eth-signed hash with ECDSA (32), requires validators[signer] > 0 (33) and mints along the reserve curve (56-59). addValidator and removeValidator take a registered validator's signature; the genesis validator can't be removed. No owner, no proxy. The last withdraw was in block 23,335,715 (10 September 2025), signed by the genesis validator 0x362ddcc1, whose account has sent 2 transactions. The validators can add and remove keys; no function changes the ECDSA check. Rated CRITICAL (exposure rubric): the code and the check are fixed, a validator's signature only mints to a miner, and nothing lets the signers move holders to a new token.
+withdraw(miner, points, start, end, signature) (Kumo.sol 23-65) recovers the signer of the eth-signed hash with ECDSA (32), requires validators[signer] > 0 (33) and mints along the reserve curve (56-59). addValidator and removeValidator take a registered validator's signature; the genesis validator can't be removed. No owner, no proxy. The last withdraw was in block 23,335,715 (10 September 2025), signed by the genesis validator 0x362ddcc1, whose account has sent 2 transactions. The validators can add and remove keys; no function changes the ECDSA check. Rated HIGH (exposure rubric): nobody can change the code or the check, and nothing lets the signers move holders to a new token. A forged signature only creates new KUMO (mint-only). No function of the contract takes KUMO back for something of value, and it holds nothing (holds-nothing), so no pooled value is released. The reserve of 98.9 million KUMO bounds the dilution and doesn't change the row.
 
 ### Checks
 
@@ -153,3 +167,4 @@ withdraw(miner, points, start, end, signature) (Kumo.sol 23-65) recovers the sig
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: kept CRITICAL under the lead's ruling on live signers on #5187: the signers can't move the holders.
 - 2026-12-25: confirmed for #5284 by siriusthemaster:reader-5284 (Grok). CRITICAL holds: one validator signature mints, the code has no owner or upgrade path, and validators cannot move existing holders.
+- 2027-01-01: CRITICAL to HIGH, step 3 (rate by the fix and what it releases): a forged mint that only creates new units releases no pooled value (the census on #7302).
