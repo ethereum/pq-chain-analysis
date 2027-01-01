@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2078797
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -235,7 +235,33 @@ checks:
 - id: who-paid
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/036c5b53486671f72f3f26f3d39234f403a451bc/safe-cards/whose/group-46d3-5.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
-  for: [whose, notes]
+  for: [notes]
+- id: mint
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xab8530f87dc9b59234c4623bf917212bb2536d647574c8e7e5da92c2ede0c9f8"
+  topics: ["0x000000000000000000000000fd78ee919681417d192449715b2594ab58f5d002", "0x00000000000000000000000025ba6894d2ec3853424ecc86ae71ad293b3147d0"]
+  from: 26376689
+  to: 26376689
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000003b5ceb32949"
+  says: "the owner 0x25ba6894's USDC was minted to it by 0xfd78ee91, Circle's CCTP TokenMinterV2 (a bridge), 4,079,391.81 USDC"
+  for: [notes]
+- id: src-tm2
+  source: "0xfd78ee919681417d192449715b2594ab58f5d002"
+  file: src/v2/TokenMinterV2.sol
+  line: 32
+  has: "contract TokenMinterV2 is ITokenMinterV2, TokenMinter"
+  says: "the minter 0xfd78ee91 is Circle's CCTP TokenMinterV2, a bridge contract"
+  for: [notes]
+- id: cctp-msg
+  logs: "0x81d40f21f12a8f0e3252bccb954d722d4c464b64"
+  topic: "0xff48c13eda96b1cceacc6b9edeedc9e9db9d6226afbc30146b720c19d3addb1c"
+  from: 26376689
+  to: 26376689
+  min: 1
+  has: "00000000000000000000000025ba6894d2ec3853424ecc86ae71ad293b3147d0000000000000000000000000000000000000000000000000000003b5ceb329490000000000000000000000001231deb6f5749ef6ce6943a275a1d3e7486f4eae"
+  says: "the mint repeats a CCTP message from Arbitrum (domain 3) whose message sender is 0x1231deb6, LI.FI's diamond, with mint recipient 0x25ba6894"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
@@ -272,7 +298,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: USDC $2.1M; $2.1M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x25ba6894 paid in $2.1M; the owners took out nothing. No owner was ever removed. No other account left money here. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x25ba6894 paid in $2.1M; the owners took out nothing. No owner was ever removed. No other account left money here. Its USDC was minted to it over Circle's CCTP (TokenMinterV2 0xfd78ee91), a bridge mint and not a purchase; the question is whose money was burned on Arbitrum.
+
+### Questions
+
+- Whose money: the owner's USDC was minted to it over Circle's CCTP (TokenMinterV2 0xfd78ee91, check mint; message in check cctp-msg), not bought. The burn on Arbitrum (domain 3, Arbitrum block 522,643,008, transaction 0x7e88b1c79b3038cd47552f2e75f748ef907cf6375133c6264b73e29f4713d039) was sent by the owner's own address 0x25ba6894 through LI.FI's diamond 0x1231deb6, so it reads as the owners' own money moved across the bridge; a reader with Arbitrum access should confirm the burn and stamp it.
 
 ### History
 

@@ -2,7 +2,7 @@
 id: safe-e457e79f-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -234,13 +234,86 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/036c5b53486671f72f3f26f3d39234f403a451bc/safe-cards/whose/group-46d3-5.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [whose, notes]
+- id: mint-7c
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xab8530f87dc9b59234c4623bf917212bb2536d647574c8e7e5da92c2ede0c9f8"
+  topics: ["0x000000000000000000000000fd78ee919681417d192449715b2594ab58f5d002", "0x0000000000000000000000007c5370624ec28eaaf6683eea975c0995c774c92e"]
+  from: 23563551
+  to: 23563551
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000003a33abcbc0"
+  says: "0x7c537062's USDC was minted to it by 0xfd78ee91, Circle's CCTP TokenMinterV2 (a bridge), 249,975 USDC"
+  for: [whose, notes]
+- id: mint-fef-gw
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xab8530f87dc9b59234c4623bf917212bb2536d647574c8e7e5da92c2ede0c9f8"
+  topics: ["0x0000000000000000000000002222222d7164433c4c09b0b0d809a9b52c04c205", "0x000000000000000000000000fefea9427bef554cc572bc4e887a0b9642fd8f4e"]
+  from: 25921556
+  to: 25921556
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000089e87f1c8f"
+  says: "0xfefea942's USDC was minted to it by 0x2222222d, Circle's GatewayMinter (a bridge), 592,311 USDC"
+  for: [whose, notes]
+- id: mint-fef-tm-1
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xab8530f87dc9b59234c4623bf917212bb2536d647574c8e7e5da92c2ede0c9f8"
+  topics: ["0x000000000000000000000000c4922d64a24675e16e1586e3e3aa56c06fabe907", "0x000000000000000000000000fefea9427bef554cc572bc4e887a0b9642fd8f4e"]
+  from: 20240765
+  to: 20240765
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000000173b6ada"
+  says: "0xfefea942's USDC was also minted to it by 0xc4922d64, Circle's CCTP TokenMinter (a bridge), 389.84 USDC"
+  for: [whose, notes]
+- id: mint-fef-tm-2
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xab8530f87dc9b59234c4623bf917212bb2536d647574c8e7e5da92c2ede0c9f8"
+  topics: ["0x000000000000000000000000c4922d64a24675e16e1586e3e3aa56c06fabe907", "0x000000000000000000000000fefea9427bef554cc572bc4e887a0b9642fd8f4e"]
+  from: 23133703
+  to: 23133703
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000000464a6ad9f"
+  says: "and by the same CCTP TokenMinter, 18,868.44 USDC"
+  for: [whose, notes]
+- id: src-tm2
+  source: "0xfd78ee919681417d192449715b2594ab58f5d002"
+  file: src/v2/TokenMinterV2.sol
+  line: 32
+  has: "contract TokenMinterV2 is ITokenMinterV2, TokenMinter"
+  says: "the minter 0xfd78ee91 is Circle's CCTP TokenMinterV2, a bridge contract"
+  for: [whose, notes]
+- id: src-tm1
+  source: "0xc4922d64a24675e16e1586e3e3aa56c06fabe907"
+  file: TokenMinter.sol
+  line: 3389
+  has: "contract TokenMinter is ITokenMinter, TokenController, Pausable, Rescuable"
+  says: "the minter 0xc4922d64 is Circle's CCTP TokenMinter, a bridge contract"
+  for: [whose, notes]
+- id: src-gw
+  source: "0xc2ff68068362aea1ca22a3896d05b2b812ce51b1"
+  file: src/GatewayMinter.sol
+  line: 28
+  has: "contract GatewayMinter is GatewayCommon, Mints"
+  says: "the implementation behind minter 0x2222222d is Circle's GatewayMinter, a bridge contract"
+  for: [whose, notes]
+- id: gw-impl
+  storage: "0x2222222d7164433c4c09b0b0d809a9b52c04c205"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000c2ff68068362aea1ca22a3896d05b2b812ce51b1"
+  says: "the minter 0x2222222d runs the GatewayMinter implementation"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d257-bc8e-7488-9f6a-606c4a491085, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the Safe needs two of four plain ECDSA owners, ecrecover only checks membership, no module or guard is set, swapOwner lets the owners put a contract signer in place, and the simulation sends the ETH with test keys and is refused with the real owners; the USDC mints to two payers are bridge mints by Circle's TokenMinterV2, GatewayMinter and TokenMinter, matching the cited source lines and the GatewayMinter implementation slot."
+  claims: "e73121adefd77825798dc184cea00eea901532779c80a856d8b48ed1fedb4bbc"
 related: []
 ---
 
@@ -271,7 +344,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: ETH $1.9M, WBTC $482k; $2.4M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $399k and took out $254k, 0xad5ed62d the most. One former owner counts as owner. $221k of the $2.2M that the owners' side paid in had reached the payer from other accounts in the week before, the most from 0x919c65ee, so it doesn't count as the owners'. Of what it holds today, 43 to 44% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x7c537062 ($1.1M), 0xfefea942 ($686k), 0x91493996 ($288k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $399k and took out $254k, 0xad5ed62d the most. One former owner counts as owner. $221k of the $2.2M that the owners' side paid in had reached the payer from other accounts in the week before, the most from 0x919c65ee, so it doesn't count as the owners'. Of what it holds today, 43 to 44% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x7c537062 ($1.1M), 0xfefea942 ($686k), 0x91493996 ($288k); nothing shows whose it is. Two of those payers' USDC was minted to them, not bought: 0x7c537062's by Circle's CCTP TokenMinterV2 0xfd78ee91 (249,975 USDC) and 0xfefea942's by Circle's GatewayMinter 0x2222222d (592,311 USDC) and CCTP's TokenMinter 0xc4922d64 (19,258 USDC), bridge mints that repeat USDC burned on another chain; both accounts stay untied. So part is the owners' own and part isn't shown to be.
 
 ### History
 
