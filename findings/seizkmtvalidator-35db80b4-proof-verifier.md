@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validator is the oracle's Sei verifier (configured, verifyTx pairing); oracle owner Safe sets setZkValidator and holds 3 of 5 (I read 5 owners): a setting naming a verifier kind, MEDIUM."
   claims: "2dc05d58be71b20d84478f529e65db6d5dddd0ae8438d3751e55af36d2b43408"
+- who: "skylenet:T-01a2d0ac-e35f-7212-a29c-975703bc4d71, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-ran at block 26,588,000: verifyTx needs a BN254 Groth16 proof (pairing 0x08), the oracle maps Sei to it, a 3-of-n Safe sets validators; balance 0, whose empty"
+  claims: "12a647e0c091a6c9020368a8dfe2799d5320d162828e8f693df499e94beea091"
 related: []
 ---
 
