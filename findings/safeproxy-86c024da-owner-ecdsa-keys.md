@@ -2,7 +2,7 @@
 id: safeproxy-86c024da-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -236,13 +236,45 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/036c5b53486671f72f3f26f3d39234f403a451bc/safe-cards/whose/group-46d3-5.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [whose, notes]
+- id: mint
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xab8530f87dc9b59234c4623bf917212bb2536d647574c8e7e5da92c2ede0c9f8"
+  topics: ["0x000000000000000000000000fd78ee919681417d192449715b2594ab58f5d002", "0x00000000000000000000000025ba6894d2ec3853424ecc86ae71ad293b3147d0"]
+  from: 26376689
+  to: 26376689
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000003b5ceb32949"
+  says: "the owner 0x25ba6894's USDC was minted to it by 0xfd78ee91, Circle's CCTP TokenMinterV2 (a bridge), 4,079,391.81 USDC"
+  for: [whose, notes]
+- id: src-tm2
+  source: "0xfd78ee919681417d192449715b2594ab58f5d002"
+  file: src/v2/TokenMinterV2.sol
+  line: 32
+  has: "contract TokenMinterV2 is ITokenMinterV2, TokenMinter"
+  says: "the minter 0xfd78ee91 is Circle's CCTP TokenMinterV2, a bridge contract"
+  for: [whose, notes]
+- id: cctp-msg
+  logs: "0x81d40f21f12a8f0e3252bccb954d722d4c464b64"
+  topic: "0xff48c13eda96b1cceacc6b9edeedc9e9db9d6226afbc30146b720c19d3addb1c"
+  from: 26376689
+  to: 26376689
+  min: 1
+  has: "00000000000000000000000025ba6894d2ec3853424ecc86ae71ad293b3147d0000000000000000000000000000000000000000000000000000003b5ceb329490000000000000000000000001231deb6f5749ef6ce6943a275a1d3e7486f4eae"
+  says: "the mint repeats a CCTP message from Arbitrum (domain 3) whose message sender is 0x1231deb6, LI.FI's diamond, with mint recipient 0x25ba6894"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d257-bc8e-7488-9f6a-606c4a491085, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the Safe needs two of three plain ECDSA owners, ecrecover only checks membership, no module or guard is set, swapOwner lets the owners put a contract signer in place, and the simulation sends the USDC with test keys and is refused with the real owners; whose is operator: the owner paid in $2.1M and no other account left money here, its USDC was minted over CCTP by TokenMinterV2 and the Arbitrum burn was the owner's own act, with nothing passed through in the week before (five Hyperliquid Deposit Bridge 2 withdrawals to the owner's own Hyperliquid account and 11 USDC from 1inch)."
+  claims: "552aef4e76c315fa28eb803502a9ae6cd85ef8da72b0dae6f48e2eac3f58ac7f"
 related: []
 ---
 
@@ -272,7 +304,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: USDC $2.1M; $2.1M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x25ba6894 paid in $2.1M; the owners took out nothing. No owner was ever removed. No other account left money here. So the money is read as the owners' own.
+- Whose money: the owners' own. Read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid): the owner 0x25ba6894 paid in $2.1M, the owners took out nothing, no owner was ever removed, and no other account left money here. Its USDC was minted to it over Circle's CCTP (TokenMinterV2 0xfd78ee91, check mint; message in check cctp-msg), a bridge mint and not a purchase. The burn on Arbitrum (domain 3, Arbitrum block 522,643,008, transaction 0x7e88b1c79b3038cd47552f2e75f748ef907cf6375133c6264b73e29f4713d039) was sent by the owner's own address 0x25ba6894 through LI.FI's diamond 0x1231deb6, the owner's own act. In the week before that burn, what reached 0x25ba6894 on Arbitrum came from Hyperliquid's Deposit Bridge 2 (0x2df1c51e09aecf9cacb7bc98cb1742757f163df7) in five withdrawals requested for the owner's own Hyperliquid account 0x25ba6894 (RequestedWithdrawal user 0x25ba6894, Arbitrum blocks 522,087,219 to 522,266,221, 4,079,391.81 USDC in all) and 11 USDC from 1inch; nothing passed through from another account. So the money is the owners' own.
 
 ### History
 
