@@ -68,6 +68,7 @@ checks:
   has: return DecimalsUtils.SHARE_TOKEN_UNIT.mulDiv(aum + 1, supply + 10 ** shareTokenDecimalsOffset);
   says: the share price divides that total by the shares
   for:
+  - whose
   - what
   - justification
 - id: beacon-owner
@@ -173,6 +174,7 @@ The same code family as 0x66d53a249cdb124bc388b0f2c7e30dab56bcef01 (code hash 0x
 
 ### Checks
 
+- Whose money: the shareholders'. The vault's total value belongs to its shares, and the price of a share divides it among them (`price`). `value.usd` is 0: this contract itself holds no ETH and no priced token at the block.
 - Every other check of that card was asked here at block 26,700,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (core) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 
@@ -180,3 +182,4 @@ The same code family as 0x66d53a249cdb124bc388b0f2c7e30dab56bcef01 (code hash 0x
 
 - 2026-12-28: Written by script from the reviewed card of the same code (machine-66d53a24-guardian-signatures), by tools/copies.py; no reader has read this address.
 - 2026-12-30: the check of the beacon's owner now backs who can upgrade the vault (#209).
+- 2026-12-31: whose money it is, in one line with its check (#209).
