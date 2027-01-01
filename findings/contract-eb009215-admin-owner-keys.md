@@ -130,8 +130,8 @@ checks:
   call: "0xeb0092150dde7348bf577277af30d92ddc940130"
   fn: "nonce()(uint256)"
   is: 0
-  says: "it has run 0 transactions, so its owners act"
-  for: [action, notes]
+  says: "the Safe has run no transaction yet"
+  for: [notes]
 - id: singleton
   storage: "0xeb0092150dde7348bf577277af30d92ddc940130"
   slot: "0x0"
