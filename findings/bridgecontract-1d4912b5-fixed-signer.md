@@ -15,7 +15,8 @@ contract:
   name: BridgeContract
   code: verified
   code_url: https://etherscan.io/address/0x1d4912b52f7258c559a887228ab9f65004f09333#code
-  copies: 1
+  copies: 2
+  family: '0xfec83de458aa1cd2f9da377b0266b55358e9c0970c580890e3a609bf47cc7a46'
   upgradeable: 'no'
 value:
   usd: 0

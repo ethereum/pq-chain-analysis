@@ -15,8 +15,8 @@ contract:
   name: ValidatorManagerContract
   code: verified
   code_url: https://etherscan.io/address/0x5d0c75fa055549ff4fe9e38928c8b1d82ffff895#code
-  copies: 3
-  family: 36f56705c5157203637c4c0e49af032c
+  copies: 2
+  family: '36f56705c5157203637c4c0e49af032c'
   upgradeable: 'no'
 value:
   usd: 0

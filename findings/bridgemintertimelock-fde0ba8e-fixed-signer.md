@@ -16,7 +16,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xfde0ba8edbb3b4350280e6ba5b3621b8d3501314#code
   copies: 6
-  family: 4e1d6ba204b08c3a231d07c224161c29
+  family: '4e1d6ba204b08c3a231d07c224161c29'
   upgradeable: 'no'
   admin: '0xe933a6555cd5a1ba4cc0902691396e91893737f4'
 value:

@@ -14,7 +14,8 @@ contract:
   address: '0x82eace5d23ef8fc5e825a05e8eacd908289ee4dc'
   code: decompiled
   code_url: code/0xeb6efd688307072cfe530e587c1361395929ac91e0befe7e235cb7e0220191ca.sol
-  copies: 1
+  copies: 2
+  family: '0xeb6efd688307072cfe530e587c1361395929ac91e0befe7e235cb7e0220191ca'
   upgradeable: 'no'
 value:
   usd: 0
