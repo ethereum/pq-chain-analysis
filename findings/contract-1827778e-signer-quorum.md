@@ -2,7 +2,7 @@
 id: contract-1827778e-signer-quorum
 format: 2
 title: Two forged signer keys empty a deposit vault until its governance upgrades it
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two of three forged keys pay out whatever the vault then holds; its governance can upgrade it to a safer check."
 category: quantum-exposure
@@ -149,7 +149,13 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-5
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holds nothing (ETH, USDC, USDT, WETH, DAI, WBTC, stETH, wstETH, PYUSD all 0; no transfers ever). A forged 2-of-3 pays out only what arrives; governance upgrade is a real fix. MEDIUM, $0 right."
+  claims: "2385e3edccd19fe8e8ab9fc43754dd16396ae61cec6f0560aea3e8ddfa2c90cc"
 related:
 - contract-1827778e-signer-upgrade-only
 ---

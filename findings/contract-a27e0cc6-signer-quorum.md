@@ -2,7 +2,7 @@
 id: contract-a27e0cc6-signer-quorum
 format: 2
 title: Two forged signer keys empty a deposit vault until its governance upgrades it
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two of three forged keys pay out whatever the vault then holds; its governance can upgrade it to a safer check."
 category: quantum-exposure
@@ -149,7 +149,13 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-5
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holds nothing (all tokens 0, no transfers). USDC is listed with zero limits, WETH unlisted, as the card says; signers can relist (forged run). Governance upgrade is a real fix. MEDIUM, $0 right."
+  claims: "54b71465b899f34a6260fa2fded50657ea2ed9b00229f48124338322a302c6c0"
 related:
 - contract-a27e0cc6-signer-upgrade-only
 ---
