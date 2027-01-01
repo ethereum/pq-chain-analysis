@@ -384,6 +384,20 @@ checks:
   says: guardian 0x61d9800f9fcb4160fb0c6cf3a0902592bac2b434 has no code
   for:
   - evidence-1
+- id: holds-rndr
+  call: "0x6de037ef9ad2725eb40118bb1702ebb27e4aeb24"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3ee18b2214aff97000d974cf647e7c347e8fa585"]
+  is: "458662339648970690000000000"
+  says: "the token bridge holds 458.7 million RNDR"
+  for: [evidence-3, notes]
+- id: sends-rndr
+  call: "0x6de037ef9ad2725eb40118bb1702ebb27e4aeb24"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee0000000000000000000000000000000000000000017b658741158a1ddc431400"
+  from: "0x3ee18b2214aff97000d974cf647e7c347e8fa585"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the bridge can send all of them to anyone"
+  for: [evidence-3, notes]
 sources:
 - who: skylenet:T-01a28dd5-ce9a-776e-a076-369119958316, Anthropic Claude
   date: 2026-12-19
@@ -414,7 +428,7 @@ Wormhole's token bridge pays out a transfer when 13 of the 19 guardians sign it 
 
 - [completeTransfer](https://etherscan.io/address/0x381752f5458282d317d12c30d2bd4d6e1fd8841e#code) pays only on 13 of the 19 guardians' ECDSA signatures, none with code; a guardian sending it alone is refused.
 - [New guardians](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) and bridge upgrades need messages the current set signed; [set 8](https://etherscan.io/tx/0x52e03cb81a19a89e816e383eaf228d664c80080cd172815fbac234af2ba50ebc) was sent by a relayer.
-- The bridge holds 7.79M USDC and 53,490 WETH; a [completeTransfer](https://etherscan.io/tx/0xab10aca7714259dd97851795bd1adc0b810797ce5c3b1173743bc887e8af2bef) just before the block succeeded.
+- The bridge holds 458.7 million RNDR, 7.79M USDC and 53,490 WETH; a [completeTransfer](https://etherscan.io/tx/0xab10aca7714259dd97851795bd1adc0b810797ce5c3b1173743bc887e8af2bef) just before the block succeeded.
 
 ## Reviewer notes
 
@@ -430,9 +444,11 @@ completeTransfer and its variants (Bridge.sol 443-480) run _completeTransfer (49
 - A guardian calling completeTransfer with a message that carries no signatures reverts with no quorum.
 - Not read: the unwrap path's 2,300-gas ETH transfer to the recipient (Bridge.sol 567), a separate question.
 - Ruled out: a break with nobody migrating: the core passes all remaining gas to ecrecover.
+- `value.usd` leaves out tokens our tool does not price, about $540M in all; the RNDR is about $449M of it. The prices are DefiLlama's at block 26,738,500, which no check re-runs.
 
 ### History
 
 - 2026-12-19: filed for the bridge-verifier discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review set whose to users (held: users' escrowed transfers).
 - 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26, #5325): users' funds lock, and only an upgrade the guardians vote for can change the verification; that is an upgrade path.
+- 2026-12-31: the RNDR it holds, its largest token, named (#209).
