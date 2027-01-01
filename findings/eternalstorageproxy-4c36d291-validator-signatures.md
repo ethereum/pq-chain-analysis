@@ -444,6 +444,12 @@ reviews:
     USDC from the Omnibridge in one message and GNO up to 36,000 a day; an 8-of-15 Safe can upgrade. Claude added
     the execution limits after a refuter; a fresh refuter agrees on the final card, as two did before on the rest.
     Claude read the sheet. A relay replay failing on its sender''s gas limit is noted for a possible row.'
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Omnibridge ($38.7M of priced tokens), Hop's Gnosis shares (chainBalance(100) = the run's 'owed') and the old DAI bridge match the run; each has a deposit check; $39,051,812 holds."
+  claims: "9c5debb61beb6dec65dc5e1abe385817d459848dc5e2b17278ca12375521d08e"
 related: []
 ---
 

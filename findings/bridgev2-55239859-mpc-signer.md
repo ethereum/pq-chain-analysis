@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this USDC at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "1e4234747cd78cf74328c528583488949db0504178ad0f2a9aafe052b949c954"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The Portal names this BridgeV2 as its bridge and lists it as a transmitter; its priced tokens ($1,434,803 by my sum, card $1,434,772) match the run: one key empties them, another is refused."
+  claims: "e5ca09702f6a3281adbca82e064000b8e6ee297b448e12599593b5678b075ed3"
 related: []
 ---
 
