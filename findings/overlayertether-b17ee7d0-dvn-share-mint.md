@@ -467,7 +467,6 @@ OverlayerTether is an OFT over USDC collateral. _credit (lines 8499-8508) calls 
 - Whose money: the token holders'. A forged mint is redeemed for USDC out of the collateral that backs every holder's USDT+ (`r1`, `escrow-run`), and they paid that collateral in when they minted (`mint-pays-in`, `collateral-in`).
 - eth_getCode at block 26,588,000: 24,325 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,588,000: 0xe22a17f54546e5742deca509cdfa6df55a9a2131, also the endpoint delegate: a Safe 1.4.1 needing 4 of 6 owners, each with no code and a nonce of at least 1; the Safe's nonce() is 20
 - peers: the only PeerSet from creation (block 25,402,101) to the block sets eid 30184, so its config is the only receive path
 - Sourcify/Blockscout for 0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc: verified, name OverlayerTether
