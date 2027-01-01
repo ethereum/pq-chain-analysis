@@ -3,7 +3,7 @@ id: contract-55aebb49-sp1-proof
 format: 2
 title: An unverified contract trusts SP1 proofs a quantum computer could forge
 status: confirmed
-severity: CRITICAL
+severity: HIGH
 justification: 'A forged batch mints this collection''s tokens to anyone; its light client and that client''s verifier can''t change.'
 category: classical-exposure
 pattern: PQ-7
@@ -123,6 +123,22 @@ checks:
   has: 4bb8a05d5b40df7a3b97770e1943461b681b62e9
   says: 'the code holds the address of the Cosmos Hub light client'
   for: [justification, notes]
+- id: escrow-id
+  call: "0x55aebb496f306b650048151fe9019d81819c6f47"
+  fn: "ESCROW()(bytes32)"
+  is: "0x47a2b5e99dcd4d435096f71df727161037ff775693c360faf38531eac4477679"
+  says: the contract names its escrow on the Cosmos Hub
+  for: [notes]
+- id: no-burn
+  selector: "0x55aebb496f306b650048151fe9019d81819c6f47"
+  fn: burn(uint256)
+  absent: true
+  says: the code has no burn function, so no claim goes back to the Hub
+  for: [notes]
+- id: escrow-open
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/4afbc912112176370ee286a69566de427cd0b168/bad-bridge-escrows/README.md"
+  says: the Hub escrow holds the five test tokens and still takes more; a simulated send was accepted
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -141,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 14 checks re-ran ok at block 26588000: unverified ERC-721 claim bridge routes SP1 Groth16/BN254 proofs via Cosmos Hub light client to SP1 gateway, any sender submits."
   claims: "c83cd40e0abe0e41acba60d26a86e2fe2d8e45810d7d83d81349bc56b7ab7dad"
+- who: "skylenet:T-01a2d23f-2fac-728c-8fff-a25eff8e436d, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,588,000: the SP1 batch path is open, the client is fixed in code, the collection has 5 tokens, no burn exists and the Hub escrow holds 5 and stays open."
+  claims: "a258e03eab7394b66b1d685a408574f6e6d98affde06f745a1d0121bbd5461b2"
 related: []
 ---
 
@@ -164,7 +186,9 @@ Unverified bytecode of 8,570 bytes. Its selectors show a votable ERC-721 (delega
 submitBatch(uint64,(uint128,bytes32,bytes32),(bytes32,bytes,bytes)), claim(uint32), claimMany(uint32[]), proven(uint32),
 an ESCROW bytes32, a ROUTER and a client id (cosmoshub-0). The third tuple element of submitBatch is SP1's
 (programVKey, publicValues, proof), so the batch proof is checked with verifyProof; the 0x41493c60 selector is in the
-code, but neither Succinct's gateway nor the v6.1.0 verifier address is. The code holds the light client 0x4bb8a05d, whose verifier, the gateway, is fixed too; a batch still passes with the router disabled, so moving the router's client changes nothing here. Succinct can freeze the route, but it doesn't administer this contract: CRITICAL, as on badbridge-496f8d31. It has one CALL opcode, which the claim path needs for the NFT transfer. It holds no ETH.
+code, but neither Succinct's gateway nor the v6.1.0 verifier address is. The code holds the light client 0x4bb8a05d, whose verifier, the gateway, is fixed too; a batch still passes with the router disabled, so moving the router's client changes nothing here. Succinct can freeze the route, but it doesn't administer this contract.
+
+Rated HIGH, as on badbridge-496f8d31: a forged batch creates a claim for the forger and releases no pooled value, and nobody can change the check. The bridge goes one way (no-burn): no claim redeems an escrowed token. Its escrow on the Cosmos Hub holds the five test tokens and still takes more (escrow-id, escrow-open), so a forged batch can take the claim of someone who sends one. The escrow's admin there can return a token to its sender; no record says that it will. It has one CALL opcode, which the claim path needs for the NFT transfer. It holds no ETH.
 
 ### Checks
 
@@ -176,12 +200,12 @@ code, but neither Succinct's gateway nor the v6.1.0 verifier address is. The cod
 
 ### History
 
-- 2026-12-10: judged for #1004: the tokens are a votable ERC-721 with royalties on a five-token test collection (Bad Kids Test, BKTEST) whose router is a UUPS proxy of Cosmos's ICS26Router; nothing on chain counts the votes or pays a royalty, so a forged batch mints the claim itself and nothing else is shown to follow it; LOW stands on the route freeze.
+- 2026-12-10: judged for #1004: a five-token test collection (BKTEST) whose router is a proxy of Cosmos's ICS26Router; nothing else follows a forged claim; LOW stands on the route freeze.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: read by CPerezz:01a1f881 for #668 with heimdall 0.9.2.
-- 2026-12-09: fifth reading for #850: the router, the client and one proven batch are established, but its verifier
-  address and who may submit a batch are not, so it stays a candidate.
+- 2026-12-09: fifth reading for #850: verifier and submitter not established, so it stays a candidate.
 - 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: its verifier is the gateway, read from the light client
   0x4bb8a05d's VERIFIER(), and submitBatch is open to any sender; rated LOW (route freeze); what the tokens carry stays open.
 - 2026-12-26: LOW to CRITICAL: Succinct's freeze isn't this contract's fix (AGENTS.md, the owner, 2026-12-25), and its light client is fixed in its code.
+- 2027-01-01: CRITICAL to HIGH, step 3: a forged proof mints the claim and releases no escrow (the census on #7302).
