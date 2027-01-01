@@ -1140,7 +1140,9 @@ def merge(n: int, head: str) -> int:
     """The merge of a pull request whose checks hold at HEAD (gate.yml's `merge` job, which runs one at a time): main's
     rules on a local merge into main as it is now, then the merge, unless main moved meanwhile (an owner's merge):
     then once more. When main moved three times, or GitHub refuses the merge because main moved, the gate runs again
-    on the same head (requeue), up to REQUEUES times. A merge job that waited its turn while a newer gate run took up
+    on the same head (requeue), up to REQUEUES times. When GitHub refuses it as not cleanly mergeable while the gate's own
+    merge-tree of the head on main is clean, GitHub's mergeability was stale: the gate tries again, TRIES times, PAUSE
+    apart, and names conflicting files only when its own merge-tree finds them (#7135). A merge job that waited its turn while a newer gate run took up
     the same pull request, or while the pull request moved, ends at once: the newer run answers (issue #312)."""
     repo = os.environ.get("GITHUB_REPOSITORY") or gh("repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner").strip()
     allowed = workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8"))
@@ -1219,21 +1221,38 @@ def merge_one(repo: str, n: int, head: str, allowed: set[str], statuses: list[di
 
 def finish(repo: str, n: int, head: str, pr: dict, statuses: list[dict], verify: bool) -> int:
     gh("pr", "review", str(n), "-R", repo, "--approve", "--body", "The gate's checks hold: see its comment.")
-    try:
-        gh("pr", "merge", str(n), "-R", repo, "--merge", "--match-head-commit", head)
-    except GhError as e:
-        if json.loads(gh("api", f"repos/{repo}/pulls/{n}"))["head"]["sha"] != head:
-            return 0  # pushed to while main's rules ran: GitHub judges the new head (its checks pending), and the gate runs on it
-        if (("Base branch was modified" in str(e) or "base branch policy prohibits" in str(e))
-                and requeue(repo, n, head, statuses, "GitHub refused the merge of this commit for a moment (main moved, or its checks were being re-read)", verify)):
-            return 0
-        refuse(repo, n, head, [f"every check holds, but GitHub refused the merge: {str(e)[:300]}"], force=verify)
-        return 1
+    base = str((pr.get("base") or {}).get("ref") or "main")
+    stale = 0  # merges GitHub refused as not cleanly mergeable while the gate's own merge-tree was clean (#7135)
+    while True:
+        try:
+            gh("pr", "merge", str(n), "-R", repo, "--merge", "--match-head-commit", head)
+            break
+        except GhError as e:
+            if json.loads(gh("api", f"repos/{repo}/pulls/{n}"))["head"]["sha"] != head:
+                return 0  # pushed to while main's rules ran: GitHub judges the new head (its checks pending), and the gate runs on it
+            if (("Base branch was modified" in str(e) or "base branch policy prohibits" in str(e))
+                    and requeue(repo, n, head, statuses, "GitHub refused the merge of this commit for a moment (main moved, or its checks were being re-read)", verify)):
+                return 0
+            if "cannot be cleanly created" not in str(e):
+                refuse(repo, n, head, [f"every check holds, but GitHub refused the merge: {str(e)[:300]}"], force=verify)
+                return 1
+            # GitHub's test merge can stay stale after a batch of merges (#7106): the gate's own merge decides
+            fetch(f"pull/{n}/head", head)
+            conflicts, _ = merge_tree(ROOT, fetch(base), head)
+            if conflicts:
+                refuse(repo, n, head, [conflict_why(conflicts)], force=verify)
+                return 1
+            if stale == TRIES:
+                refuse(repo, n, head, [f"every check holds and it merges cleanly here, but GitHub refused the merge {TRIES + 1} times, "
+                                       f"{PAUSE // 60} minutes apart: GitHub's mergeability was stale; comment `/verify` to try again"], force=verify)
+                return 1
+            stale += 1
+            print(f"GitHub's mergeability was stale: the merge is clean here; trying again in {PAUSE // 60} minutes ({stale} of {TRIES})", flush=True)
+            time.sleep(PAUSE)
     # a merge by the workflow's token is a push that starts no workflow, so the gate starts what it would have. Into
     # main: the site (pages.yml) and check.yml on the new main. Into another branch (a stamp into another pull request's
     # branch, which is in this repository): main did not move, so only check.yml on that branch, whose new head then gets
     # the `check` and `site` jobs wait_checks() asks for, and the parent's gate (gate.yml's repository_dispatch)
-    base = str((pr.get("base") or {}).get("ref") or "main")
     if base == "main":
         for wf in ("pages.yml", "check.yml"):
             gh("workflow", "run", wf, "-R", repo, "--ref", "main")
@@ -1242,7 +1261,9 @@ def finish(repo: str, n: int, head: str, pr: dict, statuses: list[dict], verify:
         if parent := parent_pr(repo, base):
             gh("api", "-X", "POST", f"repos/{repo}/dispatches",
                body={"event_type": "gate-parent", "client_payload": {"pr": int(parent)}})
-    comment(repo, n, "**Gate:** merged. Every fact and check held on the node, and main's rules pass with this merged in.")
+    comment(repo, n, "**Gate:** merged. Every fact and check held on the node, and main's rules pass with this merged in."
+                     + (f" GitHub's mergeability was stale: it refused the merge {stale} time{'s' if stale > 1 else ''} while "
+                        "the merge was clean here, and the gate tried again." if stale else ""))
     status(repo, head, "success", "merged")
     return 0
 
@@ -1904,6 +1925,53 @@ def selftest() -> int:
             failed = [b["description"] for _, b in calls if b and b.get("state") == "failure"]
             if bool(ran) != want_run or (ran and "pr=7" not in ran[0]) or bool(failed) == want_run or code != want_exit:
                 wrong.append(f"merge() on {case}: new gate run {ran}, refused {failed}, exit {code}")
+        except Exception as e:
+            wrong.append(f"merge() on {case}: {type(e).__name__}: {e}")
+        finally:
+            globals().update(real)
+    for k, v in env_before.items():
+        os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+    # GitHub can refuse a merge as "cannot be cleanly created" while its test merge is stale after a batch of merges
+    # (#7106): when the gate's own merge-tree of the same head on main is clean, it tries again, a few minutes apart, and
+    # says so; only a real conflict names the files (#7135)
+    real = {k: globals()[k] for k in ("gh", "gh_list", "merged", "workers", "fetch", "merge_tree", "PAUSE")}
+    env_before = {k: os.environ.get(k) for k in ("GITHUB_RUN_ID", "GITHUB_REPOSITORY", "COMMENT")}
+    for k in env_before:
+        os.environ.pop(k, None)
+    os.environ["GITHUB_REPOSITORY"] = "o/r"
+    stale_no = "GraphQL: Pull Request is not mergeable: the merge commit cannot be cleanly created. (mergePullRequest)"
+    for case, refusals, local, want_merges, want_exit, want_text in [
+        ("GitHub stale once, clean here", 1, [], 2, 0, "GitHub's mergeability was stale"),
+        ("GitHub stale every time, clean here", 9, [], TRIES + 1, 1, "GitHub refused the merge 4 times"),
+        ("a real conflict", 1, ["findings/a.md", "triage/b.md"], 1, 1, "conflicts with main in `findings/a.md`, `triage/b.md`"),
+    ]:
+        calls, left = [], [refusals]
+        def fake_gh(*a, body=None, left=left):
+            calls.append((a, body))
+            if a[:2] == ("api", "repos/o/r/pulls/7"):
+                return json.dumps({"head": {"sha": "c" * 40}, "state": "open", "user": {"login": "alice"}, "draft": False,
+                                   "labels": [], "base": {"ref": "main"}})
+            if a[:2] == ("api", "repos/o/r/branches/main"):
+                return "d" * 40
+            if a[:2] == ("pr", "merge") and left[0]:
+                left[0] -= 1
+                raise GhError(f"gh pr merge 7: {stale_no}")
+            return ""
+        globals().update(gh=fake_gh, gh_list=lambda *a, **k: [], merged=lambda repo, n, head: (None, [], "d" * 40),
+                         workers=lambda text: {"alice"}, fetch=lambda ref, head="": head or "d" * 40,
+                         merge_tree=lambda root, base, head, local=local: (local, None if local else "e" * 40), PAUSE=0)
+        try:
+            code = merge(7, "c" * 40)
+            merges = sum(1 for a, _ in calls if a[:2] == ("pr", "merge"))
+            said = " ".join(str(b.get("body", "")) for _, b in calls if b) + " ".join(
+                " ".join(map(str, a)) for a, _ in calls if a[:2] in (("issue", "comment"), ("pr", "comment")))
+            failed = [b["description"] for _, b in calls if b and b.get("state") == "failure"]
+            done = [b for _, b in calls if b and b.get("state") == "success"]
+            if failed and kind(failed[0]) != ("conflict" if local else "merge-refused"):
+                wrong.append(f"merge() on {case}: refusal kind {kind(failed[0])}")
+            if code != want_exit or merges != want_merges or want_text not in said or bool(done) != (want_exit == 0) \
+                    or bool(failed) == (want_exit == 0):
+                wrong.append(f"merge() on {case}: exit {code}, {merges} merges, refused {failed}, merged {bool(done)}, said {said[:300]!r}")
         except Exception as e:
             wrong.append(f"merge() on {case}: {type(e).__name__}: {e}")
         finally:
