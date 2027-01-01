@@ -364,6 +364,10 @@ checks:
   reverts_with: "Ownable: caller is not the owner"
   says: "a pauser can't propose"
   for: [notes]
+- id: replaces-owners
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/6ae708536d42bc9760f2f8360045a8e7a73ff3a5/multisig-power/fork/native-replace-owners.txt"
+  says: "on a fork three keys order the theft and replace all five owners; the old owners can't revoke, and the order runs"
+  for: [what, justification, notes]
 - id: revoke-pauser
   call: "0x9b9dc7c56e18cfda57d402ca7ded491b1544dc56"
   data: "0x20c5429b0000000000000000000000000000000000000000000000000000000000000008"
@@ -390,7 +394,7 @@ related: [creditvault-e3d41d19-rfq-signer]
 
 ## What happens
 
-This Safe runs the control contract of Native's credit vault, which holds 999 WETH, 1.4 million USDT, 21 WBTC and more of lenders. It obeys three of its five ECDSA keys. A quantum attacker who derives three lets his account take them after one day. Only this Safe can revoke his order in that day.
+This Safe controls Native's credit vault, which holds 999 WETH, 1.4 million USDT, 21 WBTC and more of lenders. It obeys three of its five ECDSA keys. A quantum attacker who derives three takes them after one day. Only this Safe could revoke his order, and he replaces its owners first.
 
 ## Evidence
 
@@ -411,7 +415,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - Whose money: the lenders'. The vault holds what they deposited, and its source names the token they get for it NativeLPToken (`project`).
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: only this Safe, by revoking the order within the day, if three honest owners notice it.
+- Who can stop it: nobody. Only this Safe can revoke the order, and with the same three keys the thief replaces all five owners at once. On the fork the old owners' approvals are then refused, and a day later the order runs (replaces-owners).
 - A pause doesn't stop it. Any one of four accounts may pause the control contract, and that stops an order for an allowance, tried up to 30 days later. But an order that names a new owner of the vault still runs. On the fork that owner accepts, gives himself the allowance and takes all three tokens, whether the pause comes before or after the proposal. A pauser can't revoke an order.
 - While paused, orders for a new signer, epoch updater or credit pool run too. What a thief could do with those wasn't tested. All this is read from a fork, because the control contract's source isn't published.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
@@ -422,3 +426,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: who can stop it, tested on a fork (#6869).
 - 2026-12-31: checks for each amount on the front, and whose money it is (#209).
 - 2027-01-01: the card said a pause stops the theft. It doesn't: the helper found the order that gets around it, run again here (#6869).
+- 2027-01-01: the owners' own revoke doesn't stop it either, found by the helper (#6869) and run again here.
