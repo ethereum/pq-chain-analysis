@@ -575,10 +575,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all 3 ECDSA DVNs must verify, then the adapter pays its 1,178,496 USDC (dvns, required-all, ecdsa-*, credit); the 2-of-4 Safe of plain-key owners sets its DVNs (owner, owner-*, set-config)"
   claims: "d167ffe8ed537f438ad47f9d1189527381357913dd9fbbdc9bd3299c6a59296d"
-related:
-- dvn-38027580-dvn-ecdsa-signers
-- dvn-589dedbd-ecdsa-signer-quorum
-- dvn-a59ba433-dvn-ecdsa-signers
+related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers, gnosissafe-246f3777-admin-owner-keys]
 ---
 
 ## What happens

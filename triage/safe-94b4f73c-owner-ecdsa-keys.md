@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so one owner approves them
   for: [action, justification]
 - id: threshold
   call: "0x94b4f73c243dd07de627ad22c279cb6cad1f722b"
@@ -266,6 +266,24 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0xbeef088055857739c12cd3765f20b7679def0f51"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x94b4f73c243dd07de627ad22c279cb6cad1f722b"]
+  is: 1450605711659244578414527
+  says: "the Safe holds 1,450,606 steakUSDC"
+  for: [what, notes]
+- id: taken-2
+  call: "0x94b4f73c243dd07de627ad22c279cb6cad1f722b"
+  data: "0x6a761202000000000000000000000000beef088055857739c12cd3765f20b7679def0f510000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c00000000000000000000000000000000000000000001332d7e425ba187cc1fbf000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041d5ce4d7869c4af32f47a621c817a7130390e92c987d933394a6810a259dee80102c783a2a8eeecefa77fd08febe43f777dc7dccd3d7b4d15caff3fc007e66a771b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x94b4f73c243dd07de627ad22c279cb6cad1f722b":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 1,450,606 steakUSDC to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -278,7 +296,7 @@ related: []
 
 ## What happens
 
-This Safe obeys one of its two owners, both ECDSA keys. A quantum attacker who derives one of them can take all it holds, above all 1,593,469 gtusdcp. One more key can queue any transaction in its delay module; it runs after 2 days unless the owners stop it.
+This Safe obeys one of its two owners, both ECDSA keys. A quantum attacker who derives one of them can take all it holds, above all 1,593,469 gtusdcp and 1,450,606 steakUSDC. One more key can queue any transaction in its delay module; it runs after 2 days unless the owners stop it.
 
 ## Evidence
 
@@ -305,7 +323,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 0.00 ETH + 2 priced tokens = $0
 - Delay module 0x3d5d734f: one more key can queue any transaction. It waits 2 days, in which the Safe can skip it.
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,183,088 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,593,469 gtusdcp ($1.7M), 1,450,606 steakUSDC ($1.5M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -315,3 +333,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.

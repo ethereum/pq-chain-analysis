@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: erc1271-bytes
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the Safe code holds the isValidSignature(bytes,bytes) selector"
+  for: [action]
+- id: erc1271-bytes32
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the Safe code holds no isValidSignature(bytes32,bytes) selector"
+  for: [action]
 - id: swap
   source: "0x41675c099f32341bf84bfc5382af534df5c7461a"
   file: "contracts/base/OwnerManager.sol"
@@ -259,6 +270,33 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: own-holds
+  call: "0x808507121b80c02388fad14726482e061b8da827"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x8119ec16f0573b7dac7c0cb94eb504fb32456ee1"]
+  is: 19751622066910610793326274
+  says: "the Safe itself holds 19,751,622 PENDLE"
+  for: [what, notes]
+- id: own-taken
+  call: "0x8119ec16f0573b7dac7c0cb94eb504fb32456ee1"
+  data: "0x6a761202000000000000000000000000808507121b80c02388fad14726482e061b8da8270000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000444444444444444444444444444444444444444400000000000000000000000000000000000000000010569193e79c74536266c20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c32da7d01108d943cd6c4bd21b6c940a6afa5d0602a5a74459f623db81e86b4db85168ad1e75320f321d3698e963612b718f540186902c68b93edc44d8db9f2c3b1c0e46c42645edd8619c21a2c839cb75d203efb9f042144d84a68f0510e334746916c7bbc074bf58fed37fd7f5496336cf2f0d68e3482c9f1d1173ee50b43463321b7a1e53894594a8992be0a1a35d3ba8beb531346b944f8251263788a3fe3ecd1f662068b75ba533f0e38c1d474c6b5149c46b59f20e3af3fe1d7b175e8cb5a8ec1b0000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x8119ec16f0573b7dac7c0cb94eb504fb32456ee1":
+      stateDiff:
+        "0x03be5d3c2d0b496f7391dd3400b7cf4c820201877c9260984fb9c066c34c8f57": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0xd35aa8c15912a037fcd75bd3825cd625a156fef7385d11355b0dcd416006c4ac": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x3799acd484c9b84d0fe9eddb80abff556b7964a22a5d2ff3a7e35a5a7585bf6c": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with three test keys as owners, it sends all its PENDLE to a stranger"
+  for: [what, notes]
+- id: own-refused
+  call: "0x8119ec16f0573b7dac7c0cb94eb504fb32456ee1"
+  data: "0x6a761202000000000000000000000000808507121b80c02388fad14726482e061b8da8270000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000444444444444444444444444444444444444444400000000000000000000000000000000000000000010569193e79c74536266c20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c32da7d01108d943cd6c4bd21b6c940a6afa5d0602a5a74459f623db81e86b4db85168ad1e75320f321d3698e963612b718f540186902c68b93edc44d8db9f2c3b1c0e46c42645edd8619c21a2c839cb75d203efb9f042144d84a68f0510e334746916c7bbc074bf58fed37fd7f5496336cf2f0d68e3482c9f1d1173ee50b43463321b7a1e53894594a8992be0a1a35d3ba8beb531346b944f8251263788a3fe3ecd1f662068b75ba533f0e38c1d474c6b5149c46b59f20e3af3fe1d7b175e8cb5a8ec1b0000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "with the real owners the same signatures are refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -272,18 +310,36 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three of five owners, proxy admin and upgrade read; pinned run matches 11.8M USDe across three contracts; whose reading not contradicted."
   claims: "5f7dee5beceb9b4ff4b8cdc16a597481b48213d06e898e41b3f79cedb72160dc"
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of five owners, proxy admin and upgrade read; pinned run matches 11.8M USDe across three contracts; Safe code asks only isValidSignature(bytes,bytes); whose not contradicted."
+  claims: "036d2fc5170ce7087a50cfd7dc83fd86d29d275d60ec162e420d30aa78d4ceff"
 - who: "CPerezz:census-01a28342-StampD, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the action changed, to (bytes,bytes); singleton 0x41675c09 (1.4.1) and contract-owner (Safe.sol:315, same singleton) back it; no guard or module, swap-run works; MEDIUM stands."
   claims: "a9ed8a5e5d0c10224ff66e9bd094e9c31a5d901e6083799e4865a78fb1444d32"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Run and refusal, owners, threshold, no module, guard or wait, legacy (bytes,bytes) owner check and own-taken (all 19.75M PENDLE to a stranger) hold; no other priced holding or position."
+  claims: "56d8e0ac6e96da695ed15870cf3fa509a2aca02124802effd46859f64627e97a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: erc1271-bytes reads 0x20c13b0b present and erc1271-bytes32 0x1626ba7e absent in singleton 0x41675c09 (1.4.1); the action's selector matches. PENDLE 19,751,622 and the run are as accepted."
+  claims: "de392c7bd7232732d609bddd6dbc92523418b9be2c6c957b908ca6c44caa30a6"
 related: []
 ---
 
 ## What happens
 
-This Safe can replace the code of three Pendle contracts that hold 11.8 million USDe for users. It obeys three of its five ECDSA keys. A quantum attacker who derives three installs code of his own and takes all of it at once. Nobody else can stop it.
+This Safe can replace the code of three Pendle contracts that hold 11.8 million USDe for users. It obeys three of its five ECDSA keys. A quantum attacker who derives three installs code of his own and takes all of it at once. Nobody else can stop it. It also holds $18.8 million itself.
 
 ## Evidence
 
@@ -301,6 +357,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- What the Safe holds itself, about $18,780,522 at block 26,738,500, isn't in `value.usd`: PENDLE $18,774,170, DRV $6,352. The tool doesn't price PENDLE, DRV; those are DefiLlama's or the vaults' own prices. That price says nothing about how much of it can be sold. The same keys send it away at once; the run does it for PENDLE.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - The other two contracts are 0x31853542 and 0xc994861c.
@@ -310,3 +367,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls the contracts that hold $1M or more (#209).
+- 2026-12-31: what the Safe holds itself added to the front and the notes (#6922).

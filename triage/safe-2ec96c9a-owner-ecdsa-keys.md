@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 14785094
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -259,13 +259,33 @@ checks:
   is: 495684570132
   says: "the Safe holds 495,685 USCC"
   for: [what, notes]
+- id: ustb-transfer
+  call: "0x43415eb6ff9db7e26a15b704e7a3edce97d31c4e"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x2ec96c9af82ddd650c0776cb0da93beaa7ce2a10"
+  reverts: true
+  says: "USTB refuses a transfer from the Safe to an account the issuer does not allow"
+  for: [what]
+- id: uscc-transfer
+  call: "0x14d60e7fdc0d71d8611742720e4c50e7a974020c"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x2ec96c9af82ddd650c0776cb0da93beaa7ce2a10"
+  reverts: true
+  says: "USCC refuses a transfer from the Safe to an account the issuer does not allow"
+  for: [what]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the 3-of-8 Safe has eight plain ECDSA owners, no module or guard, and runs Safe 1.4.1 whose code holds the legacy selector 0x20c13b0b and not 0x1626ba7e, so the action's isValidSignature(bytes,bytes) fits; the run takes all 3,249,996 UNI. It also holds 695,174 USTB and 495,685 USCC, and both tokens refuse transfers from the Safe to an account the issuer does not allow. Whose mixed: owners paid in $456k of about $27M; owners can swap in place."
+  claims: "f97d64f5308ba90631adfb844938e5c21349319ac67adc106491e32a25990302"
 related: []
 ---
 
@@ -299,9 +319,14 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,249,996 UNI ($14.7M), 695,174 USTB ($7.9M), 495,685 USCC ($5.9M), 26,670 ENS ($73k), 50,389 USDC ($50k), 0.91 WBTC ($44k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $456k and took out nothing. Other accounts left $26.5M, the largest 0x1be02172 with $14.7M. So part is the owners' own and part isn't shown to be.
+- Whose money: Etherscan's full lists up to block 26,738,500, replayed in order at that block's prices, not re-run here. The owners' accounts paid in $456k. Other accounts left $26.5M, the largest 0x1be02172 with all the UNI ($14.7M) and 0x50382897 with $10.0M in USDC, and neither gave an owner the ETH for a run. Of what the Safe holds now, 0.6 to 0.8% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part. Under 1% shows no owners' share.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-01: `whose` left open and the card back to a candidate: the owners' share of what it holds now is under 1% (#6921).

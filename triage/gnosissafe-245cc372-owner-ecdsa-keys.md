@@ -277,6 +277,34 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send its Uniswap position 954195 to a stranger"
   for: [what, notes]
+- id: position-954195
+  call: "0xc36442b4a4522e871399cd717abdd847ab11fe88"
+  data: "0x0c49ccbe00000000000000000000000000000000000000000000000000000000000e8f53000000000000000000000000000000000000000000000003cd5bb0ef46baf3eb000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000077359400"
+  from: "0x245cc372c84b3645bf0ffe6538620b04a217988b"
+  is: "0x000000000000000000000000000000000000000000000000000207ede7a96a4b0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the Safe can take 571,668 OHM out of its Uniswap position 954195"
+  for: [what, notes]
+- id: position-562564
+  call: "0xc36442b4a4522e871399cd717abdd847ab11fe88"
+  data: "0x0c49ccbe000000000000000000000000000000000000000000000000000000000008958400000000000000000000000000000000000000000000000004ce809207b05cc3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000077359400"
+  from: "0x245cc372c84b3645bf0ffe6538620b04a217988b"
+  is: "0x00000000000000000000000000000000000000000000000000006ad9ef7643a90000000000000000000000000000000000000000000000375a7e2fd83cf2acbf"
+  says: "the Safe can take 117,484 OHM and 1,021 WETH out of its Uniswap position 562564"
+  for: [what, notes]
+- id: position-1414398
+  call: "0xc36442b4a4522e871399cd717abdd847ab11fe88"
+  data: "0x0c49ccbe00000000000000000000000000000000000000000000000000000000001594fe000000000000000000000000000000000000000000000000e9ea8e0213456faa000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000077359400"
+  from: "0x245cc372c84b3645bf0ffe6538620b04a217988b"
+  is: "0x000000000000000000000000000000000000000000000000000008fe333b5e8d000000000000000000000000000000000000000000001287613735acc1d869e6"
+  says: "the Safe can take 9,888 OHM and 87,500 sUSDe out of its Uniswap position 1414398"
+  for: [what, notes]
+- id: position-1327814
+  call: "0xc36442b4a4522e871399cd717abdd847ab11fe88"
+  data: "0x0c49ccbe00000000000000000000000000000000000000000000000000000000001442c600000000000000000000000000000000000000000000000000d377ea85bf78f1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000077359400"
+  from: "0x245cc372c84b3645bf0ffe6538620b04a217988b"
+  is: "0x00000000000000000000000000000000000000000000000000000125478c71cf00000000000000000000000000000000000000000000000172c67d3847dd95fe"
+  says: "the Safe can take 1,260 OHM and 26.7 WETH out of its Uniswap position 1327814"
+  for: [what, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -344,21 +372,18 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 170 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x245cc372c84b3645bf0ffe6538620b04a217988b: verified, name Proxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 2.00 ETH + 8 priced tokens = $1,087,664
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,735,962 OHM ($49.7M), Uniswap positions worth $11.0M ($11.0M), 589 weETH ($1.0M), 1.07 WBTC ($51k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,735,962 OHM ($49.7M), Uniswap positions worth $11.0M (four of its 13 hold liquidity, together 700,300 OHM, 1,048 WETH and 87,500 sUSDe), 589 weETH ($1.0M), 1.07 WBTC ($51k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. No owner paid in, and the owners took out $11k. 0x3dc70606 left $5k, and it had sent ETH to an owner who then ran the Safe. Others left $158.8M: 0xbe731507 $55.3M and 0x7fc7c91d $20.9M the most. Nothing shows whose that is.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. None of today's owners paid in, and they took out $11k. 0xd7c4208a, an owner until block 12,214,574, paid in $155k and took out $214k. 0x3dc70606 left $5k, and it had sent ETH to an owner who then ran the Safe. Others left $158.8M: 0xbe731507 $55.3M and 0x7fc7c91d $20.9M the most. That leaves out the treasury contract 0x9a315bdf, which paid only in the Safe's own calls: 570.2M DAI and other tokens, with 240.2M DAI sent back. Nothing shows whose that is.
 
 ### Questions
 
-- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating doesn't depend on it.
 
 ### History
 
@@ -368,3 +393,5 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: written again at block 26,738,500, with a check for each owner and a run with test keys (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
+- 2026-12-31: a check for each Uniswap position that holds liquidity, and the treasury contract that paid in named (#6964).
+- 2027-01-01: who owned the wallet at each payment read; the sentence on owners corrected (#209).

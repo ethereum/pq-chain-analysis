@@ -523,6 +523,31 @@ checks:
   has: "external onlyCuratorOrGuardianRole {"
   says: "the guardian, the curator and the owner can cancel a waiting cap"
   for: [notes]
+- id: fee-now
+  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
+  file: src/MetaMorpho.sol
+  line: 231
+  has: "function setFee(uint256 newFee) external onlyOwner {"
+  says: "the owner alone sets the vault's fee, at once"
+  for: [what, notes]
+- id: guardian-waits
+  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
+  file: src/MetaMorpho.sol
+  line: 266
+  has: "pendingGuardian.update(newGuardian, timelock);"
+  says: "an order to replace the guardian waits as long as a new cap"
+  for: [notes]
+- id: guardian-keeps
+  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
+  file: src/MetaMorpho.sol
+  line: 429
+  has: "function revokePendingGuardian() external onlyGuardianRole {"
+  says: "the guardian can cancel its own replacement"
+  for: [notes]
+- id: stop-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/40f1338ba7b3d074386b234b3a4054647adc4e75/morpho-vault-owners/stop-c684c658.txt"
+  says: "a run on a fork: what passes at once, what waits, and four of five new markets pass after one cancel"
+  for: [what, notes]
 - id: move
   source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
   file: src/MetaMorpho.sol
@@ -606,12 +631,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 4-of-7 Safe, plain ECDSA owners; four test keys make a stranger curator, refused with real owners; nine vaults, waits and guardian Safe read; run totals $36.5M; users/escrow fit."
   claims: "77a2077a41f7379f5a634819924358bb67843aa5c059a0d3f3acfc0c099f7bcd"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Run record matches MetaMorpho: guardian cancels caps, replacement, shorter wait; a cancelled cap is re-ordered at once; setFee, setFeeRecipient onlyOwner, max 50%. Four owners, amounts, MEDIUM kept."
+  claims: "cd94896dea4a2fdcfcf28cd375b0735069d89cfebfc136dfc1369ae6a2cd3f03"
 related: []
 ---
 
 ## What happens
 
-This Safe owns nine Morpho vaults such as 'Gauntlet USDC Prime', with $51.6 million of deposits. It obeys four of its seven ECDSA keys. A quantum attacker who derives them names itself curator and, unless a guardian cancels, after seven days lends their money to a market of its own.
+This Safe owns nine Morpho vaults such as 'Gauntlet USDC Prime', with $51.6 million of deposits. It obeys four of seven ECDSA keys. A quantum attacker with them gets half of later interest at once and, after 3 to 7 days, lends their money to his own market, unless a guardian cancels each such order.
 
 ## Evidence
 
@@ -638,6 +669,8 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the run took, with stablecoins at $1 and ETH at the feed's price. The vaults' deposits were $51.6 million.
 - Two amounts: $51.6 million is deposited, $36.5 million is what the run took. The difference is out on loan in real markets; only what those markets hold unborrowed can move at once.
+- What a guardian can do, tried on every vault (stop-run): it can cancel each new market, and an order to replace it or to shorten the wait. But the attacker orders many markets at once and orders a cancelled one again at once. Of five, four passed after one cancel. The guardian can't remove the owner.
+- With no wait: the owners raise the vault's fee to half of the interest and name who gets it. Interest from before isn't touched.
 - Nobody reacts in the run. Depositors can withdraw during the wait, which takes the same cash first. A forger who keeps the vaults could take the rest as loans are paid back, which was not run.
 - Who could stop a change during the wait: one guardian for all nine, the Safe 0x7084bf4d, can cancel the cap; it was silent in the run. Its owners are plain keys too (checks guardian-keys, guardian-owners), so the same attacker can forge them and put its own keys in their place.
 - Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. The owners' keys have sent transactions of their own.
@@ -646,3 +679,4 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 ### History
 
 - 2026-12-30: found by reading who owns the largest Morpho vaults (#209).
+- 2027-01-01: what a guardian can and can't stop, and the fee that needs no wait, from a run of the orders the owners can give (#209).

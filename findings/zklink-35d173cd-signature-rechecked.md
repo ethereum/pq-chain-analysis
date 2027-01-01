@@ -421,7 +421,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
   claims: "f0db95c02169e4da0525b584b67a6054c10e322c7eacbc70fbff81ce53c8b676"
-related: []
+related: [gnosissafe-f9f8794a-admin-owner-keys]
 ---
 
 ## What happens

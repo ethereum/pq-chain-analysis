@@ -306,6 +306,32 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: taken-2
+  call: "0xf01a7fb2c82adfc8c3c7b8533088676e38c0ec84"
+  data: "0x6a7612020000000000000000000000008c106eedad96553e64287a5a6839c3cc78afa3d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c00000000000000000000000000000000000000000002b7ebc0b2c1084ac93f4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008238d9639d54101755dfa8e5b021322ae64e02ca46d3b76f8cd3971f91053408c9504c310e5e2b18fc6cc5c89a1bdde6505bf8a78966e169aed96523df2eb5297e1c3e11deebe5bf9f8e3f6d1c0c25a2db695d5d27cadffb93e62fb89ce36266d75e4a9f70ca24a1d195de9979aaf67c2d4813a653d7f347dc598fd14d3e348062d21c000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xf01a7fb2c82adfc8c3c7b8533088676e38c0ec84":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 3,286,394 gtusdcp to a stranger"
+  for: [what, notes]
+- id: holds-2
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf01a7fb2c82adfc8c3c7b8533088676e38c0ec84"]
+  is: 2677045417768
+  says: "the Safe holds 2,677,045 USDC"
+  for: [what, notes]
+- id: holds-3
+  call: "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf01a7fb2c82adfc8c3c7b8533088676e38c0ec84"]
+  is: 1674034080686
+  says: "the Safe holds 1,674,034 syrupUSDC"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -318,7 +344,7 @@ related: []
 
 ## What happens
 
-This Safe obeys two of its three owners. One is a plain key and two are Safes run by keys. All sign with ECDSA. A quantum attacker who derives two of them, chosen well, can take all it holds, above all 3,286,394 gtusdcp.
+This Safe obeys two of its three owners. One is a plain key and two are Safes run by keys. All sign with ECDSA. A quantum attacker who derives two of them, chosen well, can take all it holds, above all 3,286,394 gtusdcp, 2,677,045 USDC and 1,674,034 syrupUSDC.
 
 ## Evidence
 
@@ -346,7 +372,7 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 3 priced tokens = $4,702,080
 - No module and no guard at the block on this Safe, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,441,569 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,286,394 gtusdcp ($3.4M), 2,677,045 USDC ($2.7M), 1,674,034 syrupUSDC ($2.0M), 983,056 krfUSDC ($1.0M), 499,592 KPK_USDC_LL ($0.5M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner lists and changes nothing else.
 
 ### Questions
@@ -356,3 +382,4 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.

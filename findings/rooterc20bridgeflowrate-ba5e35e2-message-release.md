@@ -241,9 +241,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: onMessageReceive pays only the adaptor's gateway-approved messages (RootERC20Bridge.sol:269,514); safe-upgrades and other-upgrades show the 4-of-6 Safe alone can upgrade the bridge"
   claims: "06641c51b23c5f1e0c9692bae79678f43e02b9836de4fa58c8f5f5a5b56696a8"
-related:
-- axelargatewayproxymultisig-4f449524-operator-quorum
-- rootaxelarbridgeadaptor-4f49b539-message-release
+related: [axelargatewayproxymultisig-4f449524-operator-quorum, rootaxelarbridgeadaptor-4f49b539-message-release, gnosissafe-d2c37fc6-admin-owner-keys]
 ---
 
 ## What happens

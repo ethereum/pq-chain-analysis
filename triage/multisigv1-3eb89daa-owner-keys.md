@@ -191,6 +191,11 @@ The factory 0x63edeb9a created wallet and admin together. The wallet holds almos
 - Read at block 26,740,000: the owners, the threshold, the admin slot and both simulated calls.
 - Ruled out: an ERC-1271 or code-size path for co-owners in executeTxWithPermits: none (lines 1359 to 1365).
 
+### Questions
+
+- Whose money is it? This wallet got its 12.40 USDT from 0xb203e117, a wallet that no owner paid into and that looks like the pool of an exchange or a custodian (#6921). The rating doesn't depend on the answer.
+
 ### History
 
 - 2026-12-31: filed as a candidate, at block 26,740,000.
+- 2027-01-01: the open question of whose money it is, written down (#6677).

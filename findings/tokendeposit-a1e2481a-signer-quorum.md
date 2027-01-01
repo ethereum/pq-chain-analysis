@@ -194,8 +194,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: claimFor verifies against the oracle state (TokenDeposit.sol 96), updates need ECDSA weight above 533 of 800, and the Safe holds the manager's admin role"
   claims: "3fab1ce916f4570292415d5bae97cbe71d56d360184429f2926c8b6e8f8dad03"
-related:
-- tokendeposit-a1e2481a-rotate-signer-before-migrating
+related: [tokendeposit-a1e2481a-rotate-signer-before-migrating, safe-9fe65a54-admin-owner-keys]
 ---
 
 ## What happens

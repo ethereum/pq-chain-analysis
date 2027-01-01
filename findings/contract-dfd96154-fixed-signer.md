@@ -2,7 +2,7 @@
 id: contract-dfd96154-fixed-signer
 format: 2
 title: Presale purchase stops if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Purchases need the slot-13 signer's signature; if that account takes real code, recovery fails and
   purchases revert.
@@ -189,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm slot-13 signer, purchase selector, helper ecrecover, 0.027 ETH operator proceeds, no setter/ERC-1271; PQ-17 third-party fits."
   claims: "2f762b6ef1c7856641d524e54ba82a81f9b3791c50e07b9dc8b261cf717cc9e5"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the helper recovers the address and the presale compares it with slot 13; no setter or upgrade; the live owner can take the money out; the balance is as stated."
+  claims: "c83e77dff54d0e26215a5f14acd4305357d607e60ac8ddf011e06cde8f96191f"
 related: []
 ---
 
@@ -219,3 +225,4 @@ The presale contract 0xdfd96154 is 10,863 bytes. owner() returns 0xc1949c97 (EOA
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

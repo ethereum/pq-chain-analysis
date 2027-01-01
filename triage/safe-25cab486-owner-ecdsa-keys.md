@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so three owners approve them
   for: [action, justification]
 - id: threshold
   call: "0x25cab486bd21ff44f70f4898294ae31ab406c4e4"
@@ -237,6 +237,37 @@ checks:
   is: [184761225723075, 79586361206586, 70070231629104, 8400, 8100, 1950075707124298093]
   says: "Aave counts $1.8M of this Safe's deposits and $0.8M of its debt"
   for: [what, justification, notes]
+- id: vault-opened
+  tx: "0x4ecb8b546ad9229e0b63623426bdbc5f9b5e0b1755853d3b4ca5c962164837e7"
+  to: "0xf90c1c8eef80fc18edc90587906b8a1c5c462e5a"
+  ok: true
+  says: "in block 15,771,989 the owner opened Maker vault 29620 through its proxy, with 10 ETH"
+  for: [notes, whose]
+- id: vault-new
+  logs: "0x5ef30b9986345249bc32d8928b7ee64de9435e39"
+  topic: "0xd6be0bc178658a382ff4f91c8c68b542aa6b71685b8fe427966b87745c3ea7a2"
+  topics: ["0x000000000000000000000000f90c1c8eef80fc18edc90587906b8a1c5c462e5a", "0x000000000000000000000000f90c1c8eef80fc18edc90587906b8a1c5c462e5a", "0x00000000000000000000000000000000000000000000000000000000000073b4"]
+  from: 15771989
+  to: 15771989
+  count: 1
+  says: "the vault opened there is number 29620, for that proxy"
+  for: [notes, whose]
+- id: proxy-owner
+  call: "0xf90c1c8eef80fc18edc90587906b8a1c5c462e5a"
+  fn: "owner()(address)"
+  is: "0x455a38f08c6e9de6c3f3e971d3e3c72cfe632b0c"
+  at: 23900656
+  says: "the proxy obeyed the Safe's owner when it gave the vault away"
+  for: [notes, whose]
+- id: vault-given
+  logs: "0x5ef30b9986345249bc32d8928b7ee64de9435e39"
+  topic: "0xfcafcc6800000000000000000000000000000000000000000000000000000000"
+  topics: ["0x000000000000000000000000f90c1c8eef80fc18edc90587906b8a1c5c462e5a", "0x00000000000000000000000000000000000000000000000000000000000073b4", "0x00000000000000000000000025cab486bd21ff44f70f4898294ae31ab406c4e4"]
+  from: 23900656
+  to: 23900656
+  count: 1
+  says: "the proxy gave vault 29620 to the Safe"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -278,11 +309,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,847,612 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $1.8M of deposits against $0.8M of debt, so $1.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. The Safe's position came from one Maker vault, number 29620. Its owner 0x455a38f0 had opened that vault through its own proxy and gave it to the Safe in block 23,900,656. The Safe then moved the vault's ETH and debt to Aave. Nobody else paid in. Most of what the owner put into the vault came from an exchange, which had sent it to the owner. 297.5 ETH of it, about $0.46M, had come from 0x0182d04e, 0xb1a9ae2c and 0x27e0e998 about a day before, and no check ties those accounts to the owner. So part is the owner's own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: `whose` set to operator: all of it came from the owner's own Maker vault (#6758).
+- 2026-12-31: `whose` from operator to mixed: part of what the owner paid in was others' money passing through (#6921).

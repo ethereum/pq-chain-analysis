@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so three owners approve them
   for: [action, justification]
 - id: threshold
   call: "0xf97d4744082ab5c5f4fe9774446702cc48ace1a2"
@@ -294,6 +294,13 @@ checks:
   is: "0xf97d4744082ab5c5f4fe9774446702cc48ace1a2"
   says: "the Safe owns Uniswap position 1320916, its largest"
   for: [what, notes]
+- id: position-1320916
+  call: "0xc36442b4a4522e871399cd717abdd847ab11fe88"
+  data: "0x0c49ccbe00000000000000000000000000000000000000000000000000000000001427d40000000000000000000000000000000000000000000000000000048a806d89c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000077359400"
+  from: "0xf97d4744082ab5c5f4fe9774446702cc48ace1a2"
+  is: "0x00000000000000000000000000000000000000000000000000000489f9e1c2770000000000000000000000000000000000000000000000000000048b0708e54d"
+  says: "the Safe can take 4,990,649 USDC and 4,995,165 USDT out of its Uniswap position 1320916"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -346,3 +353,4 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: a check of what the Uniswap positions pay out added (#6933).

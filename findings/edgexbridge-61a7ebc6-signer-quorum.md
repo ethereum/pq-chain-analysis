@@ -230,7 +230,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw requires both stored signers' ECDSA signatures and finalize a releaser's; owner Safe can upgrade the proxy"
   claims: "67c3f76a2531d0a62e1c7e83de95d50d0816a30a3a4862c0c7db36d8a823e879"
-related: []
+related: [safe-07e4909e-admin-owner-keys]
 ---
 
 ## What happens

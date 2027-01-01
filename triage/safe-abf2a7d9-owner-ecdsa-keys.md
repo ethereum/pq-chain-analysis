@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 15474910
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so one owner approves them
   for: [action, justification]
 - id: threshold
   call: "0xabf2a7d999d7ebf2a0e29f267e6bc93198818a96"
@@ -261,9 +261,14 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 14,286,901 DAI ($14.3M), 2,911,139 BOLD ($2.9M), 55.84 2BTC-f-gauge ($2.7M), 697,560 USDe ($0.7M), 5.70 tBTC ($0.3M), 4.43 WBTC ($0.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $2.6M and took out $3.0M. Other accounts left $10.4M, the largest newly minted tokens with $10.3M. So part is the owners' own and part isn't shown to be.
+- Whose money: open. The owner sent in 1.30M crvUSD, 0.70M USDe and 0.60M DAI ($2.6M) and took the same back, with 7.51 tBTC on top ($3.0M). The newly minted tokens among its receipts are the Safe's own deposits passing through Aave and Sky. The 14.29M DAI came from 0xf6e72db5… in eight transfers that match USDC drawn out of the Safe's own Aave position, and the BOLD came mostly through CoW's settlement contract, so who first paid for either isn't traced. The census read these flows; no check backs them.
+
+### Questions
+
+- Whose money is it? The payers of the DAI and the BOLD aren't traced.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: `whose` emptied after the census's reading (#6861): the owner's payments net to about nothing, and the two main holdings aren't traced to a payer.

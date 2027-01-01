@@ -2,7 +2,7 @@
 id: contract-807cf9a7-unidentified-807cf9a7-signer-key
 format: 2
 title: Maker vault trusts one ECDSA key a quantum attacker could recover
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'The owner multisig can replace the checked key by a setting, with no upgrade: LOW.'
 category: quantum-exposure
@@ -161,6 +161,12 @@ reviews:
     executorSigner is unused); its owning 2-of-3 multisig can overwrite that key with setter 0x61bb41a7, e.g. with
     an address nobody holds, closing the forgeable path without an upgrade: a team multisig changing a setting,
     LOW. Re-rated MEDIUM to LOW. The first refuter found the setter; the author applied it; a second round agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: with a test key in slot 0x9a its signature gets the ERC-1271 answer and another key's doesn't; the 2-of-3 owner multisig can replace the key and take the tokens out."
+  claims: "fe56fc9c58b647a7f0030ff593556e672d48f482e6482d87398cf0b09eb79633"
 related: []
 ---
 
@@ -188,3 +194,4 @@ TransparentUpgradeableProxy 0x807c…bd38 delegates to unverified 0xbe4e…9dd8.
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

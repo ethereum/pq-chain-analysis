@@ -2,7 +2,7 @@
 id: contract-8377d393-unidentified-cd815022-pmm-vault-signer
 format: 2
 title: PMM vault signs orders for a forged operator key; owner Safe can empty it
-status: candidate
+status: confirmed
 severity: LOW
 justification: The 2-of-5 owner Safe can unflag the operator with one setting; it cannot call setOperator itself.
 category: quantum-exposure
@@ -172,6 +172,12 @@ reviews:
     is ECDSA and forgeable, but the 2-of-5 owner Safe''s setOperator (checked live from the Safe) can unflag it,
     closing the forgeable path by a setting: LOW (previously settled MEDIUM on the reading that setOperator only
     swaps keys). Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: a real order's signature passes, and is refused with one digit changed or the operator unflagged; the 2-of-5 owner Safe can unflag it and take the inventory out."
+  claims: "c1cd67c0e0c557abcc5a312afbd59498c5d848d35b346778198aeefc455f8776"
 related: []
 ---
 
@@ -200,3 +206,4 @@ isValidSignature (0x1626ba7e) checks the signature length ('sig len less than 66
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

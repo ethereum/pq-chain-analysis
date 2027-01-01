@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so three owners approve them
   for: [action, justification]
 - id: threshold
   call: "0xe39cd9b36b9a86a8227ec3f5159b610bf2a30e69"
@@ -331,6 +331,33 @@ checks:
   is: [111328496003751, 49043204911100, 43359446772013, 8400, 8300, 1906807208310838593]
   says: "Spark counts $1.1M of this Safe's deposits and $0.5M of its debt"
   for: [what, justification, notes]
+- id: holds-2
+  call: "0xe6f4bc20f08125818baaac57e6f398ffadcb8d28"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe39cd9b36b9a86a8227ec3f5159b610bf2a30e69"]
+  is: 400439216069842999446
+  says: "the Safe holds 400 DAMMethAlgo"
+  for: [what, notes]
+- id: taken-2
+  call: "0xe39cd9b36b9a86a8227ec3f5159b610bf2a30e69"
+  data: "0x6a761202000000000000000000000000e6f4bc20f08125818baaac57e6f398ffadcb8d280000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000000015b535e165cae298960000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c348c47d20350a3f75b516ed26c1b893b3c7853e019296952789e66a37d15689b8578e62811cb0b9f0a690e77e6c7a1637a24d184ae93c67c876277c62f08c2e7f1c60ef4042d59e2ae983e84c6145f12ffe224c889e084948e2f3c573ea33b9d8990e6af3d4f3bdc00a47678cea32f34f4875d1fb749ac0b98a6af51edfb3d879681ceaf38988b31360b50fc12ca6c3fab96f3bb48bde47004f62960a372c308ad05c595cd28594a7113394f80ca890904ec22cc87b652d1be4a70b02b9331f6a46fc1b0000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xe39cd9b36b9a86a8227ec3f5159b610bf2a30e69":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 400 DAMMethAlgo to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0xb8a451107a9f87fde481d4d686247d6e43ed715e"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe39cd9b36b9a86a8227ec3f5159b610bf2a30e69"]
+  is: 23866789519554516298785
+  says: "the Safe holds 239 fusnstETH"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -343,7 +370,7 @@ related: []
 
 ## What happens
 
-This Safe obeys three of its four owners, all ECDSA keys. A quantum attacker who derives three of them can take what it holds, above all 579 spwstETH, less the $0.5M it owes Spark. Six other Safes can each act for it through a roles module, within limits its owners set.
+This Safe obeys three of its four owners, all ECDSA keys. A quantum attacker who derives three of them can take what it holds, above all 579 spwstETH and 400 DAMMethAlgo, less the $0.5M it owes Spark. Six other Safes can each act for it through a roles module, within limits its owners set.
 
 ## Evidence
 
@@ -370,7 +397,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 0.00 ETH + 4 priced tokens = $38,816
 - Roles module 0x8c6eb495: six other Safes can each make the calls its roles allow. What they allow was not read, so nothing here says how much can be taken that way.
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,113,285 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 579 spwstETH ($1.1M), 400 DAMMethAlgo ($0.6M), 239 fusnstETH ($0.4M), 167 ETH in Lido's withdrawal queue ($0.3M), 25.37 stETH ($39k). It owes $0.5M to Spark. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Spark counts $1.1M of deposits against $0.5M of debt, so $0.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 
@@ -381,3 +408,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
