@@ -5,3 +5,21 @@
    0xb9c2321bb7d0db468f570d10a424d1cc8efd696c new code True | one key short: GS020 | pays True | before {'XAUt': 31557.6319} ETH 0.0 | left {} 0
    0xaef027f94008430bf4fc27ffabb49ea6f1dd3414 new code True | one key short: GS020 | pays True | before {'USDT': 1990161.6141} ETH 0.0 | left {} 0
    0x6c96de32cea08842dcc4058c14d3aaad7fa41dee new code True | one key short: GS020 | pays True | before {'USDT': 2909874359.9399, 'SHIB': 242294.0, 'TUSD': 0.0001, 'PEPE': 268036.0} ETH 0.0 | left {'TUSD': 100000000000000} 0
+## world 0xa4fb12d15eb85dc9284a7df0adbc8b696edbbf1d threshold 3 of 6 keys used 3 guard 0
+   0xd5ec14a83b7d95be1e2ac12523e2dee12cbeea6c new code True | one key short: GS020 | pays True | before {'WETH': 0.0} ETH 4806.413 | left {} 0
+   0xeb06ffa16011b5628bab98e29776361c83741dd3 new code True | one key short: GS020 | pays True | before {'WETH': 0.0} ETH 443.8496 | left {} 0
+   0x470458c91978d2d929704489ad730dc3e3001113 new code True | one key short: GS020 | pays True | before {'USDC': 5.0, 'WBTC': 155.7728, 'sDAI': 501650.9424, 'LINK': 1.0014, 'UNI': 2001.0, 'WLD': 824745865.7301} ETH 0.0 | left {} 0
+## opkind 0x4a4962275df8c60a80d3a25faec5aa7de116a746 threshold 4 of 11 keys used 4 guard 0
+   0x735adbbe72226bd52e818e7181953f42e3b0ff21 new code True | one key short: GS020 | pays True | before {'USDT': 183874.8136, 'USDC': 367029.5648, 'WBTC': 0.7394, 'DAI': 116.5113, 'weETH': 16.55, 'LINK': 2.9545, 'USDtb': 0.0001, 'UNI': 0.0011, 'AAVE': 0.29} ETH 0.0 | left {} 0
+   0x386b76d9ca5f5fb150b6bfb35cf5379b22b26dd8 new code True | one key short: GS020 | pays True | before {'USDT': 113922.8839, 'USDC': 2.9599, 'WETH': 0.0201, 'WBTC': 1.9794, 'weETH': 184.6288, 'LBTC': 0.0008, 'mETH': 1.8088} ETH 0.0 | left {} 0
+   0x639f2aece398aa76b07e59ef6abe2cfe32bacb68 new code True | one key short: GS020 | pays True | before {'WETH': 0.0} ETH 95.4411 | left {} 0
+   0x3e2ea9b92b7e48a52296fd261dc26fd995284631 new code True | one key short: GS020 | pays True | before {'USDC': 63104.2458} ETH 0.0 | left {} 0
+   0x4082c9647c098a6493fb499eae63b5ce3259c574 new code True | one key short: GS020 | pays True | before {'USDT': 625847.6215, 'USDC': 10953663.4648, 'WETH': 82.0664, 'WBTC': 2.8209, 'USDS': 5.0, 'weETH': 119.5108, 'sUSDS': 5.0, 'sDAI': 1098273.9819} ETH 0.0 | left {} 0
+## usdf 0x1e482b60bf19cb1cc859389e0ea3ded153f16bd7 threshold 4 of 6 keys used 4 guard 0
+   0x8407e9864f42374cb9dacfdede0e6962d634edcb new code True | one key short: GS020 | pays True | before {'sUSDf': 3823651.9538} ETH 0.0 | left {} 0
+## opmain 0x5a0aae59d09fccbddb6c6cceb07b7279367c3d2a threshold 2 of 2 keys used 15 guard 0
+   0x81014f44b0a345033bb2b3b21c7a1a308b35feea new code True | one key short: GS020 | pays True | before {'USDT': 51853.3082, 'USDC': 12.0, 'WETH': 0.121, 'wstETH': 0.0014, 'WBTC': 9.9041, 'DAI': 4369.8913, 'cbBTC': 0.0001, 'rETH': 9.4251, 'cbETH': 0.001, 'LINK': 21.0074, 'PYUSD': 5.8368, 'UNI': 245937.335, 'AAVE': 7.2646, 'LDO': 14.7462, 'CRV': 100.0, 'LUSD': 2.0, 'TUSD': 0.0001, 'PAXG': 0.007, 'COMP': 1039.2404, '1INCH': 111.0, 'GRT': 98.5971, 'PEPE': 1867539.0087} ETH 0.0 | left {'TUSD': 100000000000000} 0
+   0xeb9bf100225c214efc3e7c651ebbadcf85177607 new code True | one key short: GS020 | pays True | before {'USDT': 106910.7325, 'WETH': 0.1, 'rETH': 0.01, 'USDtb': 0.0001, 'UNI': 0.0001, 'SUPER': 109298.3701} ETH 0.0 | left {} 0
+## fx 0x26b2ec4e02ebe2f54583af25b647b1d619e67bbf threshold 6 of 9 keys used 6 guard 0
+   0x65c9a641afceb9c0e6034e558a319488fa0fa3be new code True | through 0x68863fb8, wait 3.0 days, before the wait: False | pays True | before {'USDC': 9204000.8842} ETH 0.0 | left {} 0
+END

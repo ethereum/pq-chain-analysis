@@ -22,7 +22,7 @@ def setup(f,m,seen=()):
             try: setup(f,x)
             except Exception: KD[x]='contract'
 if __name__=='__main__':
-    f=Fork(BLK,int(sys.argv[1])); code=lambda n:json.load(open(f'fx/out/D.sol/{n}.json'))['deployedBytecode']['object']
+    f=Fork(int(__import__('os').environ.get('BLOCK',BLK)),int(sys.argv[1])); code=lambda n:json.load(open(f'fx/out/D.sol/{n}.json'))['deployedBytecode']['object']
     f.rpc('anvil_setCode',[DI,code('D')])
     for row in sys.argv[2:]:
         m,E=S[row]; setup(f,m); g=int(f.rpc('eth_getStorageAt',[m,'0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8','latest']),16)
