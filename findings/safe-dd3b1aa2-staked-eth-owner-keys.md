@@ -2,7 +2,7 @@
 id: safe-dd3b1aa2-staked-eth-owner-keys
 format: 2
 title: "Three forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -249,13 +249,43 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f99fd94fc43c3b96f7ece48513d7844dbbae118/validator-withdrawals/who-paid.md"
   says: "where the payers had that ETH from"
   for: [whose, notes]
+- id: whose-bykey
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e0c40e76da09198f16dd7d23e3fa14c859352452/whose-7039/bykey.txt"
+  says: "both validators staked today come from the Safe's deposit at block 24,955,598"
+  for: [whose, notes]
+- id: whose-p2p
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e0c40e76da09198f16dd7d23e3fa14c859352452/whose-7039/dd3b1aa2.txt"
+  says: "the Safe's 3,201 ETH put into P2P at blocks 22,803,388 to 22,803,560 came back as 3,218 ETH at block 23,479,187"
+  for: [whose, notes]
+- id: whose-owners-eth
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e0c40e76da09198f16dd7d23e3fa14c859352452/whose-7039/deposits.txt"
+  says: "what each payment out of the Safe was made of, in the window of its deposits"
+  for: [whose, notes]
+- id: p2p-back
+  tx: "0x4ba6be2bddd22affbc01e082492381685629883fc4b94e35ac118094644d4061"
+  to: "0xdd3b1aa220a65428ab96db2c8c02890cc513aa07"
+  ok: true
+  says: "P2P's fee distributor pays the Safe back its exited stake, block 23,479,187"
+  for: [whose, notes]
+- id: restaked
+  tx: "0x6a48e4b20e3d1d635a63dea3f134ccbf04517cc0078b9de33b0d99c2b12f552e"
+  to: "0xdd3b1aa220a65428ab96db2c8c02890cc513aa07"
+  ok: true
+  says: "the Safe stakes 3,201.5 ETH again, block 24,955,598"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose operator: both validators come from the 24,955,598 deposit (restaked), the stake P2P paid back at 23,479,187 (p2p-back) for owners' ETH put in at 22.8M (whose-p2p)."
+  claims: "eea9f19521689ff44162cff37e16bf01406e69a3ed92a60c9a936ecf6061959c"
 related: []
 ---
 
@@ -285,9 +315,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - What the Safe holds itself isn't in `value.usd`: $69,362 at the block (45.2 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - Who paid the stake's deposits: the Safe itself 5,248 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. Two owners paid the Safe 3,200 ETH, which came from the third, `0xbdcee871`. That one had taken in ETH from 40 accounts since May 2017, none of them giving more than a quarter, and used it itself on lending and exchange contracts. The rest is stake that came back and was staked again. Read for the stake, not for what the Safe holds.
+- By validator (whose-bykey, whose-p2p, whose-owners-eth): both validators staked today come from the Safe's deposit of 3,201.5 ETH at block 24,955,598. P2P's fee distributor had paid it 3,218 ETH at block 23,479,187 for what the Safe put into P2P at blocks 22,803,388 to 22,803,560, which was the owners' ETH.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid read from the ETH itself, not from who sent the deposits; `whose` stands. The total was 6,848 ETH, because the source repeats rows (#7049).
+- 2027-01-01: confirmed; today's two validators traced back to the owners' ETH through the stake P2P paid back (#7039).
