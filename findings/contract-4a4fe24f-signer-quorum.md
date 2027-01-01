@@ -393,6 +393,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signer set, test-key call, guards, veto and replacement path checked"
   claims: "4360a34dabb6d556b57db77fffd2699eba5e40dad19fcfb822552dd0b11e88e6"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Council replacement confirmed: same schedule/execute call (0xdd8ed530), SET_SECURITY_COUNCIL delay 0 at the block; my rerun swaps old council 0xa71d501c for the test council without its signature."
+  claims: "16c6e8cc44a41b625cf09419e6a75d4957046ad782534488059691d6be4c6a58"
 related: []
 ---
 

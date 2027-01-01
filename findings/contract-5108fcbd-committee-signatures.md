@@ -321,6 +321,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Getters show a 2-of-2 operator committee and a 1-member council, all without code; GovernanceCore 721-722 sends codeless signers to ecrecover, and line 1195 keeps operators key-derived."
   claims: "018e7dc2f3cda6d2b5a581f607f384fca0afaac743b0fd7a78f3db6ecc67ca8b"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Council replacement confirmed: scheduleOperation needs only committee signatures, SET_SECURITY_COUNCIL has zero delay, so one call swaps the council; my rerun gives [de2ae72a] then the test council."
+  claims: "876ad924917328488c5966966d5b14b3d823bc05d4aa58f6fb4d5125cfe35341"
 related: []
 ---
 

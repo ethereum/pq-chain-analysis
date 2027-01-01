@@ -208,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: the owner, also the one signer and an account with no code, pauses and still moves all ETH out (pause, off-then-out)"
   claims: "e7330a1407aa391a79acea0079d90c7763ae06bd3d348eb3459af914f69ada15"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source lines confirm setPaused and emergencyWithdraw* are onlyOwner and the owner is the one settlement signer (no code); pause-lifted and off-then-out reruns hold; no sentence claims a stop."
+  claims: "1ea737dca2b9d8e8aa31c6fe65c363e500876f985c960947d1ab191d6af28d8b"
 related: [kyodepository-7548fcd0-rotate-signer-before-migrating]
 ---
 

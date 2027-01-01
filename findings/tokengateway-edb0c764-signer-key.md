@@ -185,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawTokens pays on a listed signer's ecrecover; the owner can remove signers and recover funds, but a new gateway is needed; MEDIUM."
   claims: "97550b42e7848a2fdde3bdce45ee5353300b7224792b94f7cdb3cf1d1eaa3401"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The owner is a listed signer (ownersigner); pause, signer list and governanceRecover are onlyOwner; the pause-lifted rerun holds; the stop is stated only against the other signers' keys."
+  claims: "30819c4aa527d72615143faf27a4dab9489e485633b8c79e3bd74f8cb42550fd"
 related:
 - tokengateway-edb0c764-rotate-signer-before-migrating
 ---
