@@ -2,7 +2,7 @@
 id: safeproxy-0f8f3f27-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-1 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -263,10 +263,15 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,974,744 at the block, by those protocols' own prices, before the debt against them.
 - Spark counts $4.0M of deposits against $3.7M of debt, so $0.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $15.9M and took out $15.3M. No other account paid in. So the money is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $15.9M and took out $15.3M. $8.4M of what they paid in had come to an owner within a week before from 0x7902bc5b and 0x20811867, which gave no owner most of its ETH apart from that money, so nothing shows whose that part is. No other account paid in. The owners took out more than the rest, so nothing of theirs is shown to be left.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: `whose` left open and the card back to a candidate: the owners have nothing of their own left once others' money that passed through is set apart (#6921).
