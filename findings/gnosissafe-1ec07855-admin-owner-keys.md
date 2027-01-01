@@ -371,7 +371,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: only this Safe can cancel an order (check `cancel`).
+- Who can stop it: nobody. Only this Safe can cancel an order (check `cancel`), and the attacker first puts his own keys in all its owners' places, which needs no wait (check swap-run).
 - Two owners' public keys are on chain, from their own transactions (checks `owner-1-sent`, `owner-2-sent`).
 - Four bridges are counted: ETH, $883,105 (card l1-eth-bridge-b8901acb-amb-validator-signatures); USDC, $517,947 (l1-erc20-bridge-3666f603-amb-validator-signatures); DAI, $290,801 (l1-erc20-bridge-3d4cc8a6-amb-validator-signatures); USDT, $256,219 (l1-erc20-bridge-3e4a3a47-amb-validator-signatures). Those cards count the same money.
 - The run also empties the MATIC bridge `0x22b1cbb8`, about $20,000; the tool has no price for it.

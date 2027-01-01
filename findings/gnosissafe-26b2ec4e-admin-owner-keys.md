@@ -430,7 +430,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
 - Two pools are counted: the pool manager, $17.7 million, and the stability pool, $19.6 million: 9,204,001 USDC that it holds and 10,441,687 that its strategy has in Aave. No other card counts them. The pool's 5.0 million fxUSD leave too, but the tool has no price for fxUSD.
-- Who can stop it: only this Safe proposes and cancels, by the timelock's role events up to the block; once the wait is over, anyone may run the order.
+- Who can stop it: nobody. Only this Safe proposes and cancels, by the timelock's role events up to the block, and the attacker first puts his own keys in all its owners' places, which needs no wait (check swap-run). Once the wait is over, anyone may run the order.
 - Whose money: users'. They pledge the WBTC and wstETH and pay the stability pool's USDC in (check savers).
 
 ### History
