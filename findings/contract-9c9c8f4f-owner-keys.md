@@ -2,7 +2,7 @@
 id: contract-9c9c8f4f-owner-keys
 format: 2
 title: Wallet's five fixed ECDSA signer keys cannot be replaced
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Three forged signer keys spend its funds; the signers are fixed, so the fix is moving to a new wallet.
 category: quantum-exposure
@@ -371,6 +371,12 @@ reviews:
     Move to a wallet that can take post-quantum signers before funding this one again; its five signers cannot be
     replaced. One refuter agrees on the current card with no objection (D-029: a second refuter only for removals);
     Claude read the card and the answer.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the 2025 transfer's calldata passes only from a third signer and fails with one unit changed; five plain-key signers, init closed, no setter in the dispatcher; it holds no ETH or USDT."
+  claims: "8e78b38a5932442e390a1578937facd8d48ea2da25898895dd1b839d3c6ad057"
 related: []
 ---
 
@@ -405,3 +411,4 @@ Read from the bytecode of 0x0d424072 by disassembly (the decompiler shows both s
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

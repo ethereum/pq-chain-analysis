@@ -2,7 +2,7 @@
 id: contract-ff68a48e-signer-key
 format: 2
 title: Bot treasury swaps its funds on ECDSA orders a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: The live owner can turn off every signed-swap path with one setSwapEnabled(false) call.
 category: quantum-exposure
@@ -130,6 +130,12 @@ reviews:
     USD1 with plain ECDSA; the live owner (EOA) can turn every signed swap off with the owner-only setSwapEnabled(false):
     one known operator closes the forgeable path by a setting: LOW. Re-rated MEDIUM to LOW. The first refuter found
     the switch; the author applied it; a second round agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: two real signed swaps pass, and are refused once another verifier is stored or the swap switch is off; only the owner, a live key, can turn it off."
+  claims: "5435035c3016f90b5b22880132ad807151ec1cff1a236e3b0abb8efa96c2c69d"
 related: []
 ---
 
@@ -160,3 +166,4 @@ Unverified, non-proxy contract (11,055 bytes). verifier() currently reads 0xf606
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

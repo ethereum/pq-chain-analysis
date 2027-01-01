@@ -2,7 +2,7 @@
 id: contract-48269ee9-fixed-signer
 format: 2
 title: Jubjub Bird mint permits stop if the signer account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The signer is locked after launch, so moving its account to real code stops permits; it is a migration
   notice.
@@ -326,6 +326,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: selector 0x586c37c0 recovers an ECDSA signature with ecrecover and requires the per-collection signer in mapping slot 12 (LaunchLocked; no ERC-1271); users submit permits and cannot make the signer vouch (third-party)."
   claims: "89143a42c8591910173384c5f8a207e3a4914ec998212f04271206ea5decd2f4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both collections' signer sits in slot 12 and the setter reverts LaunchLocked; the called function is missing in the collection, whose beacon owner is live, so the path is dormant."
+  claims: "dede8574d975ee60e6bd84d5751d842f18c458d00d767ec2e64867926c48f094"
 related: []
 ---
 
