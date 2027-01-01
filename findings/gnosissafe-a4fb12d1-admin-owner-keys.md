@@ -384,6 +384,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three of six ECDSA owners, proxy-admin upgrade read; pinned run matches 825M WLD and 156 WBTC; Safe asks isValidSignature(bytes,bytes); whose users backed by finalizeBridgeERC20 paying deposits out."
   claims: "ba87470c058931a53bb8e85a156afc3788fc66dfc187584042c4a7c67f13fb3a"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: portal-deposits is OptimismPortal2.sol line 667 (depositTransaction) and both portals' implementation slots read 0xe89f13c5, so users is backed for the portals' ETH; nothing else changed."
+  claims: "67c4dc5d0e3a3dd281c4af2a7123660a91f95a03207fb068a283a57b0932835f"
 related: []
 ---
 
