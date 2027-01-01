@@ -130,8 +130,8 @@ checks:
   call: "0x57ae11e010e64f9d2bed0ef0b4036bd361638347"
   fn: "nonce()(uint256)"
   is: 0
-  says: "it has run 0 transactions, so its owners act"
-  for: [action, notes]
+  says: "the Safe has run no transaction yet"
+  for: [notes]
 - id: singleton
   storage: "0x57ae11e010e64f9d2bed0ef0b4036bd361638347"
   slot: "0x0"
@@ -265,6 +265,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 3-of-4 Safe (1.3.0, legacy signer check), its ownership of the vault, 9,264 ETH ($14,262,089), the run, the two-key refusal and KuCoin's proof-of-reserves listing all hold."
   claims: "2c20fcfed969eea42ccaee06f1f059be1bdaf144e0a25be82fbceda4421412aa"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: nonce() reads 0 on the node at block 26,740,000, so 'the Safe has run no transaction yet' is right; the action rests on swap-run, not the nonce; the diff is only that says and its `for`."
+  claims: "c2e159a7d55227620bf6a08808ab2490528091d80f86ebc121124fda032370f6"
 related: [contract-eb009215-admin-owner-keys, contract-fa3bcd76-admin-owner-keys, contract-41af1f28-admin-owner-keys, contract-2dfdc3ad-admin-owner-keys, contract-02f5aa2f-admin-owner-keys]
 ---
 

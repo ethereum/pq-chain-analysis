@@ -242,8 +242,24 @@ checks:
   says: "who paid the stake's deposits: 1,280 ETH from two accounts"
   for: [notes]
 - id: stakers
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b231195c2cbec0d1d86050b26e2885fd98c913b4/validator-withdrawals/stakers.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/ec9b55b2b2dcbcecff281e3ac4afc5c447766a1c/validator-withdrawals/stakers.md"
   says: "who paid for the validators staked today, matched by public key"
+  for: [notes]
+- id: former-owner
+  call: "0xede48ff31ddc94072da0f50839a4ba7fd0029b30"
+  fn: "isOwner(address)(bool)"
+  args: ["0x72b6e127afc658452f3629874721287a18fb6373"]
+  is: true
+  at: 17156063
+  says: "0x72b6e127 was an owner until the next block"
+  for: [notes]
+- id: former-owner-gone
+  call: "0xede48ff31ddc94072da0f50839a4ba7fd0029b30"
+  fn: "isOwner(address)(bool)"
+  args: ["0x72b6e127afc658452f3629874721287a18fb6373"]
+  is: false
+  at: 17382788
+  says: "and no longer one when it paid its first deposit"
   for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -280,7 +296,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 1,307.13 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $114,574 at the block (74.7 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid for the validators staked today, matched by public key (stakers): the Safe itself 1,120 ETH; 0x72b6e127, an owner later, 128 ETH; 0x1274e749, never an owner, 32 ETH.
+- Who paid for the validators staked today, matched by public key (stakers): the Safe itself 1,120 ETH; 0x72b6e127, one of the first three owners, removed at block 17,156,064 and so no longer an owner when it paid at block 17,382,788 (former-owner, former-owner-gone), 128 ETH; 0x1274e749, never an owner, 32 ETH.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### Questions
@@ -292,3 +308,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 1,472 ETH, because the source repeats rows (#7049).
 - 2027-01-01: who paid is read for the validators staked today, and by who owned the wallet then (#7054).
+- 2027-01-01: 0x72b6e127 was an owner before it paid, not after. A reader saw that the line was wrong (#7049).

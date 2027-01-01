@@ -307,6 +307,10 @@ checks:
   reverts_with: "expectedDelegate == signer"
   says: "with the real delegate the test key's signature is refused"
   for: [notes]
+- id: owners-deposits
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/afd6a6fec430a47058f5a976d07ae0adeb62c8f2/whose-7049/owners.txt"
+  says: "a reader's list of where the owners' deposits came from"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -342,13 +346,13 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 564.27 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $10,020 at the block (6.5 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid for the validators staked today, matched by public key (stakers): 0x26b9b0bb, an owner later, 558 ETH.
+- Who paid for the validators staked today, matched by public key (stakers): 0x26b9b0bb, an owner later, 558 ETH. That ETH came to it from a contract wallet, the Safe and another account (owners-deposits).
 - The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. Two delegates, each with one key, may take 2 and 10 ETH a day. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### Questions
 
-- Whose money is the rest of the stake? Owners paid 128 ETH of deposits, but the stake is larger. The rating doesn't depend on it.
+- Whose money is the stake? An owner paid the deposits with ETH that other accounts and the Safe had sent it. The rating doesn't depend on it.
 
 ### History
 
@@ -356,3 +360,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 160 ETH, because the source repeats rows (#7049).
 - 2027-01-01: who paid is read for the validators staked today, and by who owned the wallet then (#7054); the action names the AllowanceModule's delegates too (#209).
 - 2027-01-01: the front says what one delegate's key takes, with a run (#209).
+- 2027-01-01: the owner's deposits are 558 ETH, and that ETH came from elsewhere (#7049).

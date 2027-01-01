@@ -246,8 +246,8 @@ checks:
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
 - id: project
-  ref: "https://github.com/DefiLlama/DefiLlama-Adapters/blob/4a7894cb9dbb9d1705b16320395167cf29b63422/projects/sonic-gateway/index.js"
-  says: "DefiLlama's sonic-gateway adapter tracks this address as the Sonic Gateway escrow on Ethereum"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/22351361830543d651f50f9050dfc8c070b977ef/money-owners/project-pages/sonic.md"
+  says: "Sonic's own documentation names the bridge this Safe governs, as TokenDeposit of the Sonic Gateway"
   for: [project]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -268,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three of four ECDSA owners sign; the Safe is owner of the Sonic token bridge proxy and its UUPS upgrade passes from the Safe, not a stranger; the run takes 1,247 WETH and 694,392 USDT at once."
   claims: "441e624edb57ccd05b28258bbf00f08cc9488f9f19584c101080be05fc2799a9"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The pinned copy sonic.md names TokenDeposit 0xa1E2481a of the Sonic Gateway, as Sonic's live docs do; this Safe replaces that contract's code (power-1). Only the project check and History changed."
+  claims: "70565a10b644633d75ffa58fbd7b8aac958aa6c0a66183e2895b98f583b37406"
 related: [tokendeposit-a1e2481a-signer-quorum]
 ---
 
@@ -301,3 +307,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 
 - 2026-12-31: read and confirmed for #6869.
+- 2027-01-01: the team's name rests on Sonic's own documentation now, not on DefiLlama (#7270).

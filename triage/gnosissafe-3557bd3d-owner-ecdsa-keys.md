@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x3557bd3d422300198719710cc3f00194e1c20a46"
   name: "GnosisSafe"
-  project:
+  project: tokenlon
   label:
   code: verified
   code_url: https://etherscan.io/address/0x3557bd3d422300198719710cc3f00194e1c20a46#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 8856485
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -243,6 +243,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/62399901b084ac08a75fca6ae5a211261145f6b9/safe-cards/whose/group-1.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
+- id: named
+  ref: "https://github.com/consenlabs/tokenlon-contracts/blob/ada28eb58dc50cde59f87fcb97165a0a5c6655cd/financial-statements/2025_Q1.csv#L4"
+  says: "Tokenlon's financial statement calls this Safe its community treasury"
+  for: [project, whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -283,11 +287,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDT $8.46M, USDC $313k, WBTC $76k, UNI $3k, AAVE $2k, DAI $2k. `value.usd` doesn't count LON $1.27M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xcc734ceb paid in $1.4M; the owners took out nothing. 0x00738c1d, a wallet contract tied to the owners, paid in $5.2M; where that came from isn't read, so it doesn't count as theirs. Four former owners count as owners. Of what it holds today, 0 to 5% is shown to be the owners'. The rest came from other accounts, the most from 0x00738c1d ($5.2M), 0xa2550dd2 ($1.7M), 0x5041ed75 ($114k). Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xcc734ceb paid in $1.4M; the owners took out nothing. 0x00738c1d, a wallet contract tied to the owners, paid in $5.2M; where that came from isn't read, so it doesn't count as theirs. Four former owners count as owners. Of what it holds today, 0 to 5% is shown to be the owners'. The rest came from other accounts, the most from 0x00738c1d ($5.2M), 0xa2550dd2 ($1.7M), 0x5041ed75 ($114k). Tokenlon's own financial statement calls this Safe the Tokenlon Community Treasury and lists the budget it pays out (check named). So the money is read as Tokenlon's own.
 
 ### History
 
