@@ -317,7 +317,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,825,658 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $1.8M of deposits against $1.6M of debt, so $0.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here beyond the checks. Two accounts paid in: the owner, $85k (check paid-by-owner), and Safe 0x3310d950, $374k (paid-by-safe). That Safe has the same one owner (payer-owner to same-need), and he is the only account from outside that ever paid into it (payer-funded is one payment). Nobody had sent him money in the week before. So the money is read as the owner's own.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here beyond the checks. Two accounts paid in, and none took anything out. The owner paid $85k (check paid-by-owner). Safe 0x3310d950 moved over a position: $374k of wstETH in Spark (paid-by-safe) with $275k of debt, so about $98k net. That Safe has the same one owner (payer-owner to same-need). He is the only account from outside that ever paid into it, $102k in all (payer-funded), and took out $6k. Nobody had sent him money in the week before either payment. So the money is read as the owner's own.
 
 ### History
 
