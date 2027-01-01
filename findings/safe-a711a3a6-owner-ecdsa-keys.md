@@ -421,6 +421,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The false line is gone. Two checks show 8,000,000 aEthsUSDe (~$10M) leaving with the debt unchanged and 12,000,000 refused; I re-ran both. Singleton 1.4.1, legacy selector. mixed holds."
   claims: "9fbd4282d8b409b958d5244f65d12e1e81d22063567461892a64ecd9a5d37681"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both legs reproduce: 73,286,223 sUSDe to Safe b22161a2 (9 txs), 80,010,000 syrupUSDT back (12 txs); on Plasma the Safe has the same 13 owners and the same 80,010,000 went out. 10.7-10.9% matches."
+  claims: "636ab19704a411dd23e7f9299f1dc5d7ab089bb762b3360020bcae64255d003b"
 related: []
 ---
 
