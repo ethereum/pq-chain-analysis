@@ -194,6 +194,13 @@ checks:
   is: 0
   says: "owner 4 has sent no transaction"
   for: [notes]
+- id: wallet-holds
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x26a59bae9e1e29850a141c2ad4ee307de9370ccf"]
+  is: "20000002200000"
+  says: "the wallet it controls holds 20,000,002 USDT"
+  for: [what, evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-28
@@ -249,3 +256,4 @@ Its owners are immutable: replaceOwner from the wallet itself reverts with MS01.
 - 2026-12-28: #5973: filed as a candidate, from code created between blocks 26,720,600 and 26,726,393.
 - 2026-12-31: every fact read again at block 26,740,000. The wallet got 20 million USDT on 29 December. New checks show that the wallet's proxy acts on the admin's calls, and a run on a fork empties it.
 - 2026-12-31: `whose` left open and the card back to a candidate, like the wallet it administers (#6921).
+- 2027-01-01: a check reads the USDT the wallet holds, which the third line of the evidence names (#6979).
