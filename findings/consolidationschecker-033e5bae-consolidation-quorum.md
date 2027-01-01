@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 430772931
-  whose: mixed
+  whose: users
   basis: escrow
 activity:
   txs_90d:
@@ -319,7 +319,7 @@ checks:
   for: [notes]
 - id: holders
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/a466d2ca3198bc184c9557a4e1107b0d596441db/pool-money/README.md"
-  says: "who holds each vault: 1,435 accounts the largest, and about 8% of the stake is the vaults' operators' own"
+  says: "who holds each of the 21 vaults: 1,435 accounts the largest, 8,613 the next"
   for: [whose, notes]
 - id: own-1
   call: "0x47fd7ac6c6bc73f2d419a18d0692f37df3f48034"
@@ -365,6 +365,18 @@ checks:
   is: 2469081601591933760099
   says: "which holds 2,469 of the vault's 8,468 shares"
   for: [whose, notes]
+- id: redeem-pays
+  source: "0xf113bfd6423291b1dd2ca76f897bff54456e7c88"
+  file: "contracts/vaults/modules/VaultEnterExit.sol"
+  line: 96
+  has: "_transferVaultAssets(msg.sender, exitedAssets);"
+  says: "a vault pays ETH to a holder who gave its shares back"
+  for: [whose, notes]
+- id: redeem-paid
+  tx: "0x9bac7cebad6f5f61ba4535683ec837350e3220ff171f37bd8fed94b560458e8a"
+  ok: true
+  says: "one such payment from the largest vault: 10.86 ETH, block 26,727,999"
+  for: [whose, notes]
 sources:
 - who: "skylenet:T-01a263ab-e7a5-7169-8360-edd83918a4bf"
   date: 2026-12-11
@@ -407,7 +419,7 @@ Rating: MEDIUM, because a vote of StakeWise's governance can end this route for 
 ### Checks
 
 - The other seventeen vaults with 300 ETH or more: version 5, whose code names this checker. The run covers one. Of three older vaults, two (26,851 ETH) fall to seven keys too: in a run, one admin key installs version 5 from StakeWise's list, then the same merge passes. The third, `0x4fef9d74`, has no listed upgrade.
-- Whose money: mixed. 1,435 accounts hold the largest vault and 8,613 the next. About 8% of the stake is the vaults' operators' own: all of `0x47fd7ac6`, `0x663a8c9e`, `0xb144b3b2` and `0xb1e3ca42`, nearly all of `0x8216e50b`, 9% of `0xa8cb2e35`. `0xdbae7490` and `0x729970a3` have one large depositor each, not known.
+- Whose money: users'. 1,435 accounts hold the largest vault and 8,613 the next, and each can give its shares back for ETH (redeem-pays). About 8% of the stake is the vaults' own operators', who are users of this contract too: all of `0x47fd7ac6`, `0x663a8c9e`, `0xb144b3b2` and `0xb1e3ca42`, nearly all of `0x8216e50b`, 9% of `0xa8cb2e35`.
 - `value.usd` is the staked ETH of the twenty vaults: the two older ones count because their admins need no vote. The checker itself holds nothing.
 - How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs two to four days more.
 - In the runs the manager's own call stands for its forged key; test keys sign for the oracles.
@@ -418,4 +430,4 @@ Rating: MEDIUM, because a vote of StakeWise's governance can end this route for 
 - 2026-12-11: scaffolded at block 26604000; confirmed by parithosh:01a25f3a-cd7a, Zhipu (GLM).
 - 2026-12-31: LOW to MEDIUM, and from liveness to funds-loss (step 1): a forged approval can name a target outside the vault, so the stake is taken; run on a fork (#209). The block moves to 26,738,500, that of the stake record.
 - 2026-12-31: MEDIUM kept, on StakeWise's governance and not on the vaults' admins: a vote can raise the quorum past any forged keys (the census's ruling, #209).
-- 2027-01-01: `whose` from users to mixed: every vault's holders read (#7024).
+- 2027-01-01: every vault's holders read, and how shares are redeemed (#7024).
