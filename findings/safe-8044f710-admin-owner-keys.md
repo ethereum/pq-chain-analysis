@@ -306,6 +306,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three test keys install a module at the block and all 537 WETH leaves; the real owners refuse the same signatures."
   claims: "4baf7a47becb54f49c12cd84c3df0d1402e36e3903d108de586314b2f066229c"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owners, threshold, admin, install run and refusal hold; own-taken sends exactly the 256.67 ETH; the left-out USDC 525 is negligible; the mixed shares match the notes."
+  claims: "cf514e4c93db9c0b7c0525b4d01cecdc2a57085b2b7d48bbbb10df540eab5875"
 related: []
 ---
 

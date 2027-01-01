@@ -414,6 +414,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: On head 11015e5ae the action names isValidSignature(bytes,bytes); contract-owner (Safe.sol:315, singleton 0x41675c09) shows the code asks it. Only that line and History changed; MEDIUM stands."
   claims: "f30c263281d2a81ffe7077c29909735ba322a3fb8ff297789103cf7bff28b72d"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The $16.0M the Safe holds is on the front and right: DRV 42.7M (~$13.1M), USDC $2.43M, syrupUSDC $0.52M, at both blocks; no debt. value.usd $94,158,300 recomputes. Action selector matches 1.4.1."
+  claims: "26065a90565a916ac90d32466ead5b50c6ca2c8eb3ee4a8350f6f308e02f1715"
 related: [spotvault-2e7df4fa-sp1-proof-release]
 ---
 

@@ -298,6 +298,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test keys give the first order at the block; after five minutes a false price lets the four main tokens be borrowed. Only this Safe can cancel."
   claims: "dbcfaf25b61fcdb99dd531d9147818a8f8c07f331773bcd21dc5d7fb39b5f1d6"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own-holds (15,435,307 DOLO), own-taken and own-refused pass; DOLO is the largest of $797k (Dolomite margin account 0: USDC $212k, USD1 $206k, no debt); Safe 1.4.1 (bytes,bytes) right; MEDIUM stands."
+  claims: "4df50c097e750ba768616daa38234ffb9ebd7abeb69082f259d854e82975b311"
 related: []
 ---
 

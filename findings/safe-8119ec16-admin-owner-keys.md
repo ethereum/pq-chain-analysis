@@ -305,6 +305,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the action changed, to (bytes,bytes); singleton 0x41675c09 (1.4.1) and contract-owner (Safe.sol:315, same singleton) back it; no guard or module, swap-run works; MEDIUM stands."
   claims: "a9ed8a5e5d0c10224ff66e9bd094e9c31a5d901e6083799e4865a78fb1444d32"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Run and refusal, owners, threshold, no module, guard or wait, legacy (bytes,bytes) owner check and own-taken (all 19.75M PENDLE to a stranger) hold; no other priced holding or position."
+  claims: "56d8e0ac6e96da695ed15870cf3fa509a2aca02124802effd46859f64627e97a"
 related: []
 ---
 

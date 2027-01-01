@@ -345,6 +345,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Six of nine owners, timelock wait and role power read; pinned run matches 231 WBTC and 3,392 wstETH; whose reading not contradicted."
   claims: "a8cc6135c7c287cbaa5ea36713aeb72d3b2ee82389318b0918690cbf991233a3"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Its own $1.6M is right (fxSAVE $552k, FXNETH-f $455k, FXN $289k, WBTC $120k; same at both blocks, no debt). value.usd $17.66M matches. Action selector right for singleton 0xd9db270c (1.3.0)."
+  claims: "f991daf180fc150002d72eb72b96dd02509c19cd1d4c283c7cbbbb4a0bdeeb00"
 related: []
 ---
 

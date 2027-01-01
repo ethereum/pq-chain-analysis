@@ -403,6 +403,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Five test keys, two of them owners of the inner Safe too, give all six approvals at the block; four are refused. The pool's 908,726 USDC leaves."
   claims: "d170bec5317d4a6ab84c888be0661c7175c1c6e9f2b51b675a1a62f58f241fb4"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Six-of-twelve with the inner Safe, five-key run and refusals, project and ran checks, and own-taken (all 19.04M GFI to a stranger) hold; GFI's on-chain price matches the card's."
+  claims: "d0de6b7eee0e3ee933f9e56576382ab1f9e1a44646789e20dba528b32dbb170a"
 related: []
 ---
 

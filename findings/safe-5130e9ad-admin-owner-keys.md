@@ -287,6 +287,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs 2 of 4 ECDSA owners, owns the fund and can withdraw to any account at once; the run takes all 1,258,692.92 USDC; owners can swap in place."
   claims: "d473d23b46fe906278cf094d0d0dd3f299259e776adda6d65b13ae52c006b369"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own-holds (111,677 USDC), own-taken and own-refused pass; holdings are USDC and USDT only, $119,992 vs the card's $119,955; no debt; Safe 1.4.1 (bytes,bytes) right; no module or guard; MEDIUM stands."
+  claims: "c07660dfbadc32cf074c1d6e52530f9ed456cb79de816d190adca8df04db6676"
 related: []
 ---
 
