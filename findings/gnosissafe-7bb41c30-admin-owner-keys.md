@@ -542,6 +542,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Trust chain and amounts reproduce: Safe owns the proxy admin of Base's portal; Lido's and Sky's bridges trust its messenger; added $62,339,899 = Lido 46.07M + Sky 16.27M exactly at the tool's feeds."
   claims: "c0c435d7abedcdc3d540744497141906eed6c8dfcf2e6dd7efd0448381325afc"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sky's escrow holds 4,125,231 USDS at the block and the Base run pays all of it; the new sentence and History line are the only changes."
+  claims: "5e43a13deee5486f1a73b9fad8ea65ef53fad58d90692d7016349c6fe920de01"
 related: []
 ---
 

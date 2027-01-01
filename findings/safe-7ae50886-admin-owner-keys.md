@@ -396,6 +396,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gateway's tokens ($501.7k priced, UNI $476k; sum $357,863,830), its trust of this chain's bridge, the run paying all nine tokens, the split line and its named card hold; the rest is unchanged."
   claims: "42a8eb1ddd87dfe4f08539e8b380330c8f6c26a5f7c48ac0b327352830deff1e"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gateway.inbox() is the bridge's inbox and inbox.bridge() is the bridge the Safe controls; the gateway holds 3,561,022 STRK, which the run pays; STRK has no entry in tokens.json."
+  claims: "382d6049a568736b7ad3e25529d182ed6572c2853e61a40f7d08c8e891039bd9"
 related: [bridge-df875533-fault-proof-blob-opening, l1erc20gateway-85001cc4-fault-proof-blob-opening]
 ---
 

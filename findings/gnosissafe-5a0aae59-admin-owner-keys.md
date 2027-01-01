@@ -636,6 +636,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Trust chain and amounts reproduce: Lido's, Sky's DAI/USDS and Synthetix's escrows and the third and fourth bridges are emptied by the 15 keys; added $46,876,378 matches my pricing to $95."
   claims: "6dc27e8889f0451cc21cbe460c37f8fed59b516c37f11d016fd2c544393c7aa9"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Thresholds read 5 of 7 and 10 of 13 on the node (owners lists of 7 and 13); Sky's escrow holds 838,320 sUSDS and the OP run pays all of it. Only those sentences changed."
+  claims: "e1f2b19ea236a342a61f4cbb775d79ee84de8d012f6bdec7515ffb6ff959ad55"
 related: []
 ---
 
