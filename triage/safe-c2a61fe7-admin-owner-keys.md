@@ -357,7 +357,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Questions
 
-- Whose money do the two vaults hold? Their source isn't published, and who paid them in isn't read. The rating doesn't depend on it.
+- Whose money do the 22 vaults hold? Their source isn't published, and who paid them in isn't read. The rating doesn't depend on it.
 
 ### History
 
