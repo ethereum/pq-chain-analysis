@@ -149,7 +149,9 @@ files = a.files or sorted(glob.glob("triage/*.md") + glob.glob("findings/*.md"))
 for f in files:
     t = open(f).read()
     if not a.files and ("\nstatus: candidate" not in t[:3000] or a.who not in t): continue
-    _, hh, b = t.split("---\n", 2); h = yaml.load(hh, Y)
+    _, hh, b = t.split("---\n", 2)
+    try: h = yaml.load(hh, Y)
+    except yaml.YAMLError: h = yaml.safe_load(hh)  # the C loader refuses surrogate escapes that the Python one reads
     if not a.files and a.who not in str(((h.get("sources") or [{}])[0]).get("who")): continue
     cards[f] = h; p = front(h, b); ck = h.get("checks") or []; v = h.get("value") or {}; notes = section(b, "Checks"); q = section(b, "Questions")
     # 1 amounts and debts
