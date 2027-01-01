@@ -1,0 +1,54 @@
+# 0xf3dbf5be1021b47df9d907c03bf29d11ed87a099 at block 26,740,000
+
+##### f3dbf5be owners 1 former 1 | owners in $6,196,559 out $1,337,934 | other private in $0 left $0 (0 payers)
+    owner/former 0xa7b12101 in $6,196,559 out $1,337,934
+== shares
+    sources new prop {'from ConditionalTokens 0xc59b0e': '99.9%'}
+    sources new newest {'from ConditionalTokens 0xc59b0e': '99.9%'}
+    sources ret prop {'from ConditionalTokens 0xc59b0e': '99.9%'}
+    sources ret newest {'from ConditionalTokens 0xc59b0e': '99.9%'}
+f3dbf5be at 26740000 held $5,012,819 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $5,012,819
+    sources new prop {'other 0x123cc4af': '68.6%', 'from GPv2Settlement 0x9008d1': '8.9%', 'from PirexEth 0xd664b7': '4.7%', 'other 0x0067a788': '4.7%', 'from DefiRound 0xc80373': '3.2%', 'from Booster 0xf403c1': '2.3%', 'other 0x68ef5a0a': '1.5%', 'minted/unlinked': '1.5%'}
+    sources new newest {'other 0x123cc4af': '48.8%', 'other 0x6d21266d': '26.0%', 'minted/unlinked': '7.2%', 'from DefiRound 0xc80373': '5.9%', 'other 0x0067a788': '1.8%', 'tied payer': '1.7%', 'from UniswapV2Router02 0xd9e1ce': '1.6%', 'other 0x68ef5a0a': '1.4%'}
+    sources ret prop {'from GPv2Settlement 0x9008d1': '23.1%', 'other 0x0067a788': '16.1%', 'from Booster 0xf403c1': '15.3%', 'other 0x123cc4af': '11.8%', 'from DefiRound 0xc80373': '7.7%', 'from PirexEth 0xd664b7': '5.4%', 'minted/unlinked': '3.9%', 'other 0x6d21266d': '2.6%'}
+    sources ret newest {'other 0x6d21266d': '26.0%', 'from Booster 0xf403c1': '17.6%', 'from GPv2Settlement 0x9008d1': '9.5%', 'from DefiRound 0xc80373': '9.4%', 'other 0x123cc4af': '7.7%', 'minted/unlinked': '7.6%', 'from PirexEth 0xd664b7': '4.4%', 'other 0x68ef5a0a': '4.0%'}
+8b4334d4 at 26740000 held $5,261,161 | returns new: owner=0.1% tied payer=0.9% / owner=0.6% tied payer=1.7% | returns own: owner=0.2% tied payer=1.8% / owner=0.6% tied payer=1.8% | ties [('same-owner Safe', '0x4c0169b4'), ('tied payer', '0x804986f8'), ('tied payer', '0x9e0bce7e')] services [] run-by-signers [] | NODE DIFFERS stETH replay $2,960,419 node $3,544,542 ; node check prop 1 token(s) differ node total $5,845,285
+    sources new prop {'other 0x09732c94': '100.0%'}
+    sources new newest {'other 0x09732c94': '100.0%'}
+    sources ret prop {'other 0x09732c94': '93.5%', 'same-owner Safe': '6.5%'}
+    sources ret newest {'other 0x09732c94': '81.1%', 'same-owner Safe': '18.9%'}
+f525da0b at 26740000 held $5,195,437 | returns new: none / none | returns own: same-owner Safe=6.5% / same-owner Safe=18.9% | ties [('same-owner Safe', '0xd20e4d85')] services [] run-by-signers [] | NODE DIFFERS stETH replay $1,087,865 node $1,538,480 ; node check prop 1 token(s) differ node total $5,646,052
+== wf
+f3dbf5be withdrawals-first: held $5,012,819 {'owner': '0.0%', 'rest': '100.0%'} | sources {'from ConditionalTokens 0xc59b0e': '99.9%'}
+8b4334d4 withdrawals-first: held $5,261,161 {'rest': '99.3%', 'tied payer': '0.7%', 'owner': '0.0%', 'same-owner Safe': '0.0%'} | sources {'other 0x123cc4af': '68.6%', 'from GPv2Settlement 0x9008d1': '9.0%', 'from PirexEth 0xd664b7': '4.7%', 'other 0x0067a788': '4.7%', 'from DefiRound 0xc80373': '3.3%', 'from Booster 0xf403c1': '2.3%', 'other 0x68ef5a0a': '1.6%', 'minted/unlinked': '1.5%'}
+f525da0b withdrawals-first: held $5,195,437 {'same-owner Safe': '0.0%', 'rest': '100.0%'} | sources {'other 0x09732c94': '100.0%'}
+== pass-through
+##### f3dbf5be 0xf3dbf5be1021b47df9d907c03bf29d11ed87a099 owners now ['0xa7b12101ac438206b87dca404af4456a7f141e17'] threshold 1 former ['0x0fb4340432e56c014fa96286de17222822a9281b']
+  0xa7b12101ac438206b87dca404af4456a7f141e17 (owner)
+    block 11158260 0x80e321a24c 500.0000 WETH $769,815 | owner at the block: True (1 owners, threshold 1) | own part 14.7% | reached it in the week before: {'0x11111254': 426.5079874594317}
+    block 11184695 0x1cf0e9a2a3 400.0000 DAI $400 | owner at the block: True (1 owners, threshold 1) | own part 0.0% | reached it in the week before: {'0x11111254': 378089.28515648824}
+    block 11184704 0xbc524af4b0 377,689.2852 DAI $377,702 | owner at the block: True (1 owners, threshold 1) | own part 0.0% | reached it in the week before: {'0x11111254': 378089.28515648824}
+    block 11193192 0xe428530ea9 3.0000 WETH $4,619 | owner at the block: True (1 owners, threshold 1) | own part 0.0% | reached it in the week before: {'0x11111254': 539.6195514126216}
+    block 11320790 0xfe9af99898 50.0000 WETH $76,982 | owner at the block: True (1 owners, threshold 1) | own part 0.0% | reached it in the week before: {'0xe4e8f730': 485.24062376326646}
+    block 11347389 0xf9f96f1fc2 3,023.3795 WETH $4,654,888 | owner at the block: True (1 owners, threshold 1) | own part 100.0% | reached it in the week before: {}
+    block 11724494 0x2188c47164 100.0000 WETH $153,963 | owner at the block: True (1 owners, threshold 1) | own part 100.0% | reached it in the week before: {}
+    block 11727029 0xc386643fcf 100.0000 WETH $153,963 | owner at the block: True (1 owners, threshold 1) | own part 100.0% | reached it in the week before: {}
+    block 11727194 0xff67f3e699 1.9079 YFI $2,667 | owner at the block: True (1 owners, threshold 1) | own part 0.0% | reached it in the week before: {'0x2fdbadf3': 0.04460132120814724, '0x088ee500': 1.907938466297119}
+    block 12185564 0x2f2de83677 1.1162 YFI $1,560 | owner at the block: True (1 owners, threshold 1) | own part 100.0% | reached it in the week before: {}
+  without the pass-through test, prop: held $5,012,819 {'from ConditionalTokens 0xc59b0e': '99.9%'}
+  without the pass-through test, newest: held $5,012,819 {'from ConditionalTokens 0xc59b0e': '99.9%'}
+  without the pass-through test, withdrawals-first: held $5,012,819 {'from ConditionalTokens 0xc59b0e': '99.9%'}
+  with the pass-through test, prop: held $5,012,819 {'from ConditionalTokens 0xc59b0e': '99.9%'}
+  with the pass-through test, newest: held $5,012,819 {'from ConditionalTokens 0xc59b0e': '99.9%'}
+  with the pass-through test, withdrawals-first: held $5,012,819 {'from ConditionalTokens 0xc59b0e': '99.9%'}
+
+## The prediction-market position
+- Block 11,158,260 (0x80e321a2…): owner 0xa7b12101 pays 500 WETH in, and it goes on to the market maker 0x00031c96.
+- Block 11,320,790 (0xfe9af998…): 50 WETH in and on to 0x00031c96.
+- Block 11,347,389 (0xf9f96f1fc24cfa7e931e5dcb3ffcd54975c936dfab91137c8aa7c7e653ba1130): 3,023.38 WETH in and on to 0x00031c96, in one transaction of the owner's; the Safe gets 634.2 pool shares minted.
+- Payouts from Gnosis's ConditionalTokens 0xc59b0e4d: 305.78 WETH (11,186,996), 118.43 (11,484,175), 42.86 (11,726,124), 57.14 (11,726,719), each sent on to the owner; 3,203.20 WETH at block 15,889,270 (0xb534269566346777aacdcde768ae6eaa8891294b29d2f7229c8a9ef0f64c985e) and 49.67 at 15,889,276 (0x0353a79b4ce9bc645c3ed8f579f90dc2124d4530daf4c0db96d4cd4c4d8271f6), which it holds.
+
+## Where the owner's WETH came from
+- The 500 WETH: ETH the owner wrapped at block 11,157,457, which included 426.51 ETH from selling 60,972.53 UNI through 1inch at block 11,139,830 (0x0bdf0f77…), UNI he claimed with getReward from Uniswap's staking contract 0xa1484c3a at block 11,139,798.
+- The 50 WETH: part of 485.24 WETH he got at block 11,290,394 (0xa7b61c4d…) for 62,362.97 UNI through 1inch (counterparty 0xe4e8f730), UNI he took out of the same staking contract with exit() at block 11,290,320.
+- The 3,023.38 WETH: nothing reached him in the week before (the pass-through test above).

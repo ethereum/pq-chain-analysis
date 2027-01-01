@@ -1,0 +1,20 @@
+# Tokemak's treasury 0x8b4334d4812c530574bd4f2763fcd22de94a969b at block 26,740,000
+
+## What it holds, by source (proportional and newest first; 'ret': with returns from positions first)
+    sources new prop {'other 0x123cc4af': '68.6%', 'from GPv2Settlement 0x9008d1': '8.9%', 'from PirexEth 0xd664b7': '4.7%', 'other 0x0067a788': '4.7%', 'from DefiRound 0xc80373': '3.2%', 'from Booster 0xf403c1': '2.3%', 'other 0x68ef5a0a': '1.5%', 'minted/unlinked': '1.5%'}
+    sources new newest {'other 0x123cc4af': '48.8%', 'other 0x6d21266d': '26.0%', 'minted/unlinked': '7.2%', 'from DefiRound 0xc80373': '5.9%', 'other 0x0067a788': '1.8%', 'tied payer': '1.7%', 'from UniswapV2Router02 0xd9e1ce': '1.6%', 'other 0x68ef5a0a': '1.4%'}
+    sources ret prop {'from GPv2Settlement 0x9008d1': '23.1%', 'other 0x0067a788': '16.1%', 'from Booster 0xf403c1': '15.3%', 'other 0x123cc4af': '11.8%', 'from DefiRound 0xc80373': '7.7%', 'from PirexEth 0xd664b7': '5.4%', 'minted/unlinked': '3.9%', 'other 0x6d21266d': '2.6%'}
+    sources ret newest {'other 0x6d21266d': '26.0%', 'from Booster 0xf403c1': '17.6%', 'from GPv2Settlement 0x9008d1': '9.5%', 'from DefiRound 0xc80373': '9.4%', 'other 0x123cc4af': '7.7%', 'minted/unlinked': '7.6%', 'from PirexEth 0xd664b7': '4.4%', 'other 0x68ef5a0a': '4.0%'}
+8b4334d4 at 26740000 held $5,261,161 | returns new: owner=0.1% tied payer=0.9% / owner=0.6% tied payer=1.7% | returns own: owner=0.2% tied payer=1.8% / owner=0.6% tied payer=1.8% | ties [('same-owner Safe', '0x4c0169b4'), ('tied payer', '0x804986f8'), ('tied payer', '0x9e0bce7e')] services [] run-by-signers [] | NODE DIFFERS stETH replay $2,960,419 node $3,544,542 ; node check prop 1 token(s) differ node total $5,845,285
+8b4334d4 withdrawals-first: held $5,261,161 {'rest': '99.3%', 'tied payer': '0.7%', 'owner': '0.0%', 'same-owner Safe': '0.0%'} | sources {'other 0x123cc4af': '68.6%', 'from GPv2Settlement 0x9008d1': '9.0%', 'from PirexEth 0xd664b7': '4.7%', 'other 0x0067a788': '4.7%', 'from DefiRound 0xc80373': '3.3%', 'from Booster 0xf403c1': '2.3%', 'other 0x68ef5a0a': '1.6%', 'minted/unlinked': '1.5%'}
+
+## Its Allowance Module delegate 0x123cc4afa59160c6328c0152cf333343f510e5a3 (nonce 4,137), from Etherscan's full lists
+- In from this Safe: 13,449,318 TOKE and 3,615,000 USDC. Back to this Safe: 3,615,594 USDC and 2,586,793 TOKE.
+- Other USDC in: trade payouts of 1,554,387 from CoW's settlement and 965,328 from 0x6a000f20; 411,024 from 0x0889e932, 390,412 minted to it, 331,460 from 0x1abd0403, 315,056 from 0xa7569a44.
+- TOKE out: 7,446,246 to 0x413747b5, 1,860,000 to 0xa90328d4, 1,101,010 to 0xa9900b2d, 1,035,000 to 0x726104cf, 1,010,000 to 0x60882d6f, 500,000 to 0x9d7eb653.
+
+## 0x68ef5a0a, which swaps its rewards
+- From block 16,134,637 to 19,442,040 this Safe sent 0x68ef5a0a its CRV, CVX, FXS, ALCX, SUSHI, OHM and stETH rewards about every 50,000 blocks, and 0x68ef5a0a sent back WETH a few blocks later each time.
+
+## 0x6d21266d
+- Paid in 150,000 USDC at block 12,608,769 and 987.29 ETH at block 13,057,705; nothing went back to it.

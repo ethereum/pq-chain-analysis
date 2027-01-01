@@ -1,0 +1,20 @@
+# district0x's project wallet 0xf525da0b267550e9912968732dccec188dc81b90 at block 26,740,000
+
+## What it holds, by source
+    sources new prop {'other 0x09732c94': '100.0%'}
+    sources new newest {'other 0x09732c94': '100.0%'}
+    sources ret prop {'other 0x09732c94': '93.5%', 'same-owner Safe': '6.5%'}
+    sources ret newest {'other 0x09732c94': '81.1%', 'same-owner Safe': '18.9%'}
+f525da0b at 26740000 held $5,195,437 | returns new: none / none | returns own: same-owner Safe=6.5% / same-owner Safe=18.9% | ties [('same-owner Safe', '0xd20e4d85')] services [] run-by-signers [] | NODE DIFFERS stETH replay $1,087,865 node $1,538,480 ; node check prop 1 token(s) differ node total $5,646,052
+f525da0b withdrawals-first: held $5,195,437 {'same-owner Safe': '0.0%', 'rest': '100.0%'} | sources {'other 0x09732c94': '100.0%'}
+
+## Who paid in, with the tie tests
+##### f525da0b owners 3 former 0 | owners in $0 out $1,634,983 | other private in $21,828,749 left $9,787,535 (2 payers)
+    0xd20e4d85 MultiSigWall in $2,246,137 left $2,245,367 gave 0xa8dc2b53 82.9000 ETH: FAIL 0/54 runs (proportion 0, newest-first 0), first run 12768129 held 0.380 ETH, shares 0 
+    0x09732c94 key in $19,582,612 left $7,542,168 gave 0xa8dc2b53 0.2500 ETH: FAIL 0/54 runs (proportion 0, newest-first 0), first run 12768129 held 0.380 ETH, shares 0 
+    0xd20e4d85 MultiSigWall in $2,246,137 left $2,245,367 gave 0x0e90d8f8 19329.5690 ETH: FAIL no run after it 
+    Safe 0xd20e4d85 in $2,246,137 shares 3 of 3/3, need 2/0
+
+## 0x09732c94654f77e3650424942a1e7e05181f1420 (nonce 1,821), from Etherscan's full lists
+- DNT in: 620,000,000 from 0xb1cff81b, 361,889,011 from the sale's multisig 0xd20e4d85, 80,000,000 from 0x0e90d8f8, 20,000,000 from 0xa8dc2b53.
+- It also trades large sums elsewhere: 141.5M USDC from Aave's aUSDC, 79.0M DAI from aDAI, and USDT and USDC from other accounts.
