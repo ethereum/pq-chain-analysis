@@ -323,7 +323,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### Checks
 
 - Whose money: the claimants'. Every ETH in the contract is credited to an account that redeemed, and that account alone can claim it (`claimants`, `claimable`). This is about the contract, not what the Safe holds itself.
-- What the Safe holds itself, about $2,134,192, isn't in `value.usd`: wstETH $1,209,836, ETH $333,271, stETH $328,291, uniEfrxE-gauge $147,987, uniETH $110,553 and smaller amounts. The tool doesn't price uniEfrxE-gauge, uniETH; those are DefiLlama's or the vaults' own prices. The same keys send it away at once; the run does it for wstETH.
+- What the Safe holds itself, about $2,121,299 at block 26,738,500, isn't in `value.usd`: wstETH $1,201,738, ETH $331,824, stETH $325,750, uniEfrxE-gauge $147,588, uniETH $110,165 and smaller amounts. The tool doesn't price uniEfrxE-gauge, uniETH; those are DefiLlama's or the vaults' own prices. The same keys send it away at once; the run does it for wstETH.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Another Safe, 0xaee01705 (3 of 5), owns the contract itself. It can only hand that on, so it can't take the ETH.
@@ -335,4 +335,3 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: what the Safe holds itself added to the front and the notes (#6922).
 - 2026-12-31: whose money the contract holds and which team it belongs to, both from its source (#209).
-- 2027-01-01: what the Safe holds itself priced at the card's block; its balances were the same at the earlier one (#6969).
