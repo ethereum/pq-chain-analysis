@@ -255,6 +255,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: refund needs MM and backend ECDSA sigs (NativeBridge.sol 672-683, 597-602); only owner Safe (threshold 3) can pause; owner setSigner/router/externalBridge moves tokens; no $ in claims"
   claims: "41dd4497262895ac9938912747310853221cc5c46f2fd1bc81732b1e0a752573"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The 18 open orders equal the bridge's holdings and split 84.3% and 15.7%; executor 0xbf381e1c gave market maker 0x129b3d9a all its ETH, so mixed stands under the limb-2 analogy."
+  claims: "4c3d35c0286b9f4817d71c95ff64697122d09a2958b910f3123383ef05d07544"
 related:
 - nativebridge-cebfc5df-rotate-signer-before-migrating
 ---
