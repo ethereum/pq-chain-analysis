@@ -154,7 +154,7 @@ This contract is the LayerZero bridge of CAT: it mints CAT when a message from I
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at RemoteCatOFT.sol line 3155.
 
-Peers are set for 1 chains; the run uses Ink. Who can change it: 0xb21fd2a6, a plain account that has sent 21 transactions, sets the verifiers.
+A sender is set for one chain; the run uses Ink. Who can change it: 0xb21fd2a6, a plain account that has sent 21 transactions, sets the verifiers.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 

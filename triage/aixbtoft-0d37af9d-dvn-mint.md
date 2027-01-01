@@ -167,7 +167,7 @@ This contract is the LayerZero bridge of AIXBT: it mints AIXBT when a message fr
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-Peers are set for 1 chains; the run uses Base. Who can change it: 0xb8d39dd8, a Safe that needs 3 of 5 owners, sets the verifiers.
+A sender is set for one chain; the run uses Base. Who can change it: 0xb8d39dd8, a Safe that needs 3 of 5 owners, sets the verifiers.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 

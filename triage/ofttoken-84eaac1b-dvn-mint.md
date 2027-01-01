@@ -155,7 +155,7 @@ This contract is the LayerZero bridge of CAMP: it mints CAMP when a message from
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-Peers are set for 1 chains; the run uses Camp. Who can change it: 0xcc3eb2ff, a Safe that needs 2 of 3 owners, sets the verifiers.
+A sender is set for one chain; the run uses Camp. Who can change it: 0xcc3eb2ff, a Safe that needs 2 of 3 owners, sets the verifiers.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
