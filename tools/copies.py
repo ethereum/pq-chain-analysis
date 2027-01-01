@@ -573,19 +573,32 @@ def follows_parent(root: Path = ROOT) -> list[str]:
     out = []
     for cid, path in files.items():
         text = path.read_text()
+        where = f"{path.parent.name}/{path.name}"
         if not (m := build.COPY_OF.search(text)):
+            if build.COPY_MARK in text:
+                out.append(f"{where}: its History has the script's line with no parent id in parentheses: a copy names its parent, "
+                           "or is rewritten without that line as a card of its own")
             continue
-        where, pid = f"{path.parent.name}/{path.name}", m[1]
+        pid = m[1]
         if pid not in files:
             out.append(f"{where}: a copy of {pid}, which is no card")
             continue
         c, par = head(cid), head(pid)
-        why = [f"{k} differs from its parent {pid}" for k in FOLLOWS if get(c, k) != get(par, k)]
-        title, cn, pn = str(c.get("title") or ""), get(c, "contract.name"), get(par, "contract.name")
-        if cn and pn:
-            title = title.replace(str(cn), str(pn))
-        if title != par.get("title"):
-            why.append(f"title is not its parent {pid}'s with its own name")
+        recipe = text[m.end():m.end() + 40].startswith(", by tools/copies.py --guardians")
+        why = [f"{k} differs from its parent {pid}" for k in FOLLOWS if get(c, k) != get(par, k) and not (recipe and k == "justification")]
+        if recipe:  # the guardian recipe writes these from the wallet's own guardians (guardian_parent)
+            want = recipe_text(c)
+            if want is None:
+                why.append("its guardian checks give no guardian count or exposed guardian, which its title and justification rest on")
+            else:
+                why += [f"{k} is not what the guardian recipe writes for its own guardians" for k in ("title", "justification")
+                        if c.get(k) != want[k]]
+        else:
+            title, cn, pn = str(c.get("title") or ""), get(c, "contract.name"), get(par, "contract.name")
+            if cn and pn:
+                title = title.replace(str(cn), str(pn))
+            if title != par.get("title"):
+                why.append(f"title is not its parent {pid}'s with its own name")
         if c.get("status") not in (par.get("status"), "candidate"):
             why.append(f"status {c.get('status')} is neither its parent {pid}'s ({par.get('status')}) nor candidate")
         theirs = kinds(par)
@@ -983,17 +996,37 @@ def guardian_text(g: dict) -> dict:
         else:
             bullet = (f"{'The wallet' + chr(39) + 's only [guardian]' if n == 1 else f'One of the wallet{chr(39)}s {word(n)} [guardians]'}({ETHERSCAN}{key}) "
                       f"has sent {txs(one['nonce'])}, exposing its key; the 1-of-{n} majority needs only one.")
-        justification = f"One already-exposed guardian meets the 1-of-{n} majority needed to replace the owner and drain the wallet."
     else:
-        forging = f"those {word(m)}" if e == m else f"{word(m)} of them"
-        justification = f"{word(e, True)} of the wallet's {word(n)} guardians have already signed transactions; forging {forging} meets the {m}-of-{n} majority."
         sentence = (f"{word(e, True)} of its {word(n)} guardians have already signed transactions, exposing the ECDSA keys a quantum computer "
                     f"would need to forge; that meets the majority.")
         counts = " and ".join([", ".join(f"{x['nonce']:,}" for x in exposed[:-1]), f"{exposed[-1]['nonce']:,}"]) if e <= 4 else ""
         bullet = (f"{word(e, True)} of the wallet's {word(n)} [guardians]({ETHERSCAN}{GUARDIAN_STORAGE}#readContract) have signed transactions"
                   f"{f' ({counts})' if counts else ''}, exposing their keys; the {m}-of-{n} majority needs {'exactly that many' if e == m else f'only {word(m)}'}.")
-    return {"title": "Argent wallet's exposed guardian majority can replace its owner", "justification": justification,
-            "sentence": sentence, "bullet": bullet}
+    return {"title": GUARDIAN_TITLE, "justification": guardian_justification(n, e), "sentence": sentence, "bullet": bullet}
+
+
+GUARDIAN_TITLE = "Argent wallet's exposed guardian majority can replace its owner"
+
+
+def guardian_justification(n: int, e: int) -> str:
+    """The justification of an Argent guardian-recovery card for a wallet of N guardians, E of them with an exposed key."""
+    m = majority(n)
+    if e == 1:
+        return f"One already-exposed guardian meets the 1-of-{n} majority needed to replace the owner and drain the wallet."
+    forging = f"those {word(m)}" if e == m else f"{word(m)} of them"
+    return f"{word(e, True)} of the wallet's {word(n)} guardians have already signed transactions; forging {forging} meets the {m}-of-{n} majority."
+
+
+def recipe_text(c: dict) -> dict | None:
+    """What the guardian recipe writes per wallet (title, justification), from a copy's own guardian checks: the count
+    of guardianCount, and one exposed guardian for each guardian whose nonce check asks at least one transaction."""
+    checks = [x for x in c.get("checks") or [] if isinstance(x, dict)]
+    n = next((x.get("is") for x in checks if x.get("id") == "guardiancount"), None)
+    exposed = {re.match(r"guardian(\d+)-", str(x.get("id")))[1] for x in checks
+               if re.fullmatch(r"guardian\d+-(owner-)?nonce", str(x.get("id"))) and x.get("min")}
+    if not str(n).isdigit() or not exposed:
+        return None
+    return {"title": GUARDIAN_TITLE, "justification": guardian_justification(int(n), len(exposed))}
 
 
 ETHERSCAN = "https://etherscan.io/address/"
@@ -1593,6 +1626,10 @@ def selftest() -> int:
                       {"id": "extra", "call": "0x" + "j" * 40, "fn": "x()(uint256)", "is": 1}])
         if not any("checks extra are not its parent" in x for x in said("vault-j")):
             bad.append(f"follows_parent() missed a check that is not the parent's: {said('vault-j')}")
+        write("triage", "vault-m", status="candidate", parent="vault-a", justification="Forged keys could drain it.")
+        (r / "triage" / "vault-m.md").write_text((r / "triage" / "vault-m.md").read_text().replace(f"{MARK} (vault-a)", MARK))
+        if not any("no parent id in parentheses" in x for x in said("vault-m")):
+            bad.append(f"follows_parent() skipped a copy whose History has the script's line without its parent id: {said('vault-m')}")
         write("triage", "vault-k", status="candidate", parent="vault-z")
         if not any("a copy of vault-z, which is no card" in x for x in said("vault-k")):
             bad.append(f"follows_parent() missed a copy whose parent is no card: {said('vault-k')}")
@@ -1871,6 +1908,7 @@ def guardian_selftest() -> list[str]:
             except Exception as e:  # noqa: BLE001
                 return None, "", [f"{type(e).__name__}: {e}"]
         cid, text, why = run([eoa(g1, 0), eoa(g2, 552)])
+        written = {"1-of-2": (cid, text)}
         shown = text.split("\n## Reviewer notes\n")[0]
         got = yaml.load(text[4:text.find("\n---\n", 4)], Loader=build.Loader) if cid else {}
         if not cid or g2[2:] not in shown or "29347d91" in text or "1-of-2" not in got.get("justification", "") or got.get("severity") != "MEDIUM" \
@@ -1887,6 +1925,27 @@ def guardian_selftest() -> list[str]:
         cid, text, why = run([eoa(g1, 48), eoa(g2, 0), via(g3, o, "empty", 1), eoa(g4, 0)])
         if not cid or "2-of-4" not in text or "(48 and 1)" not in text or o[2:] not in text:
             bad.append(f"a 2-of-4 wallet whose two exposed keys (one a contract guardian's owner) meet the majority got no card, or not its own: {why}")
+        written["2-of-4"] = (cid, text)
+        with tempfile.TemporaryDirectory() as d:  # what the recipe writes passes the check of copy cards, and only that
+            r = Path(d)
+            for sub in ("findings", "fixed", "triage"):
+                (r / sub).mkdir()
+            src = build.card_file(ROOT, head["id"])
+            (r / src.parent.name / src.name).write_text(src.read_text())
+            for name, (c_id, t) in written.items():
+                if c_id:
+                    (r / "triage" / f"{c_id}-{name}.md").write_text(t)
+            if follows_parent(r):
+                bad.append(f"follows_parent() refused what the guardian recipe writes for a 1-of-2 and a 2-of-4 wallet: {follows_parent(r)}")
+            c_id, t = written["2-of-4"]
+            if c_id:
+                theirs = re.sub(r"^justification:.*?\n(?=[a-z_]+:)", lambda _: "justification: " + json.dumps(head["justification"]) + "\n",
+                                t, count=1, flags=re.M | re.S)
+                if theirs == t:
+                    bad.append("selftest is out of date: the 2-of-4 card's justification was not replaced")
+                (r / "triage" / f"{c_id}-2-of-4.md").write_text(theirs)
+                if not any("justification is not what the guardian recipe writes" in x for x in follows_parent(r)):
+                    bad.append(f"follows_parent() accepted a 2-of-4 wallet's card with its parent's 1-of-2 justification: {follows_parent(r)}")
         other_impl[0] = True
         if run([eoa(g1, 0), eoa(g2, 552)])[0]:
             bad.append("a card for a wallet that runs another implementation than the card's source checks read")
