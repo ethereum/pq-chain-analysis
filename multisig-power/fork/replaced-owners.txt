@@ -1,0 +1,272 @@
+Mainnet fork at block 26,740,000. Made by Replace.t.sol (forge test -vv). For each Safe: as many of its owners as it needs approve, each from its own account, which stands for a forged signature, and replace every owner in one block. The same old owners then order anything, and the Safe refuses. None of these Safes has a guard.
+
+[PASS] test_08ae0946() (gas: 2430038)
+Logs:
+  Safe: 0x08aE09467ff962aF105c23775B9Bc8EAa175D27F
+     owners it needs: 3
+     of: 6
+     real keys used: 3
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_1ec07855() (gas: 1088599)
+Logs:
+  Safe: 0x1ec078551A5ac8F0f51fAc57Ffc48Ea7d9A86E9d
+     owners it needs: 2
+     of: 3
+     real keys used: 2
+     every owner is replaced, in one block
+     the old owners' next order is refused: Only owners can approve a hash / Hash has not been approved
+
+[PASS] test_20fdf475() (gas: 3231237)
+Logs:
+  Safe: 0x20fDF47509C5eFC0e1101e3CE443691781C17F90
+     owners it needs: 4
+     of: 7
+     real keys used: 4
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_22261b4d() (gas: 3730480)
+Logs:
+  Safe: 0x22261B4D6F629D8cF946C3524df86bF7222901F6
+     owners it needs: 5
+     of: 7
+     real keys used: 5
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_242dae44() (gas: 4757138)
+Logs:
+  Safe: 0x242daE44F5d8fb54B198D03a94dA45B5a4413e21
+     owners it needs: 5
+     of: 9
+     real keys used: 5
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_26b2ec4e() (gas: 5396542)
+Logs:
+  Safe: 0x26B2ec4E02ebe2F54583af25b647b1D619e67BbF
+     owners it needs: 6
+     of: 9
+     real keys used: 6
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_2aca7102() (gas: 3232947)
+Logs:
+  Safe: 0x2aCA71020De61bb532008049e1Bd41E451aE8AdC
+     owners it needs: 4
+     of: 7
+     real keys used: 4
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_2bb6304c() (gas: 2215677)
+Logs:
+  Safe: 0x2bB6304C9B7C96c41BE6286Cd586538CAEc104A5
+     owners it needs: 2
+     of: 2
+     real keys used: 6
+     every owner is replaced, in one block
+     the old owners' next order is refused: nested / GS025
+
+[PASS] test_2e55b738() (gas: 2345360)
+Logs:
+  Safe: 0x2e55b738F5969Eea10fB67e326BEE5e2fA15A2CC
+     owners it needs: 1
+     of: 9
+     real keys used: 1
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_33333333() (gas: 2052163)
+Logs:
+  Safe: 0x33333333Bd7045F1A601A1E289D7AB21036fB5EF
+     owners it needs: 3
+     of: 5
+     real keys used: 3
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_461854d8() (gas: 1997121)
+Logs:
+  Safe: 0x461854d84Ee845F905e0eCf6C288DDEEb4A9533F
+     owners it needs: 3
+     of: 5
+     real keys used: 3
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_4e59e778() (gas: 8393460)
+Logs:
+  Safe: 0x4e59e778a0fb77fBb305637435C62FaeD9aED40f
+     owners it needs: 6
+     of: 14
+     real keys used: 6
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_57981b1e() (gas: 1335650)
+Logs:
+  Safe: 0x57981B1EaFe4b18EC97f8B10859B40207b364662
+     owners it needs: 2
+     of: 4
+     real keys used: 2
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_659839c9() (gas: 1994129)
+Logs:
+  Safe: 0x659839C92ac4230b69EdF25943766C33D44b63de
+     owners it needs: 3
+     of: 5
+     real keys used: 3
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_65c595ee() (gas: 2737243)
+Logs:
+  Safe: 0x65c595EE5Df3C91dEB44343A7Ebd99dc857C9482
+     owners it needs: 3
+     of: 7
+     real keys used: 3
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_7e10a625() (gas: 4764540)
+Logs:
+  Safe: 0x7e10A625710ce59D9039B25d3D7D4a7DD5891c68
+     owners it needs: 5
+     of: 9
+     real keys used: 5
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_8165e519() (gas: 1628542)
+Logs:
+  Safe: 0x8165e519a89209dA4264e876A81ad040388401bc
+     owners it needs: 3
+     of: 4
+     real keys used: 3
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_8b884f80() (gas: 4244686)
+Logs:
+  Safe: 0x8b884f80B3B839F52b6cE168f133e7a5D1f0A537
+     owners it needs: 5
+     of: 8
+     real keys used: 5
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_8d358b8a() (gas: 3235012)
+Logs:
+  Safe: 0x8D358B8aE881F8ea92C3d07783aBCA21727C6309
+     owners it needs: 4
+     of: 7
+     real keys used: 4
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_8d388136() (gas: 2430707)
+Logs:
+  Safe: 0x8d388136d578dCD791D081c6042284CED6d9B0c6
+     owners it needs: 3
+     of: 6
+     real keys used: 3
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_8ee3fc0b() (gas: 3230140)
+Logs:
+  Safe: 0x8EE3fC0Bcd7B57429203751C5bE5fdf1AB8409f3
+     owners it needs: 4
+     of: 7
+     real keys used: 4
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_97117300() (gas: 4762864)
+Logs:
+  Safe: 0x9711730060C73Ee7Fcfe1890e8A0993858a7D225
+     owners it needs: 5
+     of: 9
+     real keys used: 5
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_97a90ec9() (gas: 1994938)
+Logs:
+  Safe: 0x97A90Ec950B6BCd9B190b566525B2Bb92A2C03a2
+     owners it needs: 3
+     of: 5
+     real keys used: 3
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_a08a0dc4() (gas: 2430916)
+Logs:
+  Safe: 0xa08A0Dc480BD60d1d56C8Eec6c722125eAfEa982
+     owners it needs: 3
+     of: 6
+     real keys used: 3
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_a3464e1b() (gas: 1996002)
+Logs:
+  Safe: 0xA3464e1b86EE6941A600f9F69C61A47322af918F
+     owners it needs: 3
+     of: 5
+     real keys used: 3
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_a75c21c5() (gas: 1045025)
+Logs:
+  Safe: 0xa75c21C5BE284122a87A37a76cc6C4DD3E55a1D4
+     owners it needs: 2
+     of: 3
+     real keys used: 2
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_b3696a81() (gas: 5991025)
+Logs:
+  Safe: 0xb3696a817D01C8623E66D156B6798291fa10a46d
+     owners it needs: 6
+     of: 10
+     real keys used: 6
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_cdd57d11() (gas: 5996063)
+Logs:
+  Safe: 0xcdd57D11476c22d265722F68390b036f3DA48c21
+     owners it needs: 6
+     of: 10
+     real keys used: 6
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_d1e66263() (gas: 1994716)
+Logs:
+  Safe: 0xD1e6626310fD54Eceb5b9a51dA2eC329D6D4B68A
+     owners it needs: 3
+     of: 5
+     real keys used: 3
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
+[PASS] test_d48b7e87() (gas: 1995926)
+Logs:
+  Safe: 0xD48b7e87fDCCaCa7ea93F347755c799eBE0fD35F
+     owners it needs: 3
+     of: 5
+     real keys used: 3
+     every owner is replaced, in one block
+     the old owners' next order is refused: GS030 / GS025
+
