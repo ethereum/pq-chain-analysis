@@ -473,6 +473,7 @@ family	address	why
 74d7cc42d0481b27c3edf2de75cc9367	*	not yet asked: tools/copies.py has not asked this family's other addresses
 769a51e1981afcac22ed8c8954ea0f07	*	not yet asked: tools/copies.py has not asked this family's other addresses
 783e1802c31241de99e6809648988858	*	not yet asked: tools/copies.py has not asked this family's other addresses
+783e1802c31241de99e6809648988858	0x89d2010fc6727cac464dcbae2545612914891b30	check stage gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it	PQ-17
 7954d619cf6c1f40c3e632e6aac31116	0x8c77b6d3552c90aaa37f2e2f4c121255752d69ef	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
 7954d619cf6c1f40c3e632e6aac31116	0xcc856ef74c01ea3b18815db18167bff2959ce263	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
 7cb08f12c4363a22c4cce0441c4ab60d	*	not yet asked: tools/copies.py has not asked this family's other addresses
@@ -531,6 +532,10 @@ adf52f5a089fe1fc3938c52c1bfafaeb	0xc32a2cf6a927d395f4a3ebd04b6ea84337521d1d	chec
 adf52f5a089fe1fc3938c52c1bfafaeb	0xfdbcaf6cc7a4b7be8f862668b4c2bd6b979b5ce0	check caller-verifier gives FAIL: 0x000000000000000000000000c6a978f018b8b98ca85857981248 here, and the card's what rest on it
 b18535c7cb904fbc04557a781d897812	*	not yet asked: tools/copies.py has not asked this family's other addresses
 b26359b45f7f82f674d2a58e22372d7c	*	not yet asked: tools/copies.py has not asked this family's other addresses
+b26359b45f7f82f674d2a58e22372d7c	0x007c43e00d2c077267ed78741629698a8aa2bca7	check stage0 gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+b26359b45f7f82f674d2a58e22372d7c	0x0a22ff6e84e5a73103920d71e36b3294b785a853	check stage0 gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+b26359b45f7f82f674d2a58e22372d7c	0x253c585bad5fcf7b2b15e3947410d14bbbd0f83e	check stage0 gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+b26359b45f7f82f674d2a58e22372d7c	0xe7600e05897e1d4b41693ce08d55bd2d17557063	check stage0 gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
 b7b87df5355d43eee49107111bc0f29b	0xe0a63766b4c41a4cc74d803fbf82413c1312625a	upgradeable None, the card 'no'
 b83a5ae9662c97800282b08c56154e49	*	not yet asked: tools/copies.py has not asked this family's other addresses
 b97a87082eb1f85c6e54f7983136cb75	*	not yet asked: tools/copies.py has not asked this family's other addresses
@@ -564,6 +569,7 @@ d286792239233b625b9abf638fb3861f	0x13a9a366d808d874e8c853fafc5851e8559e030e	code
 d59def091607eff23aa8888bf020545e	*	not yet asked: tools/copies.py has not asked this family's other addresses
 d74c6c23615d8707807ca97682aa930b	*	not yet asked: tools/copies.py has not asked this family's other addresses
 dd3f0ebb66a0bbded204d47fee33369f	*	not yet asked: tools/copies.py has not asked this family's other addresses
+dd3f0ebb66a0bbded204d47fee33369f	0xf51d7266f84aa3d1609e63e4480168174f74d1a2	check who-sends gives FAIL: block 8,156,038, to 0x6e653024fe23e4a7f2a1c8e14c388f71 here, and the card's what, justification rest on it
 deda0007486168ed000b809d9c8b446c	*	not yet asked: tools/copies.py has not asked this family's other addresses
 dff94c2a6246d4f784fb55b68c6f26f7	0x809fbbd44d3109822d2fe0aa93687c290b08b484	check s5tx gives FAIL: block 7,265,428, to 0x2a7f996cb706031cc2784d9d14c1ab05 here, and the card's what rest on it
 dff94c2a6246d4f784fb55b68c6f26f7	0x83b6d0ab164eb7556a47ea5f85818cbcf9d05616	check s5tx gives FAIL: block 7,265,428, to 0x2a7f996cb706031cc2784d9d14c1ab05 here, and the card's what rest on it

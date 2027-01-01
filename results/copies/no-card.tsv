@@ -243,6 +243,7 @@ family	address	why
 0x4ddae7d3a32594ea44b93812f4b04565dd535a4440f0ba1930dcba2fa1894bf9	0x02464373893d9127a267bb20957328f9fb733af5	check registry gives FAIL: 0x16fbcca1b84ac2c6cb21c589d063c113c44388c5 here, and the card's what rest on it
 0x4ddae7d3a32594ea44b93812f4b04565dd535a4440f0ba1930dcba2fa1894bf9	0x7d767f24b925b55688cd37fab07fa231383de3c3	check registry gives FAIL: 0x16fbcca1b84ac2c6cb21c589d063c113c44388c5 here, and the card's what rest on it
 0x4e64ae91c7e528d39239a131c214156c6a07b0b6bf1d3fd491e802f34d1f66e4	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x4e64ae91c7e528d39239a131c214156c6a07b0b6bf1d3fd491e802f34d1f66e4	0x78f63fe16c83728c16c0ae44b0c19d7dd105c215	check held gives FAIL: 0 here, and the card's what rest on it
 0x4ea5a5ab2ea418358960c4e65e3705170bcb637e6e7235078da07c5ec6697883	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x4f1f84b3d68168b8f943f61bd39114001f7107674ab7921892b8c072e1f118e3	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x4fc15d097900f1b9145dd047ee827770680b75ed1947fbc98fbaa6e577af9006	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
