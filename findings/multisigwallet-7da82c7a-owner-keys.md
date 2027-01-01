@@ -2,7 +2,7 @@
 id: multisigwallet-7da82c7a-owner-keys
 format: 2
 title: "Three forged keys can empty the wallet with Golem's ETH, GLM and old GNT"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys take the ETH and tokens at once; the wallet can add new owners and remove the old ones."
 category: quantum-exposure
@@ -382,7 +382,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 59 checks re-run ok: 3 of 7 plain-key owners run any order anyone submits; test keys send out all ETH, GLM and GNT, two don't, and the real owners' refusal holds. The wallet can add a contract owner that confirms by calling, so MEDIUM. whose operator: GNT's code sends the whole sale here, 820,000 ETH in the cited transaction."
+  claims: "691b17f3086929a43d7cb18c82a49ff7eb29ecb62bea5737d6188de6344098c7"
 related: []
 ---
 
@@ -417,3 +423,4 @@ Rating: owners can be added and removed by an order of the wallet itself, and a 
 
 - 2026-12-31: filed as a candidate, at block 26,740,000.
 - 2026-12-31: Golem named as the owner of the money, and its GLM and GNT added with a run for each (#6854).
+- 2026-12-31: confirmed by a second reader (not the finder): every fact and check re-read at the block (#6854).

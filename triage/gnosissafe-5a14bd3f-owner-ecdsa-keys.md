@@ -266,6 +266,27 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send 13.90 aEthWBTC to a stranger"
   for: [what, notes]
+- id: holds-note-1
+  call: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5a14bd3f2bf84c3690d653f1d40cfb7a8a9b3c26"]
+  is: 326020008397722633041
+  says: "the Safe holds 326 stETH"
+  for: [notes]
+- id: holds-note-2
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5a14bd3f2bf84c3690d653f1d40cfb7a8a9b3c26"]
+  is: 134812533597
+  says: "the Safe holds 134,813 USDT"
+  for: [notes]
+- id: holds-note-3
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x5a14bd3f2bf84c3690d653f1d40cfb7a8a9b3c26"]
+  is: 60139761265356621861
+  says: "the Safe holds 60.14 ETH"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -307,12 +328,15 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,270,843 aEthUSDC ($4.3M), 55.60 aEthWBTC ($2.7M), 326 stETH ($0.5M), 134,813 USDT ($0.1M), 60.14 ETH ($92k). It owes $1.7M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $2.7M of deposits against $1.7M of debt, so $1.0M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. Safe 0xa26083f4 left $21.7M, about two fifths of what others left. It had sent owner 0x5082d698 3 ETH, but the owner spent most of it first and held 0.17 ETH when it first ran this Safe, so nothing shows that it ran the Safe with that money (census ruling on #6753). Services paid in much of the rest. Nothing shows whose the money is.
 
 ### Questions
 
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2026-12-31: `whose` set to mixed: a payer funded a signer who then ran the Safe (#6715).
+- 2026-12-31: who paid in read; `whose` stays open (#6715).

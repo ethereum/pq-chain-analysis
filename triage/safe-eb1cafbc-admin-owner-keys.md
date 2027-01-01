@@ -284,6 +284,36 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: lent-in
+  call: "0xcd3c0f51798d1daa92fb192e57844ae6cee8a6c7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc5901c2481ca9c26398a9da258b13717894bfebf"]
+  is: 82624989613575980153374
+  says: "one contract holds 82,625 of the vault's 83,813 shares"
+  for: [whose, notes]
+- id: lent-in-of
+  call: "0xc5901c2481ca9c26398a9da258b13717894bfebf"
+  fn: "vault()(address)"
+  is: "0x6a37725ca7f4ce81c004c955f7280d5c704a249e"
+  says: "that contract belongs to the vault of Lido Earn ETH"
+  for: [whose, notes]
+- id: fee-to
+  call: "0xed4fac879ee86f3ab0101993a3713e7caa0488e1"
+  fn: "feeRecipient()(address)"
+  is: "0xccf2daba8bb04a232a2fda0d01010d4ef6c69b85"
+  says: "Lido Earn ETH pays its fees to this account"
+  for: [whose, notes]
+- id: fee-held
+  call: "0xbbfc8683c8fe8cf73777fede7ab9574935fea0a4"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xccf2daba8bb04a232a2fda0d01010d4ef6c69b85"]
+  is: 249742207721532951876
+  says: "which holds 0.3% of the Lido Earn ETH shares"
+  for: [whose, notes]
+- id: holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/266b93169c240c3c176030a04571591c8a4d8c53/pool-money/README.md"
+  says: "2,789 accounts hold Lido Earn ETH, 510 hold the vault's own shares, and 1,444 were paid out by one redeem queue"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -322,7 +352,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - paid-0 checks three of the largest holdings in one call; the run covers all seven contracts.
 - Two other Safes reach the same money with five keys each: `0xabe20d26`, the vault's admin, and `0x81698f87`, which can replace the code.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
+- Whose money: depositors'. Lido Earn ETH holds 98.6% of this vault's shares, and 2,789 accounts hold Lido Earn ETH, the largest 18%. One redeem queue has paid 1,444 accounts. The fee account holds 0.3%.
 
 ### History
 
 - 2026-12-31: found by reading who holds the rights to move what contracts hold (#209).
+- 2027-01-01: whose money it is, read from the tokens' holders (#7105).
