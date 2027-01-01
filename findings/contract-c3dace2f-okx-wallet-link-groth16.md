@@ -2,7 +2,7 @@
 id: contract-c3dace2f-okx-wallet-link-groth16
 format: 2
 title: Quantum attacker can forge proofs adding owners to OKX CEX Wallet users' wallets
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'Forged with the trapdoor and the clone''s ECDSA key; LOW: the owner timelock can move the pauser
   role to a safe account.'
@@ -329,6 +329,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team okx rests on `vproj`: OKX CEX Wallet"
   claims: "e735e5d64426bce0da9ff7c9e7a1ca7741757da091717390d9d348fef32b8582"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the validator needs its registry's approval and this BN254 verifier; the clone also needs its ECDSA validator; the timelocked owner can move the pauser role; the path is live."
+  claims: "07b035b15f04b63ca1fcf93905be5cacc28c0f5fe6b5dbf497600a1da3d32b4a"
 related: []
 ---
 
@@ -362,3 +368,4 @@ verifyProof (0x76852571) folds 37 public inputs with BN254 precompiles 0x07 and 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

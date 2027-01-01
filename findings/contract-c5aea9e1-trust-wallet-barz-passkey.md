@@ -2,7 +2,7 @@
 id: contract-c5aea9e1-trust-wallet-barz-passkey
 format: 2
 title: Barz wallet signs with a P-256 passkey a quantum attacker could recover
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'The fix needs a post-quantum verification facet and the owner swapping to it: MEDIUM.'
 category: quantum-exposure
@@ -121,6 +121,12 @@ reviews:
     key), holding its own ETH; execution goes only through the EntryPoint and diamondCut only by the wallet itself,
     with no guardian or recovery facet, so only the owner''s own signature can move it to a post-quantum facet:
     MEDIUM. Kept MEDIUM. Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: a real operation of this wallet passes, and is refused once another P-256 key is stored as owner; the owner's own diamondCut swaps the verification facet."
+  claims: "930e0bf6f288d9c68f8b218c00f9900d4190993b6a0c3b1568c92fcfd7860db5"
 related: []
 ---
 
@@ -149,3 +155,4 @@ The 573-byte diamond proxy looks up the facet for msg.sig and delegatecalls it, 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

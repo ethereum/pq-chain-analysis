@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 822739
-  whose: operator
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -232,8 +232,42 @@ checks:
   says: "the list of these wallets with how each was tested"
   for: [evidence-3, notes]
 - id: paid-in
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/19826af2d9dfab21547854874f970950b5f9ab26/validator-withdrawals/deposits.tsv"
-  says: "who sent the stake's deposits: 777 ETH from one account"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
+  says: "who paid the stake's deposits: 521 ETH from two accounts"
+  for: [whose, notes]
+- id: paid-from
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/51e7de06479641c3e01bb51c274eb7be96f8b19a/validator-withdrawals/who-paid.md"
+  says: "where the payers had that ETH from"
+  for: [whose, notes]
+- id: service-a9d1e08c
+  source: "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43"
+  file: src/HotWallet.sol
+  line: 9
+  has: "contract HotWallet"
+  says: "the payer is an exchange-type hot wallet, by its verified name"
+  for: [whose, notes]
+- id: paid-ff3cc721-a9d1e08c
+  tx: "0xfa2beafbee6ef1bfa0823ca41decead8cf53702d8835896bc3e8844c70f923da"
+  ok: true
+  says: "the largest of its payouts to the owner's own account: 152 ETH, block 17,294,594"
+  for: [whose, notes]
+- id: service-a160cdab
+  source: "0xa160cdab225685da1d56aa342ad8841c3b53f291"
+  file: TornadoCash_eth.sol
+  line: 307
+  has: "contract TornadoCash_eth"
+  says: "the payer is a privacy pool, by its verified name"
+  for: [whose, notes]
+- id: paid-ff3cc721-a160cdab
+  tx: "0x97964efcfc9b5af5ade9e450003b194a80ffdbe3201e0e19bd3bcb885163647b"
+  ok: true
+  says: "the largest of its payouts to the owner's own account: 100 ETH, block 11,219,326"
+  for: [whose, notes]
+- id: paid-safe-b5f60d2a
+  tx: "0xae29498937b3fbc857520f10e7f36f527984abc7f62d084b52abd9746ef6791c"
+  to: "0x8318f571a1069d32ba39e4da018018c3c6ee8dee"
+  ok: true
+  says: "an account tied to no owner pays 8.18 ETH into the Safe, block 17,068,295"
   for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -270,9 +304,12 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 536.65 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $450 at the block. The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Whose money: the owners' own, by who paid it in. One owner sent every deposit that names this Safe, 777 ETH up to the block (the deposit contract's logs). Read for the stake, not for what the Safe holds.
+- Who paid the stake's deposits: owner 0xff3cc721 320 ETH; the Safe itself 201 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: partly the owner's. It had 999 ETH out of a privacy pool in 2020 and withdrew 174 ETH from Coinbase's account `0xa9d1e08c`. The private account `0xb5f60d2a`, tied to no owner, paid 8.18 ETH into the Safe, which went to the owner and into the stake: 1.6% of it. Read for the stake, not for what the Safe holds.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
+- 2026-12-31: `whose` was operator, because an owner sent the deposits. The ETH came from elsewhere, so it is open; their total was 777 ETH, because the source repeats rows (#7049).
+- 2026-12-31: `whose` is mixed now, after the helper's trace on #7039 and a second reading of the same transfers.
+- 2027-01-01: the shares of the stake added, after the helper's recheck (#6921).

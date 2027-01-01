@@ -2,7 +2,7 @@
 id: contract-974b08e3-block-street-airdrop-signer
 format: 2
 title: Block Street airdrop trusts one ECDSA signer a quantum attacker can forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One ECDSA key authorises all claims; the owner can only swap it or end the airdrop, so a fix is a
   redeploy.
@@ -124,7 +124,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: ''
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: with a test key stored as signer, one signed claim takes all 225,488 BSB and another key's is refused; claims are open and only the owner can end them."
+  claims: "0189829ac09ccbc353aaa6b41bc598b98811307eb27e3eeae016d7835400dda7"
 related: []
 ---
 
@@ -155,3 +161,4 @@ From bytecode (unverified): claim(uint256 amount, uint256 deadline, bytes signat
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

@@ -261,6 +261,13 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send all 1,914,217 USDY to a stranger"
   for: [what, notes]
+- id: holds-note-1
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb1ac2eddbbc67a4c1de0b2a33b475f7bb31191fd"]
+  is: 25047577958
+  says: "the Safe holds 25,048 USDC"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30

@@ -168,6 +168,13 @@ checks:
   reverts_with: "0x71036c35"
   says: "the same refund, claimed by the same depositor, is refused without the notaries' signatures"
   for: [notes]
+- id: held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf9e8568a3dea0fdeec1c15bdf2fd3fb79df02e78"]
+  is: 0
+  says: "the escrow holds no USDC at the block"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -181,7 +188,7 @@ related:
 
 ## What happens
 
-This escrow holds users' USDC while it crosses a bridge. Two of three notary keys can send all of it to any address. Someone with a quantum computer who recovers two of those keys takes every deposit. It has no owner and no upgrade, and only the notaries can replace a notary, with another ECDSA key.
+This escrow keeps users' USDC while it crosses a bridge; it is empty now. Two of three notary keys can send all of it to any address. A quantum attacker who recovers two of those keys takes every deposit. It has no owner and no upgrade; only the notaries can replace one, with another ECDSA key.
 
 ## Evidence
 
@@ -211,3 +218,4 @@ Unverified code, 10,587 bytes: a later version of the verified BridgeEscrow at 0
 
 - 2026-12-27: filed for #5881, beside contract-f9e8568a-rotate-signer-before-migrating.
 - 2026-12-29: checks added that it has no owner, no proxy and no upgrade, and that a refund needs the notaries' signatures (batch 28, #6034).
+- 2026-12-31: the front says that it is empty (#209).

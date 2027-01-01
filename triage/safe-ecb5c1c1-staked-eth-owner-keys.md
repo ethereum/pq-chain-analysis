@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 8341284
-  whose:
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -272,8 +272,65 @@ checks:
   says: "the Safe holds 29.9 ETH"
   for: [what, notes]
 - id: paid-in
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/19826af2d9dfab21547854874f970950b5f9ab26/validator-withdrawals/deposits.tsv"
-  says: "who sent the stake's deposits: 12,640 ETH from three accounts"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
+  says: "who paid the stake's deposits: 11,136 ETH from two accounts"
+  for: [whose, notes]
+- id: paid-from
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/51e7de06479641c3e01bb51c274eb7be96f8b19a/validator-withdrawals/who-paid.md"
+  says: "where the payers had that ETH from"
+  for: [whose, notes]
+- id: owner-then
+  call: "0xecb5c1c159f3f799364dfcee5c58e846b3bc3264"
+  fn: "isOwner(address)(bool)"
+  args: ["0xb9734a506c42017c9ecfdf82d58bac12070a0caf"]
+  at: 20951891
+  is: true
+  says: "0xb9734a50 was still an owner at its last deposit"
+  for: [whose, notes]
+- id: service-7c195d98
+  nonce: "0x7c195d981abfdc3ddecd2ca0fed0958430488e34"
+  min: 793000
+  says: "the payer has sent more than 793,000 transactions, so it is a service"
+  for: [whose, notes]
+- id: paid-b9734a50-7c195d98
+  tx: "0x41992a44cc578af06b9eacdb6fb4a50d5c03be496a97060e1fbe1bdb7ceb8c43"
+  to: "0xb9734a506c42017c9ecfdf82d58bac12070a0caf"
+  ok: true
+  says: "the largest of its payouts to the owner's own account: 2,688 ETH, block 18,123,281"
+  for: [whose, notes]
+- id: service-a9d1e08c
+  source: "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43"
+  file: src/HotWallet.sol
+  line: 9
+  has: "contract HotWallet"
+  says: "the payer is an exchange-type hot wallet, by its verified name"
+  for: [whose, notes]
+- id: paid-b9734a50-a9d1e08c
+  tx: "0x4cf7a0d673acdc1fb9a05a79003162e402df4a1e5e1e80a58cb87aa8474785d9"
+  ok: true
+  says: "the largest of its payouts to the owner's own account: 960 ETH, block 17,974,684"
+  for: [whose, notes]
+- id: service-b5d85cbf
+  nonce: "0xb5d85cbf7cb3ee0d56b3bb207d5fc4b82f43f511"
+  min: 12135000
+  says: "the payer has sent more than 12,135,000 transactions, so it is a service"
+  for: [whose, notes]
+- id: paid-b9734a50-b5d85cbf
+  tx: "0xf4b8dfc720415a69c3a90c7f5e2191ebc49fcb4cdefcd9dccfe1feb378f261b3"
+  to: "0xb9734a506c42017c9ecfdf82d58bac12070a0caf"
+  ok: true
+  says: "the largest of its payouts to the owner's own account: 544 ETH, block 17,994,942"
+  for: [whose, notes]
+- id: service-267be1c1
+  nonce: "0x267be1c1d684f78cb4f6a176c4911b741e4ffdc0"
+  min: 5231000
+  says: "the payer has sent more than 5,231,000 transactions, so it is a service"
+  for: [whose, notes]
+- id: paid-b9734a50-267be1c1
+  tx: "0x56b2b6d23e78ed421af7fff50fb39145f5f1feba865f75b52238a229e664c720"
+  to: "0xb9734a506c42017c9ecfdf82d58bac12070a0caf"
+  ok: true
+  says: "the largest of its payouts to the owner's own account: 16 ETH, block 19,859,164"
   for: [whose, notes]
 - id: recovery-key
   call: "0x6aec23bc2d31b0301a884afb1f49bf2e4bffe6f9"
@@ -318,6 +375,11 @@ checks:
   is: 0
   says: "the recovery key has sent 0 transactions"
   for: [what, notes]
+- id: paid-safe-a9d1e08c
+  tx: "0x239cb800581cc4a345f999ba3b96009d769f642275738f2410f376bfeac0d766"
+  ok: true
+  says: "the same exchange account pays 87.73 ETH straight into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -353,14 +415,13 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 5,440.75 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $45,899 at the block (29.9 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake in: 0xb9734a50 6,528 ETH, 0x61052a4c 5,152 ETH, 0xad41d1f2 960 ETH, by the deposit contract's logs. None of them is an owner.
+- Who paid the stake's deposits: the Safe itself 6,112 ETH; 0xb9734a50, not an owner, 5,024 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: nearly all an owner's. `0xb9734a50`, an owner until after it paid, withdrew 5,024 ETH from four services to its own account and staked it. The Safe's part is that stake coming back: 157 exits brought 5,024 ETH. Coinbase's account paid 88 ETH straight into the Safe, which names no owner: 1.4% of what the Safe staked itself. Read for the stake, not for what the Safe holds.
 - The module 0x6aec23bc is a Zodiac Delay: a recovery key, 0x44648841, may queue any order, which runs after 56 days. The owners can stop it by skipping the order, if they notice in time. That key hadn't sent a transaction at the block, so its public key isn't known on chain. One transaction from it would change that.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
-
-### Questions
-
-- Whose money is it: the owners' own, or that of whoever sent the deposits? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
+- 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 12,640 ETH, because the source repeats rows (#7049).
+- 2026-12-31: `whose` is mixed now, after the helper's trace on #7039 and a second reading of the same transfers.
+- 2027-01-01: the shares of the stake added, after the helper's recheck (#6921).

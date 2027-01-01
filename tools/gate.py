@@ -9,7 +9,7 @@ that check (SWARM.md, "Acceptance rules"; tools/verify_card.py).
     uv run tools/gate.py --local [--as LOGIN] [--ref REF]   before you push: the same rules on this clone's commits
                                                             since main (REF: upstream/main, else origin/main)
     uv run tools/gate.py PR [--dry]       CI: check the pull request, and say on it what stops it (--dry: print only)
-    uv run tools/gate.py PR --merge SHA   CI, one pull request at a time: main's rules on the merge, then the merge
+    uv run tools/gate.py PR --merge SHA   CI: main's rules on a batch of independent merges, then the merges in order
     uv run tools/gate.py --selftest       the merge rules on made-up pull requests
 
 A pull request is merged when all of these hold; otherwise a comment says what does not, and an owner decides:
@@ -38,7 +38,7 @@ A pull request is merged when all of these hold; otherwise a comment says what d
 - the `check` and `site` jobs passed on its head commit;
 - main's tools/build.py and the queue's own check (review.rows check) pass on main as it is at that moment with the
   pull request merged in (built locally with `git merge-tree`, not GitHub's own test merge, which can stay stale
-  when main moves). Merges take turns, so no two are judged against the same main.
+  when main moves). A batch shares one build. If it fails, each pull request gets its own turn against fresh main.
 Then it is approved and merged, and the site is published (pages.yml); check.yml runs on the new main. When the merged
 pull request's base is another branch (a stamp into another open pull request's branch), main did not move: check.yml
 runs on that branch instead, so its new head gets its `check` and `site` jobs, and the merge job sends a `gate-parent`
@@ -61,10 +61,12 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import build  # noqa: E402
 import new_finding as nf  # noqa: E402
 import verify  # noqa: E402
 from verify_card import FAMILIES, checked, claims, essence, flaky, recorded as claim_hashes, split, stamped  # noqa: E402
@@ -89,6 +91,8 @@ TRIES, PAUSE = 3, 300  # a node or a site that does not answer: 3 tries, 5 minut
 NODE = "127.0.0.1:8545"  # the archive node, through gate.yml's SSH forward
 MAINTAINERS = [m for m in os.environ.get("MAINTAINERS", "").split(",") if m]
 MARK = "<!-- pq-gate -->"
+WAITING = "every check holds: waiting for its turn to merge"
+STALE = 2  # finish(): GitHub refused as not cleanly mergeable while the gate's own merge is clean; merge_one() judges again
 REQUEUES, REQUEUED = 3, "main moved: the gate runs again"  # new gate runs one head gets when main moves under its merge
 KINDS = [  # a refusal's line -> its kind, the first that matches (kind): what tools/lead.py counts
     ("draft", r"^it is a draft"), ("no-merge", r"labeled `no-merge`"), ("not-listed", r"is not in `\.github/swarm-workers`"),
@@ -858,6 +862,10 @@ def merged(repo: str, n: int, head: str) -> tuple[str | None, list[str], str]:
     conflicts, tree = merge_tree(ROOT, main, head)
     if conflicts:
         return conflict_why(conflicts), [], main
+    return None, check_tree(tree), main
+
+
+def check_tree(tree: str) -> list[str]:
     tree_dir = WORK / "tree"
     export(tree, tree_dir)
     b = subprocess.run([sys.executable, str(tree_dir / "tools" / "build.py")], cwd=tree_dir, capture_output=True, text=True, timeout=1200)
@@ -866,7 +874,7 @@ def merged(repo: str, n: int, head: str) -> tuple[str | None, list[str], str]:
                 ([x for x in b.stdout.splitlines() if ": " in x] or [b.stdout.strip()[-300:] or b.stderr.strip()[-300:]])[:10]] if b.returncode else []
     problems += [f"the queue's files on main with this merged in: {x[:300]}" for x in
                  (q.stdout.strip().splitlines() or [q.stderr.strip()[-300:]])[:10]] if q.returncode else []
-    return None, problems, main
+    return problems
 
 
 def wait_checks(repo: str, head: str, names=("check", "site"), minutes: int = 90, absent: int = 10) -> str | None:
@@ -1012,35 +1020,218 @@ def run(n: int, dry: bool) -> int:
     if why:
         refuse(repo, n, head, why, force=bool(said))
         return 0
-    status(repo, head, "pending", "every check holds: waiting for its turn to merge")
+    # Statuses belong to commits, which can be shared by several pull requests, even with different bases.
+    status(repo, head, "pending", f"{WAITING} (#{n} into main)" if pr["base"]["ref"] == "main" else WAITING)
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             f.write(f"head={head}\n")
     return 0
 
 
+def gate_statuses(repo: str, head: str) -> list[dict]:
+    return gh_list(f"repos/{repo}/commits/{head}/statuses", "select(.context == \"gate\") | "
+                   "{context, target_url, created_at, description, state, login: .creator.login}", "per_page=100")
+
+
+def waiting(repo: str, n: int, statuses: list[dict]) -> str:
+    """Only the gate's own handoff for this PR on this commit, never another PR sharing its head or a dead run."""
+    if not statuses:
+        return ""
+    s = statuses[0]
+    url = s.get("target_url") or ""
+    prefix = run_url().rpartition("/")[0] + "/"
+    if (s.get("login") != "github-actions[bot]" or s.get("state") != "pending" or
+            s.get("description") != f"{WAITING} (#{n} into main)" or not url.startswith(prefix) or
+            not url[len(prefix):].isdigit() or superseded(statuses, url)):
+        return ""
+    if url != run_url():
+        jobs = json.loads(gh("api", f"repos/{repo}/actions/runs/{url[len(prefix):]}/jobs"))["jobs"]
+        if not (any(j["name"] == "gate" and j["conclusion"] == "success" for j in jobs) and
+                any(j["name"] == "merge" and j["status"] in ("pending", "queued", "waiting") for j in jobs)):
+            return ""
+    return url
+
+
+def dependencies(main: str, tree: str) -> set[str]:
+    """Disjoint paths alone could let one PR supply another's missing card, code or queue row, or hide a duplicate.
+    Reserve both sides of moves, including the old and new keys used by build.cross_check and queue()."""
+    keys = set()
+    changes = iter(git("diff", "--no-renames", "--name-status", "-z", main, tree).split("\0"))
+    for change, path in zip(changes, changes):
+        keys.add(path)
+        if ADDED_ROWS.match(path) or STATE_FILE.match(path):
+            # A lane file can hold thousands of unrelated rows. Reserve only changed lines, including deletions.
+            before = Counter() if change == "A" else Counter(git("show", f"{main}:{path}").splitlines())
+            after = Counter() if change == "D" else Counter(git("show", f"{tree}:{path}").splitlines())
+            for line in (before - after) | (after - before):
+                if not line.strip():
+                    continue
+                if ADDED_ROWS.match(path):
+                    keys.add(json.loads(line)["address"].lower())
+                elif (key := line.split("\t", 1)[0]) != "key":
+                    keys.add(key.rsplit("|", 1)[1].lower())
+            continue
+        if not path.startswith(("triage/", "findings/", "fixed/")):
+            continue
+        keys.add(Path(path).stem)
+        for ref in ([tree] if change == "A" else [main] if change == "D" else [main, tree]):
+            f, body = split(git("show", f"{ref}:{path}"))
+            if not isinstance(f.get("contract"), dict) or not isinstance(f.get("related") or [], list):
+                return set()  # leave a malformed merge for the ordinary build to diagnose
+            c = f["contract"]
+            keys.add(str(c.get("address")).lower())
+            keys.update(str(r) for r in f.get("related") or [])
+            if f.get("duplicate_of"):
+                keys.add(str(f["duplicate_of"]))
+            if parent := build.COPY_OF.search(body):
+                keys.add(parent[1])
+            if c.get("code") == "decompiled":
+                keys.add(str(c.get("code_url")))
+    return keys
+
+
+def eligible(pr: dict, head: str, allowed: set[str]) -> bool:
+    return (pr["state"] == "open" and pr["head"]["sha"] == head and pr["base"]["ref"] == "main" and
+            not blockers(pr["user"]["login"], pr["draft"], {x["name"] for x in pr["labels"]}, [], {}, {}, allowed, set()))
+
+
+def batch(repo: str, n: int, head: str, allowed: set[str]) -> tuple[str, list[tuple[int, str, str, str]]]:
+    """Build local merge commits in order. Each must make exactly the same change as merging that head alone."""
+    main = base = fetch("main")
+    group, used = [], set()
+    pulls = gh_list(f"repos/{repo}/pulls", "{number, head: .head.sha}", "state=open", "base=main", "per_page=100", "sort=updated")
+    for p in [{"number": n, "head": head}, *pulls[:30]]:
+        number, sha = p["number"], p["head"]
+        if group and number == n:
+            continue
+        url = waiting(repo, number, gate_statuses(repo, sha)) if group else run_url()
+        if not url or (group and url == run_url()):
+            continue
+        pr = json.loads(gh("api", f"repos/{repo}/pulls/{number}"))
+        if not eligible(pr, sha, allowed) or fetch(f"pull/{number}/head", sha) != sha:
+            if not group:
+                break
+            continue
+        conflicts, tree = merge_tree(ROOT, main, sha)
+        if conflicts:
+            if not group:
+                break  # the normal single path names the conflicting files
+            continue
+        keys = dependencies(main, tree)
+        if not keys or keys & used:
+            if not group:
+                break
+            continue
+        if group:
+            conflicts, combined = merge_tree(ROOT, base, sha)
+            if conflicts or git("diff", "--raw", "--no-abbrev", "--no-renames", base, combined) != git(
+                    "diff", "--raw", "--no-abbrev", "--no-renames", main, tree):
+                continue
+            tree = combined
+        group.append((number, sha, url, tree))
+        used.update(keys)
+        if len(group) == 4:  # leave time for individual builds in the hour-long merge job
+            break
+        base = git("-c", "user.name=gate", "-c", "user.email=gate@localhost", "commit-tree", tree,
+                   "-p", base, "-p", sha, "-m", f"test merge #{number}").strip()
+    return main, group
+
+
 def merge(n: int, head: str) -> int:
     """The merge of a pull request whose checks hold at HEAD (gate.yml's `merge` job, which runs one at a time): main's
     rules on a local merge into main as it is now, then the merge, unless main moved meanwhile (an owner's merge):
     then once more. When main moved three times, or GitHub refuses the merge because main moved, the gate runs again
-    on the same head (requeue), up to REQUEUES times. A merge job that waited its turn while a newer gate run took up
+    on the same head (requeue), up to REQUEUES times. When GitHub refuses it as not cleanly mergeable while the gate's own
+    merge-tree of the head on main is clean, GitHub's mergeability was stale: the gate tries again, TRIES times, PAUSE
+    apart, and names conflicting files only when its own merge-tree finds them (#7135). A merge job that waited its turn while a newer gate run took up
     the same pull request, or while the pull request moved, ends at once: the newer run answers (issue #312)."""
     repo = os.environ.get("GITHUB_REPOSITORY") or gh("repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner").strip()
     allowed = workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8"))
     verify = os.environ.get("COMMENT", "").split()[:1] == ["/verify"]  # always answer an explicit `/verify` (#237)
-    statuses = gh_list(f"repos/{repo}/commits/{head}/statuses", "{context, target_url, created_at, description}", "per_page=100")
+    statuses = gate_statuses(repo, head)
     if superseded(statuses, run_url()):
         print("a newer gate run took up this pull request: it answers, and merges it if its checks hold; this run ends")
         return 0
+    if not run_url() or waiting(repo, n, statuses) != run_url():
+        return merge_one(repo, n, head, allowed, statuses, verify)
+    try:
+        main, group = batch(repo, n, head, allowed)
+    except Exception as e:  # only batch assembly is optional: no approval or merge has been attempted yet
+        print(f"Cannot assemble a batch ({type(e).__name__}: {e}); checking #{n} alone")
+        group = []
+    if len(group) < 2:
+        return merge_one(repo, n, head, allowed, statuses, verify, run_url())
+    print("Checking together:", ", ".join(f"#{number}" for number, *_ in group), flush=True)
+    try:
+        problems = check_tree(group[-1][3])
+    except Exception as e:  # an export failure or timeout is no verdict on any member
+        problems = [f"{type(e).__name__}: {e}"]
+    if problems:
+        print("Combined checks failed; checking one at a time:", *problems, sep="\n", flush=True)
+    result = 0
+    for number, sha, url, tree in group:
+        current = gate_statuses(repo, sha)
+        if waiting(repo, number, current) != url:
+            break  # the remaining jobs still have their own turns
+        if problems:
+            result |= merge_one(repo, number, sha, allowed, current, verify if number == n else True, url)
+            continue
+        pr = json.loads(gh("api", f"repos/{repo}/pulls/{number}"))
+        if not eligible(pr, sha, allowed) or gh("api", f"repos/{repo}/branches/main", "--jq", ".commit.sha").strip() != main:
+            if number == n:
+                return merge_one(repo, n, head, allowed, current, verify, url)
+            break
+        result = finish(repo, number, sha, pr, current, verify if number == n else True)
+        if result == STALE:
+            result = merge_one(repo, number, sha, allowed, current, verify if number == n else True, url, stale=1)
+            break
+        if result or number == group[-1][0]:
+            break
+        # A refused merge, an owner's push or a different merge result invalidates the rest of the batch.
+        tip = json.loads(gh("api", f"repos/{repo}/branches/main"))["commit"]
+        if [p["sha"] for p in tip["parents"]] != [main, sha] or tip["commit"]["tree"]["sha"] != tree:
+            break
+        main = tip["sha"]
+    return result
+
+
+def merge_one(repo: str, n: int, head: str, allowed: set[str], statuses: list[dict], verify: bool, url: str = "",
+              stale: int = 0) -> int:
+    """Judge the pull request against main as it is now and merge it. STALE, GitHub's refusal of a merge the gate's own
+    merge finds clean, waits PAUSE and judges it all again from the pull request's labels to the build on a fresh main,
+    up to TRIES times (#7135): main or the pull request can change during the wait."""
+    while True:
+        if stale:
+            print(f"GitHub's mergeability was stale: the merge is clean here; judging again in {PAUSE // 60} minutes "
+                  f"({stale} of {TRIES})", flush=True)
+            time.sleep(PAUSE)
+            statuses = gate_statuses(repo, head)
+            if superseded(statuses, run_url()):
+                return 0  # a newer gate run took up this pull request during the wait: it answers
+        result = judge_and_finish(repo, n, head, allowed, statuses, verify, url, stale)
+        if result != STALE:
+            return result
+        stale += 1
+
+
+def judge_and_finish(repo: str, n: int, head: str, allowed: set[str], statuses: list[dict], verify: bool, url: str,
+                     stale: int) -> int:
     for _ in range(3):
         pr = json.loads(gh("api", f"repos/{repo}/pulls/{n}"))
-        if pr["state"] != "open" or pr["head"]["sha"] != head:
+        if pr["state"] != "open" or pr["head"]["sha"] != head or (url and pr["base"]["ref"] != "main"):
             return 0  # closed, or pushed to since its checks: the gate runs again on the new commit
         why = blockers(pr["user"]["login"], pr["draft"], {x["name"] for x in pr.get("labels") or []}, [], {}, {}, allowed, set())
         if not why:
             conflict, problems, main = merged(repo, n, head)
             why = [conflict] if conflict else problems
+        if url:
+            if waiting(repo, n, gate_statuses(repo, head)) != url:
+                return 0
+            if not why and not eligible(json.loads(gh("api", f"repos/{repo}/pulls/{n}")), head, allowed):
+                continue  # re-read a late label, draft or push before approving
         if why:
+            if url:
+                print(f"Individual check: #{n} failed:", *why, sep="\n", flush=True)
             refuse(repo, n, head, why, force=verify)
             return 0
         if gh("api", f"repos/{repo}/branches/main", "--jq", ".commit.sha").strip() == main:
@@ -1049,7 +1240,14 @@ def merge(n: int, head: str) -> int:
         if not requeue(repo, n, head, statuses, "main moved three times while this was judged against it", verify):
             refuse(repo, n, head, ["main moved three times while this was judged against it: comment `/verify` to try again"], force=verify)
         return 0
+    return finish(repo, n, head, pr, statuses, verify, stale)
+
+
+def finish(repo: str, n: int, head: str, pr: dict, statuses: list[dict], verify: bool, stale: int = 0) -> int:
+    """Approve and merge, once: 0 merged or left to a newer run, 1 refused, STALE when GitHub refused it as not cleanly
+    mergeable while the gate's own merge-tree of the head on main is clean (STALE times before this one)."""
     gh("pr", "review", str(n), "-R", repo, "--approve", "--body", "The gate's checks hold: see its comment.")
+    base = str((pr.get("base") or {}).get("ref") or "main")
     try:
         gh("pr", "merge", str(n), "-R", repo, "--merge", "--match-head-commit", head)
     except GhError as e:
@@ -1058,13 +1256,24 @@ def merge(n: int, head: str) -> int:
         if (("Base branch was modified" in str(e) or "base branch policy prohibits" in str(e))
                 and requeue(repo, n, head, statuses, "GitHub refused the merge of this commit for a moment (main moved, or its checks were being re-read)", verify)):
             return 0
-        refuse(repo, n, head, [f"every check holds, but GitHub refused the merge: {str(e)[:300]}"], force=verify)
-        return 1
+        if "cannot be cleanly created" not in str(e):
+            refuse(repo, n, head, [f"every check holds, but GitHub refused the merge: {str(e)[:300]}"], force=verify)
+            return 1
+        # GitHub's test merge can stay stale after a batch of merges (#7106): the gate's own merge decides
+        fetch(f"pull/{n}/head", head)
+        conflicts, _ = merge_tree(ROOT, fetch(base), head)
+        if conflicts:
+            refuse(repo, n, head, [conflict_why(conflicts)], force=verify)
+            return 1
+        if stale == TRIES:
+            refuse(repo, n, head, [f"every check holds and it merges cleanly here, but GitHub refused the merge {TRIES + 1} times, "
+                                   f"{PAUSE // 60} minutes apart: GitHub's mergeability was stale; comment `/verify` to try again"], force=verify)
+            return 1
+        return STALE
     # a merge by the workflow's token is a push that starts no workflow, so the gate starts what it would have. Into
     # main: the site (pages.yml) and check.yml on the new main. Into another branch (a stamp into another pull request's
     # branch, which is in this repository): main did not move, so only check.yml on that branch, whose new head then gets
     # the `check` and `site` jobs wait_checks() asks for, and the parent's gate (gate.yml's repository_dispatch)
-    base = str((pr.get("base") or {}).get("ref") or "main")
     if base == "main":
         for wf in ("pages.yml", "check.yml"):
             gh("workflow", "run", wf, "-R", repo, "--ref", "main")
@@ -1073,7 +1282,9 @@ def merge(n: int, head: str) -> int:
         if parent := parent_pr(repo, base):
             gh("api", "-X", "POST", f"repos/{repo}/dispatches",
                body={"event_type": "gate-parent", "client_payload": {"pr": int(parent)}})
-    comment(repo, n, "**Gate:** merged. Every fact and check held on the node, and main's rules pass with this merged in.")
+    comment(repo, n, "**Gate:** merged. Every fact and check held on the node, and main's rules pass with this merged in."
+                     + (f" GitHub's mergeability was stale: it refused the merge {stale} time{'s' if stale > 1 else ''} while "
+                        "the merge was clean here, and the gate tried again." if stale else ""))
     status(repo, head, "success", "merged")
     return 0
 
@@ -1741,6 +1952,96 @@ def selftest() -> int:
             globals().update(real)
     for k, v in env_before.items():
         os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+    # GitHub can refuse a merge as "cannot be cleanly created" while its test merge is stale after a batch of merges
+    # (#7106): when the gate's own merge-tree of the same head on main is clean, it tries again, a few minutes apart, and
+    # says so; only a real conflict names the files (#7135)
+    real = {k: globals()[k] for k in ("gh", "gh_list", "merged", "workers", "fetch", "merge_tree", "PAUSE")}
+    env_before = {k: os.environ.get(k) for k in ("GITHUB_RUN_ID", "GITHUB_REPOSITORY", "COMMENT")}
+    for k in env_before:
+        os.environ.pop(k, None)
+    os.environ["GITHUB_REPOSITORY"] = "o/r"
+    stale_no = "GraphQL: Pull Request is not mergeable: the merge commit cannot be cleanly created. (mergePullRequest)"
+    for case, refusals, local, want_merges, want_exit, want_text in [
+        ("GitHub stale once, clean here", 1, [], 2, 0, "GitHub's mergeability was stale"),
+        ("GitHub stale every time, clean here", 9, [], TRIES + 1, 1, "GitHub refused the merge 4 times"),
+        ("a real conflict", 1, ["findings/a.md", "triage/b.md"], 1, 1, "conflicts with main in `findings/a.md`, `triage/b.md`"),
+    ]:
+        calls, left = [], [refusals]
+        def fake_gh(*a, body=None, left=left):
+            calls.append((a, body))
+            if a[:2] == ("api", "repos/o/r/pulls/7"):
+                return json.dumps({"head": {"sha": "c" * 40}, "state": "open", "user": {"login": "alice"}, "draft": False,
+                                   "labels": [], "base": {"ref": "main"}})
+            if a[:2] == ("api", "repos/o/r/branches/main"):
+                return "d" * 40
+            if a[:2] == ("pr", "merge") and left[0]:
+                left[0] -= 1
+                raise GhError(f"gh pr merge 7: {stale_no}")
+            return ""
+        globals().update(gh=fake_gh, gh_list=lambda *a, **k: [], merged=lambda repo, n, head: (None, [], "d" * 40),
+                         workers=lambda text: {"alice"}, fetch=lambda ref, head="": head or "d" * 40,
+                         merge_tree=lambda root, base, head, local=local: (local, None if local else "e" * 40), PAUSE=0)
+        try:
+            code = merge(7, "c" * 40)
+            merges = sum(1 for a, _ in calls if a[:2] == ("pr", "merge"))
+            said = " ".join(str(b.get("body", "")) for _, b in calls if b) + " ".join(
+                " ".join(map(str, a)) for a, _ in calls if a[:2] in (("issue", "comment"), ("pr", "comment")))
+            failed = [b["description"] for _, b in calls if b and b.get("state") == "failure"]
+            done = [b for _, b in calls if b and b.get("state") == "success"]
+            if failed and kind(failed[0]) != ("conflict" if local else "merge-refused"):
+                wrong.append(f"merge() on {case}: refusal kind {kind(failed[0])}")
+            if code != want_exit or merges != want_merges or want_text not in said or bool(done) != (want_exit == 0) \
+                    or bool(failed) == (want_exit == 0):
+                wrong.append(f"merge() on {case}: exit {code}, {merges} merges, refused {failed}, merged {bool(done)}, said {said[:300]!r}")
+        except Exception as e:
+            wrong.append(f"merge() on {case}: {type(e).__name__}: {e}")
+        finally:
+            globals().update(real)
+    for k, v in env_before.items():
+        os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+    # during the wait after a stale refusal, main or the pull request can change: the gate judges it all again before
+    # the next merge write, so a duplicate card that main gained or a late `no-merge` label stops it (#7143's review)
+    real = {k: globals()[k] for k in ("gh", "gh_list", "merged", "workers", "fetch", "merge_tree", "PAUSE")}
+    env_before = {k: os.environ.get(k) for k in ("GITHUB_RUN_ID", "GITHUB_REPOSITORY", "COMMENT")}
+    for k in env_before:
+        os.environ.pop(k, None)
+    os.environ["GITHUB_REPOSITORY"] = "o/r"
+    dup = "tools/build.py on main with this merged in: findings/b.md: the same contract and pattern as findings/a.md"
+    for case, late_label, want_kind in [("main gains a duplicate card during the wait", False, "build"),
+                                        ("a no-merge label comes during the wait", True, "no-merge")]:
+        calls, state = [], {"writes": 0, "judged": 0}
+        def fake_gh(*a, body=None, state=state, late_label=late_label):
+            calls.append((a, body))
+            if a[:2] == ("api", "repos/o/r/pulls/7"):
+                labels = [{"name": "no-merge"}] if late_label and state["writes"] else []
+                return json.dumps({"head": {"sha": "c" * 40}, "state": "open", "user": {"login": "alice"}, "draft": False,
+                                   "labels": labels, "base": {"ref": "main"}})
+            if a[:2] == ("api", "repos/o/r/branches/main"):
+                return ("f" if state["judged"] > 1 else "d") * 40
+            if a[:2] == ("pr", "merge"):
+                state["writes"] += 1
+                if state["writes"] == 1:
+                    raise GhError("gh pr merge 7: GraphQL: Pull Request is not mergeable: the merge commit cannot be cleanly created.")
+            return ""
+        def fake_merged(repo, n, head, state=state, late_label=late_label):
+            state["judged"] += 1
+            if state["judged"] > 1 and not late_label:
+                return None, [dup], "f" * 40  # main moved to a commit with a second card for the same contract
+            return None, [], ("f" if state["judged"] > 1 else "d") * 40
+        globals().update(gh=fake_gh, gh_list=lambda *a, **k: [], merged=fake_merged, workers=lambda text: {"alice"},
+                         fetch=lambda ref, head="": head or "d" * 40, merge_tree=lambda root, base, head: ([], "e" * 40), PAUSE=0)
+        try:
+            merge(7, "c" * 40)
+            failed = [b["description"] for _, b in calls if b and b.get("state") == "failure"]
+            done = [b for _, b in calls if b and b.get("state") == "success"]
+            if state["writes"] != 1 or done or not failed or kind(failed[0]) != want_kind:
+                wrong.append(f"merge() when {case}: {state['writes']} merge writes, merged {bool(done)}, refused {failed}")
+        except Exception as e:
+            wrong.append(f"merge() when {case}: {type(e).__name__}: {e}")
+        finally:
+            globals().update(real)
+    for k, v in env_before.items():
+        os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
     # a stamp pull request merged into another open pull request's branch runs check.yml once on that branch (its new
     # head's `check` and `site`) and starts that parent's gate once; a merge into main starts the site and check.yml on
     # main and dispatches nothing: the merge is a push by GITHUB_TOKEN, which starts no workflow
@@ -1797,6 +2098,113 @@ def selftest() -> int:
         (tmp / "w" / "c").write_text("c")
         sh("add", "c")
         sh("commit", "-q", "-m", "c")
+        # Real cards on branches off the same main. Stand in for GitHub and the expensive checks, not git merge-tree.
+        examples = ROOT / "templates/examples/findings"
+        cards = {7: "etherdelta-8d12a197-order-signature", 8: "contract-6880f6fd-fixed-gas-recovery",
+                 9: "bridge-5427fefa-rotate-signer-before-migrating"}
+        paths = {num: f"findings/{cid}.md" for num, cid in cards.items()}
+        def snapshot(files, parent=None):
+            sh("read-tree", "--empty")
+            for path, text in files.items():
+                dest = tmp / "w" / path
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_text(text, encoding="utf-8")
+                sh("add", path)
+            return sh("commit-tree", sh("write-tree"), *(["-p", parent] if parent else []), "-m", "fixture")
+        start = snapshot({})
+        branches = {num: snapshot({path: (examples / Path(path).name).read_text(encoding="utf-8")}, start)
+                    for num, path in paths.items()}
+        overlap = snapshot({paths[7]: example}, start)
+        twin = snapshot({"triage/another-id.md": named_example.replace(cards[7], "another-id")}, start)
+        real = {k: globals()[k] for k in ("ROOT", "gh", "gh_list", "fetch", "check_tree")}
+        env_before = {k: os.environ.get(k) for k in ("GITHUB_RUN_ID", "GITHUB_REPOSITORY", "GITHUB_SERVER_URL", "COMMENT")}
+        os.environ.update(GITHUB_RUN_ID="1", GITHUB_REPOSITORY="o/r", GITHUB_SERVER_URL="https://github.com", COMMENT="")
+        (tmp / "w" / ".github").mkdir()
+        (tmp / "w" / ".github/swarm-workers").write_text("alice\n")
+        def fake_list(path, *args):
+            if path.endswith("/pulls"):
+                return [{"number": num, "head": sha} for num, sha in heads.items() if num != 7]
+            if path.endswith("/statuses"):
+                num = next(num for num, sha in heads.items() if sha in path)
+                marker = 7 if case == "shared head" else num
+                if num == 8 and case == "new run" and builds:
+                    return [dict(st(r2 + "0", 20), description="checking"), st(r2, 10)]
+                return [dict(st(f"https://github.com/o/r/actions/runs/{num - 6}", 10), login="github-actions[bot]", state="pending",
+                             description=f"{WAITING} (#{marker} into main)")]
+            return []
+        def fake_gh(*a, body=None):
+            if a[0] == "api" and a[1].endswith("/jobs"):
+                return json.dumps({"jobs": [{"name": "gate", "conclusion": "success"}, {"name": "merge", "status": "pending"}]})
+            if a[0] == "api" and a[1].startswith("repos/o/r/pulls/"):
+                num = int(a[1].split("/")[-1])
+                labels = [{"name": "no-merge"}] if num == 8 and case == "late label" and builds else []
+                sha = branches[9] if num == 8 and case == "pushed" and builds else heads[num]
+                return json.dumps({"state": "open", "head": {"sha": sha}, "base": {"ref": "main"},
+                                   "user": {"login": "alice"}, "draft": num == 8 and case == "draft", "labels": labels})
+            if a[:2] == ("api", "repos/o/r/branches/main"):
+                return tip["sha"] if "--jq" in a else json.dumps({"commit": tip})
+            if a[:2] == ("pr", "merge"):
+                num = int(a[2])
+                assert a[-2:] == ("--match-head-commit", heads[num])
+                if case == "refused" and num == 8:
+                    raise GhError("Pull request is not mergeable")
+                landed.append(num)
+                tree = sh("merge-tree", "--write-tree", tip["sha"], heads[num])
+                commit = sh("commit-tree", tree, "-p", tip["sha"], "-p", heads[num], "-m", "merged")
+                tip.update(sha=commit, parents=[{"sha": tip["sha"]}, {"sha": heads[num]}],
+                           commit={"tree": {"sha": base if case == "unexpected tree" else tree}})
+            if body and "not merged" in body.get("body", ""):
+                refused.append(a[3])
+            return ""
+        def fake_build(tree):
+            names = sh("ls-tree", "-r", "--name-only", tree).splitlines()
+            builds.append([num for num, path in paths.items() if path in names])
+            if len(builds) == 1:
+                if case == "timeout":
+                    raise subprocess.TimeoutExpired("build.py", 1200)
+                if case == "main moved":
+                    tip["sha"] = branches[9]
+            return ["tools/build.py on main with this merged in: card failed"] if case == "bad build" and paths[8] in names else []
+        globals().update(ROOT=tmp / "w", gh=fake_gh, gh_list=fake_list, check_tree=fake_build,
+                         fetch=lambda ref, head="": tip["sha"] if ref == "main" else heads[int(ref.split("/")[1])])
+        try:
+            # Removing a card and adding it under another id must share its address, even with no common paths.
+            addr = address(named_example)
+            if dependencies(branches[7], start) & dependencies(start, twin) != {addr}:
+                wrong.append("a deleted card and a new id for the same contract share no address key")
+            unchanged = address((examples / Path(paths[8]).name).read_text(encoding="utf-8"))
+            for path in ("review/added.jsonl", "review/added/reader-1.jsonl", "review/state/reader-1.tsv"):
+                def rows_for(addresses):
+                    if path.endswith(".jsonl"):
+                        return "".join(json.dumps({"key": f"issue|{a}", "address": a}) + "\n" for a in addresses)
+                    return "key\twave\tord\tstate\twho\toutcome\tsettled_at\treason\n" + "".join(
+                        f"issue|{a}\t1\t1\tclaimed\treader-1\t\t\t\n" for a in addresses)
+                full = snapshot({path: rows_for([unchanged, addr.upper()])})
+                reduced = snapshot({path: rows_for([unchanged])})
+                for a, b in ((full, reduced), (reduced, full)):
+                    keys = dependencies(a, b)
+                    if keys & dependencies(start, branches[7]) != {addr} or unchanged in keys:
+                        wrong.append(f"{path} did not reserve just the changed row's address: {keys}")
+            for case, checks, want in [
+                ("pass", [[7, 8]], [7, 8]), ("bad build", [[7, 8], [7], [7, 8]], [7]),
+                ("timeout", [[7, 8], [7], [7, 8]], [7, 8]), ("main moved", [[7, 8], [7, 9]], [7]),
+                ("refused", [[7, 8, 9]], [7]), ("shared head", [[7]], [7]), ("draft", [[7]], [7]),
+                ("late label", [[7, 8]], [7]), ("pushed", [[7, 8]], [7]), ("new run", [[7, 8]], [7]),
+                ("overlap", [[7]], [7]), ("same address", [[7]], [7]), ("missing history", [[7]], [7]),
+                ("unexpected tree", [[7, 8]], [7]),
+            ]:
+                heads = {7: branches[7], 8: {"overlap": overlap, "same address": twin, "missing history": "f" * 40}.get(case, branches[8])}
+                if case == "refused":
+                    heads[9] = branches[9]  # the third merge must not run after the second was refused
+                tip, builds, landed, refused = {"sha": start}, [], [], []
+                if (merge(7, heads[7]) != int(case == "refused") or builds != checks or landed != want or
+                        refused != (["repos/o/r/issues/8/comments"] if case in ("bad build", "refused") else [])):
+                    wrong.append(f"batch {case}: built {builds}, merged {landed}, refused {refused}")
+        finally:
+            sh("read-tree", "HEAD")
+            globals().update(real)
+            for k, v in env_before.items():
+                os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
         sh("merge", "-q", "--no-edit", pr_head)  # the merge ref: main's side first, the pull request's head second
         sh("push", "-q", str(tmp / "o"), f"{base}:refs/heads/main", "HEAD:refs/pull/7/merge", f"{pr_head}:refs/pull/8/head")
         for clone in ("full", "shallow"):

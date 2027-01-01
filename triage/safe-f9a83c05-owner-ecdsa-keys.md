@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -218,6 +218,28 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: grant
+  tx: "0xc21e86838c09406232c81da11a8d9d3b4bb26bc2d5ef7e70c2fec2cdce846975"
+  to: "0x309a862bbc1a00e45506cb8a802d1ff10004c8c0"
+  ok: true
+  says: "governor 0x309a862b executed a proposal in block 24,491,477"
+  for: [notes, whose]
+- id: timelock-admin
+  call: "0x6d903f6003cca6255d85cca4d3b5e5146dc33925"
+  fn: "admin()(address)"
+  is: "0x309a862bbc1a00e45506cb8a802d1ff10004c8c0"
+  at: 24491477
+  says: "that governor was the admin of timelock 0x6d903f60"
+  for: [notes, whose]
+- id: grant-paid
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000006d903f6003cca6255d85cca4d3b5e5146dc33925", "0x000000000000000000000000f9a83c051b6658077415ef077fe0732e4ca46ae4"]
+  from: 24491477
+  to: 24491477
+  count: 1
+  says: "the timelock sent the Safe 5,000,000 USDC in that transaction, by a plain transfer"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -258,11 +280,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $4,424,143 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. All of it came in one payment: a governance proposal had timelock 0x6d903f60 send the Safe 5,000,000 USDC. It was a plain transfer from the treasury, not a deposit, so no depositor has a claim to it. Money that governance hands out counts as the operator's (census ruling on #6753).
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: `whose` set to operator: a governance grant paid all of it (#6753).
