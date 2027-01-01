@@ -2,7 +2,7 @@
 id: gnosissafe-b671e841-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -145,6 +145,11 @@ checks:
   is: empty
   says: "this owner has no code: a plain ECDSA key"
   for: [what, evidence-2, justification, notes]
+- id: sel-disable
+  selector: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  fn: disableModule(address,address)
+  says: the Safe's code holds the selector the action calls to disable the Allowance Module
+  for: [action, notes]
 - id: version
   call: "0xb671e841a8e6db528358ed385983892552ef422f"
   fn: "VERSION()(string)"
@@ -322,7 +327,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d272-8df2-7066-b94c-c6175342f627, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,740,000: 2-of-3 Safe, three plain-key owners, no guard, disable selector in code, forged-key transfer and refusal match; whose mixed follows the 1.0/3.6/1.0% reading."
+  claims: "c9afffd5334f901d55eaaa5bb1133297c3e8e0cd785ba7cf2ddaeda6e0aa6798"
 related: []
 ---
 
@@ -354,6 +365,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: FLUID $5.3M, ETH $3.9M, LDO $173k, WETH $138k, BZZ $131k, stETH $53k, SOCKS $9k; $9.7M in all. `value.usd` counts only ETH and the tokens our tool prices, so it leaves out FLUID ($5.3M), BZZ ($131k).
 - The simulation writes test keys into the owner list and changes nothing else.
+- Action selectors: disableModule is 0xe009cfde in the singleton (sel-disable); swapOwner is 0xe318b52b in it (swap, swap-run).
+- No canceller or pause is claimed: the Allowance Module is an exposure, not a protection; forged owners can disable it at once (module-off, taken) (#7165).
+- Pinned reading: group-46d3-6.md at 4eee9b7, with 46d3/strict.py, whotab3.py and held-today/held.py at that commit.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $48.8M and took out $96.5M, 0x8a3e96eb the most. 0x3dba737c paid in $60.4M, and gave an owner most of its ETH before that owner ran the Safe. No owner was ever removed. $6.7M of the $109.2M that the owners' side paid in had reached the payer from other accounts in the week before, the most from 0x06601571, so it doesn't count as the owners'. Of what it holds today, 1 to 4% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x06601571 ($122.8M), 0x65c4b6fe ($65.4M), 0x011d1941 ($17.4M); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History

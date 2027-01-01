@@ -2,7 +2,7 @@
 id: safe-797b010e-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -235,8 +235,8 @@ checks:
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
 - id: named
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/4b40e0f502b8174f1b9a24133de9202b5505b8c7/money-owners/project-pages/README.md"
-  says: "Spark's address registry names this exact address an operational Safe; and who paid in"
+  ref: "https://github.com/sparkdotfi/spark-address-registry/blob/494f592c4522ec6571164416a1f1828f345b1a58/src/Ethereum.sol#L186"
+  says: "Spark's own address registry names this exact address ALM_OPS_MULTISIG_2 (line 186), beside ALM_OPS_MULTISIG 0x2e1b01ad (line 185)"
   for: [project, whose, notes]
 - id: funds
   logs: "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
@@ -254,7 +254,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d257-bc8e-7488-9f6a-606c4a491085, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the Safe needs three of five plain ECDSA owners, ecrecover only checks membership, no module or guard is set, swapOwner lets the owners put a contract signer in place, and the simulation sends the USDS with test keys and is refused with the real owners; the named check confirms Spark's address registry names this Safe ALM_OPS_MULTISIG_2 and its USDS came from ALM_OPS_MULTISIG."
+  claims: "2e54987e3523b3d2e47220c04eaeec909f58927fd1d72fb48e3763d2f7074e6b"
 related: []
 ---
 
