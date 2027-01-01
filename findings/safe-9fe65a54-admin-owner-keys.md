@@ -268,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three of four ECDSA owners sign; the Safe is owner of the Sonic token bridge proxy and its UUPS upgrade passes from the Safe, not a stranger; the run takes 1,247 WETH and 694,392 USDT at once."
   claims: "441e624edb57ccd05b28258bbf00f08cc9488f9f19584c101080be05fc2799a9"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The pinned copy sonic.md names TokenDeposit 0xa1E2481a of the Sonic Gateway, as Sonic's live docs do; this Safe replaces that contract's code (power-1). Only the project check and History changed."
+  claims: "70565a10b644633d75ffa58fbd7b8aac958aa6c0a66183e2895b98f583b37406"
 related: [tokendeposit-a1e2481a-signer-quorum]
 ---
 
