@@ -414,6 +414,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; a moderator sends, and the plain paths pay 0 commission.; checks re-ran on the node at the block"
   claims: "e6c981f0eea36f4e8f2bad92f3d207a7db6c4a215c51db3cfca4f38e752777b4"
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 33 checks re-ran ok: a holder's signed call fails once the recovery is empty, only a listed moderator can send it, and the plain paths cost him nothing."
+  claims: "453ff4737d7215d571067dae5645fab465be1fbe3276d60ae8f62910657b5cb6"
 related: []
 ---
 
