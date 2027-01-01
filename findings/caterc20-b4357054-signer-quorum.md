@@ -3,8 +3,8 @@ id: caterc20-b4357054-signer-quorum
 format: 2
 title: "PORT3 token mints on forgeable Wormhole guardian signatures"
 status: confirmed
-severity: CRITICAL
-justification: "Forged guardian keys mint PORT3 with nothing behind it; the token has no owner and no way to change its check."
+severity: HIGH
+justification: "Forged guardian keys mint PORT3 that dilutes every holder; the token has no owner and no way to change its check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -201,6 +201,17 @@ checks:
   ok: true
   says: "an account sent the contract 100 USDT by a direct transfer"
   for: [whose, notes]
+- id: "out-burns"
+  source: "0xb4357054c3da8d46ed642383f03139ac7f090343"
+  file: "CATERC20.sol"
+  lines: [2217, 2231]
+  has: "_burn(_msgSender(), amount);"
+  says: "sending to another chain burns the tokens here; nothing is locked"
+  for: [justification, notes]
+- id: "peers-burn"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f59cf82a70f8d3601ae510a8cc17008f479b43dc/peer-chains/README.md"
+  says: "the same code runs at this address on BNB Chain, Arbitrum and Polygon, so it burns there too"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -231,7 +242,7 @@ This token mints PORT3 when a Wormhole message says the tokens were sent from an
 
 ### Mechanism
 
-bridgeIn calls parseAndVerifyVM on the core bridge 0x98f3c9e6, checks the registered source contract and mints. initialize set the core once and owner() is zero, so the token can't change.
+bridgeIn calls parseAndVerifyVM on the core bridge 0x98f3c9e6, checks the registered source contract and mints. initialize set the core once and owner() is zero, so the token can't change. bridgeOut burns, here and on the other chains it was deployed to, so a forged mint releases no locked token; nor does it touch the USDT held here. Rated HIGH (step 3): holders' own tokens lose value through new ones, in a contract that can't change.
 
 ### Checks
 
@@ -250,3 +261,4 @@ bridgeIn calls parseAndVerifyVM on the core bridge 0x98f3c9e6, checks the regist
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: #5330: MEDIUM to CRITICAL under R1/R2 (the owner, 2026-12-25): nothing on this contract's own side can change the check, and the Wormhole guardians' keys are no longer counted as its fix.
 - 2026-12-25: confirmed for #5399 at CRITICAL by a reader other than its finder: no owner, upgrade or verifier setter; the rating holds under R1/R2.
+- 2027-01-01: CRITICAL to HIGH, step 3: a forged mint makes new tokens and releases no pooled value (#7302).

@@ -3,8 +3,8 @@ id: zxmr-4f300416-group-schnorr-mint
 format: 2
 title: A quantum attacker can mint a bridged Monero token that is in use
 status: confirmed
-severity: CRITICAL
-justification: "A forged key signature mints without limit, minting is open to anyone, and neither token nor registry can change."
+severity: HIGH
+justification: "A forged key signature mints without limit and dilutes every holder, and neither token nor registry can change."
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -154,7 +154,7 @@ related: []
 
 ## What happens
 
-zXMR stands for Monero on Ethereum. It mints whatever a custody cluster's Schnorr key signs, checked with secp256k1 arithmetic through ecrecover against the key its registry holds. Someone with a quantum computer recovers that key from its public half, mints without limit and sells or redeems it.
+zXMR stands for Monero on Ethereum. It mints whatever a custody cluster's Schnorr key signs, checked with secp256k1 arithmetic through ecrecover against the key its registry holds. Someone with a quantum computer recovers that key from its public half, and mints without limit.
 
 ## Evidence
 
@@ -177,7 +177,7 @@ claimWithAuthorization calls authorize, which reads the slot's key (the x coordi
 - Sourcify for 0x4f3004160e6e21239f3e356e817eb215e3366795: verified, name ZXMR
 - value at block 26,720,000: 0.00 ETH + 0 priced tokens = $0
 - Forgery run: a test key written into the registry for slot 1,000,000, one leaf for 1,000 zXMR; the call passes, and is refused with SlotUnbound on the real state.
-- In blocks 26,710,000 to 26,720,000 it logged 8 authorized batches, 15 claims and 6 burns. The rating does not rest on whether the custody nodes pay Monero for a burn.
+- In blocks 26,710,000 to 26,720,000 it logged 8 authorized batches, 15 claims and 6 burns. Rated HIGH (step 3): a forged mint makes new tokens, and no check shows that the custodian pays Monero for a burned one. A custodian who pays by hand may refuse a forged mint. Shown payouts from a reserve would make it CRITICAL.
 - The same bridge's earlier token has its own entry (contract-6a704e4c-group-schnorr-mint); this one is a new deployment with the same scheme.
 - No price for Monero on chain, so the supply is stated in tokens only.
 
@@ -186,3 +186,4 @@ claimWithAuthorization calls authorize, which reads the slot's key (the x coordi
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: filed for #5740 from skylenet's lead on that task.
 - 2026-12-28: its use is now read from its logs over a range checks can re-run (#6034).
+- 2027-01-01: CRITICAL to HIGH, step 3: a forged mint releases no pooled value that a check shows (#7302).
