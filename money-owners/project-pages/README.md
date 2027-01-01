@@ -29,4 +29,4 @@ district0x's sale contract `0xf8094e15` sent the buyers' ETH to the multisig `0x
 
 ### Optimism, `0xa063470c`
 
-One payment made the whole balance: 2,608.9075 ETH from the plain account `0xdbf5e9c5` in block 20,021,326 (`0xd73f8932…`). Its only large payment out was 50 ETH to `0xd22d93fe`, which the same list names `l1_challenger_1`.
+The Safe `0xe6b0e1fc`, which had the same owners, paid in 10,000,000 USDC in block 19,975,540 (`0x8d749024e3…`). This Safe sent it on to the plain account `0xdbefb887` by block 20,020,992 (`0xc1338d53cb…`). In block 20,021,326, 334 blocks later, the plain account `0xdbf5e9c5` paid in 2,608.9075 ETH (`0xd73f89329e…`), worth about the same that day; it reads as a purchase, but the chain names no seller. That ETH is the whole balance, less 50 ETH sent to `0xd22d93fe`, which the same list names `l1_challenger_1`.
