@@ -2,7 +2,7 @@
 id: safe-efd92ea2-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -245,7 +245,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d152-261f-70ac-8eac-9fc1f317e407, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A 2-of-3 Safe with two plain ECDSA owners and one contract-wallet owner on the 1.4.1 singleton; swapOwner and the legacy 0x20c13b0b selector hold; two test keys empty its 3,570 ETH and the real owners are refused. whose mixed holds: 789,000 of the owner's 3,370,717 LDO reached it from 0xb3dfe140 8,121 blocks earlier, so the owners' share of today's holdings is in the 90s, not above 99%."
+  claims: "c4ce059b3fa2877d290ebdf0325e4d3e51547fbac0492a1724fea293b346d5b1"
 related: []
 ---
 
