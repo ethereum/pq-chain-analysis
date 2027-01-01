@@ -2,7 +2,7 @@
 id: safeproxy-b1feb2f0-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can empty this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves all it holds; its owner can disable the module and change signers."
 category: quantum-exposure
@@ -285,7 +285,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1-of-1 Safe 1.5.0; Delay module: member queues, 28-day cooldown, 14-day expiry, only this Safe can veto, so the forged owner key holds the veto; payer 0x102cd2e4 funded the owner's gas: operator."
+  claims: "9721917f79f3cf563674ca238cc869aed95d0198d4e936e074f8a6978d5d238f"
 related: []
 ---
 
