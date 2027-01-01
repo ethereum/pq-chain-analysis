@@ -246,6 +246,26 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-74b41d55, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-195, the reader who settled the row
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: BridgeContract releases ONFT tokens from a hotwallet fixed in the code, on a signature that must
+    recover to it; the signer account holds an EIP-7702 delegation at the block (still recovers) and the contract
+    holds no ETH or ONFT. PQ-17 INFORMATIONAL liveness notice, unfixed third-party: users send the voucher and cannot
+    make the signer vouch; the signer loses nothing. Refuter agreed; no corrections.'
+- who: "reader-195"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,438,999: checkSignature recovers with ecrecover, rejects a zero answer and requires the constant hotwallet, which holds an EIP-7702 delegation that still recovers; withdrawals are bound to msg.sender; the bridge and hotwallet hold no ETH or ONFT; users send and cannot make the hotwallet vouch; unfixed third-party."
+  claims: "3d2052a293c83aa237abaca2f76056fe8ab299d190cc9e7644b5cecf13a656d6"
 - who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

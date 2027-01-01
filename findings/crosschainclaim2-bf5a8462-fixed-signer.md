@@ -221,6 +221,27 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-bf5a8462, the row's refuter
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-199, the reader who settled the row
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: CrossChainClaim2: pays LEGION only for vouchers signed by one immutable key (no code, nonce 0; no
+    ERC-1271); claimants send claim and cannot make the key vouch; claims are open (not paused, vesting ended),
+    1,530,478 LEGION held for claimants (whose users), and the admin Safe (3 of 5) can withdraw any token, so impact
+    liveness. PQ-17 INFORMATIONAL with unfixed: third-party under the owner''s PQ-17 ruling of 2026-12-19. Refuter
+    agrees; no corrections.'
+- who: "reader-199"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. CrossChainClaim2: pays LEGION only for vouchers signed by one immutable key (no code, nonce 0; no ERC-1271); claimants send claim and cannot make the k"
+  claims: "2bb63ecd30e3b48ed39a4fe9bebb9b3730a080adb28ff9557d8c0bca571502ed"
 - who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

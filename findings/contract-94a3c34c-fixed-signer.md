@@ -291,6 +291,12 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: "skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: two validators and threshold one are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route path checks name it at the block."
+  claims: "19ece62c3006e696fba501a4f4b139c205b8ef3076866d1560eeaf6585725d03"
 - who: "skylenet:T-01a2bf16-6628-7608-8329-4e03ceb26090, DeepSeek"
   date: 2026-12-29
   by: ai-assisted

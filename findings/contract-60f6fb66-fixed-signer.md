@@ -343,6 +343,24 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-60f6fb66, the row's refuter
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-98, the reader who settled the row
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Added row (only clone of Hyperlane ISM 0x43d2b448): 2 of 3 fixed ECDSA validators; Safe 0x48404063ce801f30357347dbbc6f8ec8eb7ebf72
+    can set a new ISM on the wSPCTR route and the Mailbox. PQ-17 INFORMATIONAL candidate. The refuter agrees.'
+- who: "reader-98"
+  date: 2026-12-14
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
+  claims: "6deeac73f7ba39bab8a4c9c9aa90dc223a03ff2c9286cb10837f4cefbf26c12e"
 - who: "skylenet:T-01a2bde8-f984-75f4-bfa1-181262737cc4, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

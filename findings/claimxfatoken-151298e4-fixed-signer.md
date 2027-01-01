@@ -182,6 +182,25 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-151298e4, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-190, the reader who settled the row (also its author)
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: kept: ClaimXFAToken: claims of bought XFA need a signature of one immutable key, and claimants submit
+    it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner''s 2026-12-19 ruling). Claims are open; the owner
+    can withdraw the tokens, so they do not lock. Refuter agreed.'
+- who: "reader-190"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: ClaimXFAToken: claims of bought XFA need a signature of one immutable key, and claimants submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-"
+  claims: "1dd951ef63375c99597a53bf0f90fb9dbdb2b46cf2cdd5766ae7722132ace2cd"
 - who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

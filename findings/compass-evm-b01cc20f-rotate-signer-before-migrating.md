@@ -274,6 +274,30 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-b01cc20f, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-198, the reader who settled the row
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Moved from fixed-signer to rotate-signer-before-migrating (PQ-17) INFORMATIONAL, impact liveness,
+    unfixed: third-party: Compass-EVM bridge pays out only when validators holding two thirds of power sign with
+    ECDSA against a stored checkpoint; update_valset replaces the set only with the current validators'' signatures,
+    so the key is replaced by the keys it replaces (not fixed in code). Bridge users submit the signed message and
+    cannot make a validator vouch. Validators who move to real code can rotate first; a lost quorum needs a new
+    deployment. State at the block: 31 validators, none with real code (one EIP-7702 delegation), last signed call
+    at block 19,813,039, 0 ETH held. Author moved the issue; refuter agreed with no objection; no correction by
+    the reader.'
+- who: "reader-198"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card holds: update_valset and the signed calls recover validator signatures with ecrecover against the stored checkpoint; the set changes only by the current validators' signatures, so validators must rotate first and users cannot make them vouch."
+  claims: "ddd5956217ff65b08d228d7ef0788094af78d756933690beb4c93f616780206c"
 - who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

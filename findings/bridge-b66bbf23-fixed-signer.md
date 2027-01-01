@@ -169,6 +169,27 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-b66bbf23, the row's refuter
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: zkFair bridge''s MPC key is fixed and its address must never take real code. zkFair''s bridge executes
+    incoming transfers only with a proposal batch signed with ECDSA by its MPC key, 0xb2a2...9a0e. The key is set
+    once and cannot be changed; if its address takes real code, every incoming transfer stops. An EIP-7702 delegation
+    keeps working. Have the MPC key holders keep the key''s address free of real code; replacing the key needs a
+    new bridge INFORMATIONAL PQ-17 (confirmed), moved from the old INFORMATIONAL entry. Refuter agreed.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeProposals has no caller check (Bridge.sol:320) and endKeygen writes _MPCAddress once (lines 364-367); nothing replaces the key, so relayed transfers stop; liveness"
+  claims: "f226dfa163da871d6d086cb7eff423c2de9bf325c8a4673823800386ea2958b7"
 - who: "skylenet:T-01a2bffe-51b3-7155-9cbc-e7830a824901, DeepSeek"
   date: 2026-12-29
   by: ai-assisted

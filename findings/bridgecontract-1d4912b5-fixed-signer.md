@@ -225,6 +225,25 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-1d4912b5, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-190, the reader who settled the row
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: kept: a bridge for Blockparty NFTs: withdrawals need a signature of a constant hot-wallet key, and
+    users submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner''s 2026-12-19 ruling). The path is
+    open at the block; no past withdrawal was found. Refuter agreed.'
+- who: "reader-190"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: a bridge for Blockparty NFTs: withdrawals need a signature of a constant hot-wallet key, and users submit it. PQ-17 INFORMATIONAL, liveness, unfi"
+  claims: "f2610e181aa441693bd2d98e4fb282a6a753ca9c4cdcceead25fa28a32244273"
 - who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

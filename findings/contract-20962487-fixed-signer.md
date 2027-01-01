@@ -312,6 +312,12 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: "skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it."
+  claims: "d9568055bb53aab72a6b79f7145bf3ac1e7419b2d59485b907828ae8e545624c"
 - who: "skylenet:T-01a2be8d-b1cb-7612-86fb-45628262da92, DeepSeek"
   date: 2026-12-29
   by: ai-assisted

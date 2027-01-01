@@ -177,6 +177,12 @@ checks:
   - what
   - notes
 reviews:
+- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The deposit and settlement pass one block before they were sent and fail with one digit changed; the signers are fixed, the bridge is not paused, and no function replaces them."
+  claims: "a629baea54356b84ac3eeb5e522f777a59fc5dee1d9727c26d6da7fc8b04ffc4"
 - who: "skylenet:T-01a2bd7a-e8a0-70eb-9fba-4af11aa7fb49, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

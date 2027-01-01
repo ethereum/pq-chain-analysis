@@ -1,10 +1,10 @@
 ---
 id: gnosissafe-98d8899c-admin-owner-keys
 format: 2
-title: "Four forged keys can empty Mezo's bridge at once"
+title: "Four forged keys can empty Mezo's bridge at once, its portal a day later"
 status: confirmed
 severity: MEDIUM
-justification: "Four forged keys take the bridge's tokens at once; the owners can swap in post-quantum signer contracts."
+justification: "Four forged keys take both contracts' tokens; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: 
   admin:
 value:
-  usd: 4005885
+  usd: 4405170
   whose: users
   basis: escrow
 activity:
@@ -292,6 +292,47 @@ checks:
   reverts: true
   says: "with one test key fewer it is refused too"
   for: [notes]
+- id: portal-admin
+  call: "0x260ca2abef5d38181e2562f00fa92ad1dc681734"
+  fn: "owner()(address)"
+  is: "0x82f08041f1bc1aa399320743f33f75cca482b25a"
+  says: "a timelock owns the proxy admin of Mezo's portal"
+  for: [what, evidence-2, notes]
+- id: portal-order
+  call: "0x82f08041f1bc1aa399320743f33f75cca482b25a"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x98d8899c3030741925be630c710a98b57f397c7a"]
+  is: true
+  says: "this Safe orders changes in that timelock"
+  for: [what, evidence-2, notes]
+- id: portal-wait
+  call: "0x82f08041f1bc1aa399320743f33f75cca482b25a"
+  fn: "getMinDelay()(uint256)"
+  is: 86400
+  says: "an order waits one day"
+  for: [what, notes]
+- id: portal-depositors
+  source: "0xb3696cdddeaa764fef98dc109ece3defabab64d8"
+  file: "contracts/Portal.sol"
+  line: 1721
+  has: "IERC20(token).safeTransferFrom(depositFunder, address(this), amount);"
+  says: "users pay the tokens into the portal"
+  for: [whose, notes]
+- id: bridge-depositors
+  source: "0x58d28da13cb18d1560d3eb0f992d58a1d773a625"
+  file: "contracts/BitcoinBridge.sol"
+  line: 280
+  has: "IERC20(_tbtcToken).safeTransferFrom(msg.sender, address(this), amount);"
+  says: "and the tBTC into the bridge"
+  for: [whose, notes]
+- id: run-2
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows-mezo.txt"
+  says: "a second run on a fork: the same four keys empty the portal after one day; before the day is over it is refused"
+  for: [what, evidence-3, justification, notes]
+- id: run-2-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows.py"
+  says: "the script that made it"
+  for: [notes]
 - id: run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/dd387d6e7488fac64e8ad67607a7d2209a2a2647/admin-safes/output-admin-safes.txt"
   says: "the run on a fork: four test keys, and what they take"
@@ -327,18 +368,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Four of seven ECDSA owners sign; the Safe owns the proxy admin of Mezo's bridge, so upgradeAndCall replaces its code and takes 83.60 tBTC ($4.0M) and six other priced tokens."
   claims: "85c64d3e02362869c01d5a02c5e44d6d1a0e5fb8e7410d8055a5e0e53ae68bf5"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Portal's priced tokens reprice to $399,285 exactly at block 26,738,500; its proxy admin is owned by a 1-day timelock where this Safe alone proposes and cancels; the run empties it after the wait."
+  claims: "5c4a3edb340936a4d527d7e5900f946cb4d6206b065abde034945308e864a193"
 related: [mezobridge-f6680ea3-validator-signatures]
 ---
 
 ## What happens
 
-This Safe can replace the code of Mezo's bridge, which holds the tokens users have sent to Mezo. It obeys four of its seven ECDSA keys. A quantum attacker who derives them takes the bridge's tokens at once, among them 83.60 tBTC worth $4.0 million.
+This Safe can replace the code of Mezo's bridge, which holds users' tokens, and of its deposit portal. It obeys four of its seven ECDSA keys. A quantum attacker who derives them takes the bridge's tokens at once, among them 83.60 tBTC worth $4.0 million, and the portal's $0.4 million after a day.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x98d8899c3030741925be630c710a98b57f397c7a#readProxyContract) needs four of its seven owners, all ECDSA keys.
-- It owns [the proxy admin](https://etherscan.io/address/0xef619b73f424506b8ada0e05c2935ab36ec096a2#readContract) of [the bridge](https://etherscan.io/address/0xf6680ea3b480ca2b72d96ea13ccaf2cfd8e6908c#readProxyContract), which can give it any code.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/dd387d6e7488fac64e8ad67607a7d2209a2a2647/admin-safes/output-admin-safes.txt), four test keys take all 83.60 tBTC; with three the Safe refuses.
+- It owns [the proxy admin](https://etherscan.io/address/0xef619b73f424506b8ada0e05c2935ab36ec096a2#readContract) of [the bridge](https://etherscan.io/address/0xf6680ea3b480ca2b72d96ea13ccaf2cfd8e6908c#readProxyContract), which can give it any code, and it orders changes of [the portal](https://etherscan.io/address/0xab13b8eecf5aa2460841d75da5d5d861fd5b8a39) in a timelock.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/dd387d6e7488fac64e8ad67607a7d2209a2a2647/admin-safes/output-admin-safes.txt), four test keys take all 83.60 tBTC; with three the Safe refuses. [Another](https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows-mezo.txt) empties the portal.
 
 ## Reviewer notes
 
@@ -358,7 +405,8 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is the tBTC the run took, at the BTC price of Chainlink's feed at the block. The bridge holds six other tokens with a price; the same code can send them too, but the run didn't. The bridge's own card counts the same money.
-- No wait: it's one transaction, and nobody can cancel.
+- Two contracts are counted: the bridge's tBTC, $4,005,885, and the priced tokens of Mezo's portal, $399,285 (no card). Whose money: users', who pay it in (checks bridge-depositors and portal-depositors).
+- No wait for the bridge: it's one transaction. The portal's order waits a day. This Safe can cancel it, but the attacker puts his own keys in all its owners' places first.
 - Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. The owners' keys have sent transactions of their own.
 
 ### History
@@ -366,3 +414,4 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - 2026-12-31: found by reading who controls the contracts of the cards on main (#209).
 
 - 2026-12-31: read and confirmed for #6922.
+- 2027-01-01: the portal added, from a run: value 4,005,885 to 4,405,170 (#209). MEDIUM stands: the same swap of owners fixes both.

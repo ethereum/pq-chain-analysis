@@ -258,6 +258,28 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-966b2626, the row's refuter
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-174, the reader who settled the row
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Hyperlane merkle-root multisig ISM (MetaProxy clone, 278 bytes): moduleType 4, validatorsAndThreshold
+    returns 3 fixed validators and threshold 2 in the clone args; verify recovers each signature with ECDSA (ecrecover
+    with all gas) and requires 2 of 3; no setter, owner, upgrade or ERC-1271. Relayers submit messages and cannot
+    make the validators vouch (unfixed third-party, INFORMATIONAL as a migration notice, impact liveness). One question
+    stays open: which Hyperlane Mailbox or recipients use this ISM at the block and whether verify ran in the 90
+    days before it. Refuter agreed, no objection; no corrections.'
+- who: "reader-174"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify recovers each signature with ECDSA and requires 2 of 3 validators fixed in the clone's tail (no owner, setter, upgrade or ERC-1271); relayers submit messages and cannot make the validators vouch (third-party)."
+  claims: "4d4117ce8ac79cfcc3f20e57a8451544a6901f7bddcbd009d0494a04d6c14d86"
 - who: "skylenet:T-01a2bdbf-3570-7270-af83-b1cc2c0808c3, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

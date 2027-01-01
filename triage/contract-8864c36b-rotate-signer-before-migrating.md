@@ -334,6 +334,36 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: r-8864c36b-3, the row's refuter
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-179, the reader who settled the row
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Filed at block 26,671,451 per the #3803 ruling (the pinned block 26,438,999 has no code; code first
+    appears at 26,452,304; the census saw 1,062 recoveries through 26,608,675). Unverified 9,704-byte header store
+    (not a proxy, no upgrade): selector 0x2a940fa0 decodes an RLP header and its seals, requires the number not
+    already stored and >= epochStart, the validator list and powers to hash to the commitment in slot 2, recovers
+    each seal with ecrecover (all gas), reverts InvalidSignature on a zero recovery, requires strictly ascending
+    known signers, and checks the summed power x*3 > y*2; an accepted tip header with a different set overwrites
+    slot 2 (27 recorded changes, last header 1,099,499; tip 1,100,178). A signer whose account takes real code makes
+    its seal revert and the relayer submitting the seals cannot make it vouch (unfixed: third-party); the current
+    signers replace the set by signed header. No ERC-1271 selector, no owner, no upgrade path. A real submission
+    succeeded at block 26,608,675. Moved from signer-upgrade-only to rotate-signer-before-migrating, PQ-17 INFORMATIONAL,
+    impact liveness, candidate (bytecode evidence). First refuter agreed with the removal at the pinned block; second
+    refuter disagreed per #3803; row reopened for a redo at 26,671,451, fresh author wrote the card and a fresh
+    refuter agreed with no objection. Card checked and accepted.'
+- who: "reader-179"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,671,451: the code recovers seals with ecrecover, requires a weighted quorum against slot 2, and rewrites the set only from an accepted signed header (27 changes)."
+  claims: "c71c0595b777872e597bf0f7a6425ef54dc4269da96e2b94d28f976d54b5fb0e"
 ---
 
 ## What happens
