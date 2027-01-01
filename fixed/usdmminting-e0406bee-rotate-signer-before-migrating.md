@@ -266,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyOrder (USDmMinting.sol:512-516) trusts a stored delegate; benefactors replace it by direct setDelegatedSigner (357-360); no other path signs for a delegate"
   claims: "d205a2db869e09cc8dd317d948a0bde902be7ed07e8a259220c239f1f41c7e17"
+- who: "skylenet:T-01a2d09f-2588-7597-ac78-f2fe64b47251, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users: 20,385,148 USDm issued and unredeemed at the block exceeds the 1,593,458 USDC held; redeem burns USDm and pays out USDC, and bridged USDm returned before the block."
+  claims: "85196d71210c194bfb1d27e7c1ec8e6ca62be5e33c5502a524d90d777facc6fe"
 related: [safe-141c03ab-admin-owner-keys]
 ---
 
