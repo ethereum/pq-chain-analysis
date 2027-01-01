@@ -1,0 +1,7 @@
+## chain 4162: Safe 0xa4c325e25215c1fb2405eb28d81d2dfdbfc8d24c threshold 3 of 5 keys used 3
+   bridge 0xa104c0426e95a5538e89131dbb4163d230c35f86 its token 0xbe9f61555f50dd6167f2772e9cf7519790d96624 held 894573878365239163811985183 of a supply of 987656386455014859217810547
+   before the order the attacker asks for it: refused: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x32ea82ab: 0000000000000000000000000000000000
+   one key short refused: GS020
+   the Safe has the executor name an outbox True
+   the outbox asks the bridge to pay True | left 0 test account got 894573878365239163811985183
+END
