@@ -235,14 +235,14 @@ submitBatch (line 122) asks the client for the consensus-state hash at the proof
 
 Rated HIGH: a forged proof creates a new NFT for the forger and releases no pooled value, and nobody can change the check, because the client, its verifier and the route are immutable and the contract has no admin.
 
-What the depositor loses is his claim. The bridge goes one way: no wrapped NFT is ever burned or sent back (no-burn), so none redeems an escrowed one. But each token id can be proven once (first-claim), so a forger who names himself first holds the only wrapped NFT for that token. The escrow on the Cosmos Hub is empty today and still takes tokens (escrow-open). Its admin there can return a token to its sender, or replace the escrow's code; no record says that it will.
+What the depositor loses is his claim. The bridge goes one way: no wrapped NFT is ever burned or sent back (no-burn), so none redeems an escrowed one. But each token id can be proven once (first-claim), so a forger who names himself first holds the only wrapped NFT for that token. The escrow on the Cosmos Hub is empty today and still takes tokens (escrow-open). Its admin there can return a token to its sender, or replace the escrow's code; nothing says it will.
 
 ### Checks
 
-- code at block 26,588,000: 7,537 bytes, verified on Sourcify and Blockscout (src/BadBridge.sol, solc 0.8.28), name BadBridge.
+- code at block 26,588,000: 7,537 bytes, verified on Sourcify and Blockscout (src/BadBridge.sol, solc 0.8.28).
 - the EIP-1967 implementation and admin slots, the beacon slot, the EIP-1822 slot and both ZeppelinOS slots are empty at block 26,588,000; owner(), admin(), upgradeTo(address), upgradeToAndCall(address,bytes) and transferOwnership(address) are absent from the runtime code.
 - CLIENT() = 0x4bb8a05d, its VERIFIER() = 0x397a5f7f, and routes(0x4388a21c) = (0xb69f2584, false) at block 26,588,000; the gateway's own code is not a proxy and its addRoute/freezeRoute source lines are checked above.
-- the v6.1.0 verifier's 6,741-byte runtime embeds BN254's base field modulus ffd47; it is not a proxy either.
+- the v6.1.0 verifier's 6,741-byte runtime embeds BN254's base field modulus ffd47; it is not a proxy.
 - totalSupply() = 20 at the block; bridged users hold the wrapped tokens, and this address holds 0 wei and no priced token.
 - the source read: no owner, admin, pause, selfdestruct or delegatecall; ROUTER, CLIENT and ESCROW are immutable; clientId is storage with no setter.
 
