@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 15331
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -270,6 +270,36 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0xe1753f2e00940cc31213dd92013cf019dfe4ca1d"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5ef87dec00a19d2b47ee0073d869f7d7feff26ef"]
+  is: 4581976010359714017932303
+  says: "the Safe holds 4,581,976 sGho"
+  for: [what, notes]
+- id: taken-2
+  call: "0x5ef87dec00a19d2b47ee0073d869f7d7feff26ef"
+  data: "0x6a761202000000000000000000000000e1753f2e00940cc31213dd92013cf019dfe4ca1d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c00000000000000000000000000000000000000000003ca456acff0d1d463740f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000186309c7f4e65ddffe2ae34e0f31a04ea42cccd64bed0879c983c57bc7d166bef6d3da8fed5d14bfa884462efb9fe936d6298a6f5aeac173a75b71de9a4b97a008c1c4288e4491d7d5b8ffee2e4c265ac8415cc4c4e1bbfedc7e2787b4af66e9e9ea1124b593d9024218d9cce15dac23d70e9e4d1f2cb0fb90e635f95e994f8431e031b89600ced46216e88d738ed6ab489da25fe17e082fdb14dd4f347a67e2f93655461c7606c48d280654eed97601e06730c31e317aa0cb46d8c65bc53299921bb551c7904236cfd1eff4d4b092e54cf9cb6c1b41ea88d1d8e91483c0b84d0b16004c167e4accb80ec9541baa8749c24e4e41c6df47d67650e0bfc44f6506df683cd3d1c55f8c95f6d13bf21348cf6ae1ecc03f3c5bcf8f7bc77e66012c9ed25f8abe50f547db57630d66d0bd4c63b9c770f58356934e2ff1fd7902cace996d56bcae9c01b0e805465094f248a56f5a5e76de529a0a5174bec237ad2ce4a655b282b6911891689e21d1733a7112042c7a273aee95a6e176845bb4b82ddb3f7b987e395e7021b0000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x5ef87dec00a19d2b47ee0073d869f7d7feff26ef":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x3dcd3d8d235c2798021d4b970a213f5ca99bb58d6f6db310de2f6515454131c7": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x05eca8292988efdef65ce1a692d7ccd6f76ebfacbf14ad9d62abe1d8c49a4bae": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0xa965ead33b6bacab1f70cebe7f17267afe197c23798e76380a8fc0f5537ce6a1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 4,581,976 sGho to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0xa9d17f6d3285208280a1fd9b94479c62e0aaba64"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5ef87dec00a19d2b47ee0073d869f7d7feff26ef"]
+  is: 684660235812935714568
+  says: "the Safe holds 685 kpkwstETH"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -282,7 +312,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that six of its ten owners sign. All ten owners are ECDSA keys. A quantum attacker who derives six of them can take all it holds, above all 6,004,296 aEthUSDC.
+This Safe runs any transaction that six of its ten owners sign. All ten owners are ECDSA keys. A quantum attacker who derives six of them can take all it holds, above all 6,004,296 aEthUSDC, 4,581,976 sGho and 685 kpkwstETH.
 
 ## Evidence
 
@@ -308,13 +338,12 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 10.00 ETH + 1 priced token = $15,331
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $12,025,737 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 6,004,296 aEthUSDC ($6.0M), 4,581,976 sGho ($4.7M), 685 kpkwstETH ($1.3M), 795 kpkWETH ($1.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $8.1M and took out $5k. Outsiders paid in about $2k. The lending pools 0xe7146f53, 0x05a81127 and 0x4d56c9cb sent $5.6M, which is the Safe's own: it had their deposit shares and gave them back. So the money is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: `whose` set to operator from a reading of who paid in; what lending pools paid back isn't outside money (#6881).

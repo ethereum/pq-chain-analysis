@@ -285,8 +285,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the value changed: the portal holds 1,272,244.44 M at the block (balance check), counted at M's $1 peg by the owner's ruling; every other claim and check is as before."
   claims: "385133d3c95ef94e6e3e3cc90c08287a46bdf3afc723987f3e9153691722731f"
-related:
-- wormhole-98f3c9e6-guardian-signatures
+related: [wormhole-98f3c9e6-guardian-signatures, safe-48670b46-admin-owner-keys]
 ---
 
 ## What happens

@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so one owner approves them
   for: [action, justification]
 - id: threshold
   call: "0x47f6604c7e2a5ae066b9272dfd693dac5ca65292"
@@ -203,6 +203,20 @@ checks:
   is: [182023187181811, 172767478966153, 0, 9500, 9300, 1000894548311362046]
   says: "Aave counts $1.8M of this Safe's deposits and $1.7M of its debt"
   for: [what, justification, notes]
+- id: holds-2
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "position(bytes32,address)(uint256,uint128,uint128)"
+  args: ["0xb8fc70e82bc5bb53e773626fcc6a23f7eefa036918d7ef216ecfb1950a94a85e", "0x47f6604c7e2a5ae066b9272dfd693dac5ca65292"]
+  is: [0, 358292773763787894631857290, 315724113382639847217]
+  says: "the Safe has 316 wstETH in Morpho"
+  for: [what, notes]
+- id: debt-morpho-b8fc
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "position(bytes32,address)(uint256,uint128,uint128)"
+  args: ["0xb8fc70e82bc5bb53e773626fcc6a23f7eefa036918d7ef216ecfb1950a94a85e", "0x47f6604c7e2a5ae066b9272dfd693dac5ca65292"]
+  is: [0, 358292773763787894631857290, 315724113382639847217]
+  says: "the Safe owes Morpho in this market: the middle number is its share of the loans"
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -216,12 +230,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: one forged owner key meets the 1-of-1 threshold, the owners can swap in signer contracts, and whose is operator from the corrected whole-life reading."
   claims: "1f8858fc9e771065f95d93c68aeda2d5e6aaf6625dad6c6740c183d98ff0e10d"
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the new 316 wstETH in Morpho and $0.6M Morpho debt match the position, debt and run checks; whose operator follows from the owners' payments."
+  claims: "26c6c91316cc9b98815ee079b328bf87182d473bf825b0e1d24488c1d2f0c58f"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction that its one owner signs, and that owner is an ECDSA key. A quantum attacker who derives that key can take what it holds, above all 1,068 aEthweETH, less the $1.7M it owes Aave.
+This Safe runs any transaction that its one owner signs, and that owner is an ECDSA key. A quantum attacker who derives that key can take what it holds, above all 1,068 aEthweETH and 316 wstETH in Morpho, less the $1.7M it owes Aave and $0.6M it owes Morpho.
 
 ## Evidence
 
@@ -247,7 +267,8 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,820,232 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,068 aEthweETH ($1.8M), 316 wstETH in Morpho ($0.6M). It owes $1.7M to Aave and $0.6M to Morpho. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- The wstETH backs the debt: in the runs none of it could leave before some of the debt is repaid.
 - Aave counts $1.8M of deposits against $1.7M of debt, so $0.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $7.4M and took out $7.3M. No other account paid in. So the money is read as the owners' own.
@@ -257,3 +278,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.

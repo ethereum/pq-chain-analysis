@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 12183807
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -281,7 +281,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 Safe 1.4.1, three plain keys, no module/guard; take, refused, one-short, swap-run ok; action `(bytes,bytes)` matches the singleton. USDT $12.2M is the only priced holding. MEDIUM."
+  claims: "a5db98c8958e42c5d042fb8076c4e3d099ae0e0b7cac3ff2750b170be53cb2dd"
 related: [safe-888e47c0-owner-ecdsa-keys]
 ---
 
@@ -316,8 +322,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, by our price list: USDT worth $12,183,807.
 - Shared keys: one forgery reaches these Safes too, with their holdings by our price list at the block: 0xcdf7f7f4 $22.3M, 0xb6a0af3f $13.1M, 0x888e47c0 $12.1M. With this one's $12.2M, $59.7M in all.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. 0xb6331091 left $12.3M, and it had sent ETH to an owner who then ran the Safe. No other account paid in. Money that reached an owner from another plain account in the week before it paid in counts as passing through. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. 0xb6331091 left all of it, $12.3M. It had sent an owner ETH, but only 39% of what that owner ran the Safe with, so nothing shows whose the money is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: back to a candidate with whose empty (operator before): the payer isn't tied to an owner by the census's ruling on #6753 (#6921).

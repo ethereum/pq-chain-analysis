@@ -196,6 +196,31 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0x6440f144b7e50d6a8439336510312d2f54beb01d"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xabf2a7d999d7ebf2a0e29f267e6bc93198818a96"]
+  is: 2911138571339583771501451
+  says: "the Safe holds 2,911,139 BOLD"
+  for: [what, notes]
+- id: taken-2
+  call: "0xabf2a7d999d7ebf2a0e29f267e6bc93198818a96"
+  data: "0x6a7612020000000000000000000000006440f144b7e50d6a8439336510312d2f54beb01d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000026875235f4829c219e38b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041b0c026953c42609ea2839a538173b48746e0aa8e5ca9fb9f7d749516481be4606122b57cd0d842195b26ba3d5c791682a26ba7eee3fcaec2cb6080d8f822c36d1b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xabf2a7d999d7ebf2a0e29f267e6bc93198818a96":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 2,911,139 BOLD to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0x5010263ac1978297f56048c7d2b02316a3435404"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xabf2a7d999d7ebf2a0e29f267e6bc93198818a96"]
+  is: 55843661343179651564
+  says: "the Safe holds 55.84 2BTC-f-gauge"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -208,7 +233,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that its one owner signs. Its one owner is an ECDSA key. A quantum attacker who derives that key can take all it holds, above all 14,286,901 DAI.
+This Safe runs any transaction that its one owner signs. Its one owner is an ECDSA key. A quantum attacker who derives that key can take all it holds, above all 14,286,901 DAI, 2,911,139 BOLD and 55.84 2BTC-f-gauge.
 
 ## Evidence
 
@@ -234,10 +259,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 9 priced tokens = $15,474,910
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, by our price list: DAI worth $14,285,043, USDe worth $697,385, tBTC worth $274,252, WBTC worth $212,505, WETH worth $3,995, rETH worth $1,003.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 14,286,901 DAI ($14.3M), 2,911,139 BOLD ($2.9M), 55.84 2BTC-f-gauge ($2.7M), 697,560 USDe ($0.7M), 5.70 tBTC ($0.3M), 4.43 WBTC ($0.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $2.6M and took out $3.0M. Other accounts left $10.4M, the largest newly minted tokens with $10.3M. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.

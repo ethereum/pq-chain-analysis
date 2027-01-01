@@ -20,7 +20,7 @@ contract:
   family: a4064f898bf43deed57e3270131c5ffc
 value:
   usd: 10
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d: 12
@@ -50,7 +50,6 @@ checks:
   says: spend sends the wallet's own funds once the signers' weight reaches the threshold
   for:
   - what
-  - whose
 - id: recover-owner
   source: '0xc013da3eca3e73cf4aea2dc3a9ecae78f151dfb1'
   file: OwnbitMultiSigImplementation.sol
@@ -184,7 +183,7 @@ The proxy delegates every call to the constant implementation 0xc013da3e. spend 
 
 ### Questions
 
-- Is the wallet's money its owners' own? Only that returns it to fixed/ (the census's ruling on #6162 (8156439433)); the owners' 2-of-2 signatures alone replace the keys.
+- Is the wallet's money its owners' own? Only that returns it to fixed/ (the census's ruling on #6162 (8156439433)); the owners' 2-of-2 signatures alone replace the keys. Nothing read so far shows whose it is: the owners 0x763a8b2b and 0xb1abe196 never paid in, and of its two payers 0x6cb33e71 sent signer 0x6b708593 0.002 ETH while 0xc7bbec68 has no tie to a signer; funding a signer does not show the payment was the owners' (parithosh on #6677, 8253745972).
 
 ### History
 
@@ -192,3 +191,4 @@ The proxy delegates every call to the constant implementation 0xc013da3e. spend 
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
 - 2026-12-28: re-read under the census's ruling on #6162 (8156439433): stays out of fixed/ until the money is shown to be the owners' own. Code set to bytecode: the explorer shows a Similar Match only.
+- 2026-12-31: whose emptied: nothing shows whose money the wallet holds (#6677, 8253745972).

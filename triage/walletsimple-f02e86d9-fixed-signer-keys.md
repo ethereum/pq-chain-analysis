@@ -193,6 +193,7 @@ The same code family as 0xa6c3a9abca3b67b51efb860fdc60a15467a15c46 (the same cod
 
 ### Checks
 
+- Not in `value.usd`: [tokens](https://github.com/ethereum/pq-chain-analysis/blob/5563483dc3629b82399e66ae6904f6d845c1cea3/safe-positions/wallet-tokens.tsv) that the tool doesn't price, about $2,490,167 by DefiLlama: FTX Token $1,285,605, USDD $533,827, USDD $297,796, BUSD $90,722, DODO $71,276 and 22 more. The same two keys can send them. That price says nothing about how much can be sold.
 - Every other check of that card was asked here at block 26,740,000 and gave the card's result: those on the card's address of this address, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Given to the script for this address and asked through the card's checks that name them: its three signers, from the factory's WalletCreated event.
@@ -201,3 +202,4 @@ The same code family as 0xa6c3a9abca3b67b51efb860fdc60a15467a15c46 (the same cod
 ### History
 
 - 2026-12-30: Written by script from the reviewed card of the same code (walletsimple-a6c3a9ab-fixed-signer-keys), by tools/copies.py; no reader has read this address.
+- 2026-12-31: the tokens that `value.usd` leaves out added to the notes (#6854).
