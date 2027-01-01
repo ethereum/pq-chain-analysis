@@ -15,7 +15,8 @@ contract:
   name: DAVerifierECDSA
   code: verified
   code_url: https://etherscan.io/address/0xeedd9c29d597b378108483bd46eadc65044713f1#code
-  copies: 1
+  copies: 4
+  family: '0x9867d6fe2c68cebb6974f17d7bf0184c96d6f5324b91dd3d1568267f3cf852ee'
   upgradeable: 'no'
 value:
   usd: 0

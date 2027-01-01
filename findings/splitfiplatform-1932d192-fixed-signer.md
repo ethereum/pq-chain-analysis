@@ -15,8 +15,8 @@ contract:
   name: SplitFiPlatform
   code: verified
   code_url: https://etherscan.io/address/0x1932d192ef0380e28048e6b178e223a65f756385#code
-  copies: 18
-  family: 6d7710f388002840006e4948d9795d77
+  copies: 2
+  family: '6d7710f388002840006e4948d9795d77'
   upgradeable: 'no'
   admin: '0xe8556c158ee04d3883d961c9b6e9e5d69c681857'
 value:
