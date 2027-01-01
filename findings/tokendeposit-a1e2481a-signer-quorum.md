@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: claimFor verifies against the oracle state (TokenDeposit.sol 96), updates need ECDSA weight above 533 of 800, and the Safe holds the manager's admin role"
   claims: "3fab1ce916f4570292415d5bae97cbe71d56d360184429f2926c8b6e8f8dad03"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node balances match: 1,332,199,417 WFTM and 1,301.04 WETH at block 26,700,000; WFTM ($33.0M at DefiLlama, confirmed) is the largest and unpriced by the tool, flagged as not sellable; rest unchanged."
+  claims: "1571434f5328df924569580cef2310311714361d694348d06d19b8c9cda212ad"
 related: [tokendeposit-a1e2481a-rotate-signer-before-migrating, safe-9fe65a54-admin-owner-keys]
 ---
 

@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold: the live owner removes an admin or hands over its role by direct calls, a stranger is refused; withdraw needs no signature; MEDIUM as no operator is named; value $24,297,059 recomputed."
   claims: "b4c16578437327b1cdba8dcf41373fbf16bb8775db56302bf2d85581e45eec8a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: QNT 130,296 matches the node; ETH $24.2M and QNT $14.8M are the two largest holdings; my sum of the unpriced tokens at DefiLlama's block-26,738,500 price is $17.19M, the card's 'about $17M'."
+  claims: "7453996b3d252fbe632f34eb40f685a9528bcc1f912f185363c2dac6eebdea97"
 related:
 - exchange-2a0c0dbe-signed-shortcut-lost
 ---

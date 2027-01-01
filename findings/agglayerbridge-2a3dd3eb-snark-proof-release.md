@@ -62,6 +62,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the second-route clause, seven `second-` checks, `related` and one History line differ from main. Safe 5, timelock 3 days, proxy admin, replace-code run re-ran ok. MEDIUM stands."
   claims: "e11e2d3a635bf7ffacd9899913ab7b0c9fd34dd38ddb525dbaa04982cb8f4a1f"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node balances match (5.7M USDT, 169.7M LUMIA, 4.0M USDC, 2,984 ETH) and they are the four largest; LUMIA $5.3M at DefiLlama's block-26,738,500 price is named as outside value.usd."
+  claims: "aa4bf37220b953b80a7189efce89c8cabedaa96703832edfbaedbb54064dcd4d"
 related:
 - gnosissafe-242dae44-admin-owner-keys
 - fflonkverifier-12-9b9671db-fflonk-bn254-proof

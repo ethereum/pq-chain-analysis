@@ -215,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (89,109) pays only after the cBridge's ECDSA >2/3 quorum (immutable verifier 0x5427fefa); no upgrade; governance one-time-signer route is the fix; no $ in claims"
   claims: "2c8d33fc7f0a21a7e251cb0612e6ba661a9f04513f324c34d7b42fd266564110"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node balances match: 1,614,088.68 USDC and 7.006B WXT at block 26,598,000; USDC is the largest, WXT ($1.41M at DefiLlama) is unpriced by the tool and flagged; run text says only USDC was paid."
+  claims: "793692d76e89caccc8d4325a85f614d689f560cc6b863bb08d7accc53a852c83"
 related:
 - bridge-5427fefa-signer-quorum
 - originaltokenvaultv2-7510792a-signer-quorum

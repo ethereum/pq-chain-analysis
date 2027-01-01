@@ -230,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw requires both stored signers' ECDSA signatures and finalize a releaser's; owner Safe can upgrade the proxy"
   claims: "67c3f76a2531d0a62e1c7e83de95d50d0816a30a3a4862c0c7db36d8a823e879"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node balances match: 72,984,666 EDGE and 1,903.77 ETH at block 26,600,000; EDGE is the largest holding and outside value.usd (unpriced); price sourced and flagged as not sellable; rest unchanged."
+  claims: "0aad24747ff30730c331d3c86a15cef7d5c319a52ff1aafcfdfae96ef1b93f14"
 related: [safe-07e4909e-admin-owner-keys]
 ---
 

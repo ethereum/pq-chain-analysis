@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (150,171) pays only after the cBridge's ECDSA >2/3 quorum (verifier read on chain); no upgrade; governance one-time-signer route is the fix; no $ in claims"
   claims: "ef6945c256046db9877a62df2f09a1218548681e6146e9dcc1832d051c50ae56"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node balances match: 19,950,580.64 BREV and 464.07 WETH at block 26,598,000; BREV ($1.21M at DefiLlama) is the largest and unpriced by the tool, flagged as not sellable size; rest unchanged."
+  claims: "faf87b8eaa56a2e99ad670a4919faaa32eb04be3ef731925de13439e8f22d134"
 related:
 - originaltokenvaultv2-7510792a-sender-gas-limits
 - bridge-5427fefa-signer-quorum
