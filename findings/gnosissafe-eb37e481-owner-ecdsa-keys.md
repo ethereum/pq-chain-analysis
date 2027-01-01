@@ -2,7 +2,7 @@
 id: gnosissafe-eb37e481-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -237,7 +237,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d2a9-d9f5-70a6-beeb-e66bd5454798, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A 2-of-3 GnosisSafe 1.3.0 proxy with three plain ECDSA owners, no modules or guard; swapOwner and the simulation checks all ran."
+  claims: "bc1fd8a89a531238c92674200ce0d8c1efab68c81d65a636f8a46c9fd54bb1e8"
 related: []
 ---
 

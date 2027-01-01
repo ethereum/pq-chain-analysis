@@ -2,7 +2,7 @@
 id: safe-6a133549-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -279,7 +279,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d2a9-d9f5-70a6-beeb-e66bd5454798, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A 2-of-4 Safe with four plain ECDSA owners and an Allowance Module delegate; every check ran and the action names both the module and the owner swaps."
+  claims: "833915cb3bcfdb13721c58a166c372205211a7c92467da4f075319c937653b44"
 related: []
 ---
 
