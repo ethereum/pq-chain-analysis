@@ -2,7 +2,7 @@
 id: safe-30506204-admin-owner-keys
 format: 2
 title: "Three forged keys can empty a redemption contract that holds 2,176 ETH"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -298,7 +298,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 36 checks re-ran ok: 3-of-5 Safe owns the proxy admin with no wait; all 2,176 ETH is credited to claimants in the source."
+  claims: "ff28ff2a6fed83714dde782b3fc1ef800d120c753c5f42bfe43b05b9e6ce00f6"
 related: []
 ---
 

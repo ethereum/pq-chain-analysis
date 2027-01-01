@@ -2,7 +2,7 @@
 id: safe-25cab486-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can take the money of this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -274,7 +274,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 34 checks re-ran ok: the position is one owner's Maker vault; 297.5 ETH of what he put in came from accounts tied to nobody."
+  claims: "d4da329d84ffba72112096333f3ed3141a3a63fdb9fba907fd315cec0bf587be"
 related: []
 ---
 
