@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 3792972
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -235,7 +235,7 @@ checks:
 - id: who-paid
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/4084df16e294b7cd96ec68dd60a979610843375a/safe-cards/whose/group-46d3-3.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
-  for: [whose, notes]
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
@@ -273,8 +273,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: USDC $3.7M, USDT $74k; $3.8M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $76.3M and took out $30.1M, 0x8a25d8c9 the most. No owner was ever removed. What others left is under 1%. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $76.3M and took out $30.1M, 0x8a25d8c9 the most. No owner was ever removed. 0x35f09eb8, a Safe under the same owners, paid in $105k; where that came from isn't read, so it doesn't count as theirs. $21.3M of the $76.3M that the owners' side paid in had reached the payer from other accounts in the week before, the most from 0x7391375e, so it doesn't count as the owners'. None of what it holds today is the owners' by three ways of counting. It came from other accounts, the most from 0xae2d4617 ($3.3M), 0x19157d43 ($2.1M), 0xef1907a4 ($303k). Nothing shows whose that is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of 243 Safes of $2M to $5M without a card.
+- 2027-01-01: whose money: `operator`, now open; the card's text was older than the published count (#6677).

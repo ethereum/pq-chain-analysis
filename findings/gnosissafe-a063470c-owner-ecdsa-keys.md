@@ -2,7 +2,7 @@
 id: gnosissafe-a063470c-owner-ecdsa-keys
 format: 2
 title: "Six forged keys are enough to empty this Safe owned by other Safes"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys move all it holds; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -290,6 +290,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/bf6bef55ba3532b0835e65433cdbfdc904374700/money-owners/project-pages/README.md"
   says: "Optimism's list of its Collective's addresses names this exact address; and who paid in"
   for: [project, whose, notes]
+- id: named-op
+  ref: "https://github.com/ethereum-optimism/op-analytics/blob/dff6ff52a6256083d25d3122162d736c402eb33b/op_collective_economics/inputs/address_list.csv#L20"
+  says: "Optimism's own address list names this address l1_challenger_3"
+  for: [project, whose, notes]
 - id: usdc-in
   logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -322,7 +326,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1e9-fd12-726d-a3c5-747e19d1ea67, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 1-of-1 Safe owned by a 6-of-9 Safe of nine ECDSA keys, no module or guard, 2,559 ETH matches; Optimism's own address list names it l1_challenger_3, so operator."
+  claims: "537fbb7add24d887bb29e34bd65d73e2af45812d3fa13998b5662ce004d3394b"
 related: []
 ---
 
