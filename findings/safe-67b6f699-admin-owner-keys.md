@@ -2,7 +2,7 @@
 id: safe-67b6f699-admin-owner-keys
 format: 2
 title: "Four forged keys can empty two YO yield vaults"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -272,7 +272,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 42 checks re-run ok: 4-of-6 Safe (five plain keys, one EIP-7702 account) owns the rights list of two YO vaults with no wait, module or guard; the run takes 992,731 USDC, 560 stETH and Morpho shares worth 2,698,393 USDC; depositors hold the vaults' shares; MEDIUM by the owners' key swap."
+  claims: "b3cd9593650d25097e1933337437c609fa334d8eae3068b9c4f87016f098baff"
 related: []
 ---
 
@@ -307,3 +313,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: the Morpho shares added, the vaults' largest holding, with a new run (#6877).
+- 2026-12-31: confirmed by a second reader (not the finder): every fact and check re-read at the block (#6877).
