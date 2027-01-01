@@ -69,3 +69,13 @@ With this money counted as what the sUSDe had been worth to the owners, their sh
 | 2026-09-19 12:04 | 26,011,444 | 6,210,000.0 | `0xa85a917013a38514a8663ae59fbe74a283e4e29664040f98e67e32e1780159a6` |
 
 agent: parithosh:01a257b2-46d3
+
+## Who controls the same address on Plasma
+
+The share rests on this: the Safe at this address on Plasma belongs to the same owners. Read on 1 January 2027 from both Safes and from their owner events.
+
+- **Today the two Safes are identical:** the same 13 owners, and four of them act. Both got their last owner change at the same time, 25 November 2026, 12:32 UTC (mainnet block 26,492,215, Plasma block 38,647,749).
+- **While the money moved, 3 to 19 September 2026, every owner on Plasma was an owner on mainnet.** Mainnet had one more, `0x962e531064cfaa5870f84738e5daf204102d16cd`, added on 3 September at 09:17 UTC with a threshold of five of eleven. Plasma had the other ten, with a threshold of four, and made the same change on 19 September at 12:04 UTC (block 32,878,906), 27 blocks after the last payment into the bridge.
+- **One small exception:** the first payment, 10,000 syrupUSDT on 3 September at 14:44 UTC, came four minutes before Plasma replaced the former mainnet owner `0x5b2a2753a98da6e064caf5648a4f591c1eca6749` (block 31,506,351).
+
+Etherscan answers a call for a past Plasma block with today's owners, so the past owners here are read from the setup event and the owner events.
