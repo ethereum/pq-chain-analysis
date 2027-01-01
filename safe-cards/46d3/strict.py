@@ -1,5 +1,8 @@
 # strict.py ADDRESS…: owners' share of today's holdings when money that reached an owner-side payer from outside in the week before it paid in counts as the outsider's. Adds R['strict'], R['passed'], R['frm']
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import who as WW;from who import *
+# contracts that pay out money of their own or of others, and not something the wallet had put in or swapped: an exchange's wallet, a bridge, a DAO's treasury
+OUT={'0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43','0x4aa42145aa6ebf72e164c9bbc74fbd3788045016','0x25f2226b597e8f9514b3f68f00f494cf4f286491','0xa1116930326d21fb917d5a27f1e9943a9595fb47','0x464c71f6c2f760dda6093dcb91c24c39e5d6e18c'}
+for p_ in OUT: CODE[p_]=100
 def same(q,T):
     if not 40<code(q)<300: return False
     x=mc([(q,bytes.fromhex('a0e67e2b'))])[0]
@@ -19,7 +22,7 @@ def go(a):
         for k in D:
             for z in D[k]:
                 f=z['from']
-                if z['to']==p and f not in T|{a,p} and f!=H.Z and z.get('isError','0')=='0' and val(z)>500:
+                if z['to']==p and f not in T|{a,p} and f!=H.Z and f!='0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43' and z.get('isError','0')=='0' and val(z)>500:
                     c=code(f)
                     if c in(0,23) and nonce(f)<15000 or 40<c<300:
                         if same(f,T): sib.add(f);continue
