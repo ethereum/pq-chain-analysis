@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 1503790481
+  usd: 1566130380
   whose: users
   basis: escrow
 activity:
@@ -488,6 +488,28 @@ checks:
   count: 29
   says: "in the day before the block there were 29 token withdrawals from Base's token bridge"
   for: [whose, notes]
+- id: lido-held
+  call: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x9de443adc5a411e83f1878ef24c3f52c61571e72"]
+  is: 23992995081071725917599
+  says: "Lido's bridge to Base holds 23,993 wstETH"
+  for: [evidence-3, notes]
+- id: sky-held
+  call: "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x7f311a4d48377030bd810395f4ccfc03bdbe9ef3"]
+  is: 10829628902209047357151231
+  says: "Sky's escrow for Base holds 10,829,629 sUSDS"
+  for: [evidence-3, notes]
+- id: others-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/base.txt"
+  says: "the run on a fork: the same eleven forged keys also take what these contracts hold; with one fewer the Safe refuses"
+  for: [what, evidence-3, justification, notes]
+- id: others-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/Rollups.t.sol"
+  says: "the script that made it"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -512,19 +534,21 @@ related: []
 
 ## What happens
 
-This Safe can replace the code of Base's portal and token bridge, which hold users' ETH and tokens. It needs both its owners: Safes that obey three of six and eight of eleven ECDSA keys. A quantum attacker who derives those eleven takes everything at once. Nobody else can stop it.
+This Safe can replace the code of Base's portal and token bridge. Lido's and Sky's bridges to Base trust that portal. It needs both its owners: Safes that obey three of six and eight of eleven ECDSA keys. A quantum attacker who derives those eleven empties all four at once. Nobody else can stop it.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x7bb41c3008b3f03fe483b28b8db90e19cf07595c) needs both its owners: [a 3-of-6 Safe](https://etherscan.io/address/0x9855054731540a48b28990b63dcf4f33d8ae46a1) and [an 8-of-11 Safe](https://etherscan.io/address/0x20acf55a3dcfe07fc4cecacfa1628f788ec8a4dd), all ECDSA keys.
 - It owns [the proxy admin](https://etherscan.io/address/0x0475cbcaebd9ce8afa5025828d5b98dfb67e059e) of the portal and the token bridge, which can replace their code with no wait.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt), eleven forged keys take all 834,009 ETH of the portal and every priced token of the bridge, 100,950 cbETH among it. With one key fewer, nothing moves.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt), eleven forged keys take 834,009 ETH and the bridge's priced tokens. In [another run](https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/base.txt) they also take Lido's 23,993 wstETH and Sky's 10,829,629 sUSDS. With one fewer, nothing moves.
 
 ## Reviewer notes
 
 ### Mechanism
 
 The Safe owns Base's proxy admin. Its upgrade call sets new code at once. In the run the new code sends all ETH and tokens to a test account.
+
+The new code can also name any sender on the rollup. Bridges of other teams that trust its messenger then pay out their own escrows, and those contracts don't change.
 
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
@@ -535,7 +559,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
 - Pausing withdrawals doesn't stop an upgrade: the proxy admin asks only for its owner.
+- Other teams' escrows in `value.usd`: Lido's 0x9de443ad ($46.1M, also on l1erc20tokenbridge-9de443ad-forged-base-withdrawal) and Sky's 0x7f311a4d ($16.3M, also on escrow-7f311a4d-forged-base-withdrawal).
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2027-01-01: the run now covers the other escrows that the same keys open (#209). `value.usd` from 1,503,790,481 to 1,566,130,380. The rating stands.

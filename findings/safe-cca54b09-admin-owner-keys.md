@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 10887835
+  usd: 17138770
   whose: users
   basis: escrow
 activity:
@@ -285,6 +285,28 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/32f6cc82bb5a0d781969e7f92df207eaf82b671d/multisig-power/fork/scroll-no-wait.txt"
   says: "the run on a fork: three keys order and run it at once, and all ETH leaves the messenger"
   for: [what, evidence-3, justification, notes]
+- id: usdt-held
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd8a791fe2be73eb6e6cf1eb0cb3f36adc9b3f8f9"]
+  is: 3123863766547
+  says: "Scroll's token gateway holds 3,123,864 USDT"
+  for: [evidence-3, notes]
+- id: usdc-held
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf1af3b23de0a5ca3cab7261cb0061c0d779a5c7b"]
+  is: 2744300081166
+  says: "Scroll's USDC gateway holds 2,744,300 USDC"
+  for: [evidence-3, notes]
+- id: others-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/scroll.txt"
+  says: "the run on a fork: the same three forged keys also take what these contracts hold; with one fewer the Safe refuses"
+  for: [what, evidence-3, justification, notes]
+- id: others-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/Rollups.t.sol"
+  says: "the script that made it"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -303,13 +325,13 @@ related: [l1scrollmessenger-6774bcbd-snark-proof-release]
 
 ## What happens
 
-This Safe can replace the code of Scroll's messenger, which holds the ETH users moved to Scroll. It obeys three of its five ECDSA keys, and the timelock it acts through has no wait. A quantum attacker who derives three takes all of it at once. Nobody else can stop it.
+This Safe can replace the code of Scroll's messenger, which holds users' ETH and speaks for the token gateways. It obeys three of its five ECDSA keys, and the timelock it acts through has no wait. A quantum attacker who derives three takes the ETH and the tokens at once. Nobody else can stop it.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0xcca54b0916cee2186b47e9709bedcb7041a8f761) needs three of its five owners, all ECDSA keys.
 - It orders and runs [a timelock](https://etherscan.io/address/0x0cd4c0f24a0a9f3e2fe80ed385d8ad5a2ffeca44) without a wait, which may upgrade through [the contract](https://etherscan.io/address/0x798576400f7d662961ba15c6b3f3d813447a26a6) that owns the messenger's proxy admin.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/32f6cc82bb5a0d781969e7f92df207eaf82b671d/multisig-power/fork/scroll-no-wait.txt), three forged keys take all 7,072 ETH of [the messenger](https://etherscan.io/address/0x6774bcbd5cecef1336b5300fb5186a12ddd8b367). With two, the Safe refuses.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/32f6cc82bb5a0d781969e7f92df207eaf82b671d/multisig-power/fork/scroll-no-wait.txt), three forged keys take all 7,072 ETH of [the messenger](https://etherscan.io/address/0x6774bcbd5cecef1336b5300fb5186a12ddd8b367). In [another run](https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/scroll.txt) they also take 3,123,864 USDT and 2,744,300 USDC of its gateways. With two, the Safe refuses.
 
 ## Reviewer notes
 
@@ -319,6 +341,8 @@ The forged owners order an upgrade in the timelock 0x0cd4c0f2 and run it at once
 
 The same Safe also runs the timelock 0x3f904135, ScrollOwner's admin, which waits three days. It isn't needed.
 
+The new code can also name any sender on Scroll. The gateways that trust the messenger then pay out their tokens, and their own code doesn't change.
+
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
 ### Checks
@@ -327,7 +351,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
 - Who can stop it: nobody else. Another account, 0x1ff1fc1b, may run an order but not cancel it.
+- Gateways in `value.usd`, $6.3M together: 0xd8a791fe (tokens), 0xf1af3b23 (USDC, all but $72), 0x6625c633 (Lido's wstETH), 0x67260a8b (DAI). None has a card of its own; the proof cards of Scroll's verifiers, such as contract-749fc77a-scroll-plonk-verifier-bn254, count them too.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2027-01-01: the run now covers the other escrows that the same keys open (#209). `value.usd` from 10,887,835 to 17,138,770. The rating stands.

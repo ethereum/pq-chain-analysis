@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 357361516
+  usd: 357863830
   whose: users
   basis: escrow
 activity:
@@ -331,6 +331,21 @@ checks:
   has: "return _enqueueDelayedMessage(kind, sender, messageDataHash, msg.value);"
   says: "ETH comes in with a user's message to the other chain"
   for: [whose, notes]
+- id: gateway-uni
+  call: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x85001cc4867c5e1c22da4b79bb8852b9e2a06da0"]
+  is: 104526191402703397165972
+  says: "the chain's token gateway holds 104,526 UNI"
+  for: [evidence-3, notes]
+- id: others-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/chain-4663.txt"
+  says: "the run on a fork: the same seven forged keys also take what these contracts hold; with one fewer the Safe refuses"
+  for: [what, evidence-3, justification, notes]
+- id: others-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/Rollups.t.sol"
+  says: "the script that made it"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -367,7 +382,7 @@ This Safe may give any order to the owner of chain 4663's bridge, which holds 23
 
 - [This Safe](https://etherscan.io/address/0x7ae50886c7ea0394613aa7dcc287a5c9650784b6) needs seven of its eight owners: seven ECDSA keys and a 3-of-7 Safe. It has no guard, module or wait.
 - It may order [the upgrade executor](https://etherscan.io/address/0x552603b4bc1f5e896af2854548d6380f45f1b4bf), which owns the rollup and so decides who may speak for [the bridge](https://etherscan.io/address/0xdf8755334ce7a73ccf6b581c02ea649ae3e864b3).
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/f6fac3138a0a6d5eca49d4b2c87da9bb74a50452/multisig-power/fork/arbitrum-bridges.txt), seven forged keys take all 232,130 ETH. With one fewer, the Safe refuses.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/f6fac3138a0a6d5eca49d4b2c87da9bb74a50452/multisig-power/fork/arbitrum-bridges.txt), seven forged keys take all 232,130 ETH. In [another run](https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/chain-4663.txt) they also take the tokens of [the gateway](https://etherscan.io/address/0x85001cc4867c5e1c22da4b79bb8852b9e2a06da0), 104,526 UNI among them. With one fewer, the Safe refuses.
 
 ## Reviewer notes
 
@@ -384,13 +399,15 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Who can stop it: nobody. The order runs in one transaction. A 6-of-8 Safe, 0xbfc2b535, can order the same executor through a timelock of seven days.
-- The chain's gateway 0x85001cc4 holds $502,314 more in priced tokens. That isn't in `value.usd`; it has a card of its own.
+- Other contracts' money in `value.usd`: the chain's token gateway 0x85001cc4 ($0.5M in priced tokens, also on l1erc20gateway-85001cc4-fault-proof-blob-opening).
 - Whose chain 4663 is isn't established: neither the source nor the chain names a team.
 - Whose money: users'. The bridge's ETH came in through the chain's inbox 0x1a07cc4b, from 20,716 accounts in 87,685 calls, in the indexed call record of the whole life; no owner of this Safe sent the bridge or the inbox any ETH.
 - One of the seven keys, 0xb89c85be, hasn't shown its public key on chain by the block. Until it signs, an attacker needs the other six and three keys of the 3-of-7 Safe 0x0fc5c640. Each key-seen check names a transaction whose signatures show an owner's public key.
+
 
 ### History
 
 - 2026-12-31: found by searching for rights that no owner or proxy admin shows (#209).
 - 2026-12-31: #6884: confirmed by a second reader (not the finder): the 3-of-7 Safe's seven owners read; MEDIUM stands.
 - 2027-01-01: a check for the ETH on the front and one for whose money it is (#6884).
+- 2027-01-01: the run now covers the other escrows that the same keys open (#209). `value.usd` from 357,361,516 to 357,863,830. The rating stands.

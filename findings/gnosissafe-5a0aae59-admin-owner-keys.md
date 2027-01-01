@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 629573522
+  usd: 676449900
   whose: users
   basis: escrow
 activity:
@@ -563,6 +563,47 @@ checks:
   count: 16
   says: "in the day before the block there were 16 token withdrawals from Optimism's token bridge"
   for: [whose, notes]
+- id: lido-held
+  call: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x76943c0d61395d8f2edf9060e1533529cae05de6"]
+  is: 14084254102051157799979
+  says: "Lido's bridge to OP Mainnet holds 14,084 wstETH"
+  for: [evidence-3, notes]
+- id: sky-held
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x467194771dae2967aef3ecbedd3bf9a310c76c65"]
+  is: 13332742970932463549862111
+  says: "Sky's escrow for OP Mainnet holds 13,332,743 DAI"
+  for: [evidence-3, notes]
+- id: snx-held
+  call: "0xc011a73ee8576fb46f5e1c5751ca3b9fe0af2a6f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5fd79d46eba7f351fe49bff9e87cdea6c821ef9f"]
+  is: 32902935708622360340617404
+  says: "Synthetix's escrow for OP Mainnet holds 32,902,936 SNX"
+  for: [evidence-3, notes]
+- id: third-bridge
+  call: "0x3b73fa8d82f511a3cae17b5a26e4e1a2d5e2f2a4"
+  fn: "owner()(address)"
+  is: "0x5a0aae59d09fccbddb6c6cceb07b7279367c3d2a"
+  says: "the proxy admin of a third chain's token bridge, 0x81014f44, obeys this Safe"
+  for: [what, notes]
+- id: fourth-bridge
+  call: "0x89889b569c3a505f3640ee1bd0ac1d557f436d2a"
+  fn: "owner()(address)"
+  is: "0x5a0aae59d09fccbddb6c6cceb07b7279367c3d2a"
+  says: "the proxy admin of a fourth chain's token bridge, 0xeb9bf100, obeys this Safe"
+  for: [what, notes]
+- id: others-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/optimism.txt"
+  says: "the run on a fork: the same fifteen forged keys also take what these contracts hold; with one fewer the Safe refuses"
+  for: [what, evidence-3, justification, notes]
+- id: others-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/Rollups.t.sol"
+  says: "the script that made it"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -587,13 +628,13 @@ related: []
 
 ## What happens
 
-This Safe can replace the code that guards Optimism's ETH and tokens, and a second chain's ETH. It needs both its owners: Safes that obey five of seven and ten of thirteen ECDSA keys. A quantum attacker who derives those fifteen takes everything at once. Nobody else can stop it.
+This Safe can replace the code that guards the ETH and tokens of Optimism and three more chains. Lido's, Sky's and Synthetix's bridges trust Optimism's. It obeys two Safes, of five and ten ECDSA keys. A quantum attacker who derives the fifteen takes it all at once. Nobody else can stop it.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x5a0aae59d09fccbddb6c6cceb07b7279367c3d2a) needs both its owners: [a 5-of-7 Safe](https://etherscan.io/address/0x847b5c174615b1b7fdf770882256e2d3e95b9d92) and [a 10-of-13 Safe](https://etherscan.io/address/0xc2819dc788505aac350142a7a707bf9d03e3bd03), all ECDSA keys.
 - It owns [the proxy admin](https://etherscan.io/address/0x543ba4aadbab8f9025686bd03993043599c6fb04) of Optimism's lockbox and token bridge, and that of the second chain. Both can replace code with no wait.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt), fifteen forged keys take 243,015 ETH of the two lockboxes and every priced token of the bridge. With one key fewer, nothing moves.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt), fifteen forged keys take 243,015 ETH and the bridge's tokens. In [another run](https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/optimism.txt) also 14,084 wstETH, 13,332,743 DAI and 32,902,936 SNX of other teams. With one fewer, nothing moves.
 
 ## Reviewer notes
 
@@ -601,16 +642,21 @@ This Safe can replace the code that guards Optimism's ETH and tokens, and a seco
 
 The Safe owns both proxy admins. Their upgrade calls set new code at once. In the run the new code sends all ETH and tokens to a test account.
 
+The new code can also name any sender on the rollup. Bridges of other teams that trust its messenger then pay out their own escrows, and those contracts don't change. The bridges of the third and fourth chain get new code, like the first.
+
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
 ### Checks
 
-- Whose money: the users of the two chains. They lock ETH and tokens to use them there and take them back when they leave.
+- Whose money: the users of these chains. They lock ETH and tokens to use them there and take them back when they leave.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
 - Modules and guard of the two Safes behind it, read from their verified source: each names the other Safe as its fallback owner. The 10-of-13 Safe can challenge the 5-of-7 one (module 0xa8447329) and becomes its sole owner after 30 days without an answer. Owners of the 10-of-13 Safe who haven't signed for 98 days can be removed (module 0x04540925); if fewer than eight are left, the 5-of-7 Safe takes over. Its guard 0x24424336 only records who signs. None of this lets anyone stop an upgrade.
+- Other teams' escrows in `value.usd`: Lido's 0x76943c0d ($27.0M, also on l1lidotokensbridge-76943c0d-fault-proof-blob-opening), Sky's 0x46719477 ($14.3M, l1escrow-46719477-fault-proof-blob-opening) and Synthetix's 0x5fd79d46 ($3.8M, synthetixbridgeescrow-5fd79d46-fault-proof-blob-opening and gnosissafe-eb310711-admin-owner-keys).
+- The third and fourth chain's bridges hold $1.8M; they have no card of their own.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2027-01-01: the run now covers the other escrows that the same keys open (#209). `value.usd` from 629,573,522 to 676,449,900. The rating stands.

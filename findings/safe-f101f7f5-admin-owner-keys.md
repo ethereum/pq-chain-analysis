@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 8805410
+  usd: 9315487
   whose: users
   basis: escrow
 activity:
@@ -276,6 +276,21 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: usdc-held
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2c8314f5aada5d7a9d32eefebfc43accabe1b289"]
+  is: 510208934779
+  says: "Morph's USDC gateway holds 510,209 USDC"
+  for: [evidence-3, notes]
+- id: others-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/morph.txt"
+  says: "the run on a fork: the same four forged keys also take what these contracts hold; with one fewer the Safe refuses"
+  for: [what, evidence-3, justification, notes]
+- id: others-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/Rollups.t.sol"
+  says: "the script that made it"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -312,7 +327,7 @@ This Safe controls the timelock that can replace the code of Morph's bridge, whi
 
 - [This Safe](https://etherscan.io/address/0xf101f7f59a348c1f971a2bc64fdbda58c7bbd887) needs four of its six owners, all ECDSA keys. It has no guard, module or wait.
 - It is admin of [a timelock](https://etherscan.io/address/0x542675e90e269f20ecbb9e0095d4751ac155b530) without a wait, which owns the proxy admin of [the messenger](https://etherscan.io/address/0xdc71366effa760804dcfc3edf87fa2a6f1623304) and [the token gateway](https://etherscan.io/address/0x44c28f61a5c2dd24fc71d7df8e85e18af4ab2bd8).
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/c8a5b32f5f2ae93fe434c9492988ec5162e672ba/multisig-power/fork/five-million.txt), four forged keys take 4,297 ETH and 2.2 million USDT. With one fewer, the Safe refuses.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/c8a5b32f5f2ae93fe434c9492988ec5162e672ba/multisig-power/fork/five-million.txt), four forged keys take 4,297 ETH and 2.2 million USDT. In [another run](https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/morph.txt) they also take 510,209 USDC of the USDC gateway. With one fewer, the Safe refuses.
 
 ## Reviewer notes
 
@@ -322,6 +337,8 @@ The Safe may already run orders in the timelock. As the timelock's admin it firs
 
 Another Safe, 0xb822319a (3 of 5), may only place orders, so it can't do this alone.
 
+The messenger's new code can also name any sender on Morph. The USDC gateway 0x2c8314f5 trusts the messenger and pays out, though its own code doesn't change.
+
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
 ### Checks
@@ -329,7 +346,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
+- Other contracts' money in `value.usd`: the USDC gateway 0x2c8314f5 ($0.5M). It has no card of its own; rollup-759894ce-forgeable-batch-proof counts it too.
 
 ### History
 
 - 2026-12-31: found by reading who controls the contracts that hold $1M or more (#209).
+- 2027-01-01: the run now covers the other escrows that the same keys open (#209). `value.usd` from 8,805,410 to 9,315,487. The rating stands.
