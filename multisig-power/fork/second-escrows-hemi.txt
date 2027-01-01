@@ -1,0 +1,4 @@
+## hemi 0x8434dc705e4b729405dd66c94dfc62bc3825ea69 threshold 3 of 8 keys used 3 guard 0
+   0x5eaa10f99e7e6d177ef9f74e519e319aa49f191e new code True | one key short: GS020 | pays True | before {'USDC': 1111.0585, 'WBTC': 1.0136, 'DAI': 47.1193, 'cbBTC': 0.0589, 'rETH': 0.2302, 'LINK': 0.2, 'tBTC': 0.0, 'UNI': 0.5001, 'AAVE': 0.0385, 'MKR': 0.0021, 'FRAX': 5.0, 'XAUt': 0.2414, 'COMP': 0.04, 'rsETH': 0.0005, 'HEMI': 7815063891.69} ETH 0.0 | left {} 0
+   0x39a0005415256b9863afe2d55edcf75ecc3a4d7e new code True | one key short: GS020 | pays True | before {'WETH': 0.001} ETH 239.036 | left {} 0
+END
