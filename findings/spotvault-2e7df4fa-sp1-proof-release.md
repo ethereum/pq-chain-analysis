@@ -485,6 +485,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every second-* check passes (6-of-8 owners, 3-of-5 orderer, 1-day timelock, CredibleSafeGuard with builder-only marking, 7-day guard removal); History and related match the PR head."
   claims: "c61b046e4b03d0f320b02d875fc23fc43824c65a69b4c7619f85128a4c756b58"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The pause reading holds: the outbox queues orders while paused (lines 434-437), no function removes them, only the owner unpauses, and anyone then pays the queue; MEDIUM and the rest are unchanged."
+  claims: "07162454e259ab205fdb8d79f7c78077feed5eefe12524a280a3e2aaf5e5bc9b"
 related: [safe-62c004a8-admin-owner-keys, sp1verifier-c3c6ddda-sp1-verifier, gnosissafe-cafef00d-admin-owner-keys, safe-169a99b9-admin-owner-keys]
 ---
 
