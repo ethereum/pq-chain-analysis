@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2355340
-  whose:
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -263,7 +263,45 @@ checks:
 - id: paid-in
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
   says: "who paid the stake's deposits: 1,536 ETH from three accounts"
-  for: [notes]
+  for: [whose, notes]
+- id: funded-owner
+  tx: "0x86af601990b8c3b1ce845d764f5030b24c20b0772c631bef59501359aefab45b"
+  to: "0x434cce971b1d5b4f7b0c5016e19cfbfa3e17a303"
+  ok: true
+  says: "0x4aab0987 gave owner 0x434cce97 0.1 ETH, block 17,597,493"
+  for: [whose, notes]
+- id: owner-balance
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x434cce971b1d5b4f7b0c5016e19cfbfa3e17a303"]
+  at: 26599731
+  is: 82237848517859023
+  says: "what was left of it just before his run: 0.0822 ETH"
+  for: [whose, notes]
+- id: owner-then
+  call: "0x4c8939e916c9bd987c5d7231473b2c454efe6b9d"
+  fn: "isOwner(address)(bool)"
+  args: ["0x434cce971b1d5b4f7b0c5016e19cfbfa3e17a303"]
+  at: 26599731
+  is: true
+  says: "0x434cce97 was an owner then"
+  for: [whose, notes]
+- id: owner-run
+  tx: "0x9c82ccdf324d6c9dba9fc933a88c2ca39ecf92f697ec704fd9f9a35d4b61f3b2"
+  to: "0x4c8939e916c9bd987c5d7231473b2c454efe6b9d"
+  ok: true
+  says: "his run of this Safe, block 26,599,732"
+  for: [whose, notes]
+- id: funded-stake
+  tx: "0x372d66e5bb284929b662ab5dd37ab715e578129ec3a33a94f4d4fcc4dd258562"
+  to: "0x6cd7a4bfa7ed8ddab182d757a692631d29183fe2"
+  ok: true
+  says: "0x4aab0987 gave 0x6cd7a4bf 960 ETH just before it staked, block 17,591,520"
+  for: [whose, notes]
+- id: paid-from
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/51e7de06479641c3e01bb51c274eb7be96f8b19a/validator-withdrawals/who-paid.md"
+  says: "the owners' share of the stake"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -299,14 +337,12 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 1,536.31 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $1,926,441 at the block (1,252 ETH, 5,158 USDC, 1,154 USDT). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: 0x6cd7a4bf, not an owner, 960 ETH; 0xa0704e4f, not an owner, 544 ETH; owner 0xa7977884 32 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Who paid the stake's deposits: 0x6cd7a4bf, not an owner, 960 ETH; 0xa0704e4f, not an owner, 544 ETH; owner 0xa7977884 32 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: partly the owners'. `0x4aab0987` gave `0x6cd7a4bf` the 960 ETH it staked. The same account gave owner `0x434cce97` 0.1 ETH, the only ETH that owner ever got, and he paid for his one run of this Safe out of it, so it counts as the owners'. Nothing ties the ETH of Safe `0xa0704e4f`, which staked 544, to an owner. The owners' part is 62% of the stake. Read for the stake, not for what the Safe holds.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
-
-### Questions
-
-- Whose money is it: the owners' own, or that of whoever paid the stake in? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 2,112 ETH, because the source repeats rows (#7049).
+- 2026-12-31: `whose` is mixed now, by the census's answer on #7039 and a trace of the payers' ETH.
+- 2027-01-01: the shares of the stake added, after the helper's recheck (#6921).
