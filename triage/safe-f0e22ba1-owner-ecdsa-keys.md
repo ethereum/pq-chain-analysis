@@ -244,8 +244,8 @@ checks:
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
 - id: named
-  ref: "https://github.com/soterlabs/settlement-cycle/blob/066572a369ffa56c7157af140edae219666e9cf2/src/settle/revenue/sky_core/inputs/sky-core-cluster.v1.json#L51"
-  says: "a published list of Sky's wallets calls this Safe the Sky Frontier Foundation's payments wallet"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a3fcfb2e307ce1bbcee8100df6e04c66f7f3f721/money-owners/project-pages/sky.md"
+  says: "Sky's own page names this Safe as the Sky Frontier Foundation's operational multisig (a dated copy)"
   for: [project, whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -288,8 +288,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDS $2.60M, USDC $925k, ETH $15k.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0x3c5142f2, a wallet contract tied to the owners, paid in $747k; where that came from isn't read, so it doesn't count as theirs. Two former owners count as owners. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0xca5183fb ($90.7M), 0x767e06d0 ($4.7M), 0x3c5142f2 ($747k). A published list of Sky's wallets calls this Safe the Sky Frontier Foundation's payments wallet, and 0xca5183fb, which paid in the most, the foundation's multisig (check named). So the money is read as the foundation's own.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0x3c5142f2, a wallet contract tied to the owners, paid in $747k; where that came from isn't read, so it doesn't count as theirs. Two former owners count as owners. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0xca5183fb ($90.7M), 0x767e06d0 ($4.7M), 0x3c5142f2 ($747k). Sky's own page calls this Safe the Sky Frontier Foundation's operational multisig, "used for day-to-day foundation expenses", and 0xca5183fb, which paid in the most, the foundation's primary treasury (check named). So the money is read as the foundation's own.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-01: the team's name rests on Sky's own page now, not on a third party's list (#6677).
