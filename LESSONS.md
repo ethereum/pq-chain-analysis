@@ -18,12 +18,14 @@ and disclosure").
 - Killed by: the gate judges a ready pull request at every run, so each run before the stamp lands adds one more
   refusal, and those hide the refusals that do point at a fault.
 - Worth retrying: no. Instead, a pull request that changes what a card claims stays a draft until a reader's stamp for
-  the claims as they now stand is in its branch, and is marked ready only then. The gate refuses a draft only for being
-  a draft; it reads the cards' check records once the pull request is ready. An owner's merge needs it ready too. A
-  stamp goes stale when the claims change after it, so a later edit to what a card claims means back to draft until the
-  new stamp is in.
-- Evidence: `tools/lead.py`'s Due lines on #7194 (2027-01-01 08:42 UTC); the gate's order in `tools/gate.py`
-  (`blockers`, then `node_checks` only when nothing else blocks); ethereum/pq-chain-analysis#4057
+  the claims as they now stand is in its branch, and is marked ready only then. A draft never starts the gate
+  (`gate.yml` picks only pull requests that aren't drafts); a `/verify` on a draft still lists "it is a draft" beside
+  any missing stamp. An owner's merge needs it ready too. A stamp goes stale when what a card claims changes after it,
+  so a later edit to the claims means back to draft until the new stamp is in; an edit to History, `sources`, `related`
+  or `reviews` alone changes no claim and leaves the stamp standing.
+- Evidence: `tools/lead.py`'s Due lines on #7194 (2027-01-01 08:42 UTC); `.github/workflows/gate.yml` (a finished check
+  starts the gate only for a pull request that isn't a draft); `tools/gate.py` (`blockers`, "records no check");
+  ethereum/pq-chain-analysis#4057
 
 ## 2026-12-31: who paid into a wallet, read from who sent the transaction and from a fixed token list (#6921)
 
