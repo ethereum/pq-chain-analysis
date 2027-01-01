@@ -300,7 +300,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,234 aEthweETH ($2.1M), 457 weETH in Aave v4 ($0.8M). It owes $2.7M to Aave, $2.0M on version 3 and 484.12 WETH ($0.7M) on version 4. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
-- The weETH backs the debt: in the runs none of it could leave before some of the debt is repaid.
 - Aave counts $2.1M of deposits against $2.0M of debt, so $0.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. The amount in it is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts, with their own smart accounts, paid in $9.5M and took out $6.4M. $1.1M of what they paid in had come to an owner within a week before from 0x20811867, which gave no owner most of its ETH apart from that money, so nothing shows whose that part is (checks came-from-outside, passed-on). Other accounts left $1k. So part is the owners' own (check paid-by-owner) and part isn't shown to be.
@@ -313,3 +312,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: a check of the debt on Aave v4 added (#6934).
 - 2026-12-31: `whose` from operator to mixed: part of what an owner paid in was others' money passing through (#6921).
+- 2027-01-01: a line taken out that no check backed, on how much of a deposit can leave before the debt is repaid (#7096).
