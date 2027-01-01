@@ -224,7 +224,7 @@ checks:
   says: "nobody else can"
   for: [action, notes]
 - id: who-paid
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8fa2a5e2b071744ff2afc1822dc5569e0a049d57/safe-cards/whose/group-46d3-1.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/ce106ba4ad818ff059c6b9b5db43e409f350e792/safe-cards/whose/group-46d3-1.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
 sources:
@@ -264,7 +264,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: USDC $7.5M, ETH $153k; $7.7M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x83390774 paid in $13.9M; the owners took out $4.8M. 0x9bbb7d07 paid in $4.1M, and gave an owner most of its ETH before that owner ran the Safe. No owner was ever removed. Of what it holds today, 91 to 100% is the owners' by three ways of counting. The rest came from other accounts. Nothing shows whose that is.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x83390774 paid in $13.9M; the owners took out $4.8M. 0x9bbb7d07 paid in $4.1M, and gave an owner most of its ETH before that owner ran the Safe. No owner was ever removed. Of what it holds today, 91 to 100% is the owners' by three ways of counting. The rest came from other accounts, the most from 0xa9d1e08c ($853k). Nothing shows whose that is.
 
 ### Questions
 

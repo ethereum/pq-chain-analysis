@@ -228,7 +228,7 @@ checks:
   says: "nobody else can"
   for: [action, notes]
 - id: who-paid
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8fa2a5e2b071744ff2afc1822dc5569e0a049d57/safe-cards/whose/group-46d3-1.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/ce106ba4ad818ff059c6b9b5db43e409f350e792/safe-cards/whose/group-46d3-1.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
 sources:

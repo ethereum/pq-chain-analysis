@@ -240,7 +240,7 @@ checks:
   says: "and 42.43 WBTC"
   for: [what, notes]
 - id: who-paid
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8fa2a5e2b071744ff2afc1822dc5569e0a049d57/safe-cards/whose/group-46d3-1.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/ce106ba4ad818ff059c6b9b5db43e409f350e792/safe-cards/whose/group-46d3-1.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [whose, notes]
 sources:
@@ -280,7 +280,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: DAI $5.9M, WBTC $2.0M; $7.9M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0x9b19a7f5 paid in $2.9M, and gave an owner most of its ETH before that owner ran the Safe. One former owner counts as owner. Of what it holds today, 45 to 60% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x66ef8053 ($770k), 0x978991b9 ($426k), 0x353e7f26 ($424k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0x9b19a7f5 paid in $2.9M, and gave an owner most of its ETH before that owner ran the Safe. One former owner counts as owner. Of what it holds today, 49 to 60% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x66ef8053 ($770k), 0x978991b9 ($426k), 0x353e7f26 ($424k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 

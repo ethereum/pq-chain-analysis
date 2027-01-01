@@ -228,7 +228,7 @@ checks:
   says: "nobody else can"
   for: [action, notes]
 - id: who-paid
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8fa2a5e2b071744ff2afc1822dc5569e0a049d57/safe-cards/whose/group-46d3-1.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/ce106ba4ad818ff059c6b9b5db43e409f350e792/safe-cards/whose/group-46d3-1.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [whose, notes]
 sources:
@@ -268,7 +268,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: cbBTC $8.3M, AAVE $93k; $8.4M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $464k and took out $40k, 0x640ca761 the most. Two former owners count as owners. Of what it holds today, 5 to 5% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x0187926d ($10.0M), 0x1ab4973a ($8.8M), 0xa3b9ecf5 ($2.7M); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $464k and took out $40k, 0x640ca761 the most. Two former owners count as owners. Of what it holds today, 4% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x0187926d ($10.0M), 0x1ab4973a ($8.8M), 0xa3b9ecf5 ($2.7M); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
