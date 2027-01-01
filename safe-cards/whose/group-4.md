@@ -833,3 +833,12 @@ Holds $3,790,603 in priced tokens. Owners' share: 0.0%, 0.0%, 0.0%. Former owner
 
 Not the owners', by the first count: `0x1738f6ac9f8b97481ac060557918783d4d0c1e34` $2,032,810, `0x7c195d981abfdc3ddecd2ca0fed0958430488e34` $787,195, `0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43` $542,673.
 
+
+## Where the owners' share above is not the answer
+
+A share counts what an owner paid in. Four Safes need a second look, because the money only went by way of an owner. `safe-cards/beea/round.py` and `passin.py` find such cases.
+
+- `0x7e560ae5`: the Safe sent its owner 4.5M USDT and got 4.4M USDC back 253 blocks later. That is the Safe's own money, so no share is the owner's.
+- `0xabe0d76c`: $2.7M came back from the owner in the same way, and $4.5M had reached the owner that week from `0xa278fa6f`.
+- `0xfe4378f4`: the $4.7M had reached the owner within the week before from `0x0443084c`, in one payment of 168.3M USDC.
+- `0x70a0a7be`: $2.0M was the Safe's own USDS, sent out and back. About 10% is left as the owners'.
