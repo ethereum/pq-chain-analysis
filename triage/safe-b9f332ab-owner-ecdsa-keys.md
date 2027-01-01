@@ -2,7 +2,7 @@
 id: safe-b9f332ab-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 10247986
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -218,6 +218,85 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: owner-first
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000006c0adc201018d83be602143496344d7f00b74fcb", "0x000000000000000000000000b9f332ab5342edd6c94697acf37d8b4e845d83a7"]
+  from: 21449198
+  to: 21449198
+  min: 1
+  has: "00000000000000000000000000000000000000000000152d02c7e14af6800000"
+  says: "owner 0x6c0adc20 paid 100,000 DAI in"
+  for: [notes]
+- id: outside-1
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e12af9a2a2490ef1dda2a38c021671c39ad36179", "0x000000000000000000000000b9f332ab5342edd6c94697acf37d8b4e845d83a7"]
+  from: 21450463
+  to: 21450463
+  min: 1
+  has: "00000000000000000000000000000000000000000000a30dc89cad279d400000"
+  says: "0xe12af9a2, not an owner, paid 770,000 DAI in"
+  for: [notes]
+- id: outside-2
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e12af9a2a2490ef1dda2a38c021671c39ad36179", "0x000000000000000000000000b9f332ab5342edd6c94697acf37d8b4e845d83a7"]
+  from: 21450746
+  to: 21450746
+  min: 1
+  has: "00000000000000000000000000000000000000000009181dce650742e5cc0000"
+  says: "and 10,994,219 DAI more"
+  for: [notes]
+- id: owner-takes
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000b9f332ab5342edd6c94697acf37d8b4e845d83a7", "0x0000000000000000000000006c0adc201018d83be602143496344d7f00b74fcb"]
+  from: 21609108
+  to: 21609108
+  min: 1
+  has: "00000000000000000000000000000000000000000009d05899c995b5798c0000"
+  says: "the owner took all of it out, 11,864,219 DAI"
+  for: [notes]
+- id: owner-back-1
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000006c0adc201018d83be602143496344d7f00b74fcb", "0x000000000000000000000000b9f332ab5342edd6c94697acf37d8b4e845d83a7"]
+  from: 21646019
+  to: 21646019
+  min: 1
+  has: "0000000000000000000000000000000000000000000493790aff9edbddf00000"
+  says: "after trades in ETH he paid 5,532,124 DAI in"
+  for: [notes]
+- id: owner-back-2
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000006c0adc201018d83be602143496344d7f00b74fcb", "0x000000000000000000000000b9f332ab5342edd6c94697acf37d8b4e845d83a7"]
+  from: 21646065
+  to: 21646065
+  min: 1
+  has: "00000000000000000000000000000000000000000005a9d5882388372fe00000"
+  says: "and 6,846,648 DAI more"
+  for: [notes]
+- id: owner-takes-2
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000b9f332ab5342edd6c94697acf37d8b4e845d83a7", "0x0000000000000000000000006c0adc201018d83be602143496344d7f00b74fcb"]
+  from: 22024739
+  to: 22231388
+  count: 3
+  says: "the owner took 3.2 million DAI out in three payments"
+  for: [notes]
+- id: owner-back-3
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000006c0adc201018d83be602143496344d7f00b74fcb", "0x000000000000000000000000b9f332ab5342edd6c94697acf37d8b4e845d83a7"]
+  from: 22377137
+  to: 22377137
+  min: 1
+  has: "00000000000000000000000000000000000000000003640c2eaa834a0198534c"
+  says: "and paid 4,099,238 DAI back"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -264,8 +343,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: ETH worth $10,247,986.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $25.6M and took out $24.1M. Other accounts left $22.0M, the largest 0xe12af9a2 with $11.8M. Money that reached an owner from another plain account in the week before it paid in counts as passing through. So part is the owners' own and part isn't shown to be.
+- Whose money: Etherscan's full lists up to block 26,738,500, replayed in order, not re-run here beyond the checks. Owner 0x6c0adc20 first paid in 100,000 DAI and 0xe12af9a2, not an owner, $11.8M. The owner took it all out, traded it for ETH and back, and paid it in again with the gain, twice (owner-first to owner-back-3). The 6,684 ETH is the Safe's last 11.7M DAI, sold by other accounts. If the gain counts as the owner's, 11.4% of it is the owners' in proportion, 11.4% with owners' withdrawals from their own part first, and 0% with the newest money first. If the gain follows the money traded, it is 0.8% at most. Under 1% in any of them shows no owners' share.
+
+### Questions
+
+- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-01: `whose` left open and the card back to a candidate: with the newest money first, the owners' share of what it holds now is 0% (the census, #7154).

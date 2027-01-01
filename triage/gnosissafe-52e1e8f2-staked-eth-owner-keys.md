@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
+action: "Swap each owner for a post-quantum signer that answers isValidSignature(bytes,bytes), and remove the AllowanceModule's delegates."
 evidence_level: executed
 checks:
 - id: exec
@@ -268,6 +268,45 @@ checks:
   has: "require(safe.execTransactionFromModule(token, 0, data, Enum.Operation.Call)"
   says: "or it calls a token to transfer"
   for: [notes]
+- id: stakers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b231195c2cbec0d1d86050b26e2885fd98c913b4/validator-withdrawals/stakers.md"
+  says: "who paid for the validators staked today, matched by public key"
+  for: [notes]
+- id: delegate-1
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x52e1e8f27c95560efd167cc83296efdfe48206c5", "0xf78b9798060fc0f4d0899327c14399273d73c97e", "0x0000000000000000000000000000000000000000"]
+  is: ["2000000000000000000", "0", "1440", "29975440", "21"]
+  at: 26740000
+  says: "delegate 0xf78b9798 may take 2 ETH every 1 day"
+  for: [action, notes]
+- id: delegate-2
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x52e1e8f27c95560efd167cc83296efdfe48206c5", "0x26b9b0bb3c616e284d62d49570d0e7aa8a8218e7", "0x0000000000000000000000000000000000000000"]
+  is: ["10000000000000000000", "0", "1440", "29975416", "29"]
+  at: 26740000
+  says: "delegate 0x26b9b0bb may take 10 ETH every 1 day"
+  for: [action, notes]
+- id: delegate-run
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000260000000000000000000000000cfbfac74c26f8647cbdb8c5caf80bb5b32e431340000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001844515641a00000000000000000000000052e1e8f27c95560efd167cc83296efdfe48206c50000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000005ab27b913d7baa00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008c00f9f87910b5309bfa9456ea62ea4718e1679c00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000041b6d2ed708001391ff794f5ab1b02acb7259ebdc5cd0e9249db8acf4c912e118e2699c23976b5505e2447f06018fe89f801b367b72adb07b66ceec247d140ce011b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000244d2301cc000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000"
+  from: "0xbebebebebebebebebebebebebebebebebebebebe"
+  override:
+    "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134":
+      stateDiff:
+        "0x49cec5f65e8eef6ca8c7ddc90aa06e7ca9b573b6f8d66fee4c4ee5f307b79b99": "0x0000000000000000000000008c00f9f87910b5309bfa9456ea62ea4718e1679c"
+        "0x3e58879cf3b94badd2a92e21e2c91ee85bb371204cd8c0f7862515157944d500": "0x001d01c1bdf805a0000000008ac7230489e80000000000008ac7230489e80000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000005ab27b913d7baa00"
+  says: "with a test key in the place of delegate 0x26b9b0bb, its signature alone moves 6.54 ETH from the Safe to an attacker"
+  for: [what, notes]
+- id: delegate-refused
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  data: "0x4515641a00000000000000000000000052e1e8f27c95560efd167cc83296efdfe48206c50000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000005ab27b913d7baa000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000026b9b0bb3c616e284d62d49570d0e7aa8a8218e700000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000041b6d2ed708001391ff794f5ab1b02acb7259ebdc5cd0e9249db8acf4c912e118e2699c23976b5505e2447f06018fe89f801b367b72adb07b66ceec247d140ce011b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0xbebebebebebebebebebebebebebebebebebebebe"
+  reverts_with: "expectedDelegate == signer"
+  says: "with the real delegate the test key's signature is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -280,7 +319,7 @@ related: []
 
 ## What happens
 
-This Safe is the withdrawal address of validators with 564 ETH staked. It obeys four of its four ECDSA keys. A quantum attacker who derives four has the stake merged into his own validators, or exits it to the Safe and takes it, over weeks. It also holds $10,020 itself.
+This Safe is the withdrawal address of validators with 564 ETH staked. It obeys four of its four ECDSA keys. A quantum attacker who derives four merges the stake into his own validators, or exits it to the Safe and takes it, over weeks. It also holds 6.5 ETH, which one delegate's key takes alone.
 
 ## Evidence
 
@@ -303,8 +342,8 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 564.27 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $10,020 at the block (6.5 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: owner 0x26b9b0bb 128 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
-- The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
+- Who paid for the validators staked today, matched by public key (stakers): 0x26b9b0bb, an owner later, 558 ETH.
+- The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. Two delegates, each with one key, may take 2 and 10 ETH a day. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### Questions
@@ -315,3 +354,5 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 160 ETH, because the source repeats rows (#7049).
+- 2027-01-01: who paid is read for the validators staked today, and by who owned the wallet then (#7054); the action names the AllowanceModule's delegates too (#209).
+- 2027-01-01: the front says what one delegate's key takes, with a run (#209).

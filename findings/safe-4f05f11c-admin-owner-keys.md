@@ -2,7 +2,7 @@
 id: safe-4f05f11c-admin-owner-keys
 format: 2
 title: "Three forged keys can empty a Compound market through its governor"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the market's tokens at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -283,7 +283,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-4 (three plain keys, one 2-of-3 Safe), Safe 1.4.1 (bytes,bytes), no guard or module; governor, approve and run pass; pause doesn't stop it (I re-ran); $54.8M within 0.3%; MEDIUM stands."
+  claims: "279495c2963599e6103baf4b87904513df96a699cda45a1e25701f5e2afa08a4"
 related: [safe-76a07f14-admin-owner-keys, cometwithextendedassetlist-207158a2-allow-by-sig]
 ---
 

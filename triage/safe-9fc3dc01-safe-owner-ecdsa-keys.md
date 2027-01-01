@@ -13,7 +13,7 @@ block: 26738500
 contract:
   address: "0x9fc3dc011b461664c835f2527fffb1169b3c213e"
   name: "Safe"
-  project:
+  project: ethereum-foundation
   label:
   code: verified
   code_url: https://etherscan.io/address/0x9fc3dc011b461664c835f2527fffb1169b3c213e#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 61431058
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -264,6 +264,58 @@ checks:
   is: 10360451736845614889772
   says: "the Safe holds 10,360 aEthLidoWETH"
   for: [what, notes]
+- id: named
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/ce57a987f6d93f194dab36fca865d7f932354a27/money-owners/ethereum-foundation.md"
+  says: "the Ethereum Foundation announced this exact address as its own Safe; and who paid in"
+  for: [project, whose, notes]
+- id: paid-1
+  logs: "0x9fc3dc011b461664c835f2527fffb1169b3c213e"
+  topic: "0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d"
+  topics: ["0x000000000000000000000000de0b295669a9fd93d5f28d9ec85e40f4cb697bae"]
+  from: 21804482
+  to: 21804482
+  count: 1
+  has: "0a968163f0a57b400000"
+  says: "the announced payment: 50,000 ETH from 0xde0b2956"
+  for: [whose, notes]
+- id: paid-2
+  logs: "0x9fc3dc011b461664c835f2527fffb1169b3c213e"
+  topic: "0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d"
+  topics: ["0x000000000000000000000000c06145782f31030db1c40b203be6b0fd53410b6d"]
+  from: 24374617
+  to: 24374617
+  count: 1
+  has: "021e19e0c9bab2400000"
+  says: "10,000 ETH from the Safe 0xc0614578"
+  for: [whose, notes]
+- id: paid-3
+  logs: "0x9fc3dc011b461664c835f2527fffb1169b3c213e"
+  topic: "0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d"
+  topics: ["0x000000000000000000000000c06145782f31030db1c40b203be6b0fd53410b6d"]
+  from: 24851873
+  to: 24851873
+  count: 1
+  has: "032d26d12e980b600000"
+  says: "15,000 ETH from the same Safe"
+  for: [whose, notes]
+- id: payer-paid
+  logs: "0xc06145782f31030db1c40b203be6b0fd53410b6d"
+  topic: "0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d"
+  topics: ["0x000000000000000000000000de0b295669a9fd93d5f28d9ec85e40f4cb697bae"]
+  from: 23627224
+  to: 23627224
+  count: 1
+  has: "21e19e0c9bab24000000"
+  says: "that Safe had got 160,000 ETH from 0xde0b2956"
+  for: [whose, notes]
+- id: shared-owner
+  call: "0xde0b295669a9fd93d5f28d9ec85e40f4cb697bae"
+  fn: "isOwner(address)(bool)"
+  args: ["0x5ed8cee6b63b1c6afce3ad7c92f4fd7e1b8fad9f"]
+  is: true
+  at: 21804482
+  says: "an owner of this Safe also owns 0xde0b2956"
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -337,11 +389,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 20,176 ETH ($30.9M), 22,930,048 USDC ($22.9M), 10,360 aEthLidoWETH ($15.9M), 10,324 spWETH ($15.8M), 5,105,852 DAI ($5.1M), 2,601 steakETH ($4.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. No owner paid in. Others left $159.4M: 0xde0b2956 $76.7M, 0xc0614578 $53.7M and 0xcd531ae9 $22.9M. Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: the Ethereum Foundation's own. [Its announcement](https://x.com/icebearhww/status/1881413731780821405) gives this address and the 50,000 ETH that came from 0xde0b2956 (named, paid-1). The next largest payer, the Safe 0xc0614578, sent 25,000 ETH and 10,000 WETH, and all its own ether came from 0xde0b2956 (paid-2, paid-3, payer-paid). One payment isn't tied to the Foundation by a check: 22,921,400 USDC from 0xcd531ae9, a busy exchange account, six days after the Safe sent out 10,000 ETH. Read from Etherscan's full lists up to block 26,738,500.
 
 ### History
 
@@ -351,3 +399,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: written again at block 26,738,500, with a check for each owner and a run with test keys (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
+- 2027-01-01: `project` and `whose` set: the Ethereum Foundation named the Safe as its own (#209).

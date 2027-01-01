@@ -2,7 +2,7 @@
 id: gnosissafe-43c50d3e-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -263,7 +263,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok: 2-of-4 Safe 1.1.1, four plain keys, no module or guard; test keys send out all aEthWETH and WBTC, the real owners' refusal and the key swap hold. whose mixed re-read: 0xb30e7753 gave owner 0x692a3f35 0.93 ETH at block 12,832,177, all that owner held at its first 18 runs, before paying in 1,999 ETH; 500 ETH came straight from Tornado Cash. MEDIUM by the swap."
+  claims: "722fb548bc986d9104ccd11d6e1080b9c683df65a8eb3119df4e1b69549e3f41"
 related: []
 ---
 
@@ -303,3 +309,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: confirmed by a second reader (not the finder): every fact and check re-read, and the payer's ETH traced to the owner's first runs (#6855).

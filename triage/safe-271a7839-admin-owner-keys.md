@@ -523,6 +523,27 @@ checks:
   count: 1
   says: "0xbe62ca06 supplied 701,592 USDT to the contract, its largest of 253 supplies"
   for: [notes]
+- id: held-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x06fd4eb2f2def33c1820444981b81c96f45df0fb"]
+  is: 938478800393
+  says: "the contract holds 938,479 USDT"
+  for: [what, evidence-3, notes]
+- id: held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x06fd4eb2f2def33c1820444981b81c96f45df0fb"]
+  is: 310037480471
+  says: "it holds 310,037 USDC"
+  for: [what, evidence-3, notes]
+- id: held-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x06fd4eb2f2def33c1820444981b81c96f45df0fb"]
+  is: 83953438385190577403
+  says: "it holds 83.95 WETH"
+  for: [what, evidence-3, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -567,3 +588,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: who supplies the contract read; `whose` stays open (#6877).
+- 2027-01-01: a check for each amount on the front (#209).

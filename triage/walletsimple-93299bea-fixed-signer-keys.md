@@ -41,6 +41,16 @@ reviews: []
 related:
 - walletsimple-8c6bbdef-fixed-signer-keys
 checks:
+- id: held
+  call: '0x514910771af9ca656af840dff83e8264ecf986ca'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x93299bea59dd83a035784e79d1759433ab7cc9b0'
+  is: 208065911580298435698759
+  says: "the wallet itself holds 208,066 LINK at the block, its largest holding"
+  for:
+  - what
+  - notes
 - id: recover
   source: '0xe5dcdc13b628c2df813db1080367e929c1507ca0'
   file: contracts/WalletSimple.sol
@@ -273,3 +283,4 @@ The wallet is also the withdrawal address of its validators. The system contract
 
 - 2026-12-31: Written by script from the reviewed card of the same code (walletsimple-8c6bbdef-fixed-signer-keys), with its own reads and runs; no reader has read this address.
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
+- 2027-01-01: a check added for the wallet's largest holding (#209).

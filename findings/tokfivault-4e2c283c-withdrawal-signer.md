@@ -2,7 +2,7 @@
 id: tokfivault-4e2c283c-withdrawal-signer
 format: 2
 title: "One forged key lets anyone withdraw everything from this new token vault"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged signature takes the pool; the owner can move the money to a new vault with another check."
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,752,100: withdraw recovers the slot-4 ECDSA signer with no ERC-1271 path and pays the caller; a test key takes all 4.5 USDT and 0.002 ETH; the owner can move the funds to a new vault."
+  claims: "40125cfd953752af8474bcd651fe895360b13ac1838c5d146d9410dd24c946a3"
 related: []
 checks:
 - id: signer
@@ -87,6 +93,11 @@ checks:
   is: 4500000
   says: "the vault holds 4.5 USDT"
   for: [notes]
+- id: owner-key
+  code: "0x6a1ee93e3ae0b63c94e3322dc1adad7d19747b40"
+  is: empty
+  says: "the owner is an account without code"
+  for: [justification, notes]
 - id: owner-moves
   call: "0x4e2c283c9a7985a7f4d8203331e726d6ddb2469c"
   data: "0x2fdcfbd20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000555555555555555555555555555555555555555500000000000000000000000000000000000000000000000000071afd498d0000"
@@ -107,6 +118,30 @@ checks:
   has: "ECDSA.recover(digest, signature)"
   says: "the order is checked with ECDSA alone"
   for: [action, notes]
+- id: no-erc1271
+  bytecode: "0x4e2c283c9a7985a7f4d8203331e726d6ddb2469c"
+  has: "1626ba7e"
+  absent: true
+  says: "its code never asks a signer with code (no ERC-1271 selector)"
+  for: [justification, notes]
+- id: sig-digit
+  call: "0x4e2c283c9a7985a7f4d8203331e726d6ddb2469c"
+  data: "0xff755e4d00000000000000000000000000000000000000000000000000000000000f423f000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000000044aa2000000000000000000000000000000000000000000000000000000000ffffffff00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000414782f502e02bdcec1e0c93dbe47ae73bbf84a66e19588190535a8b2f1201168d43c8d74c896256d8e8cf071fa246578c19264928f94af051312bbe4bfd5364291b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x7777777777777777777777777777777777777777"
+  override:
+    "0x4e2c283c9a7985a7f4d8203331e726d6ddb2469c":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000004": "0x0000000000000000000000000e13fff9a3821b7a5aba2f016d131bc6a5c66f48"
+  reverts: true
+  says: "the same order with one digit of the signature changed is refused"
+  for: [evidence-2, notes]
+- id: withdraw-gate
+  source: "0x4e2c283c9a7985a7f4d8203331e726d6ddb2469c"
+  file: TokFiVault.deploy.sol
+  line: 105
+  has: "external nonReentrant"
+  says: "withdraw has no owner gate or pause"
+  for: [notes]
 - id: deposit-tx
   tx: "0x8e24d183b8158c845ac2d8d81300751f20ab932a46945c9ebe957c73e1dfbbf5"
   to: "0x4e2c283c9a7985a7f4d8203331e726d6ddb2469c"
@@ -143,9 +178,12 @@ Rating: the fix is a new vault, to which the owner moves the money. MEDIUM.
 - owner() at block 26,752,100: 0x6a1ee93e3ae0b63c94e3322dc1adad7d19747b40
 - Etherscan for 0x4e2c283c9a7985a7f4d8203331e726d6ddb2469c: verified, name TokFiVault
 - value at block 26,752,100: 0.00 ETH + 1 priced token = $8
+- The withdrawal path is live at the block: withdraw is external nonReentrant with no owner gate or pause, and a stranger's call with a test key in the signer's place pays out the 4.5 USDT.
 - Whose money: the operator's. The account that deployed the vault made both deposits, 0.002 ETH and 4.5 USDT.
+- No ERC-1271 selector (0x1626ba7e) is in the runtime code; the order is checked with ECDSA.recover alone. One digit of the signature changed is refused.
 
 ### History
 
 - 2026-12-31: scaffolded by tools/new_finding.py at block 26752100.
 - 2026-12-31: found by the scan of code created or first called since block 26,731,354 (#209).
+- 2027-01-01: read again for #7116: no ERC-1271 path in the code, the guards on withdraw (deadline, used order, msg.sender in the digest, balance, amount), a changed signature digit refused, the owner's sendToken and the new-vault fix.
