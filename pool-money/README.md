@@ -19,3 +19,45 @@ Everstake: the last 1,000 transactions to the pool `0xd523794c` before block 26,
 
 - **Eclipse's bridge treasury `0xd7e4b67e`** (cards of Safes `0x47203424` and `0x7b2c1cbb`): the bridge `0x504392f0` pays ETH in and out of it for people who move ETH to and from the Eclipse rollup. Of its last 1,000 ETH movements inside other transactions before block 26,740,000 (from block 26,174,438), 921 went out, to 424 accounts, 109.8 ETH together.
 - **Ampleforth's timelock `0x223592a1`** (card of Safe `0x57981b1e`): it got 2,665,916 USDC from the Safe that is its admin, 500,000 from a Safe `0xc3a94737` and 11,600 as fees, and sent 643,638 away. The Safe had got 2,548,338 of that USDC from `0x9d0f65a3`, after the timelock had handed it 7,437,653 AMPL. So the money is the project's own treasury.
+
+## Six large cards: Mellow's vaults, Ondo's tokens, Centrifuge's JAAA (#7105)
+
+Read at block 26,740,000, holders counted as above. The sums match `totalSupply()`.
+
+**Mellow** (cards of Safes `0xabe20d26`, `0xeb1cafbc`, `0x0dd73341`). Most shares of the inner vaults lie in Lido Earn, whose shares people hold.
+
+| Share token | Supply | Holders | Largest holder |
+|---|--:|--:|---|
+| strETH `0xcd3c0f51`, of vault `0x277c6a64` | 83,813 | 510 | 82,625 (98.6%), a subvault of Lido Earn ETH (`0xc5901c24`, its `vault()` is `0x6a37725c`) |
+| Lido Earn ETH `0xbbfc8683`, of vault `0x6a37725c` | 87,303 | 2,789 | 16,075 (18.4%), the plain account `0xee9535a8` |
+| Experimental earnUSD `0x3d561e1e`, of vault `0x0cc65147` | 47,722,894 | 1 | all of it, a subvault of Lido Earn USD (`0xe3e0111e`) |
+| Conservative earnUSD `0xd9543aff`, of vault `0xdf0fb76d` | 4,010,275 | 1 | all of it, a subvault of Lido Earn USD (`0x77b9441d`) |
+| Lido Earn USD `0x4ce1ac8f`, of vault `0x014e6da8` | 51,465,153 | 553 | 42.9%, a subvault of the strETH vault (`0x181cb55f`) |
+
+- The vaults pay holders out. Redeem queue `0x095bfaca` of Lido Earn ETH sent 135,118 wstETH to 1,444 accounts, `0xb5984d87` 4,666 wstETH to 581. Redeem queue `0x9e36a74f` of Lido Earn USD sent 45,315,667 USDC to 496 accounts, `0x95092a7a` 9,284,763 USDT to 51 (blocks 24,000,000 to 26,740,000).
+- The largest holder of Lido Earn ETH, `0xee9535a8`, was paid 17,048 wstETH there itself (`0x192bfec8…28a1`).
+- The fee account `0xccf2daba` holds 249.7 Lido Earn ETH (0.3%) and 90,392 Lido Earn USD (0.2%). The strETH vault's fee account holds none of its shares.
+
+**Ondo** (cards of Safes `0x71a4d411`, `0xcd35671d`). The 78 tokens of `multisig-power/fork/ondo-tokens.tsv`, $698.9 million at its prices, have 25,516 holders, 18,805 of them with $1 or more.
+
+| Holder | Worth | Share | What it is |
+|---|--:|--:|---|
+| `0xa0533554` | $43.9 million | 6.3% | a plain account, owner not known |
+| `0x335fba1f` | $42.3 million | 6.1% | a Safe with seven owners, none of them an owner of Ondo's Safes named here |
+| `0x5820f260` | $36.1 million | 5.2% | a Safe with five owners, likewise |
+| `0x8f25d6c6` | $31.1 million | 4.4% | a Safe with seven owners, likewise |
+| `0x3312cc37` | $30.9 million | 4.4% | Ondo's own Safe: 30,902,785 USDon, 86% of that token |
+
+Holders sell the tokens back through Ondo's `GMTokenManager` (`0x2c158bc4`, `redeemWithAttestation`).
+
+**Centrifuge** (card of Safe `0x97117300`). JAAA `0x5a0f93d0`, 334,127,526 tokens, 22 holders.
+
+| Holder | JAAA | Share | What it is |
+|---|--:|--:|---|
+| `0x491edfb0` | 124.8 million | 37.4% | Grove's `ALMProxy` |
+| `0x5d2c428e` | 105.0 million | 31.4% | not established: no code, never sent a transaction |
+| `0xb0ec6c44` | 74.2 million | 22.2% | Aave Horizon's deposits of JAAA |
+| `0x798712d8` | 17.3 million | 5.2% | Centrifuge's `PoolEscrow` |
+| `0xd7e43ad1` | 3.3 million | 1.0% | Centrifuge's `Escrow` |
+
+The fund's manager `0x42b71ced` issued 192.8 million JAAA to `0x5d2c428e` with no payment in that transaction (`0xcba2d2fd…6df3`), and later took 152 million back out of it and cancelled them (`0x5b876192…4ccf`). That fits an investor who pays off chain, and an account the manager keeps for itself. Nothing on chain tells which, so whose money JAAA is stays open.
