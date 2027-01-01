@@ -2,7 +2,7 @@
 id: gnosissafe-d5a3879d-owner-ecdsa-keys
 format: 2
 title: "Four forged owner keys can empty this 4-of-6 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -275,7 +275,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1a4-36f5-7164-914c-13a5e4a72e4c, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: At block 26,740,000 the 4-of-6 Safe has six code-less owners, no module or guard, four forged keys move its ETH, swapOwner exists and runs, and the pinned table gives operator."
+  claims: "c28332b88b78b8f1c26081116278b8101be6bec8e572185dea62e41f8db98dc0"
 related: [gnosissafe-3b71fcac-owner-ecdsa-keys]
 ---
 
@@ -312,3 +318,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of 95 Safes without a card.
+- 2027-01-01: read and confirmed for #7282.
