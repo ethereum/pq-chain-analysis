@@ -1,0 +1,15 @@
+# b67a9bf2: what it holds today and the stake it came from, at block 26,740,000
+
+- ETH balance at the block: 5,033.605 ETH (node).
+- Validator withdrawals credited to the Safe: 176, 5,554.98 ETH in all; the last, about block 26,711,000, is 5,024.295 ETH: the exit of the stake below. The others are rewards.
+- The stake: the Safe paid P2P's depositor 0x4ca21e4d3a86e7399698f88686f5596dbe74adeb (verified name P2pEth2Depositor)
+  - 2,496 ETH at block 17,038,013, tx 0x6a57db6b5548edf56e3b2059ce6627fb9b14fcfc6f33f5931a3de73b9f6e5aac
+  - 2,528 ETH at block 17,038,046, tx 0x6e5f7f35db36925a48a43d57d6a01e923d59aaa22e5603e25ea4ad9f67c26842
+- The ETH the Safe had before then (every ETH payment in):
+  - 0x97960149: 50 ETH (13,805,824, 0x4bba4e4863db1055bdc292d13f3d56d2c875ac3b539876ec65883aab1bd06217), 300 ETH (13,818,609, 0x76bd2c7bcaa3d70a149ab531248dcfb41172a34bb30f1a9b55a7abc2241a3687), 3,000 ETH (13,829,269, 0x43b923d3af2bdd04220180ff1e641a89403a9a5847d23e3d120ecb1fc549503a), 1,465 ETH (16,248,092, 0x51515b1c996a6b29eb4fac0977dadc6981a649249dfed92f0683a13e433547a3)
+  - 0xc065f11c: 221 ETH (16,248,120, 0x2fe735adfa869e1059065505b9343cf03caa0da891e47e6c8fcf3cd78143e617)
+  - out before the stake: 1 ETH to owner 0x31f04151 (13,828,982)
+- The tie (limb 2): 0x97960149 (a key, 181 transactions) sent
+  - owner 0x82e3ceac 0.1 ETH at block 13,804,232 (0x3f00f99449ee6ca5eef2ad04df2edcfb988e87efee0e78d3c495510fc2734ec7): the only ETH it ever received; its runs of the Safe start at block 13,812,604 (6 of 6 pass)
+  - owner 0xd99bcea3 0.15 ETH at block 13,804,246 (0xfb688dec323a450dad1d2af1f0864602cda0e3ac65b0b42724757d0fb4247358): its first ETH; its first run is the stake itself at block 17,038,013 (1 of 4 runs pass)
+- Of the 1,465 ETH of 2022, 1,273 ETH had reached 0x97960149 from 1inch and SushiSwap routers in the week before (its own swaps); passthrough.txt counts it as passed through anyway, the least favourable way.

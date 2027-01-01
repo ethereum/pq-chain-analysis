@@ -1,0 +1,228 @@
+# The pass-through test on every owner-side payment, the strictest way: everything that reached the payer in the week before (50,400 blocks), swaps included, counts as passed through
+
+##### d7537cdf 0xd7537cdfc497c8f7e80bf498de757b7006df7dfc owners now ['0x318540eb0a7153d20397712b72325fb882e3cbad', '0x6cc6633968c416859dbdc811d115e88fa4ccae2c', '0x83390774da9bf7364ef491099f22e340a1ce2dc7', '0xd149d4ec21c98bfe40a05f39e60dc2ba48c46d64'] threshold 2 former []
+  0x83390774da9bf7364ef491099f22e340a1ce2dc7 (owner)
+    block 20837670 0x35e9ed152c 0.1000 WETH $154 | owner at the block: True (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 20837746 0xcaef9f131e 1,968.0000 WETH $3,029,993 | owner at the block: True (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 20837735 0x88b8efb4a4 138,987.3563 USDC $138,952 | owner at the block: True (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 21132520 0xeaf151ff2f 1,470,467.9410 USDC $1,470,097 | owner at the block: True (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x9008d19f': 1470467.940955}
+    block 21146896 0x9d4838e13d 2,350,504.9285 USDC $2,349,913 | owner at the block: True (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x9008d19f': 3820972.869419}
+    block 21182126 0x2551f8c4fe 1,286,597.9015 USDC $1,286,274 | owner at the block: True (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x9008d19f': 5128570.770958}
+    block 21238766 0xf6800275ba 1,006,490.5584 USDC $1,006,237 | owner at the block: True (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x9008d19f': 1006490.5583919999}
+    block 21274340 0x3957e3904b 2,139,227.4126 USDC $2,138,688 | owner at the block: True (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x9008d19f': 3145717.9709909996}
+    block 21275508 0xd187eefa52 818,989.8137 USDC $818,783 | owner at the block: True (4 owners, threshold 2) | own part -0.0% | reached it in the week before: {'0x9008d19f': 3964707.7847399996}
+    block 21276362 0x2badea57bb 672,552.3113 USDC $672,383 | owner at the block: True (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x9008d19f': 4637260.096085}
+    block 21325038 0x7e1becf7a2 955,893.4293 USDC $955,653 | owner at the block: True (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x9008d19f': 2447435.554364}
+  0x9bbb7d07a044eca40d321c005073aac08b614fd5 (tied payer)
+    block 20879318 0x0cfb184b78 618.0000 WETH $951,492 | owner at the block: False (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xceb69f63': 1236.04}
+    block 21123235 0xbf86124816 534.7600 WETH $823,333 | owner at the block: False (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xceb69f63': 1069.52}
+    block 21553381 0x6f0712a2e7 187.6600 WETH $288,927 | owner at the block: False (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xceb69f63': 375.32, '0xce28f347': 0.000375}
+    block 21782410 0x200bd7febc 133.2000 WETH $205,079 | owner at the block: False (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xcd531ae9': 266.4}
+    block 21982622 0x258533514b 703.7000 WETH $1,083,438 | owner at the block: False (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xceb69f63': 67.46, '0xcd531ae9': 1340.0}
+    block 22240583 0x3ea396a4e1 25.7880 WETH $39,704 | owner at the block: False (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xcd531ae9': 55.1766}
+    block 22426813 0x3c8ed06d9b 42.0800 WETH $64,788 | owner at the block: False (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xcd531ae9': 84.162211}
+    block 22626304 0x4d4f9d45c2 117.2000 WETH $180,445 | owner at the block: False (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xcd531ae9': 234.41}
+    block 22866162 0x2da024193c 98.1400 WETH $151,099 | owner at the block: False (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xceb69f63': 196.28}
+    block 23162971 0x389e9e406b 61.8200 WETH $95,180 | owner at the block: False (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 23341747 0x43251cca98 39.7700 WETH $61,231 | owner at the block: False (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xcd531ae9': 79.5403}
+    block 23585230 0xc629a04a09 22.1880 WETH $34,161 | owner at the block: False (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 23870271 0xa6e8f20e07 12.4640 WETH $19,190 | owner at the block: False (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 24234540 0x7d144f2113 9.4547 WETH $14,557 | owner at the block: False (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xa9d1e08c': 10.4093}
+    block 24807799 0xbfb8f8db6d 11.2790 WETH $17,365 | owner at the block: False (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 25282057 0x185d1eecb3 25.8000 WETH $39,722 | owner at the block: False (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 25511315 0x5af35defc5 18.1470 WETH $27,940 | owner at the block: False (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xa9d1e08c': 36.3497, '0xd7538e65': 1e-09, '0xd75370d6': 1e-10}
+  without the pass-through test, prop: held $7,673,482 {'owner': '59.8%', 'from GPv2Settlement 0x9008d1': '16.9%', 'tied payer': '14.4%', 'from HotWallet 0xa9d1e0': '8.9%'}
+  without the pass-through test, newest: held $7,673,482 {'owner': '98.0%', 'tied payer': '2.0%'}
+  without the pass-through test, withdrawals-first: held $7,673,482 {'owner': '59.8%', 'from GPv2Settlement 0x9008d1': '16.9%', 'tied payer': '14.4%', 'from HotWallet 0xa9d1e0': '8.9%'}
+  with the pass-through test, prop: held $7,673,482 {'passed through owner': '59.1%', 'from GPv2Settlement 0x9008d1': '16.9%', 'passed through tied payer': '12.4%', 'from HotWallet 0xa9d1e0': '8.9%', 'tied payer': '2.0%', 'owner': '0.8%'}
+  with the pass-through test, newest: held $7,673,482 {'passed through owner': '96.2%', 'owner': '1.8%', 'tied payer': '1.4%', 'passed through tied payer': '0.6%'}
+  with the pass-through test, withdrawals-first: held $7,673,482 {'passed through owner': '59.1%', 'from GPv2Settlement 0x9008d1': '16.9%', 'passed through tied payer': '12.4%', 'from HotWallet 0xa9d1e0': '8.9%', 'tied payer': '2.0%', 'owner': '0.8%'}
+##### b67a9bf2 0xb67a9bf270fb32a8706cfc826a884f174c18cfe1 owners now ['0x31f04151eeb0b2e622077c4f01fb25ca2d35d468', '0x82e3ceac531c59e90ec57e884dc509330997853d', '0x8e7d745f275f71ca643992f641484d9844a82579', '0xd99bcea3e0ab8bdb62c0170fe8bc77ff5094808b'] threshold 2 former []
+  0xd99bcea3e0ab8bdb62c0170fe8bc77ff5094808b (owner)
+    block 21817382 0x9192ec8d7f 2,502.7831 stETH $3,857,143 | owner at the block: True (3 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xbd4ed8b8': 2502.016435358}
+  0x97960149fc611508748de01202974d372a677632 (tied payer)
+    block 13805824 0x4bba4e4863 50.0000 WETH $76,982 | owner at the block: False (3 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 13818609 0x76bd2c7bca 300.0000 WETH $461,889 | owner at the block: False (3 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 13829269 0x43b923d3af 3,000.0000 WETH $4,618,892 | owner at the block: False (3 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 16248092 0x51515b1c99 1,465.0000 WETH $2,255,559 | owner at the block: False (3 owners, threshold 2) | own part 13.1% | reached it in the week before: {'0x11111112': 270.3601318385094, '0xd9e1ce17': 1003.0011754865965}
+    block 16248082 0x44d757ee10 991,851.8145 USDC $991,602 | owner at the block: False (3 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 16248090 0x3483b8ed0b 4,957.0076 stETH $7,639,449 | owner at the block: False (3 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 16248095 0x785cf7ed03 1,898,729.5737 LDO $413,144 | owner at the block: False (3 owners, threshold 2) | own part 28.7% | reached it in the week before: {'0xd9e1ce17': 1354013.26960898}
+    block 16248098 0xb135d0661e 36,691.7869 BAL $4,306 | owner at the block: False (3 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+  without the pass-through test, prop: held $7,754,202 {'tied payer': '85.5%', 'from DepositContract 0x000000': '10.5%', 'other 0xc065f11c': '3.9%'}
+  without the pass-through test, newest: held $7,754,202 {'tied payer': '85.1%', 'from DepositContract 0x000000': '10.5%', 'other 0xc065f11c': '4.4%'}
+  without the pass-through test, withdrawals-first: held $7,754,202 {'tied payer': '85.5%', 'from DepositContract 0x000000': '10.5%', 'other 0xc065f11c': '3.9%'}
+  with the pass-through test, prop: held $7,754,202 {'tied payer': '62.9%', 'passed through tied payer': '22.6%', 'from DepositContract 0x000000': '10.5%', 'other 0xc065f11c': '3.9%'}
+  with the pass-through test, newest: held $7,754,202 {'tied payer': '59.8%', 'passed through tied payer': '25.3%', 'from DepositContract 0x000000': '10.5%', 'other 0xc065f11c': '4.4%'}
+  with the pass-through test, withdrawals-first: held $7,754,202 {'tied payer': '62.9%', 'passed through tied payer': '22.6%', 'from DepositContract 0x000000': '10.5%', 'other 0xc065f11c': '3.9%'}
+##### fe4378f4 0xfe4378f4904381fc3498b53656132375db26c47f owners now ['0x1597e4b7cf6d2877a1d690b6088668afdb045763', '0x2278a9463774fc0b538b7d52087a00405ca9e1ac', '0x70d4c62e73c5f537ad30bdc7b63ae95826842999'] threshold 2 former []
+  0x1597e4b7cf6d2877a1d690b6088668afdb045763 (owner)
+    block 24021361 0x45b197f8e7 1.0000 USDC $1 | owner at the block: True (3 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x0443084c': 168257844.0, '0x189578f0': 1e-06, '0x1da43497': 0.001, '0x1da5be23': 0.003, '0x1da55bd8': 1.0, '0x1da461d4': 0.01, '0x7386420b': 0.005, '0x738b14f3': 1e-05, '0x738077cd': 0.001, '0x73835925': 3.0000000000000004e-05, '0x738746b3': 0.004, '0x7381de3a': 0.01, '0x671ddd42': 0.01, '0x67142f3c': 0.0016, '0x67139018': 0.0026, '0x67175bf6': 0.001}
+    block 24021363 0xe12bfc7d10 4,700,000.0000 USDC $4,698,816 | owner at the block: True (3 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x0443084c': 168257844.0, '0x189578f0': 1e-06, '0x1da43497': 0.001, '0x1da5be23': 0.003, '0x1da55bd8': 1.0, '0x1da461d4': 0.01, '0x7386420b': 0.005, '0x738b14f3': 1e-05, '0x738077cd': 0.001, '0x73835925': 3.0000000000000004e-05, '0x738746b3': 0.004, '0x7381de3a': 0.01, '0x671ddd42': 0.01, '0x67142f3c': 0.0016, '0x67139018': 0.0026, '0x67175bf6': 0.001}
+  without the pass-through test, prop: held $4,698,817 {'owner': '100.0%'}
+  without the pass-through test, newest: held $4,698,817 {'owner': '100.0%'}
+  without the pass-through test, withdrawals-first: held $4,698,817 {'owner': '100.0%'}
+  with the pass-through test, prop: held $4,698,817 {'passed through owner': '100.0%'}
+  with the pass-through test, newest: held $4,698,817 {'passed through owner': '100.0%'}
+  with the pass-through test, withdrawals-first: held $4,698,817 {'passed through owner': '100.0%'}
+##### abe0d76c 0xabe0d76cb8a62ba7f1769b7d4779431bb127d7f2 owners now ['0x4dc099d2ef7bf6f5fd4a7feed7847cd23f4e47e3', '0x5f441f557e688db232720ed8752447daa0d0cda0'] threshold 2 former []
+  0x4dc099d2ef7bf6f5fd4a7feed7847cd23f4e47e3 (owner)
+    block 24418567 0xfdcbc85e10 0.0010 ETH $2 | owner at the block: True (2 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x12d66f87': 0.0979667004699}
+  0x5f441f557e688db232720ed8752447daa0d0cda0 (owner)
+    block 24418582 0x057e709d81 0.0010 ETH $2 | owner at the block: True (2 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x12d66f87': 0.0978686839337}
+    block 24418618 0x06c8721bd5 0.0900 ETH $139 | owner at the block: True (2 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x12d66f87': 0.0978686839337, '0xabe541fe': 1e-06, '0xabe0a57b': 1e-09}
+    block 25331058 0x60883075b8 80.0000 USDC $80 | owner at the block: True (2 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xa278fa6f': 80.0}
+    block 25344041 0xa764a4626a 1.0000 USDT $1 | owner at the block: True (2 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x1231deb6': 1751043.211622}
+    block 25344049 0x7161c5b086 1,751,042.0000 USDT $1,749,762 | owner at the block: True (2 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x1231deb6': 1751043.211622, '0xabe025f2': 1.0, '0xabe0d5ca': 0.0001}
+    block 25344236 0x228c36925e 1,000,709.0000 USDT $999,977 | owner at the block: True (2 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x1231deb6': 1751043.211622, '0xabe025f2': 1.0, '0xabe0d5ca': 0.0001, '0xabe00784': 0.001175, '0xabe0d641': 0.0001, '0x9008d19f': 1000708.340573}
+    block 25349527 0x14736f5580 1,000,749.0000 USDT $1,000,017 | owner at the block: True (2 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x1231deb6': 2751792.416505, '0xabe025f2': 1.0, '0xabe0d5ca': 0.0001, '0xabe00784': 0.001175, '0xabe0d641': 0.0002, '0x9008d19f': 1000708.340573}
+    block 25350378 0x2ebecceb06 750,544.0000 USDT $749,995 | owner at the block: True (2 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x1231deb6': 3502336.55891, '0xabe025f2': 1.0, '0xabe0d5ca': 0.0001, '0xabe00784': 0.001175, '0xabe0d641': 0.00030000000000000003, '0x9008d19f': 1000708.340573}
+    block 26099463 0x9efb7d4852 47.8501 XAUt $169,468 | owner at the block: True (2 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x9008d19f': 47.850121}
+    block 26253438 0x5e3c430607 49.6507 XAUt $175,845 | owner at the block: True (2 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x0889e932': 49.650661}
+    block 26308217 0xad26c8a8d5 377,959.3496 USDT $377,683 | owner at the block: True (2 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x9008d19f': 377958.446555, '0x08898c4d': 0.0002}
+    block 26451378 0x6fd97a4029 998,973.8873 USDC $998,722 | owner at the block: True (2 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x9008d19f': 998973.8835780001}
+    block 26451449 0x72b3a0a68d 1,001,239.6560 USDC $1,000,987 | owner at the block: True (2 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x9008d19f': 2000213.5405630001}
+  without the pass-through test, prop: held $4,284,889 {'owner': '99.9%', 'from TransparentUpgrade 0x943827': '0.1%'}
+  without the pass-through test, newest: held $4,284,889 {'owner': '100.0%'}
+  without the pass-through test, withdrawals-first: held $4,284,889 {'owner': '99.8%', 'from TransparentUpgrade 0x943827': '0.2%'}
+  with the pass-through test, prop: held $4,284,889 {'passed through owner': '99.9%', 'from TransparentUpgrade 0x943827': '0.1%'}
+  with the pass-through test, newest: held $4,284,889 {'passed through owner': '100.0%'}
+  with the pass-through test, withdrawals-first: held $4,284,889 {'passed through owner': '99.9%', 'from TransparentUpgrade 0x943827': '0.1%'}
+##### 7e560ae5 0x7e560ae5b2d45bc673c311b50ece4f02532a55c2 owners now ['0xa4a1ae640df6625d28aa87740a32bff7e15437e1', '0xa57d94c3330aa4ec796f559deb03ffc7ae301137', '0xde4b576e6f28084685ef6f5dc646db79209b4d24', '0xf94bbe67fcada580d1944f2eb2cfe2dc5ba3b4af'] threshold 3 former []
+  0xa4a1ae640df6625d28aa87740a32bff7e15437e1 (owner)
+    block 24780039 0xdb45e13b76 100.0000 USDT $100 | owner at the block: True (4 owners, threshold 3) | own part 100.0% | reached it in the week before: {}
+    block 26490275 0x7db1af5805 111.0000 USDC $111 | owner at the block: True (4 owners, threshold 3) | own part -0.0% | reached it in the week before: {'0xce438514': 6702232.026412, '0xe33bcebb': 0.010199999999999999, '0xe33b96c9': 0.01, '0xe33bcafe': 0.001699, '0xe339daeb': 0.0004, '0xe33c2c0c': 0.001, '0xe33b7381': 0.0001}
+    block 26490291 0xac1520736a 4,443,994.0000 USDC $4,442,874 | owner at the block: True (4 owners, threshold 3) | own part 0.0% | reached it in the week before: {'0xce438514': 6702232.026412, '0xe33bcebb': 0.010199999999999999, '0xe33b96c9': 0.01, '0xe33bcafe': 0.001699, '0xe339daeb': 0.0004, '0xe33c2c0c': 0.001, '0xe33b7381': 0.0001, '0x7e563330': 0.000111}
+  without the pass-through test, prop: held $4,442,985 {'owner': '100.0%'}
+  without the pass-through test, newest: held $4,442,985 {'owner': '100.0%'}
+  without the pass-through test, withdrawals-first: held $4,442,985 {'owner': '100.0%'}
+  with the pass-through test, prop: held $4,442,985 {'passed through owner': '100.0%'}
+  with the pass-through test, newest: held $4,442,985 {'passed through owner': '100.0%'}
+  with the pass-through test, withdrawals-first: held $4,442,985 {'passed through owner': '100.0%'}
+##### c3edb924 0xc3edb92471b27abd3673658c0496b2449768e939 owners now ['0x59d4ecdb008a7863e9b16f25803714ddcbb7baf5', '0x5e979e4f4f0df6aa13bb3dbf423e46004d3b5a75', '0xfe6c5bb1a105459b5e22d1020de689812a45839d'] threshold 2 former ['0x3f00e40824d69079d7cf64c2e138c81f867f4bd0']
+  0x3f00e40824d69079d7cf64c2e138c81f867f4bd0 (owner)
+    block 19499705 0x437929ae7a 5.4000 WETH $8,314 | owner at the block: True (3 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 19499693 0xee11f57bf8 1,398.2458 stETH $2,154,894 | owner at the block: True (3 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x47176b2a': 1398.2457950354794}
+  without the pass-through test, prop: held $5,424,914 {'owner': '31.6%', 'other 0xf79bb3c5': '31.4%', 'from InitializableImmut 0x98c23e': '19.3%', 'other 0xf908ccbf': '7.3%', 'other 0x4a18a547': '6.4%', 'minted/unlinked': '2.1%', 'unfunded': '1.9%'}
+  without the pass-through test, newest: held $5,424,914 {'other 0xf79bb3c5': '37.4%', 'owner': '37.1%', 'other 0xf908ccbf': '8.6%', 'other 0x4a18a547': '7.5%', 'from InitializableImmut 0x98c23e': '5.1%', 'unfunded': '2.2%', 'minted/unlinked': '2.1%'}
+  without the pass-through test, withdrawals-first: held $5,424,914 {'owner': '31.6%', 'other 0xf79bb3c5': '31.4%', 'from InitializableImmut 0x98c23e': '19.3%', 'other 0xf908ccbf': '7.3%', 'other 0x4a18a547': '6.4%', 'minted/unlinked': '2.1%', 'unfunded': '1.9%'}
+  with the pass-through test, prop: held $5,424,914 {'passed through owner': '31.5%', 'other 0xf79bb3c5': '31.4%', 'from InitializableImmut 0x98c23e': '19.3%', 'other 0xf908ccbf': '7.3%', 'other 0x4a18a547': '6.4%', 'minted/unlinked': '2.1%', 'unfunded': '1.9%', 'owner': '0.2%'}
+  with the pass-through test, newest: held $5,424,914 {'other 0xf79bb3c5': '37.4%', 'passed through owner': '36.9%', 'other 0xf908ccbf': '8.6%', 'other 0x4a18a547': '7.5%', 'from InitializableImmut 0x98c23e': '5.1%', 'unfunded': '2.2%', 'minted/unlinked': '2.1%', 'owner': '0.2%'}
+  with the pass-through test, withdrawals-first: held $5,424,914 {'passed through owner': '31.5%', 'other 0xf79bb3c5': '31.4%', 'from InitializableImmut 0x98c23e': '19.3%', 'other 0xf908ccbf': '7.3%', 'other 0x4a18a547': '6.4%', 'minted/unlinked': '2.1%', 'unfunded': '1.9%', 'owner': '0.2%'}
+##### e705b1d2 0xe705b1d26b85c9f9f91a3690079d336295f14f08 owners now ['0x05a77420a4ae7b388e70aa2601c8525ce6320cc9', '0x1301dd6ad88df111dffc438dc7c6b966568e8841', '0x1e1f067e690f74a1309d10d68400bcd19a145cd6', '0x28365971311a60501004a62febfffc5746d6e85b', '0x3853587f270eeec00e70d83280ff7081abe2c960', '0x5fd33651342811bba1559347237871dd00107233', '0x8036e34df1af66891f9e4067fa19b607a4b8c78d', '0x8502720d3ddcc86af2e4005dff87ca5fee490533', '0xd29d66ead398e148a86bf2d5a9d26f4fedaeaecb'] threshold 3 former []
+  0x8036e34df1af66891f9e4067fa19b607a4b8c78d (owner)
+    block 26564532 0x3b4cc4aa95 153.0000 aEthWETH $235,556 | owner at the block: True (9 owners, threshold 3) | own part 0.0% | reached it in the week before: {'0x00000000': 153.0}
+  0x8502720d3ddcc86af2e4005dff87ca5fee490533 (owner)
+    block 18280122 0x06419d25fc 0.0100 WETH $15 | owner at the block: True (3 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x6632e4a0': 0.1}
+    block 18285866 0x163221b464 0.0400 WETH $62 | owner at the block: True (3 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x6632e4a0': 0.1}
+    block 19572187 0x38347ab552 49,900.0000 USDC $49,887 | owner at the block: True (6 owners, threshold 3) | own part 100.0% | reached it in the week before: {}
+  without the pass-through test, prop: held $10,952,504 {'other 0x36c4bd54': '75.4%', 'from InitializableAdmin 0x25f222': '8.6%', 'other 0xf5fb27b9': '6.2%', 'other 0xad6eaa73': '4.6%', 'owner': '2.2%', 'minted/unlinked': '1.1%', 'from AugustusSwapper 0xdef171': '0.8%', 'other 0xe4e9278a': '0.6%'}
+  without the pass-through test, newest: held $10,952,504 {'other 0x36c4bd54': '71.2%', 'other 0xf5fb27b9': '10.5%', 'from InitializableAdmin 0x25f222': '8.5%', 'other 0xad6eaa73': '4.6%', 'owner': '2.2%', 'minted/unlinked': '1.1%', 'from AugustusSwapper 0xdef171': '0.8%', 'other 0xe4e9278a': '0.6%'}
+  without the pass-through test, withdrawals-first: held $10,952,504 {'other 0x36c4bd54': '75.4%', 'from InitializableAdmin 0x25f222': '8.6%', 'other 0xf5fb27b9': '6.2%', 'other 0xad6eaa73': '4.6%', 'owner': '2.2%', 'minted/unlinked': '1.1%', 'from AugustusSwapper 0xdef171': '0.8%', 'other 0xe4e9278a': '0.6%'}
+  with the pass-through test, prop: held $10,952,504 {'other 0x36c4bd54': '75.4%', 'from InitializableAdmin 0x25f222': '8.6%', 'other 0xf5fb27b9': '6.2%', 'other 0xad6eaa73': '4.6%', 'passed through owner': '2.2%', 'minted/unlinked': '1.1%', 'from AugustusSwapper 0xdef171': '0.8%', 'other 0xe4e9278a': '0.6%'}
+  with the pass-through test, newest: held $10,952,504 {'other 0x36c4bd54': '71.2%', 'other 0xf5fb27b9': '10.5%', 'from InitializableAdmin 0x25f222': '8.5%', 'other 0xad6eaa73': '4.6%', 'passed through owner': '2.2%', 'minted/unlinked': '1.1%', 'from AugustusSwapper 0xdef171': '0.8%', 'other 0xe4e9278a': '0.6%'}
+  with the pass-through test, withdrawals-first: held $10,952,504 {'other 0x36c4bd54': '75.4%', 'from InitializableAdmin 0x25f222': '8.6%', 'other 0xf5fb27b9': '6.2%', 'other 0xad6eaa73': '4.6%', 'passed through owner': '2.2%', 'minted/unlinked': '1.1%', 'from AugustusSwapper 0xdef171': '0.8%', 'other 0xe4e9278a': '0.6%'}
+##### 8b4334d4 0x8b4334d4812c530574bd4f2763fcd22de94a969b owners now ['0x0979f633ac8b35f17e2dd4a50ccbfab30ab25993', '0x106b86d14f7febef29436d14f9ef7ccc5a2c4699', '0x2d975be27dc534dca48d423c2e8a0d61f9b72b61', '0x460eab9041d85be2ab8512896c5df9a8932d5b50', '0x4ab8ec9dc7ffae83551cddc3778da21a94497332', '0x4dbbdbd5a047200ea98546ce3531c0f7e4e4dcb2', '0x575f7a57fce3567709f9e0a4b066a1d2835e5f4e', '0x668193b5c71d22207e32e8b54d699c97c39dc9a8', '0x8969ff7a0140dc935fd75d7ba27acd42793143f2', '0xa9fae4d613adb44f23839a4c52c9ca6af25bbb4a', '0xaec19b0bd5ea526b01862a3d766337e32a0c829e'] threshold 6 former ['0x5a3099296fa561b298b39efd87e69dcd99fde410', '0x65dcd62932fef5af25ada91f0f24658e94e259c5', '0x8257c2d989725b6be560eb3005ef3a579259b66f', '0xaec19b0bd5ea526b01862a3d766337e32a0c829e', '0xbd445883d29a1631c8a69d1f26537f4f551d7763', '0xeb27463deabc3d745ac79abcd83e2b1fae8823ba', '0xf98053ba410971d263b016d667c95fcfac65a5d1', '0xfda4c202f1e76aaf7be899b4a0f9b8bf796f5627']
+  0xaec19b0bd5ea526b01862a3d766337e32a0c829e (owner)
+    block 12365925 0x9829c893d6 0.0500 WETH $77 | owner at the block: True (4 owners, threshold 3) | own part -0.0% | reached it in the week before: {'0x3cd751e6': 0.1, '0xeb2629a2': 0.5}
+    block 15591769 0xe219e1fba0 1.0000 FXS $0 | owner at the block: True (11 owners, threshold 6) | own part 0.0% | reached it in the week before: {'0xc8418af6': 215297.0, '0xc6764e58': 123.98016986184282}
+    block 15591781 0xd2d2ea1814 215,420.6418 FXS $62,496 | owner at the block: True (11 owners, threshold 6) | own part 0.0% | reached it in the week before: {'0xc8418af6': 215297.0, '0xc6764e58': 123.98016986184282}
+  0xbd445883d29a1631c8a69d1f26537f4f551d7763 (owner)
+    block 13959999 0x93bd6c7c8c 4,251.2732 TOKE $29 | owner at the block: True (9 owners, threshold 5) | own part 0.0% | reached it in the week before: {'0xd4e7a6e2': 4251.273152641859}
+    block 14005821 0x00382421d0 4,467.9068 TOKE $31 | owner at the block: True (9 owners, threshold 5) | own part 0.0% | reached it in the week before: {'0xd4e7a6e2': 8719.179971453777}
+    block 14057079 0x9af5021eea 8,564.7133 TOKE $59 | owner at the block: True (9 owners, threshold 5) | own part 0.0% | reached it in the week before: {'0xd4e7a6e2': 8564.71332904415}
+  0x9e0bce7ec474b481492610eb9dd5d69eb03718d5 (tied payer)
+    block 13629727 0x16b5ea0efc 28.0000 WETH $43,110 | owner at the block: False (9 owners, threshold 5) | own part 100.0% | reached it in the week before: {}
+    block 14667194 0xa1570c9bd8 12.0000 WETH $18,476 | owner at the block: False (9 owners, threshold 5) | own part 100.0% | reached it in the week before: {}
+    block 16083702 0x0bbd581230 22.4017 WETH $34,490 | owner at the block: False (11 owners, threshold 6) | own part 43.3% | reached it in the week before: {'0xd3d13a57': 12.693152204830644}
+    block 12961624 0xcf20db3e52 100,000,000.0000 TOKE $691,701 | owner at the block: False (8 owners, threshold 5) | own part 0.0% | reached it in the week before: {'0x00000000': 100000000.0}
+    block 14667099 0xbc1193faf4 1.0000 TOKEETH-f $7 | owner at the block: False (9 owners, threshold 5) | own part 0.0% | reached it in the week before: {'0x00000000': 4846.502881452519}
+    block 14667114 0x03721abd46 4,845.5029 TOKEETH-f $32,337 | owner at the block: False (9 owners, threshold 5) | own part 0.0% | reached it in the week before: {'0x00000000': 4846.502881452519}
+    block 14667233 0xf2ee960260 3,590.0000 TOKE $25 | owner at the block: False (9 owners, threshold 5) | own part 100.0% | reached it in the week before: {}
+    block 15575730 0x48275aed76 1.0000 UNI-V2 $2 | owner at the block: False (11 owners, threshold 6) | own part 0.0% | reached it in the week before: {'0x00000000': 1.8632584783296133}
+  0x804986f81826034f7753484b936a634c706f1adf (tied payer)
+    block 18221726 0x7bb86ccadb 19.3888 stETH $29,881 | owner at the block: False (11 owners, threshold 6) | own part 0.0% | reached it in the week before: {'0x9008d19f': 19.388750992662715}
+  without the pass-through test, prop: held $5,261,161 {'other 0x123cc4af': '68.6%', 'from GPv2Settlement 0x9008d1': '8.9%', 'from PirexEth 0xd664b7': '4.7%', 'other 0x0067a788': '4.7%', 'from DefiRound 0xc80373': '3.2%', 'from Booster 0xf403c1': '2.3%', 'other 0x68ef5a0a': '1.5%', 'minted/unlinked': '1.5%'}
+  without the pass-through test, newest: held $5,261,161 {'other 0x123cc4af': '48.8%', 'other 0x6d21266d': '26.0%', 'minted/unlinked': '7.2%', 'from DefiRound 0xc80373': '5.9%', 'other 0x0067a788': '1.8%', 'tied payer': '1.7%', 'from UniswapV2Router02 0xd9e1ce': '1.6%', 'other 0x68ef5a0a': '1.4%'}
+  without the pass-through test, withdrawals-first: held $5,261,161 {'other 0x123cc4af': '68.6%', 'from GPv2Settlement 0x9008d1': '8.9%', 'from PirexEth 0xd664b7': '4.7%', 'other 0x0067a788': '4.7%', 'from DefiRound 0xc80373': '3.3%', 'from Booster 0xf403c1': '2.3%', 'other 0x68ef5a0a': '1.5%', 'minted/unlinked': '1.5%'}
+  with the pass-through test, prop: held $5,261,161 {'other 0x123cc4af': '68.6%', 'from GPv2Settlement 0x9008d1': '8.9%', 'from PirexEth 0xd664b7': '4.7%', 'other 0x0067a788': '4.7%', 'from DefiRound 0xc80373': '3.2%', 'from Booster 0xf403c1': '2.3%', 'other 0x68ef5a0a': '1.5%', 'minted/unlinked': '1.5%'}
+  with the pass-through test, newest: held $5,261,161 {'other 0x123cc4af': '48.8%', 'other 0x6d21266d': '26.0%', 'minted/unlinked': '7.2%', 'from DefiRound 0xc80373': '5.9%', 'other 0x0067a788': '1.8%', 'from UniswapV2Router02 0xd9e1ce': '1.6%', 'other 0x68ef5a0a': '1.4%', 'passed through tied payer': '1.4%'}
+  with the pass-through test, withdrawals-first: held $5,261,161 {'other 0x123cc4af': '68.6%', 'from GPv2Settlement 0x9008d1': '8.9%', 'from PirexEth 0xd664b7': '4.7%', 'other 0x0067a788': '4.7%', 'from DefiRound 0xc80373': '3.2%', 'from Booster 0xf403c1': '2.3%', 'other 0x68ef5a0a': '1.5%', 'minted/unlinked': '1.5%'}
+##### bba4c8eb 0xbba4c8eb57df16c4cfabe4e9a3ab697a3e0c65d8 owners now ['0x1da5a71c7a35ccb95197ca5c3983042a3cfbafc5', '0x63363a77faa20b832ec96c311e7fc96af04a95ec', '0x650f3ef3e8d17cd3fab9697e6ae0b91f2b6d7744', '0x8fdfff20257e4b6d1e307df8597f81ec53d82657', '0x976d4eb1094c61e2d5191b661cdc2a86f2425d3f', '0xcaf8b913ee43924ffb485f9366f988d04a0e129a', '0xd9eb339beeb9048307b699e74a8640e518f01604'] threshold 2 former ['0x101b0ebb3f8e5f23e7a4299cc494658947536b0f', '0x17e2f67eb970650b8834b046d64a794537efc984', '0x63a742badc29a486d94abc05049d2e18ffdc5712', '0x6c33af7194bb4e9591422ea9c844e50d72b20e64', '0x928c154eba390fbb63a2ecd2e39d7570463a0e39', '0xc8afb3e389c2693e588bb716d37cf1b53179506f']
+  0xc8afb3e389c2693e588bb716d37cf1b53179506f (owner)
+    block 12451965 0x07ecf24f10 100.0000 WETH $153,963 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xa3dfb172': 5.3892147749967725, '0xfd3dfb52': 106.35895897187315}
+    block 13219023 0xfe4291a524 1,330.0000 WETH $2,047,709 | owner at the block: True (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 13461371 0x459d9c7d63 60.0000 WETH $92,378 | owner at the block: True (4 owners, threshold 2) | own part 84.6% | reached it in the week before: {'0x27239549': 9.22778929918659}
+    block 13688806 0x9b59ee3cbb 4.5000 WETH $6,928 | owner at the block: True (5 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 13688863 0x223ce37327 0.0100 WETH $15 | owner at the block: True (5 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 18306693 0x6f627361e0 160.0000 WETH $246,341 | owner at the block: True (5 owners, threshold 2) | own part 0.2% | reached it in the week before: {'0x08b067ad': 159.60412584220845}
+    block 11951923 0x0b36986f96 25,864.6155 DAI $25,865 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xe069cb01': 25864.615466781106}
+    block 13319959 0xa2aa27a306 102,657.3289 DAI $102,661 | owner at the block: True (4 owners, threshold 2) | own part 0.3% | reached it in the week before: {'0x22f9dcf4': 99676.5993826618, '0x56178a0d': 2710.3082346742635}
+    block 13454649 0x5a9cee2961 499,283.8736 USDC $499,158 | owner at the block: True (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x27239549': 499283.873624}
+    block 13460609 0xcbab9d89ef 4,923,146.1811 DAI $4,923,311 | owner at the block: True (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x27239549': 4486998.5569858905, '0x6f48eca7': 9764.813770047927, '0xa478c297': 16371.67123942242, '0xc3d03e4f': 774.666290302265, '0x0000006d': 198884.12211084264, '0x6c6bc977': 210352.35075250902}
+    block 13460626 0x591f110915 15.2900 TBTC $734,812 | owner at the block: True (4 owners, threshold 2) | own part 99.0% | reached it in the week before: {'0xb61a6f92': 0.1574482503603656}
+    block 13461340 0x7a18d8ff44 298,134.9652 MANA $13,430 | owner at the block: True (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 13461357 0xd4f16fda44 472,500.0000 LRC $2,472 | owner at the block: True (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 13550434 0xce40edf4e2 4,503,305.4893 DAI $4,503,456 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x27239549': 4503305.489267258}
+    block 13562271 0xdc609cb38a 530,916.8845 DAI $530,935 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x27239549': 5034222.373756057}
+    block 13620111 0xcf2e024ecf 428,474.6268 DAI $428,489 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x27239549': 428474.6268446231}
+    block 13659491 0xf2f1b0a972 439,507.6355 DAI $439,522 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x27239549': 428474.6268446231, '0xc2e9f25b': 187804.81533414236, '0x11111112': 251702.82018185893}
+    block 13688777 0xe4d7556094 1,500,000.0000 KEEP $23,240 | owner at the block: True (5 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 14219009 0x9b083c047d 122,782.1066 DAI $122,786 | owner at the block: True (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x11111112': 122782.10661828876}
+    block 14262824 0x004afe036a 40,681,382.1582 L2 $0 | owner at the block: True (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 14424038 0xed99628fea 139,840.5179 DAI $139,845 | owner at the block: True (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x11111112': 739840.5179308869}
+    block 15991409 0xc7608d5b7f 50,000.0000 USDC $49,987 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xd98cb2b2': 50000.0}
+    block 16785283 0x68e2478971 263,761.2864 AXS $136,809 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x64192819': 263761.28639607766}
+    block 18061270 0x3e5752d112 500,000.0000 USDC $499,874 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x0a596497': 500000.0}
+    block 18369252 0x8abb0418a0 500,183.4996 USDC $500,057 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xa88800cd': 500183.49964399997}
+    block 18369257 0x562d35e286 20,005.7091 DAI $20,006 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xa88800cd': 20005.70909690742}
+    block 19367623 0xc21113dd6c 147,286.0829 DAI $147,291 | owner at the block: True (5 owners, threshold 2) | own part 1.2% | reached it in the week before: {'0xa478c297': 127123.93136435494, '0x48da0965': 2831.837239232074, '0x60594a40': 8677.884126769892, '0x5777d92f': 2858.2020016785477, '0x22f9dcf4': 2851.2028503939778, '0x2c6bea96': 1246.1589275315298}
+    block 19367632 0x3225f5e3a7 70,179.6103 USDC $70,162 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xb4e16d01': 67242.05050299998, '0xa88800cd': 2937.559749}
+    block 19410430 0xc44c06417b 283,138.2637 DAI $283,148 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xa478c297': 22648.431107856817, '0x22f9dcf4': 283138.263671}
+    block 19514347 0xa24c8eba3d 351,046.4886 DAI $351,058 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xa88800cd': 167500.28569440005, '0x60594a40': 33597.90424050671, '0x5777d92f': 63168.78424197832, '0xbeb5fd03': 41576.596606662715, '0x73012eec': 45202.91781805051}
+    block 19514375 0x5461624cdd 1,350.0000 MPL $0 | owner at the block: True (5 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 22024119 0x6e819a6c05 48,025.9794 USDC $48,014 | owner at the block: True (5 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+  0x63363a77faa20b832ec96c311e7fc96af04a95ec (owner)
+    block 17267237 0x8ac0af0f55 0.0100 MKR $10 | owner at the block: False (5 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 17267276 0xc78393e00f 574.9900 MKR $555,706 | owner at the block: False (5 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+  0x928c154eba390fbb63a2ecd2e39d7570463a0e39 (owner)
+    block 13109927 0x387c05523e 0.1000 WETH $154 | owner at the block: True (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+  0x63a742badc29a486d94abc05049d2e18ffdc5712 (owner)
+    block 13720163 0x6694b51e8c 50.0000 DAI $50 | owner at the block: True (5 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+  0x8fdfff20257e4b6d1e307df8597f81ec53d82657 (owner)
+    block 17830073 0x834fda2a44 1,000.0000 USDC $1,000 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x0a596497': 486247.99}
+    block 17830084 0x8b0ed91141 485,247.9900 USDC $485,126 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x0a596497': 486247.99}
+    block 18985386 0x2fc5449b03 84,905.2524 USDC $84,884 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x39e2f550': 84905.2524}
+    block 19740228 0xcb0f7ac665 10.0000 DAI $10 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x00000000': 5050000.0}
+    block 19740238 0x035bf83e7c 5,049,990.0043 DAI $5,050,159 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x00000000': 5050000.0}
+    block 22748053 0x856f4f2be0 68,530.9862 USDC $68,514 | owner at the block: True (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x00000000': 68530.986216}
+  0x187bab68eef328db8c495a0eb222c3532026570f (tied payer)
+    block 10906002 0x272159c30c 2.0000 WETH $3,079 | owner at the block: False (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x5c3f2612': 180.91389541}
+    block 11001743 0xfa94a26d3e 1,537.1700 WETH $2,366,674 | owner at the block: False (5 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 11090519 0x147df183c0 138.7300 WETH $213,593 | owner at the block: False (5 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 10905432 0x2878a1c372 50,000.0000 DAI $50,002 | owner at the block: False (5 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 11001682 0x4bdff05d27 473,267.4500 DAI $473,283 | owner at the block: False (5 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 11001751 0x37112c0efb 675.3800 MKR $652,729 | owner at the block: False (5 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 11109517 0x310c228476 172.0300 MKR $166,260 | owner at the block: False (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xfc7e22c6': 172.03}
+    block 11627961 0xa7cfcf3252 19.0900 MKR $18,450 | owner at the block: False (5 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 14791901 0x613345b100 488.0000 DAI $488 | owner at the block: False (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+  0x800f14424e4e1db873e06fb2f4c609c509751d78 (tied payer)
+    block 13619831 0x58e09b66fd 157.0196 ENS $436 | owner at the block: False (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0xc1836021': 157.01957871669853}
+  0x0b504c6de31cd187b79e27c8f79cb37091a5dba9 (tied payer)
+    block 12555341 0xa69d75bc2b 166.4515 WETH $256,274 | owner at the block: False (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x1eff8af5': 219.8032047381902, '0x99e58237': 10.771111089083284, '0xe592427a': 365.6907732335228, '0x7a250d56': 102.5325024301356, '0x22f9dcf4': 141.9787788308201, '0xba122222': 9.919108013336825}
+    block 13108670 0xb68aec29e5 317.2578 WETH $488,460 | owner at the block: False (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 13127109 0xd1543b5234 0.0950 WETH $146 | owner at the block: False (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 12555094 0xc29782cb65 1.0000 DAI $1 | owner at the block: False (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x447a9652': 5000001.0, '0x6c6bc977': 54909.32666780036, '0x99e58237': 27960.89402661933}
+    block 12555389 0xffebf78048 500,000.0000 DAI $500,017 | owner at the block: False (5 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x6c6bc977': 54909.32666780036, '0x99e58237': 27960.89402661933, '0x6f48eca7': 433136.3133496059}
+    block 13107990 0x34a28cca6c 10.0000 DAI $10 | owner at the block: False (4 owners, threshold 2) | own part 0.0% | reached it in the week before: {'0x60594a40': 655964.9238622941, '0x00000000': 2671368.28767}
+    block 13108023 0x90e7be2646 3,334,604.0325 DAI $3,334,716 | owner at the block: False (4 owners, threshold 2) | own part 0.2% | reached it in the week before: {'0x60594a40': 655964.9238622941, '0x00000000': 2671368.28767}
+    block 13108659 0xed5b8cbd3f 3.8595 YFI $5,394 | owner at the block: False (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 13108661 0x2fa2ad594f 347.8856 COMP $3,453 | owner at the block: False (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 13108664 0x1d573a01c7 158.3288 BAL $19 | owner at the block: False (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+    block 13127094 0x976123a3e1 605.5693 MUSE $89 | owner at the block: False (4 owners, threshold 2) | own part 100.0% | reached it in the week before: {}
+  without the pass-through test, prop: held $5,375,157 {'other 0x49d56a8f': '58.1%', 'from FleetCommanderRewa 0xc17689': '21.9%', 'from AccountImplementat 0x630fd5': '4.3%', 'other 0x4c3b4536': '4.2%', 'from AccountImplementat 0xc92478': '3.8%', 'minted/unlinked': '3.6%', 'owner': '2.2%', 'from MaplePool 0xc39a5a': '1.1%'}
+  without the pass-through test, newest: held $5,375,157 {'other 0x49d56a8f': '61.0%', 'from FleetCommanderRewa 0xc17689': '21.9%', 'from AccountImplementat 0x630fd5': '4.3%', 'other 0x4c3b4536': '4.2%', 'from AccountImplementat 0xc92478': '3.8%', 'minted/unlinked': '3.6%', 'other 0x2f13d388': '1.0%', 'other 0x5aafdf89': '0.1%'}
+  without the pass-through test, withdrawals-first: held $5,375,157 {'other 0x49d56a8f': '58.1%', 'from FleetCommanderRewa 0xc17689': '21.9%', 'from AccountImplementat 0x630fd5': '4.3%', 'other 0x4c3b4536': '4.2%', 'from AccountImplementat 0xc92478': '3.8%', 'minted/unlinked': '3.6%', 'owner': '2.2%', 'from MaplePool 0xc39a5a': '1.1%'}
+  with the pass-through test, prop: held $5,375,157 {'other 0x49d56a8f': '58.1%', 'from FleetCommanderRewa 0xc17689': '21.9%', 'from AccountImplementat 0x630fd5': '4.3%', 'other 0x4c3b4536': '4.2%', 'from AccountImplementat 0xc92478': '3.8%', 'minted/unlinked': '3.6%', 'passed through owner': '2.2%', 'from MaplePool 0xc39a5a': '1.1%'}
+  with the pass-through test, newest: held $5,375,157 {'other 0x49d56a8f': '61.0%', 'from FleetCommanderRewa 0xc17689': '21.9%', 'from AccountImplementat 0x630fd5': '4.3%', 'other 0x4c3b4536': '4.2%', 'from AccountImplementat 0xc92478': '3.8%', 'minted/unlinked': '3.6%', 'other 0x2f13d388': '1.0%', 'other 0x5aafdf89': '0.1%'}
+  with the pass-through test, withdrawals-first: held $5,375,157 {'other 0x49d56a8f': '58.1%', 'from FleetCommanderRewa 0xc17689': '21.9%', 'from AccountImplementat 0x630fd5': '4.3%', 'other 0x4c3b4536': '4.2%', 'from AccountImplementat 0xc92478': '3.8%', 'minted/unlinked': '3.6%', 'passed through owner': '2.2%', 'from MaplePool 0xc39a5a': '1.1%'}

@@ -1,0 +1,450 @@
+# What each Safe holds at block 26,740,000, by source (the 78, then the paying Safes)
+
+    sources new prop {'owner': '59.8%', 'from GPv2Settlement 0x9008d1': '16.9%', 'tied payer': '14.4%', 'from HotWallet 0xa9d1e0': '8.9%'}
+    sources new newest {'owner': '98.0%', 'tied payer': '2.0%'}
+    sources ret prop {'owner': '59.8%', 'from GPv2Settlement 0x9008d1': '16.9%', 'tied payer': '14.4%', 'from HotWallet 0xa9d1e0': '8.9%'}
+    sources ret newest {'owner': '98.0%', 'tied payer': '2.0%'}
+d7537cdf at 26740000 held $7,673,482 | returns new: owner=59.8% tied payer=14.4% / owner=98.0% tied payer=2.0% | returns own: owner=59.8% tied payer=14.4% / owner=98.0% tied payer=2.0% | ties [('tied payer', '0x9bbb7d07')] services [] run-by-signers [] | node check prop OK node total $7,673,483
+    sources new prop {'owner': '100.0%'}
+    sources new newest {'owner': '100.0%'}
+    sources ret prop {'owner': '100.0%'}
+    sources ret newest {'owner': '100.0%'}
+fe4378f4 at 26740000 held $4,698,817 | returns new: owner=100.0% / owner=100.0% | returns own: owner=100.0% / owner=100.0% | ties [] services [] run-by-signers [] | node check prop OK node total $4,698,817
+    sources new prop {'owner': '100.0%'}
+    sources new newest {'owner': '100.0%'}
+    sources ret prop {'owner': '100.0%'}
+    sources ret newest {'owner': '100.0%'}
+7e560ae5 at 26740000 held $4,442,985 | returns new: owner=100.0% / owner=100.0% | returns own: owner=100.0% / owner=100.0% | ties [] services ['0x9696f59e'] run-by-signers [] | node check prop OK node total $4,442,985
+    sources new prop {'owner': '99.9%'}
+    sources new newest {'owner': '100.0%'}
+    sources ret prop {'owner': '99.9%'}
+    sources ret newest {'owner': '100.0%'}
+abe0d76c at 26740000 held $4,284,889 | returns new: owner=99.9% / owner=100.0% | returns own: owner=99.9% / owner=100.0% | ties [] services [] run-by-signers [] | node check prop OK node total $4,284,889
+    sources new prop {'other 0x49d56a8f': '58.1%', 'from FleetCommanderRewa 0xc17689': '21.9%', 'from AccountImplementat 0x630fd5': '4.3%', 'other 0x4c3b4536': '4.2%', 'from AccountImplementat 0xc92478': '3.8%', 'minted/unlinked': '3.6%', 'owner': '2.2%', 'from MaplePool 0xc39a5a': '1.1%'}
+    sources new newest {'other 0x49d56a8f': '61.0%', 'from FleetCommanderRewa 0xc17689': '21.9%', 'from AccountImplementat 0x630fd5': '4.3%', 'other 0x4c3b4536': '4.2%', 'from AccountImplementat 0xc92478': '3.8%', 'minted/unlinked': '3.6%', 'other 0x2f13d388': '1.0%'}
+    sources ret prop {'owner': '22.7%', 'from FleetCommanderRewa 0xc17689': '21.9%', 'same-owner Safe': '9.4%', 'other 0x447a9652': '7.1%', 'other 0x2b6180b4': '6.9%', 'tied payer': '4.9%', 'from AccountImplementat 0x630fd5': '4.3%', 'other 0x4c3b4536': '4.2%'}
+    sources ret newest {'owner': '31.4%', 'from FleetCommanderRewa 0xc17689': '21.9%', 'other 0x2b6180b4': '12.0%', 'tied payer': '10.2%', 'other 0x447a9652': '5.7%', 'from AccountImplementat 0x630fd5': '4.3%', 'other 0x4c3b4536': '4.2%', 'from AccountImplementat 0xc92478': '3.8%'}
+bba4c8eb at 26740000 held $5,375,157 | returns new: owner=2.2% / none | returns own: owner=22.7% tied payer=4.9% same-owner Safe=9.4% / owner=31.4% tied payer=10.2% | ties [('same-owner Safe', '0x187bab68'), ('same-owner Safe', '0x8ee7d923'), ('same-owner Safe', '0xc62bf46e'), ('same-owner Safe', '0xfc7e22c6'), ('tied payer', '0x0b504c6d'), ('tied payer', '0x800f1442')] services [] run-by-signers ['0x187bab68'] | node check prop OK node total $5,375,157
+    sources new prop {'other 0x123cc4af': '68.6%', 'from GPv2Settlement 0x9008d1': '8.9%', 'from PirexEth 0xd664b7': '4.7%', 'other 0x0067a788': '4.7%', 'from DefiRound 0xc80373': '3.2%', 'from Booster 0xf403c1': '2.3%', 'other 0x68ef5a0a': '1.5%', 'minted/unlinked': '1.5%'}
+    sources new newest {'other 0x123cc4af': '48.8%', 'other 0x6d21266d': '26.0%', 'minted/unlinked': '7.2%', 'from DefiRound 0xc80373': '5.9%', 'other 0x0067a788': '1.8%', 'tied payer': '1.7%', 'from UniswapV2Router02 0xd9e1ce': '1.6%', 'other 0x68ef5a0a': '1.4%'}
+    sources ret prop {'from GPv2Settlement 0x9008d1': '23.1%', 'other 0x0067a788': '16.1%', 'from Booster 0xf403c1': '15.3%', 'other 0x123cc4af': '11.8%', 'from DefiRound 0xc80373': '7.7%', 'from PirexEth 0xd664b7': '5.4%', 'minted/unlinked': '3.9%', 'other 0x6d21266d': '2.6%'}
+    sources ret newest {'other 0x6d21266d': '26.0%', 'from Booster 0xf403c1': '17.6%', 'from GPv2Settlement 0x9008d1': '9.5%', 'from DefiRound 0xc80373': '9.4%', 'other 0x123cc4af': '7.7%', 'minted/unlinked': '7.6%', 'from PirexEth 0xd664b7': '4.4%', 'other 0x68ef5a0a': '4.0%'}
+8b4334d4 at 26740000 held $5,261,161 | returns new: owner=0.1% tied payer=0.9% / owner=0.6% tied payer=1.7% | returns own: owner=0.2% tied payer=1.8% / owner=0.6% tied payer=1.8% | ties [('same-owner Safe', '0x4c0169b4'), ('tied payer', '0x804986f8'), ('tied payer', '0x9e0bce7e')] services [] run-by-signers [] | NODE DIFFERS stETH replay $2,960,419 node $3,544,542 ; node check prop 1 token(s) differ node total $5,845,285
+    sources new prop {'same-owner Safe': '99.4%', 'from GPv2Settlement 0x9008d1': '0.6%'}
+    sources new newest {'same-owner Safe': '99.4%', 'from GPv2Settlement 0x9008d1': '0.6%'}
+    sources ret prop {'same-owner Safe': '99.4%', 'from GPv2Settlement 0x9008d1': '0.6%'}
+    sources ret newest {'same-owner Safe': '99.4%', 'from GPv2Settlement 0x9008d1': '0.6%'}
+f7627118 at 26740000 held $8,171,963 | returns new: same-owner Safe=99.4% / same-owner Safe=99.4% | returns own: same-owner Safe=99.4% / same-owner Safe=99.4% | ties [('same-owner Safe', '0x063d32a0')] services [] run-by-signers [] | node check prop OK node total $8,171,963
+    sources new prop {'same-owner Safe': '100.0%'}
+    sources new newest {'same-owner Safe': '100.0%'}
+    sources ret prop {'same-owner Safe': '100.0%'}
+    sources ret newest {'same-owner Safe': '100.0%'}
+591508d9 at 26740000 held $5,779,606 | returns new: same-owner Safe=100.0% / same-owner Safe=100.0% | returns own: same-owner Safe=100.0% / same-owner Safe=100.0% | ties [('same-owner Safe', '0xeab35c9b')] services [] run-by-signers ['0xeab35c9b'] | node check prop OK node total $5,779,606
+    sources new prop {'other 0xde21f729': '84.3%', 'from GPv2Settlement 0x9008d1': '12.8%', 'from VaultProxy 0x684ab0': '1.2%', 'other 0x70437aa7': '1.0%', 'from VaultProxy 0x39dd89': '0.8%'}
+    sources new newest {'other 0xde21f729': '82.1%', 'from GPv2Settlement 0x9008d1': '15.8%', 'other 0x70437aa7': '1.0%', 'from VaultProxy 0x39dd89': '0.8%'}
+    sources ret prop {'other 0xde21f729': '84.3%', 'from GPv2Settlement 0x9008d1': '12.8%', 'from VaultProxy 0x684ab0': '1.2%', 'other 0x70437aa7': '1.0%', 'from VaultProxy 0x39dd89': '0.8%'}
+    sources ret newest {'other 0xde21f729': '82.1%', 'from GPv2Settlement 0x9008d1': '15.8%', 'other 0x70437aa7': '1.0%', 'from VaultProxy 0x39dd89': '0.8%'}
+25a84cc1 at 26740000 held $6,666,196 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $6,666,196
+    sources new prop {'from SimpleSettlement 0x399740': '31.2%', 'other 0x28c6c062': '30.3%', 'from FeeTaker 0xc0dfdb': '20.2%', 'other 0x21a31ee1': '11.0%', 'other 0xdfd5293d': '7.3%'}
+    sources new newest {'other 0x28c6c062': '33.3%', 'from SimpleSettlement 0x399740': '31.2%', 'from FeeTaker 0xc0dfdb': '20.2%', 'other 0x21a31ee1': '11.8%', 'other 0xdfd5293d': '3.5%'}
+    sources ret prop {'from SimpleSettlement 0x399740': '31.2%', 'other 0x28c6c062': '30.3%', 'from FeeTaker 0xc0dfdb': '20.2%', 'other 0x21a31ee1': '11.0%', 'other 0xdfd5293d': '7.3%'}
+    sources ret newest {'other 0x28c6c062': '33.3%', 'from SimpleSettlement 0x399740': '31.2%', 'from FeeTaker 0xc0dfdb': '20.2%', 'other 0x21a31ee1': '11.8%', 'other 0xdfd5293d': '3.5%'}
+c22d03be at 26740000 held $6,283,723 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $6,283,724
+    sources new prop {'other 0x061e22d7': '87.2%', 'from GPv2Settlement 0x9008d1': '11.4%', 'minted/unlinked': '1.3%'}
+    sources new newest {'other 0x061e22d7': '95.0%', 'from GPv2Settlement 0x9008d1': '3.6%', 'minted/unlinked': '1.3%'}
+    sources ret prop {'other 0x061e22d7': '43.6%', 'other 0xbd592086': '29.2%', 'from GPv2Settlement 0x9008d1': '22.0%', 'from PendleERC4626SYV2 0xfcaae8': '3.8%', 'minted/unlinked': '1.3%'}
+    sources ret newest {'other 0x061e22d7': '42.6%', 'other 0xbd592086': '30.2%', 'from GPv2Settlement 0x9008d1': '25.4%', 'minted/unlinked': '1.3%'}
+0058faed at 26740000 held $9,385,788 | returns new: none / none | returns own: none / none | ties [('same-owner Safe', '0x00b8df76')] services [] run-by-signers ['0x00b8df76'] | node check prop OK node total $9,385,788
+    sources new prop {'other 0x36c4bd54': '75.4%', 'from InitializableAdmin 0x25f222': '8.6%', 'other 0xf5fb27b9': '6.2%', 'other 0xad6eaa73': '4.6%', 'owner': '2.2%', 'minted/unlinked': '1.1%', 'from AugustusSwapper 0xdef171': '0.8%', 'same-owner Safe': '0.6%'}
+    sources new newest {'other 0x36c4bd54': '71.2%', 'other 0xf5fb27b9': '10.5%', 'from InitializableAdmin 0x25f222': '8.5%', 'other 0xad6eaa73': '4.6%', 'owner': '2.2%', 'minted/unlinked': '1.1%', 'from AugustusSwapper 0xdef171': '0.8%', 'same-owner Safe': '0.6%'}
+    sources ret prop {'other 0x36c4bd54': '36.5%', 'other 0xf5fb27b9': '28.6%', 'from InitializableImmut 0x98c23e': '16.5%', 'from InitializableAdmin 0x25f222': '8.6%', 'other 0xad6eaa73': '4.6%', 'owner': '2.2%', 'minted/unlinked': '1.1%', 'from AugustusSwapper 0xdef171': '0.8%'}
+    sources ret newest {'other 0x36c4bd54': '29.3%', 'other 0xf5fb27b9': '29.0%', 'from InitializableImmut 0x98c23e': '23.3%', 'from InitializableAdmin 0x25f222': '8.5%', 'other 0xad6eaa73': '4.6%', 'owner': '2.2%', 'minted/unlinked': '1.1%', 'from AugustusSwapper 0xdef171': '0.8%'}
+e705b1d2 at 26740000 held $10,952,504 | returns new: owner=2.2% same-owner Safe=0.6% / owner=2.2% same-owner Safe=0.6% | returns own: owner=2.2% same-owner Safe=0.6% / owner=2.2% same-owner Safe=0.6% | ties [('same-owner Safe', '0xe4e9278a')] services [] run-by-signers [] | node check prop OK node total $10,953,603
+    sources new prop {'from EternalStorageProx 0x4aa421': '67.4%', 'from GPv2Settlement 0x9008d1': '13.3%', 'same-owner Safe': '10.7%', 'minted/unlinked': '6.8%', 'from CopperProxy 0x116f4d': '1.9%'}
+    sources new newest {'from EternalStorageProx 0x4aa421': '75.7%', 'minted/unlinked': '12.5%', 'from GPv2Settlement 0x9008d1': '7.3%', 'same-owner Safe': '2.6%', 'from CopperProxy 0x116f4d': '1.9%'}
+    sources ret prop {'from EternalStorageProx 0x4aa421': '67.4%', 'from GPv2Settlement 0x9008d1': '13.3%', 'same-owner Safe': '10.7%', 'minted/unlinked': '6.8%', 'from CopperProxy 0x116f4d': '1.9%'}
+    sources ret newest {'from EternalStorageProx 0x4aa421': '75.7%', 'minted/unlinked': '12.5%', 'from GPv2Settlement 0x9008d1': '7.3%', 'same-owner Safe': '2.6%', 'from CopperProxy 0x116f4d': '1.9%'}
+06b45f78 at 26740000 held $5,188,652 | returns new: same-owner Safe=10.7% / same-owner Safe=2.6% | returns own: same-owner Safe=10.7% / same-owner Safe=2.6% | ties [('same-owner Safe', '0x04048224'), ('same-owner Safe', '0x5a6628ad')] services [] run-by-signers [] | node check prop OK node total $5,188,652
+    sources new prop {'other 0x3cc936b7': '100.0%'}
+    sources new newest {'other 0x3cc936b7': '100.0%'}
+    sources ret prop {'other 0x3cc936b7': '100.0%'}
+    sources ret newest {'other 0x3cc936b7': '100.0%'}
+c906895c at 26740000 held $9,997,480 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $9,997,480
+    sources new prop {'other 0xcd531ae9': '50.6%', 'same-owner Safe': '48.1%', 'minted/unlinked': '1.2%'}
+    sources new newest {'other 0xcd531ae9': '61.5%', 'same-owner Safe': '38.5%'}
+    sources ret prop {'other 0xcd531ae9': '50.6%', 'same-owner Safe': '48.1%', 'minted/unlinked': '1.2%'}
+    sources ret newest {'other 0xcd531ae9': '61.5%', 'same-owner Safe': '38.5%'}
+70bdc075 at 26740000 held $9,943,172 | returns new: same-owner Safe=48.1% / same-owner Safe=38.5% | returns own: same-owner Safe=48.1% / same-owner Safe=38.5% | ties [('same-owner Safe', '0x395426ce')] services [] run-by-signers [] | node check prop OK node total $9,943,173
+    sources new prop {'other 0xcd531ae9': '70.2%', 'other 0x18e5cd7a': '29.8%'}
+    sources new newest {'other 0xcd531ae9': '70.2%', 'other 0x18e5cd7a': '29.8%'}
+    sources ret prop {'other 0xcd531ae9': '100.0%'}
+    sources ret newest {'other 0xcd531ae9': '100.0%'}
+3d48c39c at 26740000 held $9,926,231 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $9,926,232
+    sources new prop {'other 0x187c9fbf': '90.2%', 'other 0xa4b9569b': '9.8%'}
+    sources new newest {'other 0x187c9fbf': '90.2%', 'other 0xa4b9569b': '9.8%'}
+    sources ret prop {'other 0x187c9fbf': '90.2%', 'other 0xa4b9569b': '9.8%'}
+    sources ret newest {'other 0x187c9fbf': '90.2%', 'other 0xa4b9569b': '9.8%'}
+6961c4d5 at 26740000 held $9,818,325 | returns new: none / none | returns own: none / none | ties [('tied payer', '0x9646f0cd')] services [] run-by-signers [] | node check prop OK node total $9,818,325
+    sources new prop {'other 0xe25c3d38': '69.8%', 'from Proxy 0xae0ee0': '24.5%', 'other 0xd002f86a': '5.6%'}
+    sources new newest {'other 0xe25c3d38': '69.8%', 'from Proxy 0xae0ee0': '24.5%', 'other 0xd002f86a': '5.6%'}
+    sources ret prop {'other 0xe25c3d38': '69.8%', 'from Proxy 0xae0ee0': '24.5%', 'other 0xd002f86a': '5.6%'}
+    sources ret newest {'other 0xe25c3d38': '69.8%', 'from Proxy 0xae0ee0': '24.5%', 'other 0xd002f86a': '5.6%'}
+543a0ac3 at 26740000 held $9,481,089 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | NODE DIFFERS stETH replay $9,237,785 node $9,540,703 ; node check prop 1 token(s) differ node total $9,784,008
+    sources new prop {'other 0x56719fc0': '100.0%'}
+    sources new newest {'other 0x56719fc0': '100.0%'}
+    sources ret prop {'other 0x56719fc0': '100.0%'}
+    sources ret newest {'other 0x56719fc0': '100.0%'}
+5ce04c96 at 26740000 held $9,493,153 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $9,493,153
+    sources new prop {'other 0xe25c3d38': '100.0%'}
+    sources new newest {'other 0xe25c3d38': '100.0%'}
+    sources ret prop {'other 0xe25c3d38': '100.0%'}
+    sources ret newest {'other 0xe25c3d38': '100.0%'}
+78bd7dcf at 26740000 held $9,238,887 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $9,238,887
+    sources new prop {'other 0x75648a2f': '100.0%'}
+    sources new newest {'other 0x75648a2f': '100.0%'}
+    sources ret prop {'other 0x75648a2f': '100.0%'}
+    sources ret newest {'other 0x75648a2f': '100.0%'}
+f28e0783 at 26740000 held $8,843,691 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $8,843,691
+    sources new prop {'other 0xdb095efd': '42.0%', 'from ERC1967Proxy 0xee7ae8': '35.5%', 'other 0x05ff6964': '7.0%', 'other 0x9696f59e': '6.3%', 'other 0x7391375e': '3.6%', 'other 0x559432e1': '3.0%', 'other 0x18e29605': '1.5%', 'other 0xaa8ba7d4': '0.8%'}
+    sources new newest {'other 0xdb095efd': '57.2%', 'from ERC1967Proxy 0xee7ae8': '35.7%', 'other 0x05ff6964': '7.0%'}
+    sources ret prop {'other 0xdb095efd': '42.0%', 'from ERC1967Proxy 0xee7ae8': '35.5%', 'other 0x05ff6964': '7.0%', 'other 0x9696f59e': '6.3%', 'other 0x7391375e': '3.6%', 'other 0x559432e1': '3.0%', 'other 0x18e29605': '1.5%', 'other 0xaa8ba7d4': '0.8%'}
+    sources ret newest {'other 0xdb095efd': '57.2%', 'from ERC1967Proxy 0xee7ae8': '35.7%', 'other 0x05ff6964': '7.0%'}
+dbe257c7 at 26740000 held $8,006,570 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $8,006,570
+    sources new prop {'other 0x71c9a425': '33.6%', 'other 0x9087bf1c': '30.9%', 'other 0x56719fc0': '18.2%', 'other 0x10c22aaa': '17.3%'}
+    sources new newest {'other 0x71c9a425': '33.6%', 'other 0x9087bf1c': '30.9%', 'other 0x56719fc0': '18.2%', 'other 0x10c22aaa': '17.3%'}
+    sources ret prop {'other 0x71c9a425': '33.6%', 'other 0x9087bf1c': '30.9%', 'other 0x56719fc0': '18.2%', 'other 0x10c22aaa': '17.3%'}
+    sources ret newest {'other 0x71c9a425': '33.6%', 'other 0x9087bf1c': '30.9%', 'other 0x56719fc0': '18.2%', 'other 0x10c22aaa': '17.3%'}
+735eb412 at 26740000 held $7,942,234 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $7,942,234
+    sources new prop {'tied payer': '85.5%', 'from DepositContract 0x000000': '10.5%', 'other 0xc065f11c': '3.9%'}
+    sources new newest {'tied payer': '85.1%', 'from DepositContract 0x000000': '10.5%', 'other 0xc065f11c': '4.4%'}
+    sources ret prop {'tied payer': '85.5%', 'from DepositContract 0x000000': '10.5%', 'other 0xc065f11c': '3.9%'}
+    sources ret newest {'tied payer': '85.1%', 'from DepositContract 0x000000': '10.5%', 'other 0xc065f11c': '4.4%'}
+b67a9bf2 at 26740000 held $7,754,202 | returns new: tied payer=85.5% / tied payer=85.1% | returns own: tied payer=85.5% / tied payer=85.1% | ties [('tied payer', '0x97960149')] services [] run-by-signers [] | NODE DIFFERS stETH replay $0 node $50,454 ; node check prop 1 token(s) differ node total $7,804,656
+    sources new prop {'other 0xf30ba13e': '100.0%'}
+    sources new newest {'other 0xf30ba13e': '100.0%'}
+    sources ret prop {'other 0xf30ba13e': '100.0%'}
+    sources ret newest {'other 0xf30ba13e': '100.0%'}
+47ca539b at 26740000 held $7,646,264 | returns new: none / none | returns own: none / none | ties [] services ['0xf30ba13e'] run-by-signers [] | node check prop OK node total $7,646,264
+    sources new prop {'other 0xbef66f69': '98.9%', 'from InitializableAdmin 0x25f222': '0.9%'}
+    sources new newest {'other 0xbef66f69': '98.9%', 'from InitializableAdmin 0x25f222': '0.9%'}
+    sources ret prop {'other 0xbef66f69': '98.9%', 'from InitializableAdmin 0x25f222': '0.9%'}
+    sources ret newest {'other 0xbef66f69': '98.9%', 'from InitializableAdmin 0x25f222': '0.9%'}
+f2dc1f50 at 26740000 held $7,565,195 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $7,565,195
+    sources new prop {'other 0x0ccecd65': '91.4%', 'other 0x9b64588c': '8.2%'}
+    sources new newest {'other 0x0ccecd65': '91.4%', 'other 0x9b64588c': '8.2%'}
+    sources ret prop {'other 0x0ccecd65': '91.4%', 'other 0x9b64588c': '8.2%'}
+    sources ret newest {'other 0x0ccecd65': '91.4%', 'other 0x9b64588c': '8.2%'}
+6a602e3e at 26740000 held $7,330,054 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $7,330,054
+    sources new prop {'other 0x0f0694b1': '70.6%', 'other 0x1946af03': '16.5%', 'other 0x267be1c1': '11.4%', 'other 0xdfd5293d': '1.1%'}
+    sources new newest {'other 0x0f0694b1': '70.6%', 'other 0x1946af03': '16.5%', 'other 0x267be1c1': '11.4%', 'other 0xdfd5293d': '1.1%'}
+    sources ret prop {'other 0x0f0694b1': '70.6%', 'other 0x1946af03': '16.5%', 'other 0x267be1c1': '11.4%', 'other 0xdfd5293d': '1.1%'}
+    sources ret newest {'other 0x0f0694b1': '70.6%', 'other 0x1946af03': '16.5%', 'other 0x267be1c1': '11.4%', 'other 0xdfd5293d': '1.1%'}
+3b71fcac at 26740000 held $7,359,425 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $7,359,425
+    sources new prop {'other 0xf30ba13e': '50.0%', 'from ERC1967Proxy 0x2744df': '27.9%', 'other 0x05ff6964': '11.6%', 'other 0xae2d4617': '9.8%', 'other 0x28c6c062': '0.7%'}
+    sources new newest {'other 0xf30ba13e': '50.0%', 'other 0xae2d4617': '49.0%', 'other 0x05ff6964': '1.0%'}
+    sources ret prop {'other 0xf30ba13e': '50.0%', 'from ERC1967Proxy 0x2744df': '27.9%', 'other 0x05ff6964': '11.6%', 'other 0xae2d4617': '9.8%', 'other 0x28c6c062': '0.7%'}
+    sources ret newest {'other 0xf30ba13e': '50.0%', 'other 0xae2d4617': '49.0%', 'other 0x05ff6964': '1.0%'}
+92048fcf at 26740000 held $6,772,864 | returns new: none / none | returns own: none / none | ties [('tied payer', '0x1dbef87d')] services [] run-by-signers [] | node check prop OK node total $6,772,864
+    sources new prop {'other 0x139fa2f6': '31.2%', 'other 0x18e29605': '31.2%', 'other 0xa528c25e': '25.0%', 'other 0x9642b23e': '7.0%', 'other 0x7eb87a95': '5.6%'}
+    sources new newest {'other 0x139fa2f6': '77.5%', 'other 0x7eb87a95': '14.0%', 'other 0xa528c25e': '8.5%'}
+    sources ret prop {'other 0x139fa2f6': '31.2%', 'other 0x18e29605': '31.2%', 'other 0xa528c25e': '25.0%', 'other 0x9642b23e': '7.0%', 'other 0x7eb87a95': '5.6%'}
+    sources ret newest {'other 0x139fa2f6': '77.5%', 'other 0x7eb87a95': '14.0%', 'other 0xa528c25e': '8.5%'}
+dc811fc8 at 26740000 held $6,445,283 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $6,445,283
+    sources new prop {'other 0x37305b1c': '93.6%', 'other 0xdfd5293d': '6.3%'}
+    sources new newest {'other 0x37305b1c': '93.6%', 'other 0xdfd5293d': '6.3%'}
+    sources ret prop {'other 0x37305b1c': '93.6%', 'other 0xdfd5293d': '6.3%'}
+    sources ret newest {'other 0x37305b1c': '93.6%', 'other 0xdfd5293d': '6.3%'}
+1026534b at 26740000 held $6,404,130 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $6,404,130
+    sources new prop {'other 0xb48cfe40': '32.3%', 'other 0xa03400e0': '14.9%', 'other 0xc82a1e12': '12.9%', 'other 0x0f84ab18': '7.8%', 'other 0xbf46e399': '4.5%', 'other 0x5b929b84': '3.9%', 'other 0x8203a766': '3.9%', 'other 0x34621f8b': '3.3%'}
+    sources new newest {'other 0xb48cfe40': '39.1%', 'other 0xc82a1e12': '15.6%', 'other 0xa03400e0': '14.9%', 'other 0x0f84ab18': '7.8%', 'other 0xfb4cb868': '3.9%', 'other 0x11e24f14': '3.9%', 'other 0x5b929b84': '3.9%', 'other 0x8203a766': '3.9%'}
+    sources ret prop {'other 0xb48cfe40': '32.3%', 'other 0xa03400e0': '14.9%', 'other 0xc82a1e12': '12.9%', 'other 0x0f84ab18': '7.8%', 'other 0xbf46e399': '4.5%', 'other 0x5b929b84': '3.9%', 'other 0x8203a766': '3.9%', 'other 0x34621f8b': '3.3%'}
+    sources ret newest {'other 0xb48cfe40': '39.1%', 'other 0xc82a1e12': '15.6%', 'other 0xa03400e0': '14.9%', 'other 0x0f84ab18': '7.8%', 'other 0xfb4cb868': '3.9%', 'other 0x11e24f14': '3.9%', 'other 0x5b929b84': '3.9%', 'other 0x8203a766': '3.9%'}
+6c876098 at 26740000 held $6,392,314 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $6,392,314
+    sources new prop {'other 0x1161d43a': '100.0%'}
+    sources new newest {'other 0x1161d43a': '100.0%'}
+    sources ret prop {'other 0x1161d43a': '100.0%'}
+    sources ret newest {'other 0x1161d43a': '100.0%'}
+f4cefc1f at 26740000 held $6,275,315 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $6,275,315
+    sources new prop {'other 0x7d9de170': '100.0%'}
+    sources new newest {'other 0x7d9de170': '100.0%'}
+    sources ret prop {'other 0x7d9de170': '100.0%'}
+    sources ret newest {'other 0x7d9de170': '100.0%'}
+5ccd0212 at 26740000 held $6,275,315 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $6,275,315
+    sources new prop {'other 0xb772fd70': '55.2%', 'from ERC1967Proxy 0xce4385': '15.2%', 'other 0x6781b009': '12.4%', 'from ERC1967Proxy 0xee7ae8': '8.2%', 'other 0xc6fe7b7f': '5.0%', 'other 0x690c3eeb': '3.1%', 'other 0x3d5dc8d8': '0.8%'}
+    sources new newest {'other 0xb772fd70': '55.2%', 'from ERC1967Proxy 0xce4385': '15.2%', 'other 0x6781b009': '12.4%', 'from ERC1967Proxy 0xee7ae8': '8.2%', 'other 0x3d5dc8d8': '4.9%', 'other 0xc6fe7b7f': '4.0%'}
+    sources ret prop {'other 0xb772fd70': '55.2%', 'from ERC1967Proxy 0xce4385': '15.2%', 'other 0x6781b009': '12.4%', 'from ERC1967Proxy 0xee7ae8': '8.2%', 'other 0xc6fe7b7f': '5.0%', 'other 0x690c3eeb': '3.1%', 'other 0x3d5dc8d8': '0.8%'}
+    sources ret newest {'other 0xb772fd70': '55.2%', 'from ERC1967Proxy 0xce4385': '15.2%', 'other 0x6781b009': '12.4%', 'from ERC1967Proxy 0xee7ae8': '8.2%', 'other 0x3d5dc8d8': '4.9%', 'other 0xc6fe7b7f': '4.0%'}
+2d5d8fe1 at 26740000 held $6,071,521 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $6,071,521
+    sources new prop {'other 0x851f7b1f': '20.4%', 'other 0xdfd5293d': '17.2%', 'other 0x157e23d3': '10.4%', 'other 0x4105bd1e': '8.2%', 'other 0x6523afee': '6.1%', 'other 0xc82a1e12': '4.1%', 'other 0xd2573472': '4.1%', 'other 0x794b8dec': '3.3%'}
+    sources new newest {'other 0x851f7b1f': '90.9%', 'other 0xde20b8f5': '8.3%', 'other 0x8752e19b': '0.8%'}
+    sources ret prop {'other 0x851f7b1f': '20.4%', 'other 0xdfd5293d': '17.2%', 'other 0x157e23d3': '10.4%', 'other 0x4105bd1e': '8.2%', 'other 0x6523afee': '6.1%', 'other 0xc82a1e12': '4.1%', 'other 0xd2573472': '4.1%', 'other 0x794b8dec': '3.3%'}
+    sources ret newest {'other 0x851f7b1f': '90.9%', 'other 0xde20b8f5': '8.3%', 'other 0x8752e19b': '0.8%'}
+c3f14c61 at 26740000 held $5,500,385 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $5,500,387
+    sources new prop {'owner': '31.6%', 'other 0xf79bb3c5': '31.4%', 'from InitializableImmut 0x98c23e': '19.3%', 'other 0xf908ccbf': '7.3%', 'other 0x4a18a547': '6.4%', 'minted/unlinked': '2.1%', 'unfunded': '1.9%'}
+    sources new newest {'other 0xf79bb3c5': '37.4%', 'owner': '37.1%', 'other 0xf908ccbf': '8.6%', 'other 0x4a18a547': '7.5%', 'from InitializableImmut 0x98c23e': '5.1%', 'unfunded': '2.2%', 'minted/unlinked': '2.1%'}
+    sources ret prop {'owner': '31.6%', 'other 0xf79bb3c5': '31.4%', 'from InitializableImmut 0x98c23e': '19.3%', 'other 0xf908ccbf': '7.3%', 'other 0x4a18a547': '6.4%', 'minted/unlinked': '2.1%', 'unfunded': '1.9%'}
+    sources ret newest {'other 0xf79bb3c5': '37.4%', 'owner': '37.1%', 'other 0xf908ccbf': '8.6%', 'other 0x4a18a547': '7.5%', 'from InitializableImmut 0x98c23e': '5.1%', 'unfunded': '2.2%', 'minted/unlinked': '2.1%'}
+c3edb924 at 26740000 held $5,424,914 | returns new: owner=31.6% / owner=37.1% | returns own: owner=31.6% / owner=37.1% | ties [] services [] run-by-signers [] | node check prop OK node total $5,517,864
+    sources new prop {'other 0x0c74dc6d': '69.9%', 'other 0xb65f4a49': '30.1%'}
+    sources new newest {'other 0x0c74dc6d': '69.9%', 'other 0xb65f4a49': '30.1%'}
+    sources ret prop {'other 0xb65f4a49': '99.0%', 'other 0xce612c11': '0.7%'}
+    sources ret newest {'other 0xb65f4a49': '99.4%'}
+30c46bf8 at 26740000 held $5,454,730 | returns new: none / none | returns own: owner=0.1% / owner=0.2% | ties [] services [] run-by-signers [] | node check prop OK node total $5,454,730
+    sources new prop {'from RelayRouterV3 0xb92fe9': '100.0%'}
+    sources new newest {'from RelayRouterV3 0xb92fe9': '100.0%'}
+    sources ret prop {'from RelayRouterV3 0xb92fe9': '100.0%'}
+    sources ret newest {'from RelayRouterV3 0xb92fe9': '100.0%'}
+c938a11e at 26740000 held $5,340,461 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $5,340,461
+    sources new prop {'other 0x10a952df': '35.5%', 'other 0x559432e1': '4.7%', 'other 0xa9ac43f5': '3.0%', 'other 0x56eddb7a': '2.0%', 'other 0x3bd3cd2a': '1.8%', 'other 0x88e4800c': '1.7%', 'other 0x4366ec17': '1.6%', 'other 0x810099a6': '1.4%'}
+    sources new newest {'other 0x10a952df': '21.9%', 'other 0x56eddb7a': '7.6%', 'other 0xa9ac43f5': '3.1%', 'other 0x3bd3cd2a': '2.7%', 'other 0xb1619324': '2.1%', 'other 0xd53e8948': '2.1%', 'other 0xf86df716': '1.2%', 'other 0x91422725': '1.2%'}
+    sources ret prop {'other 0x10a952df': '20.6%', 'other 0x559432e1': '5.7%', 'other 0x56eddb7a': '3.6%', 'other 0xa9ac43f5': '3.0%', 'other 0x3bd3cd2a': '2.2%', 'other 0x4366ec17': '1.9%', 'other 0xb1619324': '1.2%', 'other 0xd53e8948': '1.0%'}
+    sources ret newest {'other 0x10a952df': '20.6%', 'other 0x56eddb7a': '7.7%', 'other 0xa9ac43f5': '3.1%', 'other 0x3bd3cd2a': '2.7%', 'other 0xb1619324': '2.1%', 'other 0xd53e8948': '2.0%', 'other 0xf86df716': '1.2%', 'other 0x91422725': '1.2%'}
+d0f999f6 at 26740000 held $5,199,516 | returns new: owner=0.3% / owner=0.5% | returns own: owner=0.4% / owner=0.5% | ties [] services [] run-by-signers [] | node check prop OK node total $5,199,516
+    sources new prop {'other 0x09732c94': '100.0%'}
+    sources new newest {'other 0x09732c94': '100.0%'}
+    sources ret prop {'other 0x09732c94': '93.5%', 'same-owner Safe': '6.5%'}
+    sources ret newest {'other 0x09732c94': '81.1%', 'same-owner Safe': '18.9%'}
+f525da0b at 26740000 held $5,195,437 | returns new: none / none | returns own: same-owner Safe=6.5% / same-owner Safe=18.9% | ties [('same-owner Safe', '0xd20e4d85')] services [] run-by-signers [] | NODE DIFFERS stETH replay $1,087,865 node $1,538,480 ; node check prop 1 token(s) differ node total $5,646,052
+    sources new prop {'other 0x5be9a495': '99.9%'}
+    sources new newest {'other 0x5be9a495': '100.0%'}
+    sources ret prop {'other 0x5be9a495': '99.9%'}
+    sources ret newest {'other 0x5be9a495': '100.0%'}
+ee7f7f53 at 26740000 held $5,077,270 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $5,077,270
+    sources new prop {'from HotWallet 0xa9d1e0': '94.0%', 'from GPv2Settlement 0x9008d1': '6.0%'}
+    sources new newest {'from HotWallet 0xa9d1e0': '94.0%', 'from GPv2Settlement 0x9008d1': '6.0%'}
+    sources ret prop {'from HotWallet 0xa9d1e0': '94.0%', 'from GPv2Settlement 0x9008d1': '6.0%'}
+    sources ret newest {'from HotWallet 0xa9d1e0': '94.0%', 'from GPv2Settlement 0x9008d1': '6.0%'}
+cb9cd7dd at 26740000 held $5,020,389 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $5,020,389
+    sources new prop {'other 0x84fbee76': '100.0%'}
+    sources new newest {'other 0x84fbee76': '100.0%'}
+    sources ret prop {'other 0x84fbee76': '100.0%'}
+    sources ret newest {'other 0x84fbee76': '100.0%'}
+50950e9f at 26740000 held $4,998,740 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,998,740
+    sources new prop {'other 0x84fbee76': '100.0%'}
+    sources new newest {'other 0x84fbee76': '100.0%'}
+    sources ret prop {'other 0x84fbee76': '100.0%'}
+    sources ret newest {'other 0x84fbee76': '100.0%'}
+067668e5 at 26740000 held $4,998,725 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,998,725
+    sources new prop {'other 0xb9281a63': '100.0%'}
+    sources new newest {'other 0xb9281a63': '100.0%'}
+    sources ret prop {'other 0xb9281a63': '100.0%'}
+    sources ret newest {'other 0xb9281a63': '100.0%'}
+2b3d8b4b at 26740000 held $4,996,344 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,996,344
+    sources new prop {'other 0xc36249ea': '100.0%'}
+    sources new newest {'other 0xc36249ea': '100.0%'}
+    sources ret prop {'other 0xc36249ea': '100.0%'}
+    sources ret newest {'other 0xc36249ea': '100.0%'}
+e7c395aa at 26740000 held $4,996,269 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,996,269
+    sources new prop {'other 0x9364cfa6': '32.8%', 'other 0x480a6913': '26.1%', 'other 0x2ec7c077': '24.2%', 'minted/unlinked': '13.4%', 'other 0x9e9888c3': '3.5%'}
+    sources new newest {'other 0x9364cfa6': '32.8%', 'other 0x480a6913': '26.1%', 'other 0x2ec7c077': '24.2%', 'minted/unlinked': '13.4%', 'other 0x9e9888c3': '3.5%'}
+    sources ret prop {'other 0x9364cfa6': '32.8%', 'other 0x480a6913': '26.1%', 'other 0x2ec7c077': '24.2%', 'minted/unlinked': '13.4%', 'other 0x9e9888c3': '3.5%'}
+    sources ret newest {'other 0x9364cfa6': '32.8%', 'other 0x480a6913': '26.1%', 'other 0x2ec7c077': '24.2%', 'minted/unlinked': '13.4%', 'other 0x9e9888c3': '3.5%'}
+ef1b6997 at 26740000 held $5,658,076 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | NODE DIFFERS cUSDCv3 replay $755,737 node $907,678 ; node check prop 1 token(s) differ node total $5,810,017
+    sources new prop {'other 0x4c2c0f0b': '100.0%'}
+    sources new newest {'other 0x4c2c0f0b': '100.0%'}
+    sources ret prop {'other 0x4c2c0f0b': '100.0%'}
+    sources ret newest {'other 0x4c2c0f0b': '100.0%'}
+b7e09a37 at 26740000 held $4,827,120 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,827,120
+    sources new prop {'other 0xf2c67600': '98.5%', 'other 0xe8cfe81f': '1.5%'}
+    sources new newest {'other 0xf2c67600': '100.0%'}
+    sources ret prop {'other 0xf2c67600': '98.5%', 'other 0xe8cfe81f': '1.5%'}
+    sources ret newest {'other 0xf2c67600': '100.0%'}
+5e6a3d30 at 26740000 held $4,652,262 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,652,262
+    sources new prop {'other 0x13ccb6e2': '54.9%', 'from HotWallet 0xa9d1e0': '23.7%', 'other 0x3744da57': '8.9%', 'other 0x2faf487a': '4.9%', 'other 0x5521abf6': '3.9%', 'other 0xf61377a2': '3.6%'}
+    sources new newest {'other 0x3744da57': '62.7%', 'other 0xf61377a2': '31.5%', 'other 0x13ccb6e2': '5.7%'}
+    sources ret prop {'other 0x13ccb6e2': '54.9%', 'from HotWallet 0xa9d1e0': '23.7%', 'other 0x3744da57': '8.9%', 'other 0x2faf487a': '4.9%', 'other 0x5521abf6': '3.9%', 'other 0xf61377a2': '3.6%'}
+    sources ret newest {'other 0x3744da57': '62.7%', 'other 0xf61377a2': '31.5%', 'other 0x13ccb6e2': '5.7%'}
+a4630047 at 26740000 held $4,540,022 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,587,674
+    sources new prop {'other 0xcd531ae9': '100.0%'}
+    sources new newest {'other 0xcd531ae9': '100.0%'}
+    sources ret prop {'other 0xcd531ae9': '100.0%'}
+    sources ret newest {'other 0xcd531ae9': '100.0%'}
+7a36852a at 26740000 held $4,519,936 | returns new: none / none | returns own: none / none | ties [] services ['0xcd531ae9'] run-by-signers [] | node check prop OK node total $4,519,937
+    sources new prop {'same-owner Safe': '97.2%', 'other 0xda388629': '2.3%'}
+    sources new newest {'same-owner Safe': '96.8%', 'other 0x0091da87': '3.2%'}
+    sources ret prop {'same-owner Safe': '97.2%', 'other 0xda388629': '2.3%'}
+    sources ret newest {'same-owner Safe': '96.8%', 'other 0x0091da87': '3.2%'}
+c6df5272 at 26740000 held $4,532,576 | returns new: same-owner Safe=97.2% / same-owner Safe=96.8% | returns own: same-owner Safe=97.2% / same-owner Safe=96.8% | ties [('same-owner Safe', '0x1e43c5f5'), ('same-owner Safe', '0xdc5ba1f2')] services [] run-by-signers [] | node check prop OK node total $4,532,576
+    sources new prop {'other 0x05ff6964': '34.2%', 'other 0xeaeaa6d1': '32.5%', 'minted/unlinked': '32.3%', 'other 0xf30ba13e': '0.7%'}
+    sources new newest {'other 0xeaeaa6d1': '39.8%', 'other 0x05ff6964': '32.9%', 'minted/unlinked': '26.2%', 'other 0xf30ba13e': '0.7%'}
+    sources ret prop {'other 0x05ff6964': '34.2%', 'other 0xeaeaa6d1': '32.5%', 'minted/unlinked': '32.3%', 'other 0xf30ba13e': '0.7%'}
+    sources ret newest {'other 0xeaeaa6d1': '39.8%', 'other 0x05ff6964': '32.9%', 'minted/unlinked': '26.2%', 'other 0xf30ba13e': '0.7%'}
+2412b59a at 26740000 held $4,508,609 | returns new: none / none | returns own: none / none | ties [] services ['0xf30ba13e'] run-by-signers [] | node check prop OK node total $4,525,065
+    sources new prop {'from UUPSProxy 0x308861': '99.8%'}
+    sources new newest {'from UUPSProxy 0x308861': '99.8%'}
+    sources ret prop {'from UUPSProxy 0x308861': '99.8%'}
+    sources ret newest {'from UUPSProxy 0x308861': '99.8%'}
+a8f2cf30 at 26740000 held $4,512,078 | returns new: none / none | returns own: none / none | ties [('same-owner Safe', '0x8ee03eea')] services [] run-by-signers ['0x8ee03eea'] | node check prop OK node total $4,512,086
+    sources new prop {'other 0xa0100a62': '100.0%'}
+    sources new newest {'other 0xa0100a62': '100.0%'}
+    sources ret prop {'other 0xa0100a62': '100.0%'}
+    sources ret newest {'other 0xa0100a62': '100.0%'}
+a5f483e7 at 26740000 held $4,464,929 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,464,929
+    sources new prop {'other 0x1af263ea': '47.1%', 'other 0x4c2c0f0b': '15.4%', 'other 0x9bdd6645': '10.0%', 'from ERC1967Proxy 0x2744df': '8.3%', 'other 0x8988530e': '5.6%', 'other 0xc4994fe4': '1.3%', 'other 0x618a0cb0': '1.1%', 'other 0x222f6a9b': '1.1%'}
+    sources new newest {'other 0x1af263ea': '47.1%', 'other 0x4c2c0f0b': '15.4%', 'other 0x9bdd6645': '10.0%', 'from ERC1967Proxy 0x2744df': '8.3%', 'other 0x8988530e': '5.6%', 'other 0xc4994fe4': '1.3%', 'other 0x618a0cb0': '1.1%', 'other 0x222f6a9b': '1.1%'}
+    sources ret prop {'other 0x1af263ea': '47.1%', 'other 0x4c2c0f0b': '15.4%', 'other 0x9bdd6645': '10.0%', 'from ERC1967Proxy 0x2744df': '8.3%', 'other 0x8988530e': '5.6%', 'other 0xc4994fe4': '1.3%', 'other 0x618a0cb0': '1.1%', 'other 0x222f6a9b': '1.1%'}
+    sources ret newest {'other 0x1af263ea': '47.1%', 'other 0x4c2c0f0b': '15.4%', 'other 0x9bdd6645': '10.0%', 'from ERC1967Proxy 0x2744df': '8.3%', 'other 0x8988530e': '5.6%', 'other 0xc4994fe4': '1.3%', 'other 0x618a0cb0': '1.1%', 'other 0x222f6a9b': '1.1%'}
+41656ccf at 26740000 held $4,454,734 | returns new: none / none | returns own: none / none | ties [('tied payer', '0x370c7063')] services [] run-by-signers [] | node check prop OK node total $4,454,735
+    sources new prop {'other 0x260b364f': '99.7%'}
+    sources new newest {'other 0x260b364f': '99.8%'}
+    sources ret prop {'other 0x260b364f': '99.7%'}
+    sources ret newest {'other 0x260b364f': '99.8%'}
+71f8e2df at 26740000 held $4,416,393 | returns new: owner=0.3% / owner=0.2% | returns own: owner=0.3% / owner=0.2% | ties [] services [] run-by-signers [] | node check prop OK node total $4,416,393
+    sources new prop {'other 0x00069d99': '50.4%', 'other 0x0833dd50': '35.2%', 'minted/unlinked': '13.1%', 'other 0xf0022c30': '1.1%'}
+    sources new newest {'other 0x00069d99': '50.4%', 'other 0x0833dd50': '35.2%', 'minted/unlinked': '13.1%', 'other 0xf0022c30': '1.1%'}
+    sources ret prop {'other 0x00069d99': '50.4%', 'other 0x0833dd50': '35.2%', 'minted/unlinked': '13.1%', 'other 0xf0022c30': '1.1%'}
+    sources ret newest {'other 0x00069d99': '50.4%', 'other 0x0833dd50': '35.2%', 'minted/unlinked': '13.1%', 'other 0xf0022c30': '1.1%'}
+cc83a84d at 26740000 held $5,054,068 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | NODE DIFFERS stETH replay $1,672,138 node $1,851,879 ; NODE DIFFERS cUSDCv3 replay $663,455 node $789,101 ; node check prop 2 token(s) differ node total $5,359,455
+    sources new prop {'same-owner Safe': '58.3%', 'other 0x5a699299': '41.6%'}
+    sources new newest {'same-owner Safe': '58.3%', 'other 0x5a699299': '41.6%'}
+    sources ret prop {'same-owner Safe': '58.3%', 'other 0x5a699299': '41.6%'}
+    sources ret newest {'same-owner Safe': '58.3%', 'other 0x5a699299': '41.6%'}
+b63b7bba at 26740000 held $4,325,771 | returns new: same-owner Safe=58.3% / same-owner Safe=58.3% | returns own: same-owner Safe=58.3% / same-owner Safe=58.3% | ties [('same-owner Safe', '0x845dfa53')] services [] run-by-signers [] | node check prop OK node total $4,325,871
+    sources new prop {'from ERC1967Proxy 0xee7ae8': '100.0%'}
+    sources new newest {'from ERC1967Proxy 0xee7ae8': '100.0%'}
+    sources ret prop {'from ERC1967Proxy 0xee7ae8': '100.0%'}
+    sources ret newest {'from ERC1967Proxy 0xee7ae8': '100.0%'}
+fe855b38 at 26740000 held $4,299,096 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,299,096
+    sources new prop {'same-owner Safe': '100.0%'}
+    sources new newest {'same-owner Safe': '100.0%'}
+    sources ret prop {'same-owner Safe': '100.0%'}
+    sources ret newest {'same-owner Safe': '100.0%'}
+b3fe73b3 at 26740000 held $4,262,756 | returns new: same-owner Safe=100.0% / same-owner Safe=100.0% | returns own: same-owner Safe=100.0% / same-owner Safe=100.0% | ties [('same-owner Safe', '0xafe42696')] services [] run-by-signers [] | node check prop OK node total $4,262,756
+    sources new prop {'other 0xa8d20503': '32.2%', 'other 0x8c702876': '18.1%', 'other 0x48c04ed5': '14.2%', 'other 0xd445c6fb': '11.4%', 'other 0xd10394d9': '8.2%', 'other 0x8cd0cc09': '4.0%', 'other 0x55b74b76': '3.7%', 'other 0x37cab51a': '3.5%'}
+    sources new newest {'other 0xa8d20503': '31.3%', 'other 0x8c702876': '17.4%', 'other 0x48c04ed5': '15.0%', 'other 0xd445c6fb': '11.7%', 'other 0xd10394d9': '8.2%', 'other 0x8cd0cc09': '3.9%', 'other 0x55b74b76': '3.7%', 'other 0x37cab51a': '3.4%'}
+    sources ret prop {'other 0xa8d20503': '32.2%', 'other 0x8c702876': '19.8%', 'other 0x48c04ed5': '14.2%', 'other 0xd445c6fb': '11.4%', 'other 0xd10394d9': '8.2%', 'other 0x8cd0cc09': '4.0%', 'other 0x37cab51a': '3.5%', 'other 0xb5575e33': '3.1%'}
+    sources ret newest {'other 0xa8d20503': '31.3%', 'other 0x8c702876': '19.3%', 'other 0x48c04ed5': '15.0%', 'other 0xd445c6fb': '11.7%', 'other 0xd10394d9': '8.2%', 'other 0x8cd0cc09': '3.9%', 'other 0x37cab51a': '3.4%', 'other 0xb5575e33': '3.1%'}
+b3b8c329 at 26740000 held $4,168,038 | returns new: none / owner=0.2% | returns own: owner=0.1% / owner=0.2% | ties [] services ['0x077d360f'] run-by-signers [] | node check prop OK node total $4,168,038
+    sources new prop {'other 0x1157a207': '48.6%', 'other 0x2d16df2b': '23.6%', 'other 0xffbeae41': '21.8%', 'other 0x65c4b6fe': '6.0%'}
+    sources new newest {'other 0x1157a207': '48.6%', 'other 0x2d16df2b': '23.6%', 'other 0xffbeae41': '21.8%', 'other 0x65c4b6fe': '6.0%'}
+    sources ret prop {'other 0x1157a207': '48.6%', 'other 0x2d16df2b': '23.6%', 'other 0xffbeae41': '21.8%', 'other 0x65c4b6fe': '6.0%'}
+    sources ret newest {'other 0x1157a207': '48.6%', 'other 0x2d16df2b': '23.6%', 'other 0xffbeae41': '21.8%', 'other 0x65c4b6fe': '6.0%'}
+1a8c5314 at 26740000 held $4,117,249 | returns new: none / none | returns own: none / none | ties [('same-owner Safe', '0xdc2d15f3')] services ['0x21a31ee1', '0x267be1c1'] run-by-signers [] | node check prop OK node total $4,117,249
+    sources new prop {'other 0x091d1c97': '100.0%'}
+    sources new newest {'other 0x091d1c97': '100.0%'}
+    sources ret prop {'other 0x091d1c97': '100.0%'}
+    sources ret newest {'other 0x091d1c97': '100.0%'}
+8104a13c at 26740000 held $4,104,171 | returns new: none / none | returns own: none / none | ties [] services ['0x477b8d5e', '0xa9bff538'] run-by-signers [] | node check prop OK node total $4,104,171
+    sources new prop {'other 0xbb01a8e2': '67.9%', 'other 0xa32c68d3': '25.1%', 'minted/unlinked': '6.4%', 'other 0x9cc10439': '0.6%'}
+    sources new newest {'other 0xbb01a8e2': '67.9%', 'minted/unlinked': '31.5%', 'other 0x9cc10439': '0.6%'}
+    sources ret prop {'other 0xbb01a8e2': '67.9%', 'other 0xa32c68d3': '25.1%', 'minted/unlinked': '6.4%', 'other 0x9cc10439': '0.6%'}
+    sources ret newest {'other 0xbb01a8e2': '67.9%', 'minted/unlinked': '31.5%', 'other 0x9cc10439': '0.6%'}
+14718ed9 at 26740000 held $4,059,660 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,059,660
+    sources new prop {'other 0x72061b5e': '100.0%'}
+    sources new newest {'other 0x72061b5e': '100.0%'}
+    sources ret prop {'other 0x72061b5e': '100.0%'}
+    sources ret newest {'other 0x72061b5e': '100.0%'}
+59882a63 at 26740000 held $4,025,497 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,025,497
+    sources new prop {'other 0xb9cfd398': '100.0%'}
+    sources new newest {'other 0xb9cfd398': '100.0%'}
+    sources ret prop {'other 0xb9cfd398': '100.0%'}
+    sources ret newest {'other 0xb9cfd398': '100.0%'}
+46e27671 at 26740000 held $3,997,676 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $3,997,676
+    sources new prop {'same-owner Safe': '100.0%'}
+    sources new newest {'same-owner Safe': '100.0%'}
+    sources ret prop {'same-owner Safe': '100.0%'}
+    sources ret newest {'same-owner Safe': '100.0%'}
+52e5f675 at 26740000 held $3,972,502 | returns new: same-owner Safe=100.0% / same-owner Safe=100.0% | returns own: same-owner Safe=100.0% / same-owner Safe=100.0% | ties [('same-owner Safe', '0x0010ca20'), ('same-owner Safe', '0x78893f31')] services [] run-by-signers [] | node check prop OK node total $3,972,761
+    sources new prop {'other 0xdfd5293d': '49.7%', 'other 0x28c6c062': '31.2%', 'other 0x56eddb7a': '12.5%', 'other 0xc6fe7b7f': '6.6%'}
+    sources new newest {'other 0xdfd5293d': '51.0%', 'other 0x28c6c062': '32.0%', 'other 0x56eddb7a': '12.8%', 'other 0xc6fe7b7f': '4.2%'}
+    sources ret prop {'other 0xdfd5293d': '49.7%', 'other 0x28c6c062': '31.2%', 'other 0x56eddb7a': '12.5%', 'other 0xc6fe7b7f': '6.6%'}
+    sources ret newest {'other 0xdfd5293d': '51.0%', 'other 0x28c6c062': '32.0%', 'other 0x56eddb7a': '12.8%', 'other 0xc6fe7b7f': '4.2%'}
+4eca01d3 at 26740000 held $3,902,243 | returns new: none / none | returns own: none / none | ties [] services ['0x28c6c062'] run-by-signers [] | node check prop OK node total $3,902,243
+    sources new prop {'from GPv2Settlement 0x9008d1': '37.4%', 'other 0x6daa5f98': '13.5%', 'other 0x2f2a2e14': '12.7%', 'other 0x18d35fc9': '9.4%', 'other 0x07fe7fa9': '8.7%', 'other 0xade8a6c5': '7.3%', 'other 0x5d5fb4ca': '3.7%', 'other 0xe5b7ff03': '2.6%'}
+    sources new newest {'from GPv2Settlement 0x9008d1': '37.4%', 'other 0x6daa5f98': '17.8%', 'other 0x2f2a2e14': '16.8%', 'other 0x18d35fc9': '12.4%', 'other 0xade8a6c5': '9.6%', 'other 0x07fe7fa9': '6.0%'}
+    sources ret prop {'from GPv2Settlement 0x9008d1': '37.4%', 'other 0x6daa5f98': '13.5%', 'other 0x2f2a2e14': '12.7%', 'other 0x18d35fc9': '9.4%', 'other 0x07fe7fa9': '8.7%', 'other 0xade8a6c5': '7.3%', 'other 0x5d5fb4ca': '3.7%', 'other 0xe5b7ff03': '2.6%'}
+    sources ret newest {'from GPv2Settlement 0x9008d1': '37.4%', 'other 0x6daa5f98': '17.8%', 'other 0x2f2a2e14': '16.8%', 'other 0x18d35fc9': '12.4%', 'other 0xade8a6c5': '9.6%', 'other 0x07fe7fa9': '6.0%'}
+b565cc1b at 26740000 held $3,857,661 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $3,857,661
+    sources new prop {'from Proxy 0x1738f6': '60.6%', 'other 0x7c195d98': '23.3%', 'tied payer': '16.1%'}
+    sources new newest {'from Proxy 0x1738f6': '60.6%', 'other 0x7c195d98': '23.3%', 'tied payer': '16.1%'}
+    sources ret prop {'from Proxy 0x1738f6': '60.6%', 'other 0x7c195d98': '23.3%', 'tied payer': '16.1%'}
+    sources ret newest {'from Proxy 0x1738f6': '60.6%', 'other 0x7c195d98': '23.3%', 'tied payer': '16.1%'}
+9b3c97db at 26740000 held $3,374,734 | returns new: tied payer=16.1% / tied payer=16.1% | returns own: tied payer=16.1% / tied payer=16.1% | ties [('tied payer', '0xa9d1e08c')] services [] run-by-signers [] | NODE DIFFERS stETH replay $3,374,734 node $3,812,852 ; node check prop 1 token(s) differ node total $3,812,852
+    sources new prop {'other 0x477b8d5e': '98.7%', 'other 0xd5aa3a1b': '0.9%'}
+    sources new newest {'other 0x477b8d5e': '69.3%', 'other 0xd5aa3a1b': '30.5%'}
+    sources ret prop {'other 0x477b8d5e': '18.3%', 'other 0x63537b7a': '17.6%', 'other 0x9696f59e': '10.1%', 'other 0x21a31ee1': '8.6%', 'other 0xdfd5293d': '8.1%', 'other 0x56eddb7a': '5.7%', 'other 0x4976a4a0': '5.5%', 'other 0x28c6c062': '4.7%'}
+    sources ret newest {'other 0x477b8d5e': '63.3%', 'other 0xbf694e2b': '10.6%', 'other 0xdfd5293d': '10.3%', 'other 0x9696f59e': '5.1%', 'other 0x3d5dc8d8': '2.9%', 'other 0xc13ddbfd': '2.7%', 'other 0x56eddb7a': '2.4%', 'other 0x21a31ee1': '1.3%'}
+d3621b7e at 26740000 held $3,029,948 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $3,029,948
+    sources new prop {'other 0x477b8d5e': '100.0%'}
+    sources new newest {'other 0x477b8d5e': '92.4%', 'other 0x9a57014e': '7.6%'}
+    sources ret prop {'other 0x477b8d5e': '100.0%'}
+    sources ret newest {'other 0x477b8d5e': '92.4%', 'other 0x9a57014e': '7.6%'}
+f94332fa at 26740000 held $1,425,697 | returns new: none / none | returns own: none / none | ties [('same-owner Safe', '0x0405b0a4')] services [] run-by-signers [] | node check prop OK node total $1,425,697
+    sources new prop {'other 0x477b8d5e': '100.0%'}
+    sources new newest {'other 0x477b8d5e': '100.0%'}
+    sources ret prop {'other 0x477b8d5e': '100.0%'}
+    sources ret newest {'other 0x477b8d5e': '100.0%'}
+09aca508 at 26740000 held $1,300,892 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $1,300,892
+    sources new prop {'other 0x477b8d5e': '57.7%', 'same-owner Safe': '42.3%'}
+    sources new newest {'other 0x477b8d5e': '57.7%', 'same-owner Safe': '42.3%'}
+    sources ret prop {'other 0x477b8d5e': '57.7%', 'same-owner Safe': '42.3%'}
+    sources ret newest {'other 0x477b8d5e': '57.7%', 'same-owner Safe': '42.3%'}
+025d2ee9 at 26740000 held $1,092,955 | returns new: same-owner Safe=42.3% / same-owner Safe=42.3% | returns own: same-owner Safe=42.3% / same-owner Safe=42.3% | ties [('same-owner Safe', '0xf94332fa')] services [] run-by-signers [] | node check prop OK node total $1,092,955
+    sources new prop {'other 0x11380556': '92.3%', 'from Executor 0x645dad': '3.0%', 'other 0xfc628325': '2.6%', 'other 0xa1500779': '0.9%', 'other 0xae2d4617': '0.8%'}
+    sources new newest {'other 0x11380556': '92.3%', 'from Executor 0x645dad': '4.0%', 'other 0xfc628325': '3.7%'}
+    sources ret prop {'other 0x11380556': '93.5%', 'from Executor 0x645dad': '3.0%', 'other 0xfc628325': '1.4%', 'other 0xa1500779': '0.9%', 'other 0xae2d4617': '0.8%'}
+    sources ret newest {'other 0x11380556': '92.3%', 'from Executor 0x645dad': '4.0%', 'other 0xfc628325': '3.7%'}
+e87234f8 at 26740000 held $4,796,319 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,796,319
+    sources new prop {'other 0x70167b76': '36.1%', 'other 0x28c6c062': '28.5%', 'other 0xdfd5293d': '18.9%', 'other 0x21a31ee1': '16.5%'}
+    sources new newest {'other 0x70167b76': '36.4%', 'other 0x28c6c062': '28.7%', 'other 0xdfd5293d': '19.2%', 'other 0x21a31ee1': '15.7%'}
+    sources ret prop {'other 0x70167b76': '36.1%', 'other 0x28c6c062': '28.5%', 'other 0xdfd5293d': '18.9%', 'other 0x21a31ee1': '16.5%'}
+    sources ret newest {'other 0x70167b76': '36.4%', 'other 0x28c6c062': '28.7%', 'other 0xdfd5293d': '19.2%', 'other 0x21a31ee1': '15.7%'}
+a7eea194 at 26740000 held $6,713,030 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $6,713,030
+
+# Paying Safes
+
+    sources new prop {'same-owner Safe': '92.1%', 'other 0xf762bfa7': '7.9%'}
+    sources new newest {'same-owner Safe': '92.1%', 'other 0xf762bfa7': '7.9%'}
+    sources ret prop {'same-owner Safe': '92.1%', '?': '7.9%'}
+    sources ret newest {'same-owner Safe': '92.1%', '?': '7.9%'}
+063d32a0 at 26740000 held $0 | returns new: same-owner Safe=92.1% / same-owner Safe=92.1% | returns own: same-owner Safe=92.1% / same-owner Safe=92.1% | ties [('same-owner Safe', '0x9a8ba5c1')] services [] run-by-signers [] | node check prop OK node total $0
+    sources new prop {'other 0x0376c0de': '100.0%'}
+    sources new newest {'other 0x0376c0de': '100.0%'}
+    sources ret prop {'?': '100.0%'}
+    sources ret newest {'?': '100.0%'}
+eab35c9b at 26740000 held $0 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $0
+    sources new prop {'other 0xc8bd2387': '26.4%', 'other 0xd5a6d615': '13.0%', 'other 0x2a380efe': '9.5%', 'other 0xb72afeb3': '6.9%', 'other 0x77ccb9a2': '6.8%', 'other 0x5d896c38': '6.6%', 'tied payer': '6.2%', 'other 0x57dcb790': '5.9%'}
+    sources new newest {'other 0x5ef538da': '100.0%'}
+    sources ret prop {'other 0xc8bd2387': '26.4%', 'other 0xd5a6d615': '13.0%', 'other 0x2a380efe': '9.5%', 'other 0xb72afeb3': '6.9%', 'other 0x77ccb9a2': '6.8%', 'other 0x5d896c38': '6.6%', 'tied payer': '6.2%', 'other 0x57dcb790': '5.9%'}
+    sources ret newest {'other 0x5ef538da': '100.0%'}
+afe42696 at 26740000 held $425 | returns new: owner=2.9% tied payer=6.2% / none | returns own: owner=2.9% tied payer=6.2% / none | ties [('tied payer', '0x270cd0b4')] services [] run-by-signers [] | node check prop OK node total $425
+    sources new prop {'other 0x205c0ce9': '78.7%', 'same-owner Safe': '21.3%'}
+    sources new newest {'other 0x205c0ce9': '100.0%'}
+    sources ret prop {'other 0x205c0ce9': '78.7%', 'same-owner Safe': '21.3%'}
+    sources ret newest {'other 0x205c0ce9': '100.0%'}
+78893f31 at 26740000 held $3,052,382 | returns new: same-owner Safe=21.3% / none | returns own: same-owner Safe=21.3% / none | ties [('same-owner Safe', '0x0010ca20')] services [] run-by-signers [] | node check prop OK node total $3,052,383
+    sources new prop {'other 0x9854b367': '77.0%', 'other 0x98546599': '15.4%', 'other 0xe100e220': '7.7%'}
+    sources new newest {'other 0x9854b367': '77.0%', 'other 0x98546599': '15.4%', 'other 0xe100e220': '7.7%'}
+    sources ret prop {'?': '92.3%', 'other 0xe100e220': '7.7%'}
+    sources ret newest {'?': '92.3%', 'other 0xe100e220': '7.7%'}
+0010ca20 at 26740000 held $0 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $0
+    sources new prop {'other 0x09602140': '76.3%', 'other 0x39d34c84': '20.7%', 'from InitializableImmut 0x98c23e': '2.2%', 'minted/unlinked': '0.8%'}
+    sources new newest {'other 0x09602140': '76.5%', 'other 0x39d34c84': '20.8%', 'from InitializableImmut 0x98c23e': '1.9%', 'minted/unlinked': '0.8%'}
+    sources ret prop {'other 0x09602140': '76.3%', 'other 0x39d34c84': '20.7%', 'from InitializableImmut 0x98c23e': '2.2%', 'minted/unlinked': '0.8%'}
+    sources ret newest {'other 0x09602140': '76.5%', 'other 0x39d34c84': '20.8%', 'from InitializableImmut 0x98c23e': '1.9%', 'minted/unlinked': '0.8%'}
+845dfa53 at 26740000 held $3,416,974 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $3,418,379
+    sources new prop {}
+    sources new newest {}
+    sources ret prop {}
+    sources ret newest {}
+dc5ba1f2 at 26740000 held $0 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $0
+    sources new prop {'from ERC1967Proxy 0xee7ae8': '81.2%', 'from no source 0xfeeeee': '9.6%', 'other 0xefd9d726': '5.0%', 'other 0x4838b106': '1.2%', 'other 0xfb74767c': '0.8%', 'other 0x85c2e985': '0.7%', 'other 0x39634336': '0.6%'}
+    sources new newest {'from ERC1967Proxy 0xee7ae8': '81.2%', 'from no source 0xfeeeee': '9.6%', 'other 0xefd9d726': '5.0%', 'other 0x4838b106': '1.2%', 'other 0xfb74767c': '0.8%', 'other 0x85c2e985': '0.7%', 'other 0x39634336': '0.6%'}
+    sources ret prop {'from ERC1967Proxy 0xee7ae8': '81.2%', 'from no source 0xfeeeee': '9.6%', 'other 0xefd9d726': '5.0%', '?': '1.2%', 'other 0x4838b106': '1.2%', 'other 0x85c2e985': '0.6%'}
+    sources ret newest {'from ERC1967Proxy 0xee7ae8': '81.2%', 'from no source 0xfeeeee': '9.6%', 'other 0xefd9d726': '5.0%', '?': '1.2%', 'other 0x4838b106': '1.2%', 'other 0x85c2e985': '0.6%'}
+1e43c5f5 at 26740000 held $1,847 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $1,880
+    sources new prop {'same-owner Safe': '100.0%'}
+    sources new newest {'minted/unlinked': '100.0%'}
+    sources ret prop {'same-owner Safe': '100.0%'}
+    sources ret newest {'minted/unlinked': '100.0%'}
+395426ce at 26740000 held $94,445 | returns new: same-owner Safe=100.0% / none | returns own: same-owner Safe=100.0% / none | ties [('same-owner Safe', '0x7a2fd912')] services [] run-by-signers [] | node check prop OK node total $94,446
+    sources new prop {'other 0x0376c0de': '100.0%'}
+    sources new newest {'other 0x0376c0de': '100.0%'}
+    sources ret prop {'?': '100.0%'}
+    sources ret newest {'?': '100.0%'}
+5a6628ad at 26740000 held $0 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $0
+    sources new prop {}
+    sources new newest {}
+    sources ret prop {}
+    sources ret newest {}
+04048224 at 26740000 held $0 | returns new: none / none | returns own: none / none | ties [('same-owner Safe', '0x5a6628ad')] services [] run-by-signers [] | node check prop OK node total $0
