@@ -2,7 +2,7 @@
 id: gnosissafe-28456995-staked-eth-owner-keys
 format: 2
 title: "Two forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -285,7 +285,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed at MEDIUM. At block 26,738,500 the Safe 0x28456995 runs Gnosis Safe behind its proxy, obeys 2 of its 3 plain ECDSA owners, has no modules or guard, and in simulation two test keys in the owners' places order a validator's exit and merge through the system contracts while one key fewer is refused. It is the withdrawal address of 34 validators with 17,844 ETH, and the beacon block root the validator record names matches. The whose reading holds: the owner 0x018fe6be paid 18,880 ETH of the stake from three service accounts: the verified HotWallet contract 0xa9d1e08c (12,080 ETH), 0x7c195d98 (793,226 transactions sent, 5,100 ETH) and 0x95a9bd20 (1,951,959 transactions sent, 1,700.5 ETH). The Safe's 18,457 ETH is the stake coming back: 577 exits brought it 20,045 ETH and only 196 ETH ever reached it by transfer, as the paid-from record shows. So whose is operator."
+  claims: "3fd9b3580fc0ed5dc1f096a560d429e4c8b7fefe357a9593560ed300036d0eb7"
 related: []
 ---
 
@@ -323,3 +329,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: `whose` was operator, because an owner sent the deposits. The ETH came from elsewhere, so it is open; their total was 53,337 ETH, because the source repeats rows (#7049).
 - 2026-12-31: `whose` is operator now, after the helper's trace on #7039 and a second reading of the same transfers.
 - 2027-01-01: the shares of the stake added, after the helper's recheck (#6921).
+- 2027-01-01: `whose: operator`: the owner's ETH came from three service accounts and the Safe's part is the stake coming back, as the paid-from record shows (#7054).

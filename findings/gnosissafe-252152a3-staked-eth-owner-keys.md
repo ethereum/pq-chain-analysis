@@ -2,7 +2,7 @@
 id: gnosissafe-252152a3-staked-eth-owner-keys
 format: 2
 title: "Two forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 29624656
-  whose:
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -266,7 +266,7 @@ checks:
 - id: paid-in
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
   says: "who paid the stake's deposits: 8,732 ETH from four accounts"
-  for: [notes]
+  for: [whose, notes]
 - id: holds-2
   call: "0x4da27a545c0c5b758a6ba100e3a049001de870f5"
   fn: "balanceOf(address)(uint256)"
@@ -274,13 +274,42 @@ checks:
   is: 347454436021203695785
   says: "the Safe holds 347 stkAAVE"
   for: [what, notes]
+- id: exchange-nonce
+  nonce: "0x267be1c1d684f78cb4f6a176c4911b741e4ffdc0"
+  min: 5231046
+  says: "the account that paid the owners most of their ETH has sent 5,231,046 transactions, so it pays very many accounts"
+  for: [whose, notes]
+- id: bridge
+  source: "0x3154cf16ccdb4c6d922629664174b904d80f2c35"
+  file: "lib/optimism/packages/contracts-bedrock/contracts/legacy/L1ChugSplashProxy.sol"
+  line: 24
+  has: "contract L1ChugSplashProxy {"
+  says: "the account that paid an owner 253.92 ETH is Optimism's bridge proxy"
+  for: [whose, notes]
+- id: relay-nonce
+  nonce: "0x5a29a2c10d37beb0199fe5540ef263d828c4e0a4"
+  is: 198
+  says: "the account that passed 706 ETH to the owners has sent 198 transactions, so it is not a service"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed at MEDIUM. At block 26,738,500 the Safe 0x252152a3 runs Gnosis Safe behind its proxy, obeys 2 of its 3 plain ECDSA owners, has no guard, and in simulation two test keys in the owners' places order a validator's exit and merge through the system contracts while one key fewer is refused. It is the withdrawal address of 10 validators with 19,323 ETH, and the beacon block root the validator record names matches. The whose reading holds: the owners paid all 8,732 ETH of the deposits from their own accounts, their ETH coming from 0x267be1c1 (5,231,046 transactions sent), Optimism's bridge 0x3154cf16 and one another, and the Safe's 1,895 ETH is the stake coming back (772 ETH in its validators' withdrawals and 1,143 ETH from its EigenPod). Not the owners': 0x5a29a2c1 (198 transactions sent) passed 706 ETH (8%) to the owners within minutes of their staking. So whose is mixed."
+  claims: "f432326c69722d87ad26bf452c937a119dda331ce86d0f5f102ade9305e2372e"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed at MEDIUM. At block 26,738,500 the Safe 0x252152a3 runs Gnosis Safe behind its proxy, obeys 2 of its 3 plain ECDSA owners, has no guard, and in simulation two test keys in the owners' places order a validator's exit and merge through the system contracts while one key fewer is refused. It is the withdrawal address of 10 validators with 19,323 ETH, and the beacon block root the validator record names matches. The whose reading holds: the owners paid all 8,732 ETH of the deposits from their own accounts, their ETH coming from 0x267be1c1 (5,231,046 transactions sent), Optimism's bridge 0x3154cf16 and one another, and the Safe's 1,895 ETH is the stake coming back (772 ETH in its validators' withdrawals and 1,143 ETH from its EigenPod). Not the owners': 0x5a29a2c1 (198 transactions sent) passed 706 ETH (8%) to the owners within minutes of their staking. So whose is mixed. The Safe also holds 27.5 ETH and 347 stkAAVE ($73,864 in all), each with a check."
+  claims: "31be2c0bac8dc2ca91eddba1ff1c6ce9f622a0b7676f6a331bba23f6f2b1e1bf"
 related: []
 ---
 
@@ -310,15 +339,12 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - What the Safe holds itself isn't in `value.usd`: $42,108 at the block (27.5 ETH). The same keys take it at once.
 - It also holds 347 stkAAVE ($31,756), at DefiLlama's prices. The tool doesn't price these, so they aren't in the sum above, but the front counts them: $73,864 in all. That price says nothing about how much can be sold. The same keys send them away.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: owner 0x2d5dd8b1 5,152 ETH; the Safe itself 1,895 ETH; owner 0x86d76996 1,504 ETH; one more account 181 ETH (all owners). That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Who paid the stake's deposits: owners 0x2d5dd8b1 5,152 ETH, 0x86d76996 1,504 ETH and 0x82d9730e 181 ETH, and the Safe itself 1,895 ETH. The owners' ETH came from `0x267be1c1` (5,231,046 transactions sent), from Optimism's bridge `0x3154cf16`, and from one another; the Safe's part is the stake coming back: 772 ETH in its validators' withdrawals and 1,143 ETH from its EigenPod. Not the owners': `0x5a29a2c1` (198 transactions sent) paid 0x2d5dd8b1 517.9 ETH on 2024-01-02 and the owner staked 544 ETH 39 blocks later, and paid 0x86d76996 188.2 ETH on 2025-04-03 and the owner staked 224 ETH 126 blocks later: 706 ETH of the 8,732 (8%). The owners paid in 8,732 ETH and took out 345 ETH. So the stake is 92% the owners' own money and 8% `0x5a29a2c1`'s payment through them.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
-
-### Questions
-
-- Whose money is it: the owners' own, or that of whoever paid the stake in? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 8,860 ETH, because the source repeats rows (#7049).
 - 2026-12-31: the front's amount added up in the notes, with a check for each part (#209).
+- 2026-12-31: `whose: mixed`: the owners' own ETH is 92% of the stake, and 8% is `0x5a29a2c1`'s payment through them (#7054).
