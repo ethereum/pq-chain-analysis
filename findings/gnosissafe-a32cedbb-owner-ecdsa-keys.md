@@ -349,6 +349,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the new 11.50 aEthWBTC holding and $1.9M Aave debt match the balance, debt and test-run checks; whose operator follows from the owners' payments."
   claims: "1d0c9f193dbc6abd76ffc23219c3da090458c742cd4e079f8b4577a8f3f66742"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fix holds: 0x1b4f74d3 ties to the owner (over half its ETH at 20 of 27 runs, all 27 newest-first); the 5 untied payers and their payments-in check out: 854 wstETH and 11.50 WBTC, still held."
+  claims: "5f3f5656a86b333e33c858ba130e95ff1aae516368a4d3aa4aab189754f706fc"
 related: []
 ---
 
