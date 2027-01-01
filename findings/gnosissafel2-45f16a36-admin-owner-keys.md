@@ -303,7 +303,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test keys name a new trusted sender at the block, and its message empties the bridge; the real owners refuse."
   claims: "786c0fd0b31ec62473755ef5345cc31d272a40efb17c82587295be93e4c2bf99"
-related: [usdcproxyoft-e3c3a57e-dvn-escrow]
+related: [usdcproxyoft-e3c3a57e-dvn-escrow, usdtproxyoft-672e6cab-dvn-escrow, beamproxyoft-7bb83ccb-dvn-escrow]
 ---
 
 ## What happens
@@ -327,7 +327,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### Checks
 
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
-- Two bridges are counted: USDC, $924,997 (card usdcproxyoft-e3c3a57e-dvn-escrow counts it too), and USDT, $232,282 (no card). In the run a third, `0x7bb83ccb`, pays out 1,315,985,514 of its 1,523,596,124 BEAM, which has no approved price.
+- Two bridges are counted: USDC, $924,997 (card usdcproxyoft-e3c3a57e-dvn-escrow counts it too), and USDT, $232,282 (card usdtproxyoft-672e6cab-dvn-escrow counts it too). In the run a third, `0x7bb83ccb` (card beamproxyoft-7bb83ccb-dvn-escrow), pays out 1,315,985,514 of its 1,523,596,124 BEAM, which has no approved price.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Less than one dollar stays behind, because the bridge's own count is a little lower than its balance.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
