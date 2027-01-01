@@ -1,0 +1,16 @@
+# byhand.sh ADDRESS…: owners, threshold, modules, guard and the run, read with cast and a local fork; real owner accounts approve, no test keys, nothing from the generator
+B=26740000; R=http://127.0.0.1:8546/s4338; L=http://127.0.0.1:8555; X=0x000000000000000000000000000000000000bEEF; Z=0x0000000000000000000000000000000000000000
+anvil --fork-url $R --fork-block-number $B --port 8555 --no-storage-caching --no-rate-limit --timeout 120000 >/tmp/anvil.txt 2>&1 & AP=$!; for i in $(seq 40); do cast bn -r $L >/dev/null 2>&1 && break; sleep 1; done
+for A in "$@"; do
+echo "== $A singleton $(cast storage $A 0 -b $B -r $R | sed 's/0x0*/0x/') version $(cast call $A 'VERSION()(string)' -b $B -r $R) threshold $(cast call $A 'getThreshold()(uint256)' -b $B -r $R) nonce $(cast call $A 'nonce()(uint256)' -b $B -r $R)"
+echo " guard slot $(cast storage $A $(cast keccak guard_manager.guard.address) -b $B -r $R | sed 's/0x0*$/0/')  modules head $(cast storage $A $(cast index address 0x0000000000000000000000000000000000000001 1) -b $B -r $R | sed 's/0x0*/0x/')"
+O=$(cast call $A 'getOwners()(address[])' -b $B -r $R | tr -d '[] ' | tr ',' '\n'); for o in $O; do echo " owner $o code $(cast code $o --block $B -r $R | head -c 50)"; done
+T=$(cast call $A 'getThreshold()(uint256)' -b $B -r $R)
+echo " ETH $(cast balance $A --block $B -r $R -e)"
+for t in $TOK; do b=$(cast call $t 'balanceOf(address)(uint256)' $A -b $B -r $R | cut -d' ' -f1); [ "$b" != 0 ] && echo " $(cast call $t 'symbol()(string)' -b $B -r $R) $b of $t"; done
+eval TK=\$TAKE_${A:2:8}; if [ "$TK" = ETH ]; then TO=$X; V=$(cast balance $A --block $B -r $R); D=0x; else TO=$TK; V=0; M=$(cast call $TK 'balanceOf(address)(uint256)' $A -b $B -r $R | cut -d' ' -f1); D=$(cast calldata 'transfer(address,uint256)' $X $M); fi
+N=$(cast call $A 'nonce()(uint256)' -r $L); H=$(cast call $A 'getTransactionHash(address,uint256,bytes,uint8,uint256,uint256,uint256,address,address,uint256)(bytes32)' $TO $V $D 0 0 0 0 $Z $Z $N -r $L)
+try(){ S=0x; for o in $(for q in $O; do c=$(cast code $q --block $B -r $R | head -c 8); case $c in 0x|0xef0100) echo $q;; esac; done | sort -f | head -$1); do cast rpc anvil_impersonateAccount $o -r $L >/dev/null; cast rpc anvil_setBalance $o 0xde0b6b3a7640000 -r $L >/dev/null; cast rpc anvil_setCode $o 0x -r $L >/dev/null; cast send $A 'approveHash(bytes32)' $H --from $o --unlocked --legacy --gas-price 2000000000 --gas-limit 3000000 -r $L >/dev/null 2>&1 || echo "  approve failed $o"; S=$S$(printf '%064s' ${o:2} | tr ' ' 0)$(printf '%064d' 0)01; done
+ cast call $A 'execTransaction(address,uint256,bytes,uint8,uint256,uint256,uint256,address,address,bytes)(bool)' $TO $V $D 0 0 0 0 $Z $Z $S --from $X -r $L 2>&1 | head -1 | cut -c1-120; [ $1 = $T ] && { cast rpc anvil_impersonateAccount $X -r $L >/dev/null; cast rpc anvil_setBalance $X 0xde0b6b3a7640000 -r $L >/dev/null; cast send $A 'execTransaction(address,uint256,bytes,uint8,uint256,uint256,uint256,address,address,bytes)' $TO $V $D 0 0 0 0 $Z $Z $S --from $X --unlocked --legacy --gas-price 2000000000 --gas-limit 3000000 -r $L | grep -E '^status'; [ "$TK" = ETH ] && echo "  left $(cast balance $A -r $L)" || echo "  left $(cast call $TK 'balanceOf(address)(uint256)' $A -r $L)"; }; }
+echo " run with $((T-1)):"; [ $T -gt 1 ] && try $((T-1)); echo " run with $T:"; try $T
+done; kill $AP; echo HANDDONE
