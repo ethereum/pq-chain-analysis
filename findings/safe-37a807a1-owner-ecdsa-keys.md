@@ -287,6 +287,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-3 Safe: two plain-key owners and owner Safe 0x0def6d05 (3-of-4, four plain keys), so five keys suffice; no module or guard; five test keys send all 93,585,429 USDT, refused one short; whose mixed reading stated."
   claims: "5abbeeae40f0794edb8d25952f2b14c1cb1c8ed2cfd647eb0f4bff17c438770b"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The Safe's threshold is 3 on the node, so three owners approve an owner change; the self-call `says` is the only change and it reads right."
+  claims: "91dea719f5209b9ae90a8948780175f8be5f8947390c62a948791479212c9e9e"
 related: []
 ---
 
