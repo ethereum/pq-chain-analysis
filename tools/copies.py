@@ -8,7 +8,7 @@
     ETH_RPC_URL=<node> uv run tools/copies.py PARENT --accounts FILE --guardians [--write] [--only ADDRESS ...]
     ETH_RPC_URL=<node> uv run tools/copies.py --guardian-backtest CARD ...   the guardian recipe against the reviewed cards
     uv run tools/copies.py --selftest
-    uv run tools/copies.py --check-lists     the lists of copies against the cards (CI runs it)
+    uv run tools/copies.py --check-lists     the lists of copies against the cards, and each copy card against its parent (CI runs it)
     uv run tools/copies.py --name-lists      write into each listed card its list's family and count, and drop its no-card line
 
 --guardians is for a guardian-recovery card (PQ-12: Argent's, or Loopring's), whose card states its own wallet's
@@ -547,6 +547,59 @@ def counted_family_refusal(family: str, delegate: str) -> str | None:
     return None if family == want else f"counted.tsv's family is always keccak256(0xef0100 + the delegate): set contract.family to {want} first"
 
 
+# what a copy card repeats from its parent's reviewed card, exactly: the owner's rule (2026-12-07/08, #7147)
+FOLLOWS = ("severity", "justification", "category", "pattern", "study", "block", "evidence_level", "sources",
+           "contract.family", "contract.copies", "value.basis")
+REVIEWED = ("confirmed", "reproduced")
+
+
+def follows_parent(root: Path = ROOT) -> list[str]:
+    """COPIES-FOLLOW-PARENT, for CI: every copy card on the tree (the script's History line names its parent) says less
+    than its parent, never more. It has the parent's FOLLOWS fields, the parent's title with its own contract name, the
+    parent's status or `candidate`, and only the parent's checks (the same id and kind) or the ones the script reads per
+    wallet. Its parent is a reviewed card in findings/ or fixed/, or the copy is a `candidate` that claims no more than
+    its parent. Each problem names the card and the field."""
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    files = {p.stem: p for d in (*build.CARD_DIRS, "triage") for p in sorted((root / d).glob("*.md"))}
+    heads: dict[str, dict] = {}
+
+    def head(cid: str) -> dict:
+        if cid not in heads:
+            text = files[cid].read_text()
+            heads[cid] = yaml.load(text[4:text.find("\n---\n", 4)], Loader=loader) or {}
+        return heads[cid]
+    kinds = lambda h: {c.get("id"): next((k for k in build.CHECK_KINDS if k in c), None)  # noqa: E731
+                       for c in h.get("checks") or [] if isinstance(c, dict)}
+    out = []
+    for cid, path in files.items():
+        text = path.read_text()
+        if not (m := build.COPY_OF.search(text)):
+            continue
+        where, pid = f"{path.parent.name}/{path.name}", m[1]
+        if pid not in files:
+            out.append(f"{where}: a copy of {pid}, which is no card")
+            continue
+        c, par = head(cid), head(pid)
+        why = [f"{k} differs from its parent {pid}" for k in FOLLOWS if get(c, k) != get(par, k)]
+        title, cn, pn = str(c.get("title") or ""), get(c, "contract.name"), get(par, "contract.name")
+        if cn and pn:
+            title = title.replace(str(cn), str(pn))
+        if title != par.get("title"):
+            why.append(f"title is not its parent {pid}'s with its own name")
+        if c.get("status") not in (par.get("status"), "candidate"):
+            why.append(f"status {c.get('status')} is neither its parent {pid}'s ({par.get('status')}) nor candidate")
+        theirs = kinds(par)
+        extra = [i for i, k in kinds(c).items() if not build.COPY_OWN.match(str(i)) and theirs.get(i, "") != k]
+        if extra:
+            why.append(f"checks {', '.join(map(str, extra))} are not its parent {pid}'s (same id and kind)")
+        reviewed = files[pid].parent.name in build.CARD_DIRS and par.get("status") in REVIEWED
+        if not reviewed and (why or c.get("status") != "candidate"):
+            why.append(f"its parent {pid} is not a reviewed card in findings/ (it is a {par.get('status')} in "
+                       f"{files[pid].parent.name}/), so the copy stays a candidate that claims no more than it")
+        out += [f"{where}: {x}: a copy may say less than its parent, never more" for x in why]
+    return out
+
+
 def check_lists(root: Path = ROOT) -> tuple[list[str], list[str]]:
     """COPIES-LISTED, for CI: (problems, missing). A problem fails the check: a published list of copies
     (studies/*/results/copies/<family>.txt, or results/copies/) that is not a sorted list of distinct lowercase addresses, an
@@ -651,7 +704,7 @@ def check_lists(root: Path = ROOT) -> tuple[list[str], list[str]]:
             elif why == PQ20_STANDS and card_patterns.get(family, set()) - {"PQ-20"}:
                 problems.append(f"{where}: {family}'s `*` line says PQ-20 stands for every account, but its reviewed cards "
                                 f"include {sorted(card_patterns[family] - {'PQ-20'})}")
-    return problems, missing
+    return problems + follows_parent(root), missing
 
 
 def carded_lists(root: Path = ROOT, write: bool = False) -> list[str]:
@@ -1479,6 +1532,72 @@ def selftest() -> int:
         moved, _ = check_lists(r)
         if moved != [x.replace("findings/a-1.md", "fixed/a-1.md").replace("findings/c-3.md", "fixed/c-3.md") for x in found] or moved == found:
             bad.append(f"check_lists() did not read a family's card in fixed/ as it does in findings/, naming its folder: {moved}")
+    # COPIES-FOLLOW-PARENT (#7147): a copy card says less than its parent's reviewed card, never more. The three shapes
+    # that merged on 12-31: copies of a parent that was still a candidate, with their own title and justification
+    # (#6954); copies of a reviewed parent with a justification it lacks (#7083); copies with their own study, sources
+    # and basis (#6955, #7036)
+    with tempfile.TemporaryDirectory() as d:
+        r = Path(d)
+        for sub in ("findings", "triage"):
+            (r / sub).mkdir()
+        def write(folder, cid, status="confirmed", name="Vault", parent=None, **over):
+            h = {"id": cid, "format": 2, "title": f"{name} keys can be forged", "status": status, "severity": "HIGH",
+                 "justification": "Forged keys drain it.", "category": "quantum-exposure", "pattern": "PQ-1",
+                 "study": "eip-8151-impact", "block": 100, "evidence_level": "source",
+                 "contract": {"address": "0x" + cid[-1] * 40, "name": name, "copies": 3, "family": "f" * 32},
+                 "value": {"usd": 5, "basis": "held"},
+                 "checks": [{"id": "owner", "call": "0x" + cid[-1] * 40, "fn": "owner()(address)", "is": "0x" + "1" * 40}],
+                 "sources": [{"study": "eip-8151-impact", "who": "Claude", "date": "2026-11-19", "by": "ai-assisted", "verdict": "reported"}]}
+            for k, v in over.items():
+                *path, last = k.split("__")
+                t = h
+                for part in path:
+                    t = t[part]
+                t[last] = v
+            hist = f"- 2026-12-31: {MARK} ({parent}), by tools/copies.py.\n" if parent else "- 2026-11-19: reported.\n"
+            (r / folder / f"{cid}.md").write_text("---\n" + yaml.safe_dump(h, sort_keys=False) + "---\n\n## What happens\n\nx\n\n"
+                                                  "## Evidence\n\n- x\n\n## Reviewer notes\n\n### History\n\n" + hist)
+        def said(cid):
+            return [x for x in follows_parent(r) if f"/{cid}.md:" in x]
+        write("findings", "vault-a", status="confirmed")
+        write("triage", "vault-b", status="candidate", name="Other", parent="vault-a")  # the parent's title, its own name
+        write("findings", "vault-c", status="confirmed", parent="vault-a",
+              checks=[{"id": "owner", "call": "0x" + "c" * 40, "fn": "owner()(address)", "is": "0x" + "1" * 40},
+                      {"id": "guardians", "call": "0x" + "c" * 40, "fn": "g()(uint256)", "is": 2}])  # a check the script reads per wallet
+        if follows_parent(r):
+            bad.append(f"follows_parent() refused a copy that repeats its parent, under its own name or status: {follows_parent(r)}")
+        # #7083: a reviewed parent, and a copy with a justification the parent lacks
+        write("triage", "vault-d", status="candidate", parent="vault-a", justification="Forged keys could drain it.")
+        if not any("justification differs from its parent vault-a" in x for x in said("vault-d")) or len(said("vault-d")) != 1:
+            bad.append(f"follows_parent() missed a copy with its own justification (#7083): {said('vault-d')}")
+        # #6955 and #7036: a copy with its own study, sources and basis
+        write("triage", "vault-e", status="candidate", parent="vault-a", study="other", sources=[], value__basis="escrow")
+        if sorted(x.split(": ")[1].split(" ")[0] for x in said("vault-e")) != ["sources", "study", "value.basis"]:
+            bad.append(f"follows_parent() did not name each field of a copy with its own study, sources and basis (#6955, #7036): {said('vault-e')}")
+        # #6954: a parent still a candidate in triage/, and copies with their own title and justification
+        write("triage", "wallet-f", status="candidate", name="Wallet")
+        write("triage", "wallet-g", status="candidate", name="Wallet", parent="wallet-f")
+        if said("wallet-g"):
+            bad.append(f"follows_parent() refused a candidate copy that claims no more than its candidate parent: {said('wallet-g')}")
+        write("triage", "wallet-h", status="candidate", name="Wallet", parent="wallet-f", title="Wallet keys reach the stake",
+              justification="The keys also reach the stake.")
+        got = said("wallet-h")
+        if not (any("justification differs" in x for x in got) and any("title is not" in x for x in got)
+                and any("not a reviewed card in findings/" in x for x in got)):
+            bad.append(f"follows_parent() missed copies of a candidate parent with their own title and justification (#6954): {got}")
+        write("findings", "wallet-i", status="confirmed", name="Wallet", parent="wallet-f")
+        if not any("status confirmed is neither" in x for x in said("wallet-i")) or not any("not a reviewed card" in x for x in said("wallet-i")):
+            bad.append(f"follows_parent() let a copy be confirmed past its candidate parent: {said('wallet-i')}")
+        write("triage", "vault-j", status="candidate", parent="vault-a",
+              checks=[{"id": "owner", "call": "0x" + "j" * 40, "fn": "owner()(address)", "is": "0x" + "1" * 40},
+                      {"id": "extra", "call": "0x" + "j" * 40, "fn": "x()(uint256)", "is": 1}])
+        if not any("checks extra are not its parent" in x for x in said("vault-j")):
+            bad.append(f"follows_parent() missed a check that is not the parent's: {said('vault-j')}")
+        write("triage", "vault-k", status="candidate", parent="vault-z")
+        if not any("a copy of vault-z, which is no card" in x for x in said("vault-k")):
+            bad.append(f"follows_parent() missed a copy whose parent is no card: {said('vault-k')}")
+        if not all(x in check_lists(r)[0] for x in follows_parent(r)):
+            bad.append("check_lists() does not report what follows_parent() finds")
     # PQ-20: no copy cards without --list-only, and no --write above the cap with no --query
     if pq20_refusal("PQ-20", False) is None or pq20_refusal("PQ-20", True) is not None or pq20_refusal("PQ-14", False) is not None:
         bad.append("pq20_refusal() does not refuse exactly a PQ-20 parent run without --list-only")
