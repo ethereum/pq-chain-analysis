@@ -633,6 +633,65 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt"
   says: "on a fork, three keys give both contracts new code, which asks for an exit and a merge; two keys are refused"
   for: [what, evidence-3, notes]
+- id: pool-1
+  call: "0x3a11dfc18b6e54d88fd846eff967c0b9da3a7132"
+  fn: "pool()(address)"
+  is: "0x00a0be1bbc0c99898df7e6524bf16e893c1e3bb9"
+  says: "the first staking contract belongs to this pool"
+  for: [whose, notes]
+- id: pool-1-owed
+  call: "0x00a0be1bbc0c99898df7e6524bf16e893c1e3bb9"
+  fn: "totalUnderlyingSupply()(uint256)"
+  is: 194215765922515490709644
+  says: "the pool counts 194,216 ETH for the holders of its shares"
+  for: [whose, notes]
+- id: pool-2
+  call: "0x116ba62f273a0859b9b29bbe4adc310c749a5e9f"
+  fn: "pool()(address)"
+  is: "0x8eea6cc08d824b20efb3bf7c248de694cb1f75f4"
+  says: "the second belongs to this pool"
+  for: [whose, notes]
+- id: pool-2-owed
+  call: "0x8eea6cc08d824b20efb3bf7c248de694cb1f75f4"
+  fn: "totalUnderlyingSupply()(uint256)"
+  is: 112587930878639514156470
+  says: "which counts 112,588 ETH for the holders of its shares"
+  for: [whose, notes]
+- id: exit-queue
+  call: "0x00a0be1bbc0c99898df7e6524bf16e893c1e3bb9"
+  fn: "exitQueue()(address)"
+  is: "0x8d6fd650500f82c7d978a440348e5a9b886943bf"
+  says: "stakers of the first pool get their ETH back from this queue"
+  for: [whose, notes]
+- id: exit-pays
+  source: "0xc57a4b65fc95befb4f29e81a03ff3feb037d3b0d"
+  file: "src/vExitQueue.sol"
+  line: 394
+  has: "recipient.call{value: payment}"
+  says: "the queue pays the ETH to whoever gave up shares"
+  for: [whose, notes]
+- id: exit-paid
+  tx: "0x8f5b9a1d127554374d0b8059bbbd65642743bd86a0d9ec51cc0afcdee16434c5"
+  ok: true
+  says: "one such payment: 10,078 ETH, block 23,017,854"
+  for: [whose, notes]
+- id: vault-pays
+  source: "0x0193ba8d74e8c7f51522a25f89c405691406ef20"
+  file: "src/Vault.sol"
+  line: 671
+  has: "SafeERC20.safeTransfer(IERC20(asset()), receiver,"
+  says: "a vault pays a depositor who gives back shares"
+  for: [whose, notes]
+- id: vault-paid
+  tx: "0x178db60aeec22d42c3179537235dce97169bb0ec7145dcccd2c5dd6ba784c27d"
+  to: "0x4d431856295413906075dd40266d83624e09c672"
+  ok: true
+  says: "a depositor takes 19.6 million USDT out of the largest vault"
+  for: [whose, notes]
+- id: holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2067fd5425991499872a4d7996704e2a213a3269/pool-money/README.md"
+  says: "who holds the pools' and the vaults' shares, and how many were paid out"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -679,11 +738,7 @@ Rating: every key can be swapped for a post-quantum signer contract in place. Th
 
 ### Checks
 
-- Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
-- Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- Whose money: users'. The stake belongs to two Kiln pools, which count 306,804 ETH for their shareholders: seven tokens with 534 to 60,448 holders each. Their exit queues have paid 80,348 and 37,617 accounts. The twelve vaults have 269 to 1,111 holders each, and 500 to 2,585 accounts redeemed from each.
 - How fast it goes, by the consensus spec: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs two to five days more. An accepted request can't be taken back. Putting the old code back saves what isn't requested yet and what still arrives.
 - `value.usd` counts the staked ETH, $468.7 million, although the run asks for one validator of each contract. The new code works for all of them.
 - The rest of `value.usd` is what the run on a fork took from the twelve largest vaults: 176.0 million aEthUSDT, 67.2 million aEthUSDC, 22.4 million cUSDCv3, and shares of Morpho vaults worth $109.7 million by those vaults' own rate. The other vaults are smaller and are not counted.
@@ -698,3 +753,4 @@ Rating: every key can be swapped for a post-quantum signer contract in place. Th
 - 2026-12-31: the Cub behind the hatcher added (#209).
 - 2026-12-31: two staking contracts that take their code from the same Safe added: 305,737 ETH in validators (#209)
 - 2026-12-31: the validator count corrected from 9,554 to 9,553 (#6876).
+- 2027-01-01: whose money it is, with checks, for the stake and the vaults (#6876).
