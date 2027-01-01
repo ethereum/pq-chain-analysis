@@ -1,0 +1,1065 @@
+{
+ "0x1859c2adeba5e9d743c41d7b3e872b16b57030c8": {
+  "card": "gnosissafe-1859c2ad-owner-ecdsa-keys",
+  "owners_now": [
+   "0x5840f4b8961a94ab7e81165fbecf7ec874fe3abd",
+   "0x61aceadc1161bf10abf7dedc858fc25655fe0f41",
+   "0xa3a3b8c28c7411d843b2d2b7ee36c08b1620b4da",
+   "0xc58304f545d166779215a0d33b2c4496838d9869"
+  ],
+  "owners_before": {},
+  "funders": {
+   "0x17ec047622c000df03599026a3b39871ec9384db": [
+    {
+     "owner": "0xa3a3b8c28c7411d843b2d2b7ee36c08b1620b4da",
+     "runs": 36,
+     "example_run": {
+      "block": 19832952,
+      "tx": "0x793db11240c72a4e6b4205c57ae5775676bb9fa8c142d37c480e469e59e7c4d5",
+      "owner_eth": 0.083,
+      "share_in_proportion": 1.0,
+      "share_newest_first": 0.99
+     }
+    }
+   ],
+   "0x19ce7c1aa036d852b392e7ede4747a7fffde76b4": [
+    {
+     "owner": "0xa3a3b8c28c7411d843b2d2b7ee36c08b1620b4da",
+     "runs": 25,
+     "example_run": {
+      "block": 22272680,
+      "tx": "0x0264ccd24a8a1613e8d1e92e467ef3bfa7e62ac6b39451894d0b4316e3427a65",
+      "owner_eth": 0.023,
+      "share_in_proportion": 0.88,
+      "share_newest_first": 0.88
+     }
+    }
+   ],
+   "0x82f5b6de2a3a66054b2fe8870efbbc8039a7d72f": [
+    {
+     "owner": "0x5840f4b8961a94ab7e81165fbecf7ec874fe3abd",
+     "runs": 32,
+     "example_run": {
+      "block": 21831117,
+      "tx": "0x3cf3fd24d3c10913992366744438e3c1b5cc8cb73b928ed33138c2dbd3c9ff02",
+      "owner_eth": 0.306,
+      "share_in_proportion": 0.98,
+      "share_newest_first": 0.98
+     }
+    }
+   ],
+   "0xd89e6b9bb7279856064c8429c8e429ed2b5c1455": [
+    {
+     "owner": "0x5840f4b8961a94ab7e81165fbecf7ec874fe3abd",
+     "runs": 4,
+     "example_run": {
+      "block": 24132317,
+      "tx": "0xd71d44d998ad390509c05c7239e2b653e033496af18d4f0f439cd6cb38cdd4e8",
+      "owner_eth": 0.03,
+      "share_in_proportion": 0.79,
+      "share_newest_first": 0.68
+     }
+    }
+   ]
+  },
+  "tied_accounts_used": [
+   "0x17ec047622c000df03599026a3b39871ec9384db",
+   "0x19ce7c1aa036d852b392e7ede4747a7fffde76b4",
+   "0x5840f4b8961a94ab7e81165fbecf7ec874fe3abd",
+   "0x61aceadc1161bf10abf7dedc858fc25655fe0f41",
+   "0x82f5b6de2a3a66054b2fe8870efbbc8039a7d72f",
+   "0xa3a3b8c28c7411d843b2d2b7ee36c08b1620b4da",
+   "0xc58304f545d166779215a0d33b2c4496838d9869",
+   "0xd89e6b9bb7279856064c8429c8e429ed2b5c1455"
+  ],
+  "prices_usd": {
+   "0x23878914efe38d27c4d67ab83ed1b93a74d4086a": 0.99892,
+   "0x4fbb350052bca5417566f188eb2ebce5b19bc964": 0.07068165430628243,
+   "0x54d2252757e1672eead234d27b1270728ff90581": 1.1937911009998055,
+   "0x94f31ac896c9823d81cf9c2c93feceed4923218f": 1.3339346221316664,
+   "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c": 0.9997990299,
+   "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": 0.9997990299,
+   "0xbc65ad17c5c0a2a4d159fa5a503f4992c7b545fe": 1.1211699665376926,
+   "0xc139190f447e929f090edeb554d95abb8b18ac1c": 0.99936847439364,
+   "0xd4419c2d3daa986dc30444fa333a846be44fd1eb": 6.561835311396098e-05,
+   "0xdac17f958d2ee523a2206206994597c13d831ec7": 0.99892
+  },
+  "eth_usd": 1533.7177,
+  "code_bytes": {
+   "0x0000000000000000000000000000000000000000": 0,
+   "0x014a2b589e67d3e3d4deb7795bc90044de135cd8": 0,
+   "0x021932c987e5ab833bc0cc684e012477edc9fd1d": 0,
+   "0x06cb9ae698dddc57ba89b0e9ce627ea43671c7f0": 0,
+   "0x09b991bd91a2279f50ca56290bf785bc7970cb46": 0,
+   "0x0c407ea569fbad74adc5aa11ac3ba9dee3e58bec": 100,
+   "0x10e98e4f54bf2400cde14e0a1853a1f22c014974": 100,
+   "0x11cb3aec30018fa12b83d8c3e5c9c2790f89ee70": 0,
+   "0x1404a46af20814092113759a9fd536b08e7fd299": 0,
+   "0x19ce7c1aa036d852b392e7ede4747a7fffde76b4": 0,
+   "0x19eb353d6e6f6d2a587989868c137bf3bb9a60cd": 100,
+   "0x1ab4973a48dc892cd9971ece8e01dcc7688f8f23": 0,
+   "0x1b169f7d74cfd851b5abd47d3ed70fa582817623": 100,
+   "0x21f7b82c90335a2e5ef91d41d2fc31280fc3b249": 0,
+   "0x23878914efe38d27c4d67ab83ed1b93a74d4086a": 2400,
+   "0x28c6c06298d514db089934071355e5743bf21d60": 0,
+   "0x2e54b4516ee57b7c211af0a5da462da9daf56f73": 0,
+   "0x34cfcb4f17aebed12260ed9ee51a57582f28b840": 0,
+   "0x34dc124e0ea6e0cdac7605ec3c5153dca17b6ba1": 100,
+   "0x3cb715654b6a6921a765e7a90f0b2bce989d48af": 0,
+   "0x3cf0fd56d2c8b6ee665013870bb5c62c342d93cf": 100,
+   "0x4b2038855681207aa965d0f792e804ade04d1dd3": 0,
+   "0x4b3fa6a03826d08cbe445891e5842422699ac20f": 0,
+   "0x4b7356b43b8757d540ef9312a72426f838e5453f": 100,
+   "0x4d0e12e33a7ba31f926f024fad5a2333ea370b65": 0,
+   "0x55836795f3e4b861db599bdb8e6836e57a9e13a8": 0,
+   "0x577250233d702eb9222acf26062e60bb46712179": 0,
+   "0x594774329890b6d4543843905ec4d037dca3f3ae": 0,
+   "0x5bdf85216ec1e38d6458c870992a69e38e03f7ef": 0,
+   "0x652df822ca9cb37875b539b392e1a3677a7c7600": 0,
+   "0x6b4d1789d01cdce75c6e7008507b67b9cdb502ee": 0,
+   "0x6cc8838b18837dfdda69afcfb8aec9601a760732": 0,
+   "0x73fcb35a3d797b12516db1520889a4b31b31e13e": 100,
+   "0x87c08e290a2deb9dc2291bdaa33594ace94c13e2": 0,
+   "0x8b4a8c915f5b8147770c9b3ae0bff6a07ffc8b3f": 0,
+   "0x96b8b5e79023210d90f8edf4484888f92938409c": 0,
+   "0x9896006ca8fb7897596a626ffd6ee00ae2098ff9": 100,
+   "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c": 2400,
+   "0x9f1e18989da61837b57b76c76631d9e9cf1f0a6e": 0,
+   "0xa3a3b8c28c7411d843b2d2b7ee36c08b1620b4da": 0,
+   "0xb0d4cf318c85ca6dfc4735bdd31f5f80ed80435f": 0,
+   "0xb15026a3467a8afcac51bc642239f252e634136e": 100,
+   "0xb251ee29f5f45965d5b74355945b6f077a8ec358": 100,
+   "0xb951a7500325b8d97a429c9ef8843c881bf7e90c": 100,
+   "0xbdfe576c06360a1f596dc7621cb5bf6ba1c37478": 0,
+   "0xc433388d35b0ac56a68bb88c94ad7dc11dfce06b": 100,
+   "0xcd531ae9efcce479654c4926dec5f6209531ca7b": 0,
+   "0xcf8a4c43f8f8b82206da0f842114b72858a389be": 0,
+   "0xd89e6b9bb7279856064c8429c8e429ed2b5c1455": 0,
+   "0xdd2116ee5efd85779d060924ebcbeffb23694a11": 100,
+   "0xdfa8fd184c211b22830ada7bdca264418632bff2": 0,
+   "0xdfbba77754699f56723e42429705edb73e9940ba": 0,
+   "0xe7cb7f464882f383d94d5bb68c5586d68f7672e9": 100,
+   "0xee7ae85f2fe2239e27d9c1e23fffe168d63b4055": 209,
+   "0xef3c53677db25c346f3b3a1106e1bfa92798e70e": 0,
+   "0xf18fa9184c82122df65c5dc4471e73c844733f01": 100,
+   "0xf25d7fde77644fb1c64663e5fa87ffc1233ff87d": 0
+  },
+  "usdc_mints_burned_by": {},
+  "result": {
+   "prop": {
+    "owners_share": 0.0012087398478821288,
+    "held_usd": 1930499,
+    "largest_untied": [
+     [
+      "0xdfbba777",
+      7384617
+     ],
+     [
+      "0xcd531ae9",
+      857971
+     ],
+     [
+      "0xb951a750",
+      249950
+     ],
+     [
+      "0x1ab4973a",
+      249730
+     ],
+     [
+      "0xbdfe576c",
+      142346
+     ]
+    ],
+    "holdings": [
+     {
+      "usd": 1044341,
+      "owners_share": 0.0,
+      "token": "0x98c23e9d"
+     },
+     {
+      "usd": 503688,
+      "owners_share": 0.0,
+      "token": "0xa0b86991"
+     },
+     {
+      "usd": 376500,
+      "owners_share": 0.006,
+      "token": "0xdac17f95"
+     },
+     {
+      "usd": 5969,
+      "owners_share": 0.0,
+      "token": "0x54d22527"
+     }
+    ]
+   },
+   "lifo": {
+    "owners_share": 0.011526393496223265,
+    "held_usd": 1930499,
+    "largest_untied": [
+     [
+      "0xdfbba777",
+      7384617
+     ],
+     [
+      "0xcd531ae9",
+      857971
+     ],
+     [
+      "0xb951a750",
+      249950
+     ],
+     [
+      "0x1ab4973a",
+      249730
+     ],
+     [
+      "0xbdfe576c",
+      142346
+     ]
+    ],
+    "holdings": [
+     {
+      "usd": 1044341,
+      "owners_share": 0.0,
+      "token": "0x98c23e9d"
+     },
+     {
+      "usd": 503688,
+      "owners_share": 0.0,
+      "token": "0xa0b86991"
+     },
+     {
+      "usd": 376500,
+      "owners_share": 0.059,
+      "token": "0xdac17f95"
+     },
+     {
+      "usd": 5969,
+      "owners_share": 0.0,
+      "token": "0x54d22527"
+     }
+    ]
+   },
+   "own": {
+    "owners_share": 0.0007245503567302505,
+    "held_usd": 1930499,
+    "largest_untied": [
+     [
+      "0xdfbba777",
+      7384617
+     ],
+     [
+      "0xcd531ae9",
+      857971
+     ],
+     [
+      "0xb951a750",
+      249950
+     ],
+     [
+      "0x1ab4973a",
+      249730
+     ],
+     [
+      "0xbdfe576c",
+      142346
+     ]
+    ],
+    "holdings": [
+     {
+      "usd": 1044341,
+      "owners_share": 0.0,
+      "token": "0x98c23e9d"
+     },
+     {
+      "usd": 503688,
+      "owners_share": 0.0,
+      "token": "0xa0b86991"
+     },
+     {
+      "usd": 376500,
+      "owners_share": 0.004,
+      "token": "0xdac17f95"
+     },
+     {
+      "usd": 5969,
+      "owners_share": 0.0,
+      "token": "0x54d22527"
+     }
+    ]
+   }
+  }
+ },
+ "0xfefa1c66ce1522efbb0d5189ba702e76e6bcaf3c": {
+  "card": "gnosissafe-fefa1c66-owner-ecdsa-keys",
+  "owners_now": [
+   "0x0fc4b69958cb2fa320a96d54168b89953a953fbf",
+   "0x2fce55e9f3d2bc1daffc2cddab4cf7593e9a3424",
+   "0x69e8372ed157e9b93145ae6ad189debb1689b6b1",
+   "0x93a53ff6f963cd2bf69ac57ed7bdabb897668d6f"
+  ],
+  "owners_before": {},
+  "funders": {},
+  "tied_accounts_used": [
+   "0x0fc4b69958cb2fa320a96d54168b89953a953fbf",
+   "0x2fce55e9f3d2bc1daffc2cddab4cf7593e9a3424",
+   "0x69e8372ed157e9b93145ae6ad189debb1689b6b1",
+   "0x93a53ff6f963cd2bf69ac57ed7bdabb897668d6f"
+  ],
+  "prices_usd": {
+   "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": 47915.19045225,
+   "0x23878914efe38d27c4d67ab83ed1b93a74d4086a": 0.99892,
+   "0x2b591e99afe9f32eaa6214f7b7629768c40eeb39": 0.00039049826321720544,
+   "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8": 1531.30629662,
+   "0x529b6158d1d2992e3129f7c69e81a7c677dc3b12": -0.9992378286248352,
+   "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db": 1533.8281964501343,
+   "0x5c647ce0ae10658ec44fa4e11a51c96e94efd1dd": 47925.292139902034,
+   "0x5ee5bf7ae06d1be5997a1a72006fe6c607ec6de8": 47915.19045225,
+   "0x6df1c1e379bc5a00a7b4c6e67a203333772f45a8": -0.9992378286248352,
+   "0x72e95b8931767c79ba4eee721354d6e99a61d004": -0.9997149869361366,
+   "0x7b70d04099cb9cfb1db7b6820badafb4c5c70a67": -0.9997149869361366,
+   "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": 0.9997990299,
+   "0xb3973d459df38ae57797811f2a1fd061da1bc123": 47925.292139902034,
+   "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf": 47925.292139902034,
+   "0xdac17f958d2ee523a2206206994597c13d831ec7": 0.99892
+  },
+  "eth_usd": 1533.7177,
+  "code_bytes": {
+   "0x0000000000000000000000000000000000000000": 0,
+   "0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae": 5176,
+   "0x12eaa590c6875aca9259688e41efb744546d6b6d": 100,
+   "0x23878914efe38d27c4d67ab83ed1b93a74d4086a": 2400,
+   "0x28c6c06298d514db089934071355e5743bf21d60": 0,
+   "0x377c3bd93f2a2984e1e7be6a5c22c525ed4a4815": 2400,
+   "0x3ef3d8ba38ebe18db133cec108f4d14ce00dd9ae": 231,
+   "0x464c71f6c2f760dda6093dcb91c24c39e5d6e18c": 2309,
+   "0x4f83494de756f28627fead2f12a2f8fc1407a5bd": 0,
+   "0x5c647ce0ae10658ec44fa4e11a51c96e94efd1dd": 1909,
+   "0x5ee5bf7ae06d1be5997a1a72006fe6c607ec6de8": 2400,
+   "0x82e1762bb9b1ad6495ac4f9af2d5db0b329449cf": 0,
+   "0x893411580e590d62ddbca8a703d61cc4a8c7b2b9": 6368,
+   "0x90c238d046cebba166ac503f09aff2f630def465": 0,
+   "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c": 2400,
+   "0x9a8669334674432fe78c8c7759179e6fc1c60208": 0,
+   "0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43": 6889,
+   "0xb137e7d16564c81ae2b0c8ee6b55de81dd46ece5": 3341,
+   "0xb3973d459df38ae57797811f2a1fd061da1bc123": 2400,
+   "0xbd7d6a9ad7865463de44b05f04559f65e3b11704": 7907,
+   "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": 3124,
+   "0xc9f5296eb3ac266c94568d790b6e91eba7d76a11": 0,
+   "0xd01607c3c5ecaba394d8be377a08590149325722": 5428,
+   "0xe40d278afd00e6187db21ff8c96d572359ef03bf": 100,
+   "0xe7df13b8e3d6740fe17cbe928c7334243d86c92f": 2400,
+   "0xfdfa99061b8db98d71343c966286a1fba333d8eb": 0,
+   "0xfefa1c66ce1522efbb0d5189ba702e76e6bcaf3c": 100
+  },
+  "usdc_mints_burned_by": {},
+  "result": {
+   "prop": {
+    "owners_share": 0.0,
+    "held_usd": 1822660,
+    "largest_untied": [
+     [
+      "0xc9f5296e",
+      11487876
+     ],
+     [
+      "0xa9d1e08c",
+      4783136
+     ],
+     [
+      "0x12eaa590",
+      2364184
+     ],
+     [
+      "0x82e1762b",
+      239626
+     ]
+    ],
+    "holdings": [
+     {
+      "usd": 1499967,
+      "owners_share": 0.0,
+      "token": "0x5c647ce0"
+     },
+     {
+      "usd": 265183,
+      "owners_share": 0.0,
+      "token": "0x59cd1c87"
+     },
+     {
+      "usd": 57510,
+      "owners_share": 0.0,
+      "token": "0xb3973d45"
+     }
+    ]
+   },
+   "lifo": {
+    "owners_share": 0.0,
+    "held_usd": 1822660,
+    "largest_untied": [
+     [
+      "0xc9f5296e",
+      11487876
+     ],
+     [
+      "0xa9d1e08c",
+      4783136
+     ],
+     [
+      "0x12eaa590",
+      2364184
+     ],
+     [
+      "0x82e1762b",
+      239626
+     ]
+    ],
+    "holdings": [
+     {
+      "usd": 1499967,
+      "owners_share": 0.0,
+      "token": "0x5c647ce0"
+     },
+     {
+      "usd": 265183,
+      "owners_share": 0.0,
+      "token": "0x59cd1c87"
+     },
+     {
+      "usd": 57510,
+      "owners_share": 0.0,
+      "token": "0xb3973d45"
+     }
+    ]
+   },
+   "own": {
+    "owners_share": 0.0,
+    "held_usd": 1822660,
+    "largest_untied": [
+     [
+      "0xc9f5296e",
+      11487876
+     ],
+     [
+      "0xa9d1e08c",
+      4783136
+     ],
+     [
+      "0x12eaa590",
+      2364184
+     ],
+     [
+      "0x82e1762b",
+      239626
+     ]
+    ],
+    "holdings": [
+     {
+      "usd": 1499967,
+      "owners_share": 0.0,
+      "token": "0x5c647ce0"
+     },
+     {
+      "usd": 265183,
+      "owners_share": 0.0,
+      "token": "0x59cd1c87"
+     },
+     {
+      "usd": 57510,
+      "owners_share": 0.0,
+      "token": "0xb3973d45"
+     }
+    ]
+   }
+  }
+ },
+ "0x2ec96c9af82ddd650c0776cb0da93beaa7ce2a10": {
+  "card": "safe-2ec96c9a-owner-ecdsa-keys",
+  "owners_now": [
+   "0x01bc161f133d37ed8624f77e1dcf1671b9423c92",
+   "0x0c6b476f84aec67c09042e013ccdd3de77de5177",
+   "0x6d3e7fe543eb2d8510e04116e03d5381be320d70",
+   "0x77f1c7f2fcacfc750c285a94e2aeae7d6b643a3a",
+   "0xac68d69dc0fe6e00bcdabee391b06d09098804bb",
+   "0xc8c31213545f32230e0327db76df5538c2836081",
+   "0xe14722b5f1aa6ea161e547c5ca598068ec1b3bc0",
+   "0xe939d14e09ee32e19c4212909aad335cde446c4c"
+  ],
+  "owners_before": {
+   "0x28784f1d3029b87144b8fb808bae477c0a16c739": [
+    [
+     12993091,
+     18228887
+    ]
+   ],
+   "0x4fbf64bb3c2a85462a3d01da93fdf4256eb8e74e": [
+    [
+     18228887,
+     19735626
+    ]
+   ],
+   "0xeb0dda7247b2a5e5698863a71b0faf702037ab1b": [
+    [
+     18229420,
+     20020869
+    ]
+   ],
+   "0xe8344f2c899982ea8ddf306e57dcee1ed066ddb8": [
+    [
+     18222486,
+     20372410
+    ]
+   ],
+   "0x21c2027590130a5f9d69f4aab140e72d36b3b4eb": [
+    [
+     12646554,
+     22869815
+    ]
+   ],
+   "0x808c60b001df3ef1f1d2bfde65a064c9dcd3a214": [
+    [
+     12993075,
+     22869815
+    ]
+   ],
+   "0x1ca004acb5aea8aa100bb1b7f133dc877616e6d3": [
+    [
+     0,
+     24700961
+    ]
+   ],
+   "0x3499b8881f2eafd6ca4def37f0f1b5946004fa7a": [
+    [
+     20372410,
+     26350958
+    ]
+   ],
+   "0xb072cd603bf84924a573ffb932ac4e0142a6a43e": [
+    [
+     19770606,
+     26487069
+    ]
+   ]
+  },
+  "funders": {
+   "0x1ca004acb5aea8aa100bb1b7f133dc877616e6d3": [
+    {
+     "owner": "0x21c2027590130a5f9d69f4aab140e72d36b3b4eb",
+     "runs": 3,
+     "example_run": {
+      "block": 12858559,
+      "tx": "0x20786c93ccb0e44cc287026c28b6abcebfe0e798629b24dd58be88f818f7c42a",
+      "owner_eth": 0.05,
+      "share_in_proportion": 1.0,
+      "share_newest_first": 1.0
+     }
+    }
+   ]
+  },
+  "tied_accounts_used": [
+   "0x01bc161f133d37ed8624f77e1dcf1671b9423c92",
+   "0x0c6b476f84aec67c09042e013ccdd3de77de5177",
+   "0x1ca004acb5aea8aa100bb1b7f133dc877616e6d3",
+   "0x21c2027590130a5f9d69f4aab140e72d36b3b4eb",
+   "0x28784f1d3029b87144b8fb808bae477c0a16c739",
+   "0x3499b8881f2eafd6ca4def37f0f1b5946004fa7a",
+   "0x4fbf64bb3c2a85462a3d01da93fdf4256eb8e74e",
+   "0x6d3e7fe543eb2d8510e04116e03d5381be320d70",
+   "0x77f1c7f2fcacfc750c285a94e2aeae7d6b643a3a",
+   "0x808c60b001df3ef1f1d2bfde65a064c9dcd3a214",
+   "0xac68d69dc0fe6e00bcdabee391b06d09098804bb",
+   "0xb072cd603bf84924a573ffb932ac4e0142a6a43e",
+   "0xc8c31213545f32230e0327db76df5538c2836081",
+   "0xe14722b5f1aa6ea161e547c5ca598068ec1b3bc0",
+   "0xe8344f2c899982ea8ddf306e57dcee1ed066ddb8",
+   "0xe939d14e09ee32e19c4212909aad335cde446c4c",
+   "0xeb0dda7247b2a5e5698863a71b0faf702037ab1b"
+  ],
+  "prices_usd": {
+   "0x14d60e7fdc0d71d8611742720e4c50e7a974020c": 11.816315,
+   "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984": 4.51007865,
+   "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": 47915.19045225,
+   "0x24ccedebf841544c9e6a62af4e8c2fa6e5a46fde": 0.0028667572265664927,
+   "0x2b591e99afe9f32eaa6214f7b7629768c40eeb39": 0.00039049826321720544,
+   "0x43415eb6ff9db7e26a15b704e7a3edce97d31c4e": 11.330958,
+   "0x4fbb350052bca5417566f188eb2ebce5b19bc964": 0.07068165430628243,
+   "0x6226e00bcac68b0fe55583b90a1d727c14fab77f": 8.275891621596687e-05,
+   "0x927402ab67c0cda3c187e9dfe34554ac581441f2": 0.00036017057706017296,
+   "0x960fce8724aa127184b6d13af41a711755236c77": 9.902051816036706e-11,
+   "0x9783b81438c24848f85848f8df31845097341771": 1.0729450973584259e-10,
+   "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c": 0.9997990299,
+   "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": 0.9997990299,
+   "0xa3e7833775a9cc022db2c72eb900378f90ce89b4": 2.5368013344580537e-13,
+   "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": 1533.8281964501343,
+   "0xc18360217d8f7ab5e7c516566761ea12ce7f9d72": 2.73716445,
+   "0xcf91b70017eabde82c9671e30e5502d312ea6eb2": 1.0316454272058104e-07,
+   "0xdac17f958d2ee523a2206206994597c13d831ec7": 0.99892
+  },
+  "eth_usd": 1533.7177,
+  "code_bytes": {
+   "0x0000000000000000000000000000000000000000": 0,
+   "0x15322b546e31f5bfe144c4ae133a9db6f0059fe3": 0,
+   "0x1be0217274ccb1d13cfb53c5d5f453e29ab2a66f": 0,
+   "0x302734e1d16fb3c2737f4ffc3be75d7b035da628": 0,
+   "0x3416cf6c708da44db2624d63ea0aaef7113527c6": 22142,
+   "0x503828976d22510aad0201ac7ec88293211d23da": 0,
+   "0x55fe002aeff02f77364de339a1292923a15844b8": 0,
+   "0x66a9893cc07d91d95644aedd05d03f95e1dba8af": 19499,
+   "0x690f0581ececcf8389c223170778cd9d029606f2": 100,
+   "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640": 22142,
+   "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8": 22142,
+   "0x8fc32d5d23f8306781076075a5350d4a9996b09c": 0,
+   "0x92560c178ce069cc014138ed3c2f5221ba71f58a": 22142,
+   "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c": 2400,
+   "0xb739d0895772dbb71a89a3754a160269068f0d45": 0,
+   "0xb9c4a5522a2f8ba9e2ff7063df8c02ed443337a3": 22142,
+   "0xd152f549545093347a162dce210e7293f1452150": 1780,
+   "0xe14722b5f1aa6ea161e547c5ca598068ec1b3bc0": 0,
+   "0xf97c2903c5d56abf39b21385d3fdb30bd27a0879": 0,
+   "0xfb5dda031eb82c85b5267434de66d6e5a94f6562": 0
+  },
+  "usdc_mints_burned_by": {},
+  "result": {
+   "prop": {
+    "owners_share": 0.0057415439702670065,
+    "held_usd": 28593605,
+    "largest_untied": [
+     [
+      "0x1be02172",
+      14657756
+     ],
+     [
+      "0x50382897",
+      9997981
+     ],
+     [
+      "mint",
+      5857165
+     ],
+     [
+      "0x8fc32d5d",
+      1040216
+     ],
+     [
+      "0x690f0581",
+      126721
+     ]
+    ],
+    "holdings": [
+     {
+      "usd": 14657737,
+      "owners_share": 0.0,
+      "token": "0x1f9840a8"
+     },
+     {
+      "usd": 7876988,
+      "owners_share": 0.011,
+      "token": "0x43415eb6"
+     },
+     {
+      "usd": 5857165,
+      "owners_share": 0.0,
+      "token": "0x14d60e7f"
+     },
+     {
+      "usd": 73001,
+      "owners_share": 0.0,
+      "token": "0xc1836021"
+     }
+    ]
+   },
+   "lifo": {
+    "owners_share": 0.007830416887198238,
+    "held_usd": 28593605,
+    "largest_untied": [
+     [
+      "0x1be02172",
+      14657756
+     ],
+     [
+      "0x50382897",
+      9997981
+     ],
+     [
+      "mint",
+      5857165
+     ],
+     [
+      "0x8fc32d5d",
+      1040216
+     ],
+     [
+      "0x690f0581",
+      126721
+     ]
+    ],
+    "holdings": [
+     {
+      "usd": 14657737,
+      "owners_share": 0.0,
+      "token": "0x1f9840a8"
+     },
+     {
+      "usd": 7876988,
+      "owners_share": 0.018,
+      "token": "0x43415eb6"
+     },
+     {
+      "usd": 5857165,
+      "owners_share": 0.0,
+      "token": "0x14d60e7f"
+     },
+     {
+      "usd": 73001,
+      "owners_share": 0.0,
+      "token": "0xc1836021"
+     }
+    ]
+   },
+   "own": {
+    "owners_share": 0.005741543804881697,
+    "held_usd": 28593605,
+    "largest_untied": [
+     [
+      "0x1be02172",
+      14657756
+     ],
+     [
+      "0x50382897",
+      9997981
+     ],
+     [
+      "mint",
+      5857165
+     ],
+     [
+      "0x8fc32d5d",
+      1040216
+     ],
+     [
+      "0x690f0581",
+      126721
+     ]
+    ],
+    "holdings": [
+     {
+      "usd": 14657737,
+      "owners_share": 0.0,
+      "token": "0x1f9840a8"
+     },
+     {
+      "usd": 7876988,
+      "owners_share": 0.011,
+      "token": "0x43415eb6"
+     },
+     {
+      "usd": 5857165,
+      "owners_share": 0.0,
+      "token": "0x14d60e7f"
+     },
+     {
+      "usd": 73001,
+      "owners_share": 0.0,
+      "token": "0xc1836021"
+     }
+    ]
+   }
+  }
+ },
+ "0xa9e38689e02eba6a4465eceee53593479bbbbaaa": {
+  "card": "safe-a9e38689-owner-ecdsa-keys",
+  "owners_now": [
+   "0x406d2241a2d7e54974ee6713dcf6aab608f3a193",
+   "0x7aa2b4df439b9dcee865bd1433918d3e3a09e2b0",
+   "0x99f0798b697a8b35331ae3d8704ba1fa53cb6932",
+   "0xef0f06008845f157ea51dc95dff642e85ba9fc3a"
+  ],
+  "owners_before": {
+   "0x7aa2b4df439b9dcee865bd1433918d3e3a09e2b0": [
+    [
+     0,
+     19423565
+    ]
+   ],
+   "0x9d40bb33d8c3e79693d6637da6c3447d7d4cf60b": [
+    [
+     19423565,
+     19423660
+    ]
+   ]
+  },
+  "funders": {
+   "0xcb57640524a75d368e7c22284869d64a76d0fe7e": [
+    {
+     "owner": "0x406d2241a2d7e54974ee6713dcf6aab608f3a193",
+     "runs": 2,
+     "example_run": {
+      "block": 18970139,
+      "tx": "0x88c67f86a69a910604503cd8250a4e6aa034023ea7349324c53774c236e30483",
+      "owner_eth": 0.029,
+      "share_in_proportion": 1.0,
+      "share_newest_first": 1.0
+     }
+    }
+   ],
+   "0x7aa2b4df439b9dcee865bd1433918d3e3a09e2b0": [
+    {
+     "owner": "0x99f0798b697a8b35331ae3d8704ba1fa53cb6932",
+     "runs": 111,
+     "example_run": {
+      "block": 22585410,
+      "tx": "0x80064760f930fd4ef49e71aed6c7f62ecb831665e0de108796f341d38aeeaef6",
+      "owner_eth": 0.1,
+      "share_in_proportion": 1.0,
+      "share_newest_first": 1.0
+     }
+    }
+   ],
+   "0x9d40bb33d8c3e79693d6637da6c3447d7d4cf60b": [
+    {
+     "owner": "0x7aa2b4df439b9dcee865bd1433918d3e3a09e2b0",
+     "runs": 10,
+     "example_run": {
+      "block": 19423565,
+      "tx": "0x4135cba3aac52488b4f8c62a907a80bc3502f6c366d6a01236d02c200bb97e76",
+      "owner_eth": 0.196,
+      "share_in_proportion": 0.77,
+      "share_newest_first": 0.77
+     }
+    }
+   ],
+   "0xd8a6a0125bf071bf9a61e025b841bb40236547de": [
+    {
+     "owner": "0x7aa2b4df439b9dcee865bd1433918d3e3a09e2b0",
+     "runs": 105,
+     "example_run": {
+      "block": 19617431,
+      "tx": "0xa6396b47e45e6c0e41a4bdca00a833d27b8f2df2c18bf19192d8c5d9212ee8a0",
+      "owner_eth": 0.625,
+      "share_in_proportion": 0.79,
+      "share_newest_first": 0.79
+     }
+    }
+   ]
+  },
+  "tied_accounts_used": [
+   "0x406d2241a2d7e54974ee6713dcf6aab608f3a193",
+   "0x7aa2b4df439b9dcee865bd1433918d3e3a09e2b0",
+   "0x99f0798b697a8b35331ae3d8704ba1fa53cb6932",
+   "0x9d40bb33d8c3e79693d6637da6c3447d7d4cf60b",
+   "0xcb57640524a75d368e7c22284869d64a76d0fe7e",
+   "0xd8a6a0125bf071bf9a61e025b841bb40236547de",
+   "0xef0f06008845f157ea51dc95dff642e85ba9fc3a"
+  ],
+  "prices_usd": {
+   "0x06b964d96f5dcf7eae9d7c559b09edce244d4b8e": 0.01881536520611536,
+   "0x14100f81e33c33ecc7cdac70181fb45b6e78569f": 1.023246319507066,
+   "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": 47915.19045225,
+   "0x23878914efe38d27c4d67ab83ed1b93a74d4086a": 0.99892,
+   "0x35d8949372d46b7a3d5a56006ae77b215fc69bc0": 0.9767115708053935,
+   "0x3b50805453023a91a8bf641e279401a0b23fa6f9": 0.00221358456,
+   "0x43dfc4159d86f3a37a5a4b3d4580b888ad7d4ddd": 0.0357409998,
+   "0x4579a27af00a62c0eb156349f31b345c08386419": 1.265051655551281,
+   "0x4c9edd5852cd905f086c759e8383e09bff1e68b3": 0.999209673,
+   "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8": 1531.30629662,
+   "0x500f4ac4b1cfae7de51799ecf5bd09649a8b05d3": 0.9991935181206022,
+   "0x56072c95faa701256059aa122697b133aded9279": 0.043252803,
+   "0x57e114b691db790c35207b2e685d4a43181e6061": 0.11702,
+   "0x6b175474e89094c44da98b954eedeac495271d0f": 1.0000291221106148,
+   "0x72e95b8931767c79ba4eee721354d6e99a61d004": -0.9997149869361366,
+   "0x73a15fed60bf67631dc6cd7bc5b6e8da8190acf5": 0.9975713519315191,
+   "0x7a493be5c2ce014cd049bf178a1ac0db1b434744": 1661.6068594238254,
+   "0x808507121b80c02388fad14726482e061b8da827": 0.9505128105,
+   "0x83f20f44975d03b1b09e64809b757c47f942beea": 1.1849461059563229,
+   "0x8be3460a480c80728a8c4d7a5d5303c85ba7b3b9": 0.11862869815925195,
+   "0x96f6ef951840721adbf46ac996b59e0235cb985c": 1.1566377644747223,
+   "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c": 0.9997990299,
+   "0x9d39a5de30e57443bff2a8307a4256c8797a3497": 1.265051655551281,
+   "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": 0.9997990299,
+   "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd": 1.1214104370656675,
+   "0xac3e018457b222d93114458476f3e3416abbe38f": 1797.7291319507528,
+   "0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be": 0.30611799565,
+   "0xbcca60bb61934080951369a648fb03df4f96263c": 0.9997990299,
+   "0xbf5495efe5db9ce00f80364c8b423567e58d2110": 1663.3212542118222,
+   "0xc20059e0317de91738d13af027dfc4a50781b066": 0.014910230114999999,
+   "0xc4441c2be5d8fa8126822b9929ca0b81ea0de38e": 0.009997948418217295,
+   "0xd46ba6d942050d489dbd938a2c909a5d5039a161": 1.2726232343683348,
+   "0xdac17f958d2ee523a2206206994597c13d831ec7": 0.99892,
+   "0xdc035d45d973e3ec169d2276ddab16f1e407384f": 0.9998545095,
+   "0xe26d7f9409581f606242300fbfe63f56789f2169": 3228.156299474314,
+   "0xec53bf9167f50cdeb3ae105f56099aaab9061f83": 0.064729368,
+   "0xffec096c087c13cc268497b89a613cace4df9a48": 0.9999236027058005
+  },
+  "eth_usd": 1533.7177,
+  "code_bytes": {
+   "0x0000000000000000000000000000000000000000": 0,
+   "0x017586e90c2f641f57ef8883f9fe9a55a716e099": 0,
+   "0x0650caf159c5a49f711e8169d4336ecb9b950275": 5705,
+   "0x079f012e5ed4e4581b58a2c1204513f8ca8537bb": 0,
+   "0x133f33873905d15419859b5a7cafa3757841f01c": 2557,
+   "0x173e314c7635b45322cd8cb14f44b312e079f3af": 5705,
+   "0x21a31ee1afc51d94c2efccaa2092ad1028285549": 0,
+   "0x23878914efe38d27c4d67ab83ed1b93a74d4086a": 2400,
+   "0x28c6c06298d514db089934071355e5743bf21d60": 0,
+   "0x298629982613bf36c48d0b31afd2fe7d1b4604dc": 0,
+   "0x2d15a242770e8100b29b22663c8e649e14db44a1": 0,
+   "0x32fb2d8c92740df5ac15fe14587234e4dcd9e6e7": 0,
+   "0x380312700ed61e4401d27e62508b82d0ae162d9e": 1452,
+   "0x406d2241a2d7e54974ee6713dcf6aab608f3a193": 0,
+   "0x43cbe9dfe84e2f7451cf2b5caa28f02040e942f5": 45,
+   "0x4579a27af00a62c0eb156349f31b345c08386419": 2400,
+   "0x4976a4a02f38326660d17bf34b431dc6e2eb2327": 0,
+   "0x4dedf26112b3ec8ec46e7e31ea5e123490b05b8b": 2400,
+   "0x56eddb7aa87536c09ccc2793473599fd21a8b17f": 0,
+   "0x77134cbc06cb00b66f4c7e623d5fdbf6777635ec": 0,
+   "0x7a493be5c2ce014cd049bf178a1ac0db1b434744": 4012,
+   "0x7aa2b4df439b9dcee865bd1433918d3e3a09e2b0": 0,
+   "0x7fc7c91d556b400afa565013e3f32055a0713425": 534,
+   "0x81ad394c0fa87e99ca46e1aca093bee020f203f4": 100,
+   "0x833265d8c4bd6bca12e3cb09f3a36111c151a707": 45,
+   "0x8dd0fea5fa2f7df535f87f312641cc15d8b151ba": 7760,
+   "0x9008d19f58aabd9ed0d60971565aa8510560ab41": 16165,
+   "0x98601e27d41ccff643da9d981dc708cf9ef1f150": 21800,
+   "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c": 2400,
+   "0xa0851f7288e941b79ec4aa647c2a1415905bf469": 0,
+   "0xa188eec8f81263234da3622a406892f3d630f98c": 2972,
+   "0xa36ecca8b7624d224f01cd6649c8afad3da12c3d": 14339,
+   "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd": 170,
+   "0xb4bbf1edd67752a2ec01b35bc8053429457e0542": 45,
+   "0xbcca60bb61934080951369a648fb03df4f96263c": 1779,
+   "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": 3124,
+   "0xce01c90de7fd1bcfa39e237fe6d8d9f569e8a6a3": 15134,
+   "0xce43851485f437005ef3c1821e250c4d3c53b946": 209,
+   "0xd01607c3c5ecaba394d8be377a08590149325722": 5428,
+   "0xd152f549545093347a162dce210e7293f1452150": 1780,
+   "0xdfd5293d8e347dfe59e90efd55b2956a1343963d": 0,
+   "0xe26d7f9409581f606242300fbfe63f56789f2169": 24062,
+   "0xee7ae85f2fe2239e27d9c1e23fffe168d63b4055": 209,
+   "0xf047ab4c75cebf0eb9ed34ae2c186f3611aeafa6": 8720,
+   "0xf0d4c12a5768d806021f80a262b4d39d26c58b8d": 14642,
+   "0xf2c89f386401e2f11fc940bc8d9f7105a46a4bce": 45,
+   "0xf2dd80ecfab0515e6a8d561ff72a13c499d119cb": 45,
+   "0xfccdb42342c877d161197759642ffb5c0bcc80c8": 45
+  },
+  "usdc_mints_burned_by": {},
+  "result": {
+   "prop": {
+    "owners_share": 0.05608332493104631,
+    "held_usd": 3000354,
+    "largest_untied": [
+     [
+      "0xdfd5293d",
+      13325478
+     ],
+     [
+      "0xee7ae85f",
+      9013582
+     ],
+     [
+      "0x21a31ee1",
+      8413986
+     ],
+     [
+      "0x28c6c062",
+      4378906
+     ],
+     [
+      "0xce438514",
+      3384921
+     ]
+    ],
+    "holdings": [
+     {
+      "usd": 2999649,
+      "owners_share": 0.056,
+      "token": "0x96f6ef95"
+     },
+     {
+      "usd": 705,
+      "owners_share": 0.004,
+      "token": "ETH"
+     }
+    ]
+   },
+   "lifo": {
+    "owners_share": 0.00036703107897967597,
+    "held_usd": 3000354,
+    "largest_untied": [
+     [
+      "0xdfd5293d",
+      13325478
+     ],
+     [
+      "0xee7ae85f",
+      9013582
+     ],
+     [
+      "0x21a31ee1",
+      8413986
+     ],
+     [
+      "0x28c6c062",
+      4378906
+     ],
+     [
+      "0xce438514",
+      3384921
+     ]
+    ],
+    "holdings": [
+     {
+      "usd": 2999649,
+      "owners_share": 0.0,
+      "token": "0x96f6ef95"
+     },
+     {
+      "usd": 705,
+      "owners_share": 0.002,
+      "token": "ETH"
+     }
+    ]
+   },
+   "own": {
+    "owners_share": 0.056068043851169924,
+    "held_usd": 3000354,
+    "largest_untied": [
+     [
+      "0xdfd5293d",
+      13325478
+     ],
+     [
+      "0xee7ae85f",
+      9013582
+     ],
+     [
+      "0x21a31ee1",
+      8413986
+     ],
+     [
+      "0x28c6c062",
+      4378906
+     ],
+     [
+      "0xce438514",
+      3384921
+     ]
+    ],
+    "holdings": [
+     {
+      "usd": 2999649,
+      "owners_share": 0.056,
+      "token": "0x96f6ef95"
+     },
+     {
+      "usd": 705,
+      "owners_share": 0.004,
+      "token": "ETH"
+     }
+    ]
+   }
+  }
+ }
+}

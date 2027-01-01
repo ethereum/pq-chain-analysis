@@ -62,7 +62,7 @@ def run(n):
             p=H.px(z['contractAddress'] if 'tokenSymbol' in z else 'ETH')
             if not p or not int(z['value']): continue
             o=z['from'] if z['to']==a else z['to'];par.add(o);V[o]+=int(z['value'])/10**int(z.get('tokenDecimal') or 18)*p
-    pref=set(re.findall(r'0x[0-9a-f]{8}',pre))-{'0x37305b1c','0xd8da6bf2'};named={p for p in par if p[:10] in pref and p!=a and V[p]>0}
+    pref=set(re.findall(r'0x[0-9a-f]{8}',pre))-{'0x37305b1c','0xd8da6bf2','0x0d070796','0xef1f360d','0x67ff5c42','0xc9f5296e'};named={p for p in par if p[:10] in pref and p!=a and V[p]>0}
     big=[p for p,v in V.items() if v>1000];codes(big)
     tied=set(OW.get(a,[]))|fm|acc|(set() if os.environ.get('NONAMED') else named)|set(FUND.get(a,{}))
     wal={z['hash'] for z in d['tx']};mh={z['hash'] for z in d['tok'] if z['from']==H.Z and z['to']==a and z['hash'] not in wal and int(z['value'])/10**int(z['tokenDecimal'] or 0)*H.px(z['contractAddress'])>500}
