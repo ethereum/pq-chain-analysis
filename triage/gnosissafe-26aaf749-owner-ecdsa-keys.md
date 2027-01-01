@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 11956552
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -234,6 +234,38 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: owner-funded
+  tx: "0x810796eec9cf322d97bc55bc14a3c93a763f71cfdde01068e82e875ca5af3f62"
+  to: "0x3c2b5589394e25548639bf87b60c867cd00dd4c5"
+  ok: true
+  says: "0x0738f702 gives an owner 3 ETH at block 14,030,966"
+  for: [whose, notes]
+- id: owner-ran
+  tx: "0x419d2c850e393039d57375a426f22a846b3f57556f608afec6cb3e7bc1b15a30"
+  to: "0x26aaf7491588d4ff1146523917fb196b307603c8"
+  ok: true
+  says: "that owner then runs the Safe"
+  for: [whose, notes]
+- id: paid-100
+  tx: "0xd95530e834099542e2f8b7535f0b80550f6b13f780dd6370189a17bf8e837c6b"
+  to: "0x26aaf7491588d4ff1146523917fb196b307603c8"
+  ok: true
+  says: "0x0738f702 pays the Safe 100 ETH at block 14,341,100"
+  for: [whose, notes]
+- id: paid-137
+  tx: "0x933e15828886047c5ca747e72f1f123d3d6f899760dbb1c4cb9e4a156149e5a3"
+  to: "0x26aaf7491588d4ff1146523917fb196b307603c8"
+  ok: true
+  says: "and 137 ETH at block 14,342,485"
+  for: [whose, notes]
+- id: later-owner
+  call: "0x26aaf7491588d4ff1146523917fb196b307603c8"
+  fn: "isOwner(address)(bool)"
+  args: ["0x0738f702d1a7364d356729cb8845701885c487a1"]
+  is: true
+  at: 15263254
+  says: "0x0738f702 became an owner itself later, and was one until block 25,079,625"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -274,12 +306,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: USDT worth $7,864,117, USDC worth $1,940,596, WBTC worth $1,370,252, WETH worth $779,310, ETH worth $2,276.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. Other accounts left $17.2M, the largest 0x116f4d31 with $14.5M. Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. Partly the owners' own. 0x0738f702 paid in 250 ETH and took out $40k. It had given an owner ETH, who then ran the Safe (owner-funded, owner-ran), and it became an owner itself. About 49 ETH of it came from sales of NFTs in the hour before. Of what the Safe holds today that is 4.7% to 4.8%, in proportion, newest money first or owners' withdrawals first. Other accounts left $16.9M, the largest 0x116f4d31 with $14.5M. Nothing shows whose that is.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-01: `whose` set to mixed: a payer that later became an owner had been read as a stranger (#209).
