@@ -155,7 +155,7 @@ checks:
   from: "0x08ae09467ff962af105c23775b9bc8eaa175d27f"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x08ae09467ff962af105c23775b9bc8eaa175d27f"
   data: "0xe318b52b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000003fc791a56f99da498dfddac14e4081737d9f4d07000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -288,6 +288,22 @@ checks:
   has: "position[id][onBehalf].supplyShares -= shares;"
   says: "a lender takes its own share back"
   for: [whose, notes]
+- id: second-owners
+  call: "0x8d388136d578dcd791d081c6042284ced6d9b0c6"
+  fn: "getOwners()(address[])"
+  is: ["0x0cd8aef58e65c201835506291305f9529e7d1a12", "0x7b1184b1e0b58c16586bfdf4e410e7b72b8c7592", "0x3fc791a56f99da498dfddac14e4081737d9f4d07", "0x2009337fd3f640768f07cdf1c28aa7f94ab396ff", "0x38a750e77038f35578e19c680c67a694241633e2", "0xab80a862ff1c4cc2eb694a79c6c6c2fe07a71f32"]
+  says: "the other Safe that may cancel has the same six owners"
+  for: [what, notes]
+- id: second-need
+  call: "0x8d388136d578dcd791d081c6042284ced6d9b0c6"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "and needs three of them too"
+  for: [what, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -312,7 +328,7 @@ related: []
 
 ## What happens
 
-This Safe runs the timelock that can replace the code of the Moolah lending market, which holds what users lend and pledge. It obeys three of its six ECDSA keys. A quantum attacker who derives three takes what the market holds after 24 hours, unless another account cancels.
+This Safe runs the timelock that can replace the code of the Moolah lending market, which holds what users lend and pledge. It obeys three of its six ECDSA keys. A quantum attacker who derives three takes its funds after 24 hours. Nobody can stop it: the only other canceller has the same owners.
 
 ## Evidence
 
@@ -334,10 +350,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
-- Who can stop it: the 3-of-6 Safe 0x8d388136 may cancel an order, and so may this Safe.
+- Who can stop it: nobody. This Safe and the Safe 0x8d388136 may cancel an order. Both obey three of the same six owners (second-owners, second-need), and with no wait the same three forged keys put new owners in the real ones' places in both (owners-replaced).
 - 2,421 wBETH in the market have no approved price and aren't counted; the run took them too.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: whose money it is, with a check (#209).
+- 2027-01-01: the card counted on another Safe to cancel. It has the same six owners, and the same three forged keys replace the owners of both (#6869).

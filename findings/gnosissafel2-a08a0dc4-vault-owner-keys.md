@@ -351,7 +351,7 @@ checks:
   from: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
   is: "0x"
   says: "the Safe, on its owners' approval, can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000e57f85ddf8923ebf787d09e4d20968d266731199000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -429,6 +429,17 @@ checks:
   is: ["0x6ea2a40a95f9f059e816c69c5644f9f15407df6d", "0x1c3dcb2304faf7442d0edd5d3aca8a8397a275f5", "0x63f1efdbefdb03d0ca80fdae9b744ec998eb377f", "0xc2318a9b81e51ce1848e87f40921a9b641e376d6", "0x797e471be2afc083cdb84e0040de3a0d23711853", "0xb6d5b00b79c5daa1f01d104b26120d6ff289ba64", "0xcd75216a03fea4b8438f4047055a967ee425b76f"]
   says: "and it has seven owners"
   for: [notes]
+- id: other-stays
+  call: "0x34e8bb9e0fa50d63bfca1d8e83ddba0d9fd5c062"
+  data: "0xd547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783000000000000000000000000a042a627a75a3d1c5baf13500dc5cb00bd59eff4"
+  from: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
+  reverts: true
+  says: "this Safe can't take the right to cancel from that account"
+  for: [notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -485,7 +496,7 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - Sourcify for 0xfb1bffc9d739b8d520daf37df666da4c687191ea: verified, name GnosisSafeL2
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` counts only the USDC and USDT the runs took from five vaults. OALS2T has no price on chain; the vault counts 30.7 million shares against it, so it stands for about $30 million if a share is worth a dollar. Its issuer may be able to block transfers; that was not looked for.
-- The second run is through another timelock, 0x8faacdc6, with the same wait; only this Safe can cancel there. It takes 7.4 million nPRIME, shares of another Nest vault, 0.1 million nAPRIME and $111,710.
+- The second run is through another timelock, 0x8faacdc6, with the same wait. Nobody can stop it there: only this Safe can cancel, and with no wait the forged keys put new owners in the real ones' places first (owners-replaced). It takes 7.4 million nPRIME, shares of another Nest vault, 0.1 million nAPRIME and $111,710.
 - Nobody reacts in the runs.
 - The timelock's admin role belongs to another timelock, 0x442fc595, which waits 14 days and takes orders from the 3-of-7 Safe 0x65c595ee. Three forged keys of that Safe take the same vault's USDC after sixteen days; it has a card of its own.
 - The vault held 790,667 USDC at the card's block (held-usdc); the run is of another block and took 792,450.
@@ -497,3 +508,4 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - 2026-12-31: the USDC amount in Evidence rounded, because run and card are of different blocks; the 14-day admin timelock checked (#6803).
 - 2026-12-31: three keys' signatures named, the fourth narrowed; the other Safe's owners checked (#6815)
 - 2026-12-31: the checks of the Safe's code read the code it runs, 0xfb1bffc9 (#6876).
+- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).
