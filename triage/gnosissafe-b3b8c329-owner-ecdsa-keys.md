@@ -224,6 +224,13 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/6dcdf95fa37584c5c9f15bb88b3db258e4c12fb9/safe-cards/whose/group-4.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
+- id: usdt-blocked
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "isBlackListed(address)(bool)"
+  args: ["0xb3b8c329f91873d54d06296c830199560487bf40"]
+  is: true
+  says: "Tether has blocked this address, so its USDT cannot move"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -262,6 +269,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 39.95 ETH + 6 priced tokens = $4,165,411
 - No module and no guard at the block, so no other key set moves the money.
+- Tether has blocked this Safe (check usdt-blocked). Its USDT, worth $960k of `value.usd`, can't be moved by anyone who holds its keys until Tether lifts that. The rest can.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: WBTC $2.93M, USDT $960k, PAXG $181k, ETH $61k, USDC $37k.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xa2483289 paid in $10k; the owners took out nothing. One former owner counts as owner. Of what it holds today, under 1% is shown to be the owners'. The rest came from other accounts, the most from 0xa8d20503 ($1.9M), 0x8c702876 ($1.3M), 0x48c04ed5 ($1.1M). Nothing shows whose that is.

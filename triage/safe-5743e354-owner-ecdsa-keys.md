@@ -317,7 +317,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDC $4.32M, ETH $108k.
 - Shared keys: one forgery of four keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0x25a84cc1, $6.6M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0x50ccf308, a wallet contract tied to the owners, paid in $108k; where that came from isn't read, so it doesn't count as theirs. No owner was ever removed. $5.0M came from the timelock of Gitcoin's governor (0x57a8865c), so by a vote of the DAO. $505k came from 0xed95d629, a Safe that the same timelock had paid in GTC, and $108k from 0x50ccf308, a Safe with the same three owners as three of this one's. The governor names this Safe as its guardian. So the money is read as Gitcoin's own.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. No owner was ever removed. $5.0M came from the timelock of Gitcoin's governor (0x57a8865c), so by a vote of the DAO. $505k came from 0xed95d629, a Safe that the same timelock had paid in GTC, and $108k from 0x50ccf308, a Safe with the same three owners as three of this one's. The governor names this Safe as its guardian. So the money is read as Gitcoin's own.
 
 ### History
 
