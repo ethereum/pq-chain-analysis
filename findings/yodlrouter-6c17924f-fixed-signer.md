@@ -2,7 +2,7 @@
 id: yodlrouter-6c17924f-fixed-signer
 format: 2
 title: 'YodlRouter: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, payers lose a payment at an outside rate and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -113,7 +113,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim matches the source and the node at block 26,438,999: verifyRateSignature accepts only the fixed signer, the code has no ERC-1271 path, and the signed-rate payment path is open."
+  claims: "9e3a17f42385cba596775d4be4ec74f4223cebf862640c0172b337d2a12bd3c6"
 related: []
 ---
 
@@ -146,3 +152,4 @@ verifyRateSignature (src/AbstractYodlRouter.sol, line 237) recovers a signer on 
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: read whether the signed function can still run (#6034).
+- 2027-01-01: #6089: confirmed by a second reader (not the finder): every fact and check re-read at the block; INFORMATIONAL stands.
