@@ -2,7 +2,7 @@
 id: safe-71a4d411-admin-owner-keys
 format: 2
 title: "Four forged keys can rewrite Ondo's stock tokens after two hours"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take over the tokens after two hours; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -399,7 +399,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owners, roles, 2h delay, 77 tokens' beacons plus USDon, run and $698.9M market-cap table hold; ff1621ee (live EOA canceller) is correctly named a stopper: these four keys can't revoke it at once."
+  claims: "717f366f3cdebd390053964f2048a18fdd13baeb0de81a569374d89d1b7637c8"
 related: [safe-cd35671d-admin-owner-keys, safe-3312cc37-owner-ecdsa-keys, safe-5ae21c99-admin-owner-keys, portfoliotokenmanager-54ac0e5f-quote-signer-key]
 ---
 
