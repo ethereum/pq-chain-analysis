@@ -1,0 +1,107 @@
+09ce944d df74e090 1,600 first no wallet last no wallet today False events [] | table: -
+09ce944d 2858fa89 800 first no wallet last no wallet today False events [] | table: -
+09ce944d ff3f5f31 800 first no wallet last no wallet today False events [] | table: -
+09ce944d 10fbfe71 786 first True last True today True events [] | table: an owner
+0f7f8461 42a3bf5b 960 first False last False today False events [] | table: -
+1038411e 48390f8c 75 first no wallet last no wallet today False events [] | table: -
+1038411e 7e9d7fc7 32 first no wallet last no wallet today False events [] | table: -
+165ff4d6 eff281f1 2,016 first False last False today False events [] | table: -
+165ff4d6 1d907426 32 first False last False today False events [] | table: -
+1758f7c0 c06b403e 960 first no wallet last no wallet today False events [] | table: -
+1758f7c0 bf5bd7dd 960 first no wallet last no wallet today False events [] | table: -
+1758f7c0 de63e51f 960 first no wallet last no wallet today False events [] | table: -
+1d00477e d454f36f 487 first False last False today False events [] | table: -
+21539334 4be833c2 2,208 first False last False today False events [] | table: -
+237dee52 71ff41bf 1,664 first False last False today False events [] | table: -
+23c4f783 40df8897 512 first True last True today True events [] | table: an owner
+23c4f783 7b42c2cb 32 first no wallet last no wallet today False events [] | table: -
+252152a3 82d9730e 7,119 first no wallet last True today True events [] | table: an owner later
+252152a3 86d76996 6,561 first no wallet last True today True events [] | table: an owner later
+252152a3 2d5dd8b1 5,355 first True last True today True events [] | table: an owner
+2557c9be 939565b8 320 first no wallet last no wallet today False events [] | table: -
+2557c9be 04d3d9d2 96 first True last True today True events [] | table: an owner
+2d889e57 b6de6399 1,600 first True last True today True events [] | table: an owner
+2ef3e4bf d2f35fc3 3,520 first no wallet last False today False events [('+', 19681172), ('-', 23832224)] | table: an owner later
+2ef3e4bf d21b3247 2,880 first True last True today False events [('-', 19681264)] | table: an owner then, not today
+30a5066b 5efaefd5 3,456 first no wallet last no wallet today False events [] | table: -
+3217b819 0035fc52 320 first no wallet last no wallet today True events [] | table: an owner later
+446c183d a2f36185 96 first False last False today False events [] | table: -
+446c183d b064c124 32 first False last False today False events [] | table: -
+4c696190 7badde47 3,008 first no wallet last no wallet today False events [] | table: -
+4d540d0a 6e94cea0 12 first False last False today False events [] | table: -
+4e4f73f5 5f48f5a1 460 first True last True today True events [] | table: an owner
+520a5370 ef00443f 992 first no wallet last no wallet today False events [] | table: -
+520a5370 7106324c 32 first no wallet last no wallet today False events [] | table: -
+52e1e8f2 26b9b0bb 558 first no wallet last True today True events [] | table: an owner later
+55c62e88 64e75f3b 320 first False last False today False events [] | table: -
+5734e15c ea92aafb 320 first no wallet last no wallet today False events [] | table: -
+5734e15c e0ad1aba 320 first False last False today False events [] | table: -
+5734e15c 63b1f9ab 96 first no wallet last no wallet today True events [] | table: an owner later
+595bf4ec cfe058a7 5,184 first no wallet last no wallet today False events [] | table: -
+595bf4ec cb897203 320 first False last False today False events [] | table: -
+595bf4ec 2c00df86 256 first no wallet last no wallet today False events [] | table: -
+5b082bfa 4e4b1816 160 first no wallet last no wallet today False events [] | table: -
+5b082bfa 42f7f371 128 first no wallet last no wallet today False events [] | table: -
+5b082bfa 00604fcf 32 first no wallet last no wallet today False events [] | table: -
+5e834523 f9875c16 32 first False last False today False events [] | table: -
+5edd46e5 50485839 6,176 first False last False today False events [] | table: -
+669d422a 84712cc9 12,800 first False last False today False events [] | table: -
+73017ba6 2953fe67 448 first no wallet last no wallet today False events [] | table: -
+735bfd34 5a436013 480 first False last False today False events [] | table: -
+7ebcb27e 546da63a 1,344 first True last True today True events [] | table: an owner
+84f7977e 728722c7 352 first False last False today False events [] | table: -
+857f74fb 91fd7e64 256 first no wallet last no wallet today False events [] | table: -
+91f20aa0 34cb778e 16,500 first False last False today False events [] | table: -
+974eb987 9fcd533a 1,248 first False last False today False events [] | table: -
+a09f3431 d21b3247 3,520 first True last True today False events [('-', 19681133)] | table: an owner then, not today
+a09f3431 d2f35fc3 1,600 first False last False today False events [('+', 19681042), ('-', 23818628)] | table: an owner later
+a09f3431 6c26a07c 1,280 first no wallet last no wallet today False events [('-', 17669706)] | table: an owner later
+a3a5ef80 43a0927a 512 first no wallet last no wallet today False events [] | table: -
+a4961892 ea09738a 576 first False last False today False events [] | table: -
+a4961892 2e2f4dfa 32 first no wallet last no wallet today False events [] | table: -
+a4e9f941 964d416e 1,248 first False last False today False events [] | table: -
+a4e9f941 c7433703 320 first False last False today False events [] | table: -
+b4da5233 dc96b01c 2,304 first no wallet last no wallet today False events [] | table: -
+b665c84e 9c29be3f 5,632 first False last False today False events [] | table: -
+b665c84e 5bc40092 3,200 first no wallet last no wallet today False events [] | table: -
+b665c84e efb331ce 3,104 first no wallet last no wallet today False events [] | table: -
+b665c84e 7a333ba3 2,240 first no wallet last no wallet today False events [] | table: -
+b665c84e 4fa0af76 1,664 first no wallet last no wallet today False events [] | table: -
+b665c84e 7023dcce 1,024 first no wallet last no wallet today False events [] | table: -
+c3e925b3 95b7c838 640 first True last True today False events [('-', 24060100)] | table: an owner then, not today
+c5c158c0 72a61050 6,400 first True last True today True events [] | table: an owner
+c7599b60 e2c29d3f 6,176 first False last False today False events [] | table: -
+c7599b60 ea5e89e3 384 first no wallet last no wallet today False events [] | table: -
+c7599b60 a7252dea 64 first no wallet last no wallet today False events [] | table: -
+c7f1754d 83477d2a 704 first True last True today True events [] | table: an owner
+d286b452 3bbb9362 1,203 first True last True today False events [('-', 26148183)] | table: an owner then, not today
+d530d401 e2c29d3f 3,072 first False last False today False events [] | table: -
+d8cff6c6 743701dd 384 first True last True today False events [('-', 26579762)] | table: an owner then, not today
+d9658436 0c560e8b 768 first True last True today True events [] | table: an owner
+dcf0e9ff 5cbe28a9 1,800 first False last False today False events [] | table: -
+e52bfe53 e8deb20a 608 first no wallet last True today True events [] | table: an owner later
+e52bfe53 2ea45832 32 first no wallet last no wallet today True events [] | table: an owner later
+ede48ff3 72b6e127 128 first False last False today False events [('-', 17156064)] | table: an owner later
+ede48ff3 1274e749 32 first False last False today False events [] | table: -
+ef2a2b46 4e212900 736 first False last False today False events [] | table: -
+ef2a2b46 4b1f31eb 224 first False last False today False events [] | table: -
+ef2a2b46 9d4b1b28 96 first True last True today False events [('-', 18379887)] | table: an owner then, not today
+ef2a2b46 8ad770ca 32 first True last True today True events [] | table: an owner
+f05d66f3 900799e9 992 first no wallet last no wallet today False events [] | table: -
+f05d66f3 7cb6113a 640 first False last False today False events [] | table: -
+f05d66f3 8d29e853 192 first no wallet last no wallet today False events [] | table: -
+f05d66f3 e5d81256 96 first no wallet last no wallet today False events [] | table: -
+f468097a 354235df 480 first True last True today False events [('-', 25627693)] | table: an owner then, not today
+f468097a 79b5c1b2 384 first no wallet last False today False events [] | table: -
+f63ea0c0 8b3ecac5 640 first no wallet last no wallet today True events [] | table: an owner later
+f910ad6a fe32fbf3 224 first no wallet last no wallet today False events [] | table: -
+f910ad6a 6a64f3c0 224 first no wallet last no wallet today False events [] | table: -
+f910ad6a 68586754 317 first True last True today True events [] | table: an owner
+f910ad6a f65ed197 96 first no wallet last no wallet today False events [] | table: -
+f910ad6a 92d7737e 32 first no wallet last no wallet today False events [] | table: -
+fb889b8a 90cd6319 480 first False last False today False events [] | table: -
+a684e47a a8e80231 17,248 first False last False today False events [] | table: -
+a684e47a dbe3c041 8,992 first False last False today False events [] | table: -
+a684e47a bd3a980a 5,792 first True last True today False events [('-', 18937891)] | table: the only owner then, not one today
+a684e47a a46680f6 2,624 first True last True today True events [('+', 18937644)] | table: an owner
+END

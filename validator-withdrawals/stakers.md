@@ -6,7 +6,7 @@
 - Merged: a validator that a request of EIP-7251 merged into one of them counts with it.
 - Deposits: the deposit contract's `DepositEvent` logs with one of these public keys, each log once.
 - Payer: the sender of the transaction when its value covers the deposits, else the contract it called. The sixteen wallets from `4d540d0a` to `73757504` were read by sender only. Where that sender ran the wallet, the table says "the wallet".
-- Owner: read with `getOwners()` at the block of the first deposit and at block 26,738,500, and from the wallet's own events for removed owners.
+- Owner: read with `getOwners()` at the block of the first deposit and at block 26,738,500, and from the wallet's own events for removed owners. "An owner later" means that the payer joined the owners after its first deposit. `roles.py` and `roles.txt` read every row again on 1 January 2027, with `getOwners()` at the first and last deposit and at the block, and the added and removed events: one row was wrong, `ede48ff3`, whose payer had left before it paid.
 
 Tables: Xatu `canonical_beacon_validators`, `canonical_beacon_validators_pubkeys`, `canonical_beacon_validators_withdrawal_credentials`, `canonical_beacon_block_execution_request_consolidation`, `canonical_execution_logs`, `canonical_execution_transaction`. Accounts are named by their first eight hex digits.
 
@@ -109,7 +109,7 @@ Tables: Xatu `canonical_beacon_validators`, `canonical_beacon_validators_pubkeys
 | `e52bfe53` | `e8deb20a` | 608 | 13,923,509 to 17,153,885 | an owner later |
 | `e52bfe53` | `2ea45832` | 32 | 11,584,245 to 11,584,245 | an owner later |
 | `ede48ff3` | the wallet | 1,120 | 24,284,393 to 24,284,445 |  |
-| `ede48ff3` | `72b6e127` | 128 | 17,382,788 to 17,382,814 | an owner later |
+| `ede48ff3` | `72b6e127` | 128 | 17,382,788 to 17,382,814 | an owner before, removed at 17,156,064 |
 | `ede48ff3` | `1274e749` | 32 | 17,219,879 to 17,219,879 |  |
 | `ef2a2b46` | `4e212900` | 736 | 18,398,656 to 18,398,944 |  |
 | `ef2a2b46` | `4b1f31eb` | 224 | 18,400,797 to 18,400,858 |  |
