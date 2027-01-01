@@ -17,6 +17,21 @@ A project's treasury, its team's budget, or money its governance hands out is it
 
 The Spark and Maple names say what the Safe is for, not that its money is the project's. Their payers decide that; each card says what was found.
 
+## Safes of $1 million to $2 million
+
+Read on 2027-01-01 for the Safes of the last band of #6610, the same way.
+
+| Safe | Project | What the project's page says | Source |
+|---|---|---|---|
+| `0x752af2bf9dbbc1105a83d2ca1ee8f1046d85b702` | HOPR | "HOPR Association Gnosis Safe Mainnet" | [wallet list](https://github.com/hoprnet/hoprnet/blob/8dfe1ae6898799a48140ff6252492758c18aa347/.processes/wallets.md#L17) |
+| `0x5e2fec3a3c4e63a422e45c1bb83edb3a5ad0543b` | Sky | "Send 1,000,000 USDS from the surplus buffer to the Demand Side Buffer" | [executive spell](https://github.com/sky-ecosystem/spells-mainnet/blob/6ab3130b2e4e8cbbfde56dd6735288d8ebf08cee/archive/2026-11-19-DssSpell/DssSpell.sol#L216) |
+| `0x83e36aaa1c7b99e2d3d07789f7b70fce46f0d45e` | Sky | "Continuous Operation Multisig" of Protocol Engineering; "Payment of continuous operation lump-sum" | [executive spell](https://github.com/sky-ecosystem/spells-mainnet/blob/6ab3130b2e4e8cbbfde56dd6735288d8ebf08cee/archive/2021-04-26-DssSpell/DssSpell.sol#L36) |
+| `0x56398b89d53e8731bca8c1b06886cfb14bd6b654` | IQ | `getIQBalanceFromBrainDao`, which takes this balance out of IQ's circulating supply | [supply script](https://github.com/IQIndustries/mindswap-api/blob/783bfc167bad4d97a0ee8349966b61269678f9bf/api/iq-circulating.js#L26-L28) |
+| `0xd9496f2a3fd2a97d8a4531d92742f3c8f53183cb` | Compound | "Compound DAO will receive that revenue as part of the protocol fee. The fee recipient for SVR is set to Compound DAO multisig" | [proposal](https://github.com/compound-finance/comet/blob/f766f51583c23acc33b2a7824654ef2029a96804/deployments/mainnet/usdt/migrations/1735299664_upgrade_to_capo_price_feeds.ts#L276) |
+| `0x0a6a0b60ffef196113b3530781df6e747ddc565e` | Develp | "Add node operator Develp GmbH with reward address" this one (Lido's vote of 3 October 2023) | [vote script](https://github.com/lidofinance/scripts/blob/538a6d4d3ea27704e583782d6765d8a827232d27/archive/scripts/vote_2023_10_03.py#L5) |
+
+`0x488c053f07391dc78b12da7107eb22af77a255a1` has no page that says whose it is, but one payer only: Aave's Ecosystem Reserve, `0x25f2226b`. So it is money that Aave's governance hands out.
+
 ## Who paid in
 
 ### Tokemak, `0x8b4334d4`
@@ -51,6 +66,40 @@ It gets USDS from one payer only: `0x2e1b01ad`, which the same registry names `A
 
 Maple's treasury contract `0xa9466eab` (verified as MapleTreasury) is its largest payer: 344.0M SYRUP, 18.9M USDC, 3.5M USDT and 0.6M USDG. What the Safe holds today, SYRUP, USDC, USDT and USDG, are the four tokens the treasury sends. Before 2023 other accounts paid in USDC, the largest `0x7371da5a` with 10.6M; no page names them.
 
+### HOPR, `0x752af2bf`
+
+It holds USDC. The Safes that the co-founder of Gnosis lists as [GnosisDAO's treasury](https://github.com/koeppelmann/GnosisDAO_treasury/blob/0c6ace4a728acfaf602d8693ce2eeff77fdf68e0/README.md#L22-L30) paid in the largest sums: 2,700,000 USDC from `0x849d5231`, 2,400,000 from `0x2923c1b5` and 1,200,000 from `0xa5c629e0`, the last in block 26,188,740. 89,083,333 HOPR were minted to it.
+
+### Sky's Demand Side Buffer, `0x5e2fec3a`
+
+It holds USDS. 1,034,902 USDS were minted to it, 1,000,000 of them by the vote quoted above (block 26,478,347, `0x4babaf4be2…`). Before that `0xd6891d1d` paid in 1,044,608, `0x1e1d4278` 686,308 and Sky's Core Council Safe `0x210cfcf5` 300,000.
+
+### Sky's continuous operation, `0x83e36aaa`
+
+The vote quoted above minted 1,300,000 DAI to it (block 12,337,255). The Protocol Engineering multisig `0xe2c16c30`, named on the line before it, paid in 400,469 USDC and 200,000 DAI. The rest of what came in is trades of this money.
+
+### IQ's BrainDAO, `0x56398b89`
+
+2,753,317,671 IQ were minted to it. The account `0xaca39b18` paid in 30 WBTC, 4,051 sfrxETH and 18,065,811 FRAX in many payments, and 3,273,980,206 IQ. Exchange accounts paid in the rest of its IQ.
+
+### Compound DAO, `0xd9496f2a`
+
+All of its ETH, 723.67, came from the Safe `0x149b41b1` in 21 payments, the largest 308.99 ETH in block 26,629,636.
+
+### Develp, `0x0a6a0b60`
+
+It holds stETH. Lido's registry of node operators, `0x55032650`, paid it 842 stETH in 1,068 payments, and Lido's treasury contract `0x3e40d73e` paid 52 stETH in 11: a node operator's reward for its work.
+
+### Aave's recipient, `0x488c053f`
+
+Aave's Ecosystem Reserve paid in 11,867 AAVE in eight payments, the largest 3,083.4 in block 26,084,198. Nobody else paid in AAVE, the only thing of value it holds.
+
 ## Named by a project, but not as its money
 
 `0x0f575355d19f5056415e382ceeecffe0fe8433a9` is Reya's. [Reya's deployment settings](https://github.com/Reya-Labs/reya-deployments-public/blob/b677832a3eebc5b508a44cc9f336b6fcd0255fce/packages/tomls/src/collateral_oft/network/chains.toml#L126-L134) list it as `ethereumFinalAdmin`, `ethereumFinalFeeDeposit` and `ethereumFinalPauser1` of Reya's collateral bridge, and on chain it has the admin role on the bridge's five escrows on mainnet. That names who runs the Safe. It doesn't say that the $5.7M it holds is Reya's own, so the card's `whose` stays open.
+
+Three Safes of the $1 million to $2 million band are like it, and their `whose` stays open too:
+
+- `0xa20864b193a8146de8c97f2a4cebea0305ca30f0`: `FOUNDATION_MULTISIG` in [Moonwell's address list](https://github.com/moonwell-fi/moonwell-contracts-v2/blob/555d69e1bc68329d40e8e66634e9dc08b56921cd/chains/1.json#L428-L430).
+- `0xdf2c270f610dc35d8ffda5b453e74db5471e126b`: `safe.ops` in [Abracadabra's settings](https://github.com/Abracadabra-money/abracadabra-money-contracts/blob/46ad8622cfe620b85473b829ca39e2bfb53f858c/config/mainnet.json#L14). Its ETH came through trades and from Abracadabra's own pools; whose money those hold was not read.
+- `0x8ac3b96d118288427055ae7f62e407fc7c482f57`: `brave_endeavors`, in [Origin's list](https://github.com/OriginProtocol/origin-squid/blob/1c12e491f4ff38e6de4b87b9bc6bc59072332dd1/src/utils/circulating-supply.ts#L21) of accounts whose OGN doesn't circulate.
