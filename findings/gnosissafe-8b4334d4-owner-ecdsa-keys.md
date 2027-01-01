@@ -405,7 +405,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Six test keys in the owners' slots move all 2,300 stETH (taken, one-short, refused); Tokemak's README line 19 names this Safe its Treasury (Multisig), so operator"
+  claims: "8ac7d3efd44deb234f48bea0e4a8aef0cc625be513f1140b5d39d6b33ebf7801"
 related: []
 ---
 

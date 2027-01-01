@@ -268,7 +268,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: district0x's transparency page (L277-280) names this Safe as its project wallet; payers are the sale's multisig and 0x09732c94 it funded, no deposits; 2-of-3 with two plain keys, taken/refused ran"
+  claims: "c7be701c3a6cba1343782b8330f25d2980789894d38c148fc1440453c7294682"
 related: []
 ---
 
@@ -301,7 +307,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: cbBTC $3.6M, stETH $1.5M, DNT $494k, ETH $2k; $5.6M in all. `value.usd` counts only ETH and the tokens our tool prices, so it leaves out DNT ($494k).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: district0x's own. Its transparency page says "Project contributions are stored in a multisig wallet at a single address" and links this one (named). The multisig that took the ETH of its 2017 token sale paid in first (sale-eth). Nearly all the rest came from 0x09732c94, an account that trades the same money: the sale's multisig sent it 11,000 ETH before (the record of check named). A project's own treasury or budget counts as the operator's (the census on #6753).
-- What it holds today (whose-read, named, team-page): all of it came from 0x09732c94 under every accounting. That account got 361.9M DNT and 11,000 ETH from the sale's multisig, and this Safe sent it 904 ETH, 100 WBTC, 3,000 stETH and 25 cbBTC, mostly to trade; it also trades large sums on Aave and with other accounts. Nothing in the Safe is a deposit anyone takes back.
+- What it holds today (whose-read, named, team-page): all of it came from 0x09732c94 proportionally, newest first and owners' withdrawals first; counting returns from positions first, 6.5% to 18.9% came from the sale's multisig 0xd20e4d85 and the rest from 0x09732c94. That account got 361.9M DNT and 11,000 ETH from the sale's multisig, and this Safe sent it 904 ETH, 100 WBTC, 3,000 stETH and 25 cbBTC, mostly to trade; it also trades large sums on Aave and with other accounts. Nothing in the Safe is a deposit anyone takes back.
 
 ### History
 
