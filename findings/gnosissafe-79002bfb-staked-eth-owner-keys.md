@@ -2,7 +2,7 @@
 id: gnosissafe-79002bfb-staked-eth-owner-keys
 format: 2
 title: "One forged key can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key orders the stake away over weeks; the owner can swap to a post-quantum signer in place."
 category: quantum-exposure
@@ -209,13 +209,73 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f99fd94fc43c3b96f7ece48513d7844dbbae118/validator-withdrawals/who-paid.md"
   says: "where the payers had that ETH from"
   for: [whose, notes]
+- id: payer-code
+  code: "0x3971d17b62b825b151760e2451f818bfb64489a7"
+  is: empty
+  says: "the payer 0x3971d17b is a plain account, not a contract"
+  for: [whose, notes]
+- id: pay-2017
+  tx: "0xa944053c9b7047b885df6e31efccafa541cdb81c39b9f82bf3ce11d163c3204a"
+  to: "0x3ee4361b72c7ecac056f2dfb32449b142d937675"
+  ok: true
+  says: "0x3971d17b paid the owner 9,014.98 ETH in April 2017"
+  for: [whose, notes]
+- id: stake-2021
+  tx: "0x5ddbc1611bdc83438f89d3a6663a1257ce35b571d69be39bea7c39e6e4d5b464"
+  to: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  ok: true
+  says: "the owner staked 32 ETH in a validator of its own in July 2021, one of 20 such deposits"
+  for: [whose, notes]
+- id: sale-2022-1
+  tx: "0x763c94868a6a952907de02303d82daa16a257af5fcbc1144e402897b9fc7db6c"
+  to: "0x1111111254fb6c44bac0bed2854e76f90643097d"
+  ok: true
+  says: "the owner sold 1,000 ETH on 1inch in June 2022"
+  for: [whose, notes]
+- id: sale-2022-2
+  tx: "0xff96f688152506324a3dc2398456c251af56c6d1ec3dd8f0be771742a74fcdb6"
+  to: "0x1111111254fb6c44bac0bed2854e76f90643097d"
+  ok: true
+  says: "the owner sold 1,000 ETH on 1inch in June 2022"
+  for: [whose, notes]
+- id: sale-2022-3
+  tx: "0xd1694e300aaf62f1a3c8c38471f07e951d5e8c8de6e1ab9b230c74b064ed347c"
+  to: "0x1111111254fb6c44bac0bed2854e76f90643097d"
+  ok: true
+  says: "the owner sold 2,000 ETH on 1inch in June 2022"
+  for: [whose, notes]
+- id: src-1inch-v4
+  source: "0x1111111254fb6c44bac0bed2854e76f90643097d"
+  file: "AggregationRouterV4.sol"
+  line: 2276
+  has: "contract AggregationRouterV4 is Ownable, EthReceiver, Permitable, UnoswapRouter, UnoswapV3Router, LimitOrderProtocolRFQ, ClipperRouter {"
+  says: "the router that took the owner's 4,000 ETH is 1inch's verified AggregationRouterV4"
+  for: [whose, notes]
+- id: deposit-2024
+  tx: "0x015eab7552ef4fed4b8a3967de2e4b7c843afc3d48acdba1e54733c55393f96c"
+  to: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  ok: true
+  says: "the owner paid 32 ETH into the deposit contract for this Safe in February 2024, one of 30 deposits"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass; the owner's forged key can order exit or merge, and whose is operator: the owner had held the paying ETH since April 2017 and used it before staking here."
+  claims: "42f879ed289d77c782f1802e8fd17d5198fa876e18c1216c6df8acbfbeb2e08d"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass; one forged owner key can order the Safe's 30 validators to exit or merge, and whose is operator: the owner held the payer's 9,015 ETH since April 2017 and used it before staking here in February 2024."
+  claims: "cae42399dab46ae71db09324ca5b6df26e5a1284d64cfe79c2ebb3875a35b25f"
 related: []
 ---
 
@@ -244,7 +304,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 960.22 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $131,630 at the block (85.9 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: owner 0x3ee4361b 960 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. `0x3971d17b` sent the owner that paid 9,015 of its 9,298 ETH, but in April 2017, almost seven years before it staked here in February 2024. In between it used the ETH itself: 640 ETH staked elsewhere in 2021 and 4,000 ETH sold on 1inch in June 2022. Read for the stake, not for what the Safe holds.
+- Who paid the stake's deposits: owner 0x3ee4361b 960 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. `0x3971d17b` sent the owner that paid 9,015 of its 9,298 ETH, but in April 2017, almost seven years before it staked here in February 2024. In between it used the ETH itself: 640 ETH staked elsewhere in 2021 and 4,000 ETH sold on 1inch in June 2022. Read for the stake, not for what the Safe holds. Checks: `pay-2017` is the April 2017 payment, `stake-2021` and `sale-2022-1` to `sale-2022-3` are its use in 2021–2022, `src-1inch-v4` shows the router is 1inch's verified AggregationRouterV4, and `deposit-2024` is one of the owner's February 2024 deposits.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### History

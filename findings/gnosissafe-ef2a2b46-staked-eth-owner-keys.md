@@ -2,7 +2,7 @@
 id: gnosissafe-ef2a2b46-staked-eth-owner-keys
 format: 2
 title: "Two forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1686957
-  whose:
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -240,14 +240,38 @@ checks:
 - id: paid-in
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
   says: "who paid the stake's deposits: 1,216 ETH from six accounts"
-  for: [notes]
+  for: [whose, notes]
+- id: owner-paid
+  tx: "0x64866d366bb5aabb7b23012dadaac527dbc3d707dffca07f0ad7387adf642eb5"
+  to: "0x1694445b088df528dccb2773885cd284b11894bd"
+  ok: true
+  says: "owner 0xd137fc43 sent 0x1694445b 64.1 ETH"
+  for: [whose, notes]
+- id: owner-deposit-1
+  tx: "0x8180ca359ff66af0d248680fd09cbdac3ed14780e0bd6f9659f4d2a284829d6f"
+  to: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  ok: true
+  says: "0x1694445b deposited 32 ETH for this Safe"
+  for: [whose, notes]
+- id: owner-deposit-2
+  tx: "0x86c173754cf1224c731fbf05402d5d703e3970b15a4dc627f1e6f19938cc3275"
+  to: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  ok: true
+  says: "0x1694445b deposited 32 ETH for this Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass; the 2-of-3 ECDSA owners can order exit or merge, and whose is mixed: 64 ETH from owner 0xd137fc43 via 0x1694445b, 1,152 ETH from non-owners."
+  claims: "06b63b5afd823a72f94b6196e7be2f8564cc22b8934e778a4910023af6dcc39a"
 related: []
 ---
 
@@ -276,12 +300,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 1,100.35 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $17,567 at the block (11.5 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: 0x4e212900, not an owner, 768 ETH; 0x4b1f31eb, not an owner, 224 ETH; 0x9d4b1b28, not an owner, 96 ETH; three more accounts 128 ETH (one of them an owner). That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Who paid the stake's deposits: 1,216 ETH from six accounts: 0x4e212900, not an owner, 768 ETH; 0x4b1f31eb, not an owner, 224 ETH; 0x9d4b1b28, not an owner, 96 ETH; 0x1694445b 64 ETH; owner 0x8ad770ca 32 ETH; the Safe itself 32 ETH.
+- Whose money: `mixed`. Owners' part 64 of 1,216 ETH: owner 0xd137fc43 sent 0x1694445b 64.11 ETH (blocks 18,250,681–18,250,748), which paid the Safe 64 ETH in two deposits (blocks 18,250,840–18,250,848). The other 1,152 ETH came from accounts that are not owners: 0x4e212900 (held since 2020–2022), 0x4b1f31eb (held since 2018–2020), 0x9d4b1b28 (from 0xf45212f0, 2022), owner 0x8ad770ca's 32 ETH (funded by 0x4e212900's 33 ETH just before), and the Safe's 32 ETH from its balance. Read to block 26,738,500.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
-
-### Questions
-
-- Whose money is it: the owners' own, or that of whoever paid the stake in? The rating doesn't depend on it.
 
 ### History
 
