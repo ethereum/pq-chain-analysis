@@ -218,6 +218,125 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: outside-pays
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e12af9a2a2490ef1dda2a38c021671c39ad36179", "0x000000000000000000000000b9f332ab5342edd6c94697acf37d8b4e845d83a7"]
+  from: 21450746
+  to: 21450746
+  min: 1
+  has: "00000000000000000000000000000000000000000009181dce650742e5cc0000"
+  says: "0xe12af9a2, not an owner, paid 10,994,219 DAI into the Safe"
+  for: [whose, notes]
+- id: owner-takes
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000b9f332ab5342edd6c94697acf37d8b4e845d83a7", "0x0000000000000000000000006c0adc201018d83be602143496344d7f00b74fcb"]
+  from: 21609108
+  to: 21609108
+  min: 1
+  has: "00000000000000000000000000000000000000000009d05899c995b5798c0000"
+  says: "owner 0x6c0adc20 took out 11,864,219 DAI"
+  for: [whose, notes]
+- id: owner-puts-back
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000006c0adc201018d83be602143496344d7f00b74fcb", "0x000000000000000000000000b9f332ab5342edd6c94697acf37d8b4e845d83a7"]
+  from: 21646065
+  to: 21646065
+  min: 1
+  has: "00000000000000000000000000000000000000000005a9d5882388372fe00000"
+  says: "owner 0x6c0adc20 then paid 6,846,648 DAI into the Safe"
+  for: [whose, notes]
+- id: out-1
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000b9f332ab5342edd6c94697acf37d8b4e845d83a7", "0x0000000000000000000000001e5e67e478789847b6e984528e09d00e2fb2eea4"]
+  from: 26427129
+  to: 26427129
+  min: 1
+  has: "0000000000000000000000000000000000000000000462519361a48508800000"
+  says: "the Safe sent 0x1e5e67e4 5,300,000 DAI"
+  for: [whose, notes]
+- id: out-2
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000b9f332ab5342edd6c94697acf37d8b4e845d83a7", "0x0000000000000000000000001e5e67e478789847b6e984528e09d00e2fb2eea4"]
+  from: 26458800
+  to: 26458800
+  min: 1
+  has: "000000000000000000000000000000000000000000054b40b1f852bda0000000"
+  says: "and 6,400,000 DAI more"
+  for: [whose, notes]
+- id: on-a9e4
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000001e5e67e478789847b6e984528e09d00e2fb2eea4", "0x000000000000000000000000a9e427c3ec4ec73007a36a6c32019e1df412eec8"]
+  from: 26427129
+  to: 26442700
+  count: 6
+  says: "0x1e5e67e4 passed 4,999,995 DAI to 0xa9e427c3 in six payments"
+  for: [whose, notes]
+- id: on-9cca
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000001e5e67e478789847b6e984528e09d00e2fb2eea4", "0x0000000000000000000000009ccaadb039b76f46a6312fbe903397a3aa77316e"]
+  from: 26458800
+  to: 26459800
+  count: 5
+  says: "it passed 6,100,000 DAI to 0x9ccaadb0, which sent 1,800,000 back"
+  for: [whose, notes]
+- id: on-08be
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000001e5e67e478789847b6e984528e09d00e2fb2eea4", "0x00000000000000000000000008be17a25c090ced26bba391d2d12d04268c29f2"]
+  from: 26458800
+  to: 26459800
+  count: 4
+  says: "and 2,100,000 DAI to 0x08be17a2, which passed 1,500,000 of it and ETH to 0x9ccaadb0"
+  for: [whose, notes]
+- id: on-9cca-too
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000008be17a25c090ced26bba391d2d12d04268c29f2", "0x0000000000000000000000009ccaadb039b76f46a6312fbe903397a3aa77316e"]
+  from: 26459725
+  to: 26459725
+  min: 1
+  has: "000000000000000000000000000000000000000000013da329b6336471800000"
+  says: "0x08be17a2 passed 1,500,000 DAI to 0x9ccaadb0"
+  for: [whose, notes]
+- id: sale-1
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000a9e427c3ec4ec73007a36a6c32019e1df412eec8", "0x000000000000000000000000a8c1c98aaf99a5dfc907d61b892b2ad624901185"]
+  from: 26442656
+  to: 26442656
+  min: 1
+  has: "000000000000000000000000000000000000000000002a5a058fc295ed000000"
+  says: "0xa9e427c3 sold 200,000 DAI for 113.45 ETH, one of its 47 sales"
+  for: [whose, notes]
+- id: sale-2
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000009ccaadb039b76f46a6312fbe903397a3aa77316e", "0x000000000000000000000000000000000004444c5dc75cb358380d2e3de08a90"]
+  from: 26459750
+  to: 26459750
+  min: 1
+  has: "0000000000000000000000000000000000000000000039900dc4b11c253fd358"
+  says: "0x9ccaadb0 sold 271,832 DAI for 192.59 ETH, one of its 53 sales"
+  for: [whose, notes]
+- id: back-1
+  tx: "0xd917266cbfe8259d24e1524755a8ec5462718841a5080e83e14d3e0a27409635"
+  to: "0xb9f332ab5342edd6c94697acf37d8b4e845d83a7"
+  ok: true
+  says: "0xa9e427c3 paid 2,196.18 ETH into the Safe, the largest of its three payments"
+  for: [whose, notes]
+- id: back-2
+  tx: "0xfd7d1f9f2dfe57184530bbae978882a9bbc1416d44466e8cc85adac202d12be2"
+  to: "0xb9f332ab5342edd6c94697acf37d8b4e845d83a7"
+  ok: true
+  says: "0x9ccaadb0 paid 3,887.45 ETH into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -264,8 +383,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: ETH worth $10,247,986.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $25.6M and took out $24.1M. Other accounts left $22.0M, the largest 0xe12af9a2 with $11.8M. Money that reached an owner from another plain account in the week before it paid in counts as passing through. So part is the owners' own and part isn't shown to be.
+- Whose money: Etherscan's full lists up to block 26,738,500, replayed in order, not re-run here beyond the checks. The 6,684 ETH it holds is its own last 11.7M DAI, sold: out-1 and out-2, then on-a9e4 to on-9cca-too, sale-1 and sale-2, back-1 and back-2. At each account on the way, at least 99% of what moved on was this money, in proportion and with the newest first. Of those DAI, 9 to 11% were the owners' own. 0xe12af9a2 had paid in $11.8M, owner 0x6c0adc20 took it out and later paid in again (outside-pays to owner-puts-back), so that money counts as 0xe12af9a2's first. So `whose` is mixed.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-01: `whose` kept, now traced through the accounts that sold its DAI, with a check for each step (#6921).

@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 11882607
-  whose: mixed
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -227,6 +227,165 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: funds-owner
+  tx: "0x811d2d4585634da914c8bd3bf2c3620e2583352f125696d9d4275d4e8e5c3517"
+  to: "0x5e76bf6bc737456f1270e507bd59247ab652726c"
+  ok: true
+  says: "0x700479d9 sent owner 0x5e76bf6b 0.01 ETH, all the ETH it had"
+  for: [whose, notes]
+- id: owner-runs
+  tx: "0x89bf127279ea81c3987d6216d4f15ef834b2ae8f1fe3c40bb7116b2eafd710a8"
+  to: "0x79710df1525dc71a8fb83959c230250da5979ac7"
+  ok: true
+  says: "owner 0x5e76bf6b then ran this Safe, its only run"
+  for: [whose, notes]
+- id: a-1
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000700479d9abe9ac4bf13b7682a32f87f65836648b", "0x00000000000000000000000073a3a3e88ad35632cfae2d7ae8f0b9b1a3264452"]
+  from: 25988460
+  to: 25988460
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000482cc8c35e9"
+  says: "route A: 0x700479d9 sent 0x73a3a3e8 4,959,824 USDT"
+  for: [whose, notes]
+- id: a-2
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000073a3a3e88ad35632cfae2d7ae8f0b9b1a3264452", "0x0000000000000000000000004911fd008a5c5788c72d84a71d3d602117c1e17d"]
+  from: 26102443
+  to: 26102443
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000482d28216e9"
+  says: "route A: it passed 4,959,924 USDT to 0x4911fd00"
+  for: [whose, notes]
+- id: a-3
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000004911fd008a5c5788c72d84a71d3d602117c1e17d", "0x00000000000000000000000079710df1525dc71a8fb83959c230250da5979ac7"]
+  from: 26102457
+  to: 26102457
+  min: 1
+  has: "0000000000000000000000000000000000000000000419d7a667ffaec22e82e7"
+  says: "route A: swapped, 4,957,740 DAI reached the Safe"
+  for: [whose, notes]
+- id: b-1
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000700479d9abe9ac4bf13b7682a32f87f65836648b", "0x000000000000000000000000410656c2bdbaa99086c16e938fdbae89677d7f42"]
+  from: 25786642
+  to: 25787044
+  count: 4
+  says: "route B: 0x700479d9 sent 0x410656c2 3,985,349 USDT in four payments"
+  for: [whose, notes]
+- id: b-2
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000410656c2bdbaa99086c16e938fdbae89677d7f42", "0x0000000000000000000000004911fd008a5c5788c72d84a71d3d602117c1e17d"]
+  from: 26102494
+  to: 26102494
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000039fef45722f"
+  says: "route B: it passed 3,985,449 USDT to 0x4911fd00"
+  for: [whose, notes]
+- id: b-3
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000004911fd008a5c5788c72d84a71d3d602117c1e17d", "0x00000000000000000000000079710df1525dc71a8fb83959c230250da5979ac7"]
+  from: 26102506
+  to: 26102506
+  min: 1
+  has: "000000000000000000000000000000000000000000034b945d9bd2e581027400"
+  says: "route B: swapped, 3,983,692 DAI reached the Safe"
+  for: [whose, notes]
+- id: c-1
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000700479d9abe9ac4bf13b7682a32f87f65836648b", "0x0000000000000000000000000d51cc64a6a076519cfa9afadd250e9273812a03"]
+  from: 26044448
+  to: 26044448
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000004830515b0a5"
+  says: "route C: 0x700479d9 sent 0x0d51cc64 4,960,773 USDT"
+  for: [whose, notes]
+- id: c-2
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000d51cc64a6a076519cfa9afadd250e9273812a03", "0x0000000000000000000000005e76bf6bc737456f1270e507bd59247ab652726c"]
+  from: 26046790
+  to: 26046976
+  count: 2
+  says: "route C: it passed 4,960,773 USDT to owner 0x5e76bf6b"
+  for: [whose, notes]
+- id: c-3
+  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000005e76bf6bc737456f1270e507bd59247ab652726c", "0x0000000000000000000000004911fd008a5c5788c72d84a71d3d602117c1e17d"]
+  from: 26046904
+  to: 26047012
+  count: 3
+  says: "route C: swapped, 59 WBTC went to 0x4911fd00"
+  for: [whose, notes]
+- id: c-4
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000004911fd008a5c5788c72d84a71d3d602117c1e17d", "0x00000000000000000000000079710df1525dc71a8fb83959c230250da5979ac7"]
+  from: 26047621
+  to: 26047621
+  min: 1
+  has: "00000000000000000000000000000000000000000000d39eb30ed25d85908a87"
+  says: "route C: 11.97 of those WBTC, swapped, reached the Safe as 999,347 DAI"
+  for: [whose, notes]
+- id: c-5
+  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000004911fd008a5c5788c72d84a71d3d602117c1e17d", "0x0000000000000000000000009786fb602bffe86864ae5f8c1aa918c6659f1449"]
+  from: 26047674
+  to: 26047674
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000011a25b44a"
+  says: "route C: 47.34 WBTC went to owner 0x9786fb60"
+  for: [whose, notes]
+- id: c-6
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000009786fb602bffe86864ae5f8c1aa918c6659f1449", "0x0000000000000000000000004911fd008a5c5788c72d84a71d3d602117c1e17d"]
+  from: 26102371
+  to: 26102371
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000003af7c374497"
+  says: "route C: swapped, that owner sent back 4,052,238 USDT"
+  for: [whose, notes]
+- id: c-7
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000004911fd008a5c5788c72d84a71d3d602117c1e17d", "0x00000000000000000000000079710df1525dc71a8fb83959c230250da5979ac7"]
+  from: 26102421
+  to: 26102421
+  min: 1
+  has: "0000000000000000000000000000000000000000000359c9668b65d66c6cf836"
+  says: "route C: swapped, 4,050,783 DAI reached the Safe"
+  for: [whose, notes]
+- id: pays-direct
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000700479d9abe9ac4bf13b7682a32f87f65836648b", "0x00000000000000000000000079710df1525dc71a8fb83959c230250da5979ac7"]
+  from: 26196079
+  to: 26196079
+  min: 1
+  has: "00000000000000000000000000000000000000000001a3b5337c4cbbfc03b12e"
+  says: "0x700479d9 also paid 1,982,014 DAI straight into the Safe"
+  for: [whose, notes]
+- id: owner-pays
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000009786fb602bffe86864ae5f8c1aa918c6659f1449", "0x00000000000000000000000079710df1525dc71a8fb83959c230250da5979ac7"]
+  from: 26235091
+  to: 26235091
+  min: 1
+  has: "000000000000000000000000000000000000000000019499bdd8fcb1020b552b"
+  says: "owner 0x9786fb60 paid 1,910,672 DAI into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -279,8 +438,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: DAI worth $11,882,604, ETH worth $3.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $1.9M and took out nothing. 0x700479d9 left $2.0M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $14.0M, the largest 0x4911fd00 with $14.0M. Money that reached an owner from another plain account in the week before it paid in counts as passing through. So part is the owners' own and part isn't shown to be.
+- Whose money: Etherscan's full lists up to block 26,738,500, replayed in order, not re-run here beyond the checks. All $17.9M came from owners, or from 0x700479d9, which gave owner 0x5e76bf6b all its ETH before its run (funds-owner, owner-runs). $14.0M of it reached the Safe through 0x4911fd00 by three routes (a-1 to c-7). At every account on the way, all that moved on was 0x700479d9's, in proportion and with the newest first. $3.9M came straight from it and an owner (pays-direct, owner-pays). None had just come from another plain account: it came out of contracts or from an account with 1.5 million transactions, which serves many. So the money is read as the owners' own.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-01: `whose` from mixed to operator: the payments through 0x4911fd00 traced to 0x700479d9, with a check for each step (#6921).
