@@ -237,7 +237,7 @@ checks:
   args: ["0xdf8755334ce7a73ccf6b581c02ea649ae3e864b3"]
   is: 232130421832569618995471
   says: "the bridge holds 232,130 ETH"
-  for: [evidence-3, notes]
+  for: [what, evidence-3, notes]
 - id: paid-0
   call: "0x7ae50886c7ea0394613aa7dcc287a5c9650784b6"
   data: "0x82ad56cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000320000000000000000000000000552603b4bc1f5e896af2854548d6380f45f1b4bf0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c4bca8c7b5000000000000000000000000df8755334ce7a73ccf6b581c02ea649ae3e864b300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000044cee3d72800000000000000000000000093939393939393939393939393939393939393930000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000093939393939393939393939393939393939393930000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c4b89db677000000000000000000000000df8755334ce7a73ccf6b581c02ea649ae3e864b300000000000000000000000000000000000000000000000000000000000a77ac00000000000000000000000000000000000000000000000000000000000a77ac000000000000000000000000000000000000000000003127d0bce909749c990f00000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000244d2301cc000000000000000000000000df8755334ce7a73ccf6b581c02ea649ae3e864b300000000000000000000000000000000000000000000000000000000"
@@ -324,6 +324,13 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: owed
+  source: "0xc678f7b95a7d1f77c6024c0086301d21402854b1"
+  file: "src/bridge/Bridge.sol"
+  line: 35
+  has: "return _enqueueDelayedMessage(kind, sender, messageDataHash, msg.value);"
+  says: "ETH comes in with a user's message to the other chain"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -343,6 +350,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the Safe's eight owners and threshold of seven, seven plain keys and a 3-of-7 Safe, no guard and no module, the upgrade executor's role for this Safe, the rollup's owner and chain, the bridge's outbox list and the Safe placing an outbox while another sender reverts, the forged-key run and the one-short refusal, all re-read; nothing on the path waits, and the other 6-of-8 route through a seven-day timelock cancels nothing; the amount behind the pinned fork-run record; whose: users, from the inbox's depositors; the action names isValidSignature(bytes,bytes), the form the Safe's code asks; MEDIUM: the owners can swap in post-quantum contract owners"
   claims: "fd92fc33583f074dddb21a79c784f5801d4e32e6ec175b39783dba08db287f63"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's eight owners and threshold of seven, seven plain keys and a 3-of-7 Safe, no guard and no module, the upgrade executor's role for this Safe, the rollup's owner and chain, the bridge's outbox list and the Safe placing an outbox while another sender reverts, the forged-key run and the one-short refusal, all re-read; nothing on the path waits, and the other 6-of-8 route through a seven-day timelock cancels nothing; the amount behind the pinned fork-run record; whose: users, from the inbox's depositors; the action names isValidSignature(bytes,bytes), the form the Safe's code asks; MEDIUM: the owners can swap in post-quantum contract owners"
+  claims: "7e662824ba5b7e6037d4c18c6d23d2c4003dc520b3d0a5cea7488ff92b4cd408"
 related: [bridge-df875533-fault-proof-blob-opening, l1erc20gateway-85001cc4-fault-proof-blob-opening]
 ---
 
@@ -380,3 +393,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by searching for rights that no owner or proxy admin shows (#209).
 - 2026-12-31: #6884: confirmed by a second reader (not the finder): the 3-of-7 Safe's seven owners read; MEDIUM stands.
+- 2027-01-01: a check for the ETH on the front and one for whose money it is (#6884).
