@@ -629,6 +629,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass; one plain key and the timelock owner can order the Safe's validator to exit or merge after 28 days, and whose is operator: verified service payouts plus the owner's own stETH sales cover the stake, so the owners' own money is over 99%."
   claims: "a1ec8c144f47b87f232974a669433bad4bf0a7bf8e49611ce9c28a0dedc62cdd"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The module lists two delegates: 0x99272130 (0.5 ETH and 2,000 sUSDS a week) and 0x5f48f5a1 (2 ETH a month), as on the node; removing both is right; whose stays operator. Only text changed."
+  claims: "6f75d8dfdf116049621643f9336562efbafd85101fb9a6bc6ff731949923858f"
 related: []
 ---
 

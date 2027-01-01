@@ -337,6 +337,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass; the 3-of-6 ECDSA owners can order exit or merge, and whose is mixed: 316.9 ETH from owner 0x68586754 and 576 ETH from non-owner deposit accounts."
   claims: "20a791fddb9f9c01589ab392709c43b69487790d18d8ce919aaf2cf680dd9d4e"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The module lists one delegate, 0x68586754, with 1 ETH a day; a test key in its place moves 1 ETH alone and the real delegate refuses it; removing the delegate is right. Only text on it changed."
+  claims: "c02934295c8c5d98f3289825ad9d69175ffae3f5ab750a39c8370fe8a4477d7d"
 related: []
 ---
 
