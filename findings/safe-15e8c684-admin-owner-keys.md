@@ -356,17 +356,24 @@ checks:
   says: "and the tokens come from the depositor's own account"
   for: [whose, notes]
 - id: dai-escrow-bridge
-  call: "0x659a00c33263d9254fed382de81349426c795bb6"
+  call: "0x9f96fe0633ee838d0298e8b8980e6716be81388d"
   fn: "escrow()(address)"
   is: "0x0437465dfb5b79726e35f08559b0cbea55bb585c"
   says: "the older DAI bridge keeps deposits in that escrow"
   for: [whose, notes]
 - id: paid-in-dai-escrow
-  source: "0x659a00c33263d9254fed382de81349426c795bb6"
-  file: contracts/l1/L1DAIBridge.sol
+  source: "0x9f96fe0633ee838d0298e8b8980e6716be81388d"
+  file: L1DAIBridge.sol
   lines: [155, 165]
   has: "TokenLike(dai).transferFrom(msg.sender, escrow, amount);"
   says: "its deposit function moves the depositor's own DAI into the escrow"
+  for: [whose, notes]
+- id: dai-escrow-spend
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "allowance(address,address)(uint256)"
+  args: ["0x0437465dfb5b79726e35f08559b0cbea55bb585c", "0x9f96fe0633ee838d0298e8b8980e6716be81388d"]
+  is: 115792089237316195423570985008687907853269984665640564039457584007913129639935
+  says: "that bridge may spend all the DAI of the escrow"
   for: [whose, notes]
 - id: holds-usdc
   call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
@@ -637,7 +644,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - Other tokens without a feed sit in bridges that trust the core too, such as EKUBO, NSTR and LORDS. 137 contracts have taken its messages; the rest hold under $25,000 each in priced tokens.
 - `value.usd` is what the ten bridges hold, by the tool's own feeds, except STRK. The tool has no feed for the 4.44 billion STRK. At DefiLlama's price, $0.061, it would be $269 million, an upper bound that nobody could sell at. This Safe holds none of it, and the card of the other Safe counts the same money.
-- Whose money: users'. Each added bridge has a deposit function that anyone may call, and it takes the tokens from the caller's own account (deposit-erc20 to paid-in-dai-escrow). Nine contracts, four codes; the code- checks say which bridge runs which.
+- Whose money: users'. Each added bridge has a deposit function that anyone may call, and it takes the tokens from the caller's own account (deposit-erc20 to paid-in-dai-escrow). The code- checks say which bridge runs which code. The older DAI bridge is 0x9f96fe06; it keeps its DAI in the escrow 0x0437465d.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Who can stop it: nobody. One account, 0x77dd0cf0, could limit withdrawals from the USDC, USDT and STRK bridges to 5% a day, but the attacker takes everything before it can act.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
