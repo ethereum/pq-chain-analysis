@@ -168,6 +168,20 @@ sources:
   verdict: reported
   rating: HIGH
 related: []
+reviews:
+- who: r-1c6c390a, the row's refuter
+  date: 2026-11-30
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-11-30
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Qredo minimal-clone wallet: invoke checks one ECDSA signature against the fixed owner, relayed
+    by anyone, no setter, no ERC-1271; its 1 ETH locks once that owner takes real code. Re-rated HIGH to INFORMATIONAL,
+    PQ-17. This card is this clone''s own; the other clones are not covered. Refuter agreed with no objection.'
 ---
 
 ## What happens

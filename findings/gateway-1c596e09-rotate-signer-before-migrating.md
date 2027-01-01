@@ -143,6 +143,12 @@ sources:
   rating: LOW
   pattern: PQ-17
 reviews:
+- who: "reader-12"
+  date: 2026-12-09
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: checkThreshold line 492-493 recovers and requires validators[signer]; no 1271 selector; addValidator writes the set and with threshold 3/4 of 1 validator one signature suffices to rotate"
+  claims: "9d4ddfe3c4005120fa9764a3b2feca6f7ce4640937204b87137571afe3a64764"
 - who: "skylenet:T-01a2be8d-b1cb-7612-86fb-45628262da92, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

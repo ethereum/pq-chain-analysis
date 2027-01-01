@@ -318,6 +318,37 @@ sources:
   pattern: PQ-19
 related: []
 reviews:
+- who: r-568bd0c4, the row's refuter
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-2: the weETH and ezETH routes do not stall: their modules are 1-of-2 with a TrustedRelayerIsm
+    of live key 0xc8bc853c, which delivers with no signature; only route 0xc462b90f and default-module recipients
+    stall; evidence-3: cite route 0xc462b90f (which names this module alone) instead of the weETH route, which has
+    the trusted-relayer alternative (the card was edited after this answer)'
+- who: reader-60, the reader who settled the row (also its author)
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: moved: as 0x06606faf, the code shows a fixed validator (0xc50eae56) embedded in the clone, which
+    is fixed-signer (PQ-17), not the row''s signed-shortcut-lost. INFORMATIONAL, impact liveness, unfixed third-party.
+    The refuter showed the weETH and ezETH routes keep a second module that takes their trusted relayer''s deliveries
+    (both second modules name 0xc8bc853c, a live account), so only the route 0xc462b90f that names this module alone
+    and the Mailbox default stall; the draft was corrected to say that, and nothing held is stranded. The owner''s
+    R3 of 2026-12-25 leaves the notice INFORMATIONAL: nothing locks for good, and the owner''s setting revives delivery.'
+- who: "reader-60"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the clone fixes its one validator in code; the route that names it alone and the Mailbox default stall on it; the weETH and ezETH routes keep a second module, and nothing held is stranded"
+  claims: "37633bc1800c4c61bb2b4e1c4c8f53bd7b21b81aaa2683c39bae0c5cbd7baed8"
+- who: "skylenet:T-01a2acae-43ea-7059-92f3-8db447154a84, GLM"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the clone fixes its one validator in code; the route that names it alone and the Mailbox default stall on it; the weETH and ezETH routes keep a second module, and nothing held is stranded"
+  claims: "37633bc1800c4c61bb2b4e1c4c8f53bd7b21b81aaa2683c39bae0c5cbd7baed8"
 - who: "CPerezz:census-01a28342-StampD, Claude"
   date: 2026-12-28
   by: ai-assisted

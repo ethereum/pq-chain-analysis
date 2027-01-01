@@ -272,6 +272,38 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-f79ab7db, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: breaks-by-itself: a sender-gas-limits (PQ-18, LOW) row for 0xf79ab7dbc00ce40b3cb8e435a4c1ac37f760c913
+    is missing beside this notice - its real bridge calls (limits 93,327 and 93,310) pass today with 773 and 772
+    gas to spare while its two cold recoveries add 6,200, so as sent they fail under EIP-8151 with nobody migrating;
+    the PQ-17 notice itself holds as written.'
+- who: reader-62, the reader who settled the row
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: BridgeMinter (ELMT), verified. bridge() mints only when two signatures recover to the approver and
+    notary, both written in the constructor and never replaced; the two keys are plain accounts at the block. PQ-17,
+    INFORMATIONAL: if either account takes real code, every bridge call reverts until ELMT''s owner, a 2-of-2 Safe
+    at 0x7621, calls setIssuer to make a new minter the issuer (shown by simulation from that address, no past transaction).
+    The refuter''s objection is resolved: its finding that two real bridge calls also fail under EIP-8151 with nobody
+    migrating is a separate PQ-18 issue on this address, so I added a sender-gas-limits row for 0xf79ab7db rather
+    than folding it into this notice.'
+- who: "reader-62"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified BridgeMinter (ELMT): both signing keys are constructor-written and replaced by no function, so a key taking real code stops bridge() until the token's 2-of-2 Safe owner makes a new minter the issuer. INFORMATIONAL PQ-17; the missing gas finding on this address got its own row."
+  claims: "e22a858cde09c74aac6b2fc0de432f9141fbbfef2f4aaf7ea1ac1f30086c39b8"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge has no caller check (bridge_minter.sol:43-44), keys written only in the constructor (:23-24), and ELMT's 2-of-2 Safe owner can setIssuer, named as the repair path"
+  claims: "5d566c92a01eae5f48c6d2bc9cfd1ae042ee489558f79483053956612c9865b6"
 - who: "skylenet:T-01a2bf91-a1bd-751a-b94e-e060b4bf555c, DeepSeek"
   date: 2026-12-29
   by: ai-assisted

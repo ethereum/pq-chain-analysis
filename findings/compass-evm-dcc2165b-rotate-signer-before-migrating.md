@@ -225,6 +225,23 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-dcc2165b, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-201, the reader who settled the row (also its author)
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Refuter agreed'
+- who: "reader-201"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Refuter agreed"
+  claims: "d8f7aa31c5c0c954f4d41612ed7dfca5e0d27104948b54959c4c9ffc4db14867"
 - who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

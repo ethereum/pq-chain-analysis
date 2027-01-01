@@ -180,6 +180,12 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: "skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused; the routes that used it no longer name it, so it is dormant, not removed."
+  claims: "6014981b769f7531cc117fc20a419bab08b778654beb22226a757266c568c83b"
 - who: "CPerezz:census-01a28342-StampG, Claude"
   date: 2026-12-28
   by: ai-assisted

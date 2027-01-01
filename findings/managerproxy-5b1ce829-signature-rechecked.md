@@ -280,6 +280,12 @@ sources:
   rating: LOW
   pattern: PQ-15
 reviews:
+- who: "reader-140"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA.recover at redemption only (TicketBroker 1209); withdraw needs no signature; ticket and deposit functions are whenSystemNotPaused, paused at the block; the owner can unpause and set the target"
+  claims: "ba0a7e1c1894099195e7b8c26776b06bb9b08b9c8e240892c47d92537817cde7"
 - who: r-5b1ce829, the row's refuter
   date: 2026-12-26
   by: ai-assisted

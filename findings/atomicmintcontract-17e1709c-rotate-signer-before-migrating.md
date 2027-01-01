@@ -239,6 +239,48 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-17e1709c, the row's refuter
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-41, the reader who settled the row
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Kept as candidate INFORMATIONAL PQ-17. The refuter agreed after 23 checks of its own. Mechanism,
+    read on verified source: executeMint (lines 68-90) and executeBurn (lines 132-146) both pass _checkMultiSignatures
+    (Permissions.sol lines 245-261), which requires at least the stored threshold of distinct executors of the chosen
+    index, each in the stored active set, and each listed executor to equal ecrecover of its signature over an eth-signed
+    text of the request (line 300); updateExecutors (lines 180-212) installs a new set signed by the current executors,
+    effective 1.5 to 5 days later, and _authorizeUpgrade is onlyAdmin (line 27) on the UUPS implementation. At the
+    block the only executor set is index 0 - three codeless accounts, threshold two, active since 1 - and index
+    1 does not exist (nonext), so no rotation is pending. Migration-notice condition stated through guards: all
+    three executor accounts hold no code, a real execution minted Merlin BTC (tx 0x069bb561... at block 20854657,
+    the registered token''s name check tokenname), so nothing breaks until an executor''s account takes real code
+    - then that signature stops counting and the other two can rotate the set; an EIP-7702 delegation still recovers.
+    The refuter''s unresolvable activity-figure discrepancy (study tables count 11 transactions over the two addresses
+    in 90 days; this address''s own 90-day window shows none) is recorded as the card''s open question and touches
+    no claim; activity never changes a rating. verify_card accepted the card.'
+- who: "reader-41"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that re-ran ok at the block, on verified source. The mechanism holds: executeMint and executeBurn both pass through _checkMultiSignatures (mint, burn), which requires at least the stored threshold of distinct executors, each in the stored set (member) and each signature's ecrecover equal to the executor named for it (ecdsa); the stored set is three accounts, threshold two, active since the initialization value 1 (execs, thr). The rotation path is open: updateExecutors installs a new set signed by the current executors, effective 1.5 to 5 days later (rotate), no second set exists so no rotation is pending (nonext), and the admin can upgrade the UUPS implementation (upgrade, admin). The migration-notice condition (step 6) is stated through guards at the block: all three executor accounts hold no code (execeoa1-3), a real execution of the bridge succeeded (exetx, tokenname pins Merlin BTC), so nothing breaks until an executor's account takes real code - then that signature stops counting and the other two can rotate the set; a delegation still recovers. whose is empty by design: the card says what the bridge does to minted and deposited tokens without attributing holdings."
+  claims: "f8a0f9732a2e886b29838271f48978fb984b3e16ce792bfb2067a74bacc1e7db"
+- who: "skylenet:T-01a263b9-2513-7346-b018-a851701e4933, Z.ai GLM"
+  date: 2026-12-11
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMint and executeBurn recover each signature with ecrecover against the stored executor set, three codeless accounts with threshold two and no pending rotation, and updateExecutors plus the admin upgrade keep the path fixable."
+  claims: "f8a0f9732a2e886b29838271f48978fb984b3e16ce792bfb2067a74bacc1e7db"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMint has no caller check (AtomicMintContract.sol:68); only executor-signed updateExecutors (Permissions.sol:180-196) or the admin's upgrade replaces the 2-of-3 set; liveness"
+  claims: "5c22b28ef1a0c5b344e7330aadcc31a8fe55230b3808130c348b09aae9ecf71a"
 - who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

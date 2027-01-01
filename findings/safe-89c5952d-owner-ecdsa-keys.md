@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so three owners approve them
   for: [action, justification]
 - id: threshold
   call: "0x89c5952d56ed4fae8a7c7dec37103a5036e967f7"
@@ -287,6 +287,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-3 Safe: two plain-key owners and owner Safe 0x070ed364 (3-of-4, four plain keys), so five keys suffice; no module or guard; five test keys send all 41,306,340 USDT, refused one short; whose mixed reading stated."
   claims: "15bb345f82414dd7dd23ac704db6e9f4ef035f441b5e5ca0f5e90e415f4c6377"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The Safe's threshold is 3 on the node, so three owners approve an owner change; the self-call `says` is the only change and it reads right."
+  claims: "1c759de9c5866987fbdf1566d18ccf912e8c2bbfb08d1329717feb1151f92bd0"
 related: []
 ---
 

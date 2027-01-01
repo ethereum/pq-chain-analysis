@@ -253,6 +253,43 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-652bf77d, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: unfixed: no-vouch is wrong: submit_batch, submit_logic_call and update_valset are external with
+    no caller gate (a plain address reaches their checks), so a validator can send the checking transaction itself
+    and its account code can vouch first; under the lead''s interim on #209 the amended text covers this row, so
+    the card should carry no unfixed and go to fixed/.; what-3/justification: ''users cannot make validators vouch''
+    is not a reason to stay unfixed, because the validators can send the signe (the card was edited after this answer)'
+- who: reader-194, the reader who settled the row (also its author)
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: moved: Compass_EVM bridge: update_valset (Compass-EVM.vy 141-164), submit_logic_call (168-183) and
+    submit_batch (195-215) are external; each checks consensus.valset against last_checkpoint (155, 174, 202) and
+    calls check_validator_signatures (110-120) over the signed hash, whose verify_signature (103-105) recovers ecrecover
+    and requires consensus.valset.validators[i], adding powers[i] to the threshold POWER_THRESHOLD 2,863,311,530.
+    The set is stored and update_valset replaces it on the current set''s signatures, so the root issue is rotate-signer-before-migrating
+    (PQ-17), not fixed-signer. At the block last_valset_id is 812, last_event_id 550, checkpoint set, contract holds
+    no ETH, no proxy/owner/admin, compass_id immutable, no pause. Corrected after refuter r-652bf77d objected: unfixed
+    no-vouch removed, because submit_batch, submit_logic_call and update_valset are external with no caller gate,
+    so a validator can send the checking transaction itself and its code can vouch first under the lead''s interim
+    on #209; what-3, justification, mechanism and ruled-out rewritten to say so. Fix: have validators replace any
+    validator whose account takes real code with update_valset; a lost quorum needs a new deployment.'
+- who: "reader-194"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: update_valset, submit_logic_call and submit_batch are external with no caller gate; verify_signature recovers the validators; a validator can send the call itself and vouch; no other card."
+  claims: "4d330a7c28fdd7ea7397fa6461bcdc28fa7245cd69c99a6a06f5c8677b4a0cd8"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block (22 ok). submit_batch, submit_logic_call and update_valset are external with no caller gate (batch, logic-decl, update-decl; the source states anyone may call update_valset, line 137), and verify_signature compares each ecrecover result with the validator at its index, with no ERC-1271 path. update_valset writes the new checkpoint only after the current set's signatures pass (update, checkpoint-write), and the contract has no proxy or owner. Users and relayers submit the validators' signatures and cannot make the validators vouch, and the validators do not lose by a failed submission, so under the PQ-17 rulings (#3442, #3437) unfixed: third-party holds, as on the other three Compass cards."
+  claims: "24f0941ad468ff739d1801ae9dd63deb467452f717f0f9e0b60bf6038774acd4"
 - who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

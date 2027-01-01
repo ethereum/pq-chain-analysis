@@ -424,6 +424,29 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-c3cb298f, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-200, the reader who settled the row
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: CHORD bridge 0xc3cb298f: withdraw and lazyWithdraw take an ECDSA signature that must recover to a
+    fixed hot-wallet constant; no function replaces the key, no ERC-1271 path exists, and the bridge has no owner,
+    setter or upgrade. Migration notice (PQ-17, INFORMATIONAL, impact liveness, unfixed third-party): if the hot
+    wallet''s account takes real code both functions revert, and users who submit its signed vouchers lose while
+    the signer keeps its tokens; the hot wallet has not approved the bridge, so withdraw already reverts today.
+    Fix: keep the hot-wallet account an EOA or an EIP-7702 delegation, or deploy a new bridge with a new signer,
+    before it takes real code. Author and refuter agree; no correction.'
+- who: "reader-200"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks pass: isSigned recovers ecrecover to the constant hot wallet, no setter, owner, upgrade or ERC-1271; bridge holds no ETH or CHORD and has no approval, so the migration notice stands"
+  claims: "a251de9b54311e1a8f4adba0c19f3c9a0211f194992bbb27650fb4569318ac4b"
 - who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

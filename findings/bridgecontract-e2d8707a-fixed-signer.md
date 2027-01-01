@@ -215,6 +215,27 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-e2d8707a, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-202, the reader who settled the row (also its author)
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: BridgeContract (verified, not a proxy): withdraw checks an ECDSA signature against the constant hotwallet
+    (lines 15, 188, 191) and moves the hotwallet''s token to the submitter; no setter, no upgrade, no ERC-1271.
+    Hotwallet 0x51d8 has no code and nonce 65; the token approves the bridge and refuses bridge mints at the block.
+    Users submit signatures and cannot make the hotwallet vouch: unfixed third-party, INFORMATIONAL, impact liveness.
+    Reopened to reword a check says and reviewer notes; re-verified and settled kept.'
+- who: "reader-202"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: withdraw checks an ECDSA signature against the constant hotwallet, no setter or upgrade, no ERC-1271; users submit the hotwallet's signatures and cannot make it vouch: unfixed: third-party is right; the token refuses bridge mints at the block and withdrawals move the hotwallet's token to the submitter."
+  claims: "fc6161effea0d979e64c3a1c2efc3981944ad12125123116cfb690802ad03864"
 - who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

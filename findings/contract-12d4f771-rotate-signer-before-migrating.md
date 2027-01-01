@@ -354,6 +354,31 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-12d4f771, the row's refuter
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-179, the reader who settled the row
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: NeoX Bridge lock tunnel proxy (897 bytes, EIP-1967 implementation 0x6379cf5b unverified, 20,111
+    bytes; admin 0x0014eb4a..., one of the executors): executeLock and executeUnlock are open to any caller and
+    require ECDSA signatures of 3 of 4 stored executors (set index 0, threshold 3; all four are EOAs); an executor
+    whose account takes real code stops counting and the submitter cannot make it vouch, so users'' lock and unlock
+    requests carrying its signature fail. updateExecutors replaces the whole set on 3 current executor signatures,
+    and the admin can call upgradeToAndCall (detached is true, slot 0 = 1 since block 26,053,947); upgradeTunnel
+    through the hub reverts EDeploy because the hub version is 20250620. Moved from signer-upgrade-only to rotate-signer-before-migrating,
+    PQ-17 INFORMATIONAL, impact liveness, unfixed: third-party; candidate (bytecode evidence; implementation unverified).
+    Refuter agreed with no objection; no correction by the reader. Card checked and accepted.'
+- who: "reader-179"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 37 checks hold at block 26,438,999: the proxy reports four executors (threshold 3), executeLock/executeUnlock revert EInvalidSignature, and the admin can upgradeToAndCall with detached set."
+  claims: "d311ffcd085367353f115bed7f89c168f2fdb10fc3fcd873014a91145898ea1b"
 - who: "skylenet:T-01a2bf16-6f09-7421-9abd-d8b79264237a, DeepSeek"
   date: 2026-12-29
   by: ai-assisted

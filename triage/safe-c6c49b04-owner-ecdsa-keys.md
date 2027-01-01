@@ -162,8 +162,8 @@ checks:
   call: "0xc6c49b04310f2178f4e8db6095e28b1fee8ca0aa"
   fn: "nonce()(uint256)"
   is: 0
-  says: "the Safe has run 0 transactions, so its owners act"
-  for: [action, notes]
+  says: "the Safe has run no transaction yet"
+  for: [notes]
 - id: no-modules
   call: "0xc6c49b04310f2178f4e8db6095e28b1fee8ca0aa"
   fn: "getModulesPaginated(address,uint256)(address[],address)"
