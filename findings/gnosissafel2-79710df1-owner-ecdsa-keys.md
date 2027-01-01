@@ -231,7 +231,23 @@ checks:
   tx: "0x811d2d4585634da914c8bd3bf2c3620e2583352f125696d9d4275d4e8e5c3517"
   to: "0x5e76bf6bc737456f1270e507bd59247ab652726c"
   ok: true
-  says: "0x700479d9 sent owner 0x5e76bf6b 0.01 ETH, all the ETH it had"
+  says: "0x700479d9 sent owner 0x5e76bf6b 0.01 ETH"
+  for: [whose, notes]
+- id: owner-had-none
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x5e76bf6bc737456f1270e507bd59247ab652726c"]
+  is: 0
+  at: 26046832
+  says: "the block before, that owner held no ETH"
+  for: [whose, notes]
+- id: owner-had
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x5e76bf6bc737456f1270e507bd59247ab652726c"]
+  is: 6417722775986834
+  at: 26102542
+  says: "the block before its only run of this Safe, it held 0.0064 ETH"
   for: [whose, notes]
 - id: owner-runs
   tx: "0x89bf127279ea81c3987d6216d4f15ef834b2ae8f1fe3c40bb7116b2eafd710a8"
@@ -438,7 +454,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: DAI worth $11,882,604, ETH worth $3.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: Etherscan's full lists up to block 26,738,500, replayed in order, not re-run here beyond the checks. All $17.9M came from owners, or from 0x700479d9, which gave owner 0x5e76bf6b all its ETH before its run (funds-owner, owner-runs). $14.0M of it reached the Safe through 0x4911fd00 by three routes (a-1 to c-7). At every account on the way, all that moved on was 0x700479d9's, in proportion and with the newest first. $3.9M came straight from it and an owner (pays-direct, owner-pays). None had just come from another plain account: it came out of contracts or from an account with 1.5 million transactions, which serves many. So the money is read as the owners' own.
+- Whose money: Etherscan's full lists up to block 26,738,500, replayed in order, not re-run here beyond the checks. All $17.9M came from owners, or from 0x700479d9. Owner 0x5e76bf6b had no ETH before 0x700479d9 sent it some, and all it held at its only run here, dust aside, came from there (funds-owner to owner-runs). $14.0M of it reached the Safe through 0x4911fd00 by three routes (a-1 to c-7). At every account on the way, all that moved on was 0x700479d9's, in proportion and with the newest first. $3.9M came straight from it and an owner (pays-direct, owner-pays). None had just come from another plain account: it came out of contracts or from an account with 1.5 million transactions, which serves many. So the money is read as the owners' own.
 
 ### History
 
