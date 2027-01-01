@@ -160,7 +160,7 @@ checks:
   from: "0x22261b4d6f629d8cf946c3524df86bf7222901f6"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x22261b4d6f629d8cf946c3524df86bf7222901f6"
   data: "0xe318b52b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000004d8ac8527849018e1fe60bafce26d635fdb570a9000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -383,6 +383,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt"
   says: "the run on a fork: five keys, five days, and all wstETH leaves the vault"
   for: [what, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -396,6 +400,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Five of seven owners, timelock wait and executor power read; pinned run matches 14,999 weETH and 877 wstETH; whose reading not contradicted."
   claims: "48a87fa2bfa0a4e2b48aad38c4b67fd8f9d63ddd214fc6e06e0761d182a93428"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Run record: 5 keys of 7 (threshold 5), owners replaced, old owners refused; no guard or module; only this Safe cancels in the timelock; (bytes,bytes) fits 1.3.0; no sentence claims a stop."
+  claims: "6ec9ca6db4abb383b5b525d7f232b0bc9b0e0d8b50a39ce672038633c144dcbc"
 related: []
 ---
 
@@ -423,7 +433,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: only this Safe proposes and cancels, by the timelock's role events up to the block.
+- Who can stop it: nobody. Only this Safe proposes and cancels, by the timelock's role events up to the block, and with no wait the forged keys put new owners in the real ones' places first (owners-replaced).
 - The commander in office is a contract, StrategyExecutor, which the same timelock owns. Who may use it isn't read here.
 - Tokens the strategy has in lending markets aren't counted.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
@@ -432,3 +442,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: a vault with 877 wstETH added, which the same timelock controls (#209).
+- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).

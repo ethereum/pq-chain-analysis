@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -217,6 +217,48 @@ checks:
   is: [210320247931208, 199607283268790, 0, 9500, 9300, 1000986698794915139]
   says: "Aave counts $2.1M of this Safe's deposits and $2.0M of its debt"
   for: [what, justification, notes]
+- id: holds-2
+  call: "0xbf10bdfe177de0336afd7fccf80a904e15386219"
+  fn: "getUserSuppliedAssets(uint256,address)(uint256)"
+  args: [0, "0x7231eaeea108e3ea05c993cbee21f23ddd7a44bf"]
+  is: 456772447354778876187
+  says: "the Safe has 457 weETH in Aave v4"
+  for: [what, notes]
+- id: debt-aave4
+  call: "0xbf10bdfe177de0336afd7fccf80a904e15386219"
+  fn: "getUserTotalDebt(uint256,address)(uint256)"
+  args: [1, "0x7231eaeea108e3ea05c993cbee21f23ddd7a44bf"]
+  is: 484123038781117706409
+  says: "the Safe owes 484.12 WETH on Aave v4"
+  for: [what, justification, notes]
+- id: debt-aave4-asset
+  call: "0xbf10bdfe177de0336afd7fccf80a904e15386219"
+  data: "0x77778db30000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000cca852bc40e560adc3b1cc58ca5b55638ce826c9000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000"
+  says: "that debt is in WETH: the reserve's first word names it"
+  for: [notes]
+- id: paid-by-owner
+  logs: "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000c98b5ef1ab3587e2c53013c822252578b9a056e2", "0x0000000000000000000000007231eaeea108e3ea05c993cbee21f23ddd7a44bf"]
+  from: 26095702
+  to: 26095702
+  min: 1
+  has: "00000000000000000000000000000000000000000000000f498941e664280000"
+  says: "owner 0xc98b5ef1 paid 282 weETH into the Safe"
+  for: [whose, notes]
+- id: came-from-outside
+  tx: "0x76747d7e77bfe3c586e5d2724c346fa81d29657cb212b73ee4804409335311b6"
+  to: "0xc98b5ef1ab3587e2c53013c822252578b9a056e2"
+  ok: true
+  says: "0x20811867 paid owner 0xc98b5ef1 345 ETH"
+  for: [whose, notes]
+- id: passed-on
+  tx: "0x4b854d8a49cd60f9378c47f2b61ea1c691071134015e5d9e0c0d27c5351282e2"
+  to: "0x7231eaeea108e3ea05c993cbee21f23ddd7a44bf"
+  ok: true
+  says: "78 blocks later the owner paid 200 ETH into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -230,12 +272,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: one forged owner key meets the 1-of-1 threshold, the owners can swap in signer contracts, and whose is operator from the corrected whole-life reading."
   claims: "cb423f4cf9a22f11b8b6412cb22a4b6b9617ec1f48824d4dbb2dd28297775cdf"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mixed holds: the card's checks show the owner's 200 ETH payment followed 78 blocks after 345 ETH from 0x20811867; facts, 1.5.0 selector, holdings and Aave debts verified."
+  claims: "dc33330770cb27d60ea7b566fb2f2b15a38a1fe399052f0d0af9584bef1dcac3"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction that its one owner signs, and that owner is an ECDSA key. A quantum attacker who derives that key can take what it holds, above all 1,234 aEthweETH, less the $2.0M it owes Aave.
+This Safe runs any transaction that its one owner signs, and that owner is an ECDSA key. A quantum attacker who derives that key can take what it holds, above all 1,234 aEthweETH and 457 weETH in Aave v4, less the $2.7M it owes Aave.
 
 ## Evidence
 
@@ -253,20 +301,21 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 123 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x7231eaeea108e3ea05c993cbee21f23ddd7a44bf: verified, name SafeProxy
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,103,202 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,234 aEthweETH ($2.1M), 457 weETH in Aave v4 ($0.8M). It owes $2.7M to Aave, $2.0M on version 3 and 484.12 WETH ($0.7M) on version 4. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $2.1M of deposits against $2.0M of debt, so $0.1M there is the Safe's own.
-- The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts, with their own smart accounts, paid in $9.5M and took out $6.4M. Other accounts left $1k, less than 1% of what came in. So the money is read as the owners' own.
+- The simulation writes test keys into the owner list and changes nothing else. The amount in it is what passed, not the most that can leave.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts, with their own smart accounts, paid in $9.5M and took out $6.4M. $1.1M of what they paid in had come to an owner within a week before from 0x20811867, which gave no owner most of its ETH apart from that money, so nothing shows whose that part is (checks came-from-outside, passed-on). Other accounts left $1k. So part is the owners' own (check paid-by-owner) and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2026-12-31: a check of the debt on Aave v4 added (#6934).
+- 2026-12-31: `whose` from operator to mixed: part of what an owner paid in was others' money passing through (#6921).
+- 2027-01-01: a line taken out that no check backed, on how much of a deposit can leave before the debt is repaid (#7096).

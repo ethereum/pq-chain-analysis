@@ -411,11 +411,91 @@ checks:
   is: true
   says: "the Safe itself may cancel too"
   for: [notes]
+- id: strike-1
+  call: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  data: "0xd547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f7830000000000000000000000002f44bd2a54ac3fb20cd7783cf94334069641dac9"
+  from: "0xd5bc4bc0d8c055fcf2ba97010c9d32ffc7d424d9"
+  is: "0x"
+  says: "the Safe can take the right to cancel from 0x2f44bd2a"
+  for: [notes]
+- id: strike-2
+  call: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  data: "0xd547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783000000000000000000000000e1952cae13501ab09ea95afd477be0d186c04f0e"
+  from: "0xd5bc4bc0d8c055fcf2ba97010c9d32ffc7d424d9"
+  is: "0x"
+  says: "the Safe can take the right to cancel from 0xe1952cae"
+  for: [notes]
+- id: strike-3
+  call: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  data: "0xd547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783000000000000000000000000ea6321d38a501c684246ba7a2eb43b680ac34bc7"
+  from: "0xd5bc4bc0d8c055fcf2ba97010c9d32ffc7d424d9"
+  is: "0x"
+  says: "the Safe can take the right to cancel from 0xea6321d3"
+  for: [notes]
+- id: strike-4
+  call: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  data: "0xd547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783000000000000000000000000b578dc847e3142a366cf57b409c00fac6f38727d"
+  from: "0xd5bc4bc0d8c055fcf2ba97010c9d32ffc7d424d9"
+  is: "0x"
+  says: "the Safe can take the right to cancel from 0xb578dc84"
+  for: [notes]
+- id: strike-5
+  call: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  data: "0xd547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783000000000000000000000000be73dea9c8dcddb6b03f7e5797b85982065fe34e"
+  from: "0xd5bc4bc0d8c055fcf2ba97010c9d32ffc7d424d9"
+  is: "0x"
+  says: "the Safe can take the right to cancel from 0xbe73dea9"
+  for: [notes]
+- id: strike-stranger
+  call: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  data: "0xd547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f7830000000000000000000000002f44bd2a54ac3fb20cd7783cf94334069641dac9"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "a stranger can't"
+  for: [notes]
+- id: strike-open
+  source: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  file: "src/TimelockSafeGuard.sol"
+  line: 424
+  has: "method == this.revokeRole.selector"
+  says: "removing a canceller passes the guard at once"
+  for: [notes]
+- id: struck-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/61aeb13063ea073fbc4f5f4931d34387d188fb5b/multisig-power/fork/struck-cancellers.txt"
+  says: "on a fork, all five cancels are refused once removed, and a pause doesn't stop the mint"
+  for: [notes]
+- id: unpause-open
+  call: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  fn: "isAllowedSelector(address,bytes4)(bool)"
+  args: ["0xc96de26018a54d51c097160568752c4e3bd6c364", "0x3f4ba83a"]
+  is: true
+  says: "the guard lets the Safe unpause FBTC without a wait"
+  for: [notes]
+- id: pausers-open
+  call: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  fn: "isAllowedSelector(address,bytes4)(bool)"
+  args: ["0x09e4c43ed89e5972df026d94fda3a7680637c59a", "0xd547741f"]
+  is: true
+  says: "and remove the accounts that may pause it"
+  for: [notes]
+- id: pauser-strike
+  call: "0x09e4c43ed89e5972df026d94fda3a7680637c59a"
+  data: "0xd547741f315f666274635f70617573657200000000000000000000000000000000000000000000000000000000000000120266ac9f9b2841e4815b5302f1de2be2f5c8d5"
+  from: "0xd5bc4bc0d8c055fcf2ba97010c9d32ffc7d424d9"
+  is: "0x"
+  says: "the Safe can take the right to pause from 0x120266ac"
+  for: [notes]
+- id: canceller-1-owners
+  call: "0x2f44bd2a54ac3fb20cd7783cf94334069641dac9"
+  fn: "getOwners()(address[])"
+  is: ["0xc37642355c18ec9c3b3268aac67e33516aa115eb", "0x207e804758e28f2b3fd6e4219671b327100b82f8", "0x5a021dc06a9630bb56099b8aedfadc2dea7eb317", "0xaac91f5766905ce034fe9f650d067a236e845c45", "0xe8da2d2381500e863de1d8396c86c947c8e3fd3a", "0x3dc5fcb0ad5835c6059112e51a75b57dba668eb8", "0x915dc866e2e5e64f912a5ac1d40e3be4597f172a"]
+  says: "its seven owners"
+  for: [notes]
 - id: canceller-1-need
   call: "0x2f44bd2a54ac3fb20cd7783cf94334069641dac9"
   fn: "getThreshold()(uint256)"
   is: 3
-  says: "it is a Safe; this many owners act for it"
+  says: "it is a Safe; three of its owners act for it"
   for: [notes]
 - id: module-no-bridge
   selector: "0x09e4c43ed89e5972df026d94fda3a7680637c59a"
@@ -465,6 +545,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Five of eight owners sign (seven plain ECDSA keys); the Safe owns FBTC and setBridge is owner-only; the guard runs the order after three days, and six accounts can cancel but the attacker reschedules."
   claims: "8f4a13052632e7c070f4ba2bf100c724b15678232ce083fe379b6c8b4f89b76f"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The guard passes revokeRole and unpause at once (lines 424 and isAllowedSelector), the Safe can strike all five cancellers, 0x2f44bd2a is 3-of-7, and the run matches; value unchanged."
+  claims: "6437bba45f10c2d244c0df2df86d0f281e1188e28f557bf6f8c92355f1a34230"
 related: [fbtc-c96de260-minter-key]
 ---
 
@@ -482,7 +568,7 @@ This Safe decides who may mint FBTC, of which 428 are outstanding. It obeys five
 
 ### Mechanism
 
-setBridge is open to the token's owner, and the bridge calls mint for any amount. The Safe's guard lets only a few orders through at once: scheduling, cancelling, and naming or removing the accounts that may send. Anything else has to be scheduled and waits three days. The forged owners schedule setBridge, name their own account a sender, and run the order when the wait is over.
+setBridge is open to the token's owner, and the bridge calls mint for any amount. The Safe's guard lets a few orders through at once: scheduling, cancelling, giving and taking away roles, and a short list such as an unpause. A new bridge has to be scheduled and waits three days. The forged owners schedule setBridge, name their own account a sender, and run the order when the wait is over.
 
 Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 
@@ -496,9 +582,10 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is all FBTC outstanding at the BTC price of Chainlink's feed at the block: an upper bound, not funds held and not what the forged tokens would sell for.
-- The three days are the defence. Six accounts can cancel a scheduled order: this Safe, a 4-of-7 Safe (0x2f44bd2a), three plain keys (0xe1952cae, 0xea6321d3, 0xb578dc84) and the owner 0xbe73dea9. The attacker's keys can schedule it again.
+- Who can stop it: only this Safe, if five honest owners cancel the order within the three days. Five other accounts may cancel too: a 3-of-7 Safe (0x2f44bd2a), three plain keys (0xe1952cae, 0xea6321d3, 0xb578dc84) and the owner 0xbe73dea9. But the guard lets this Safe remove them at once, so the attacker does that before he orders anything. On the fork all five cancels are then refused.
+- A pause of FBTC doesn't stop it either. Some accounts may pause it through the module, but the guard lets this Safe unpause without a wait. On the fork the attacker unpauses, becomes the bridge and doubles the supply in one transaction. He can also remove those accounts at once.
 - One owner is a 6-of-14 Safe. The attack doesn't need it; its owners have to change their keys too.
-- A module is enabled, FBTC's governor. It lets listed accounts pause the token and lock users; it can't name a bridge. The swap of an owner has to be scheduled and waits three days too (check `swap-waits`).
+- A module is enabled, FBTC's governor. It lets listed accounts lock users too; it can't name a bridge. The swap of an owner has to be scheduled and waits three days too (check `swap-waits`).
 - Whose money: the FBTC outstanding belongs to whoever holds it. The Safe itself holds nothing.
 
 ### History
@@ -506,3 +593,4 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - 2026-12-31: found by reading who controls the contracts of the cards on main (#209).
 - 2026-12-31: the accounts that can cancel named, a check for the module and for the owner swap, and `whose` from mixed to users, after skylenet's reading (#6922).
 - 2026-12-31: read and confirmed for #6922.
+- 2027-01-01: the card called the three days the defence, because six accounts can cancel. The attacker can remove five of them first, run on a fork (#209). 0x2f44bd2a needs three owners, not four. The rating stays: the owners can still swap in place, after the same wait.

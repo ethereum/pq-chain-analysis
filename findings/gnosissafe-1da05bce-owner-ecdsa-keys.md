@@ -245,6 +245,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-4 GnosisSafe, four plain ECDSA owners; two test keys send all 3,173 stETH, refused with real owners or one key short; no modules or guard; swapOwner is a self-call; mixed whose reading in Checks."
   claims: "fdbfb87cf2682d61f13ce2b0f10535b0904b934a46ef59fc4ec995014089293e"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mixed holds: held-today gives owners 47/48/42% of $11.5M, over 1% in all three, 52-58% not theirs; 0xebe1495e $4.62M and owners' $2.9M/$2.2M reproduce on Etherscan."
+  claims: "76c332a05531f66a1ce9aa740d08097e74558e224b64376f0332459d92a6ff80"
 related: []
 ---
 
@@ -278,8 +284,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: stETH worth $4,852,857, wstETH worth $3,782,938, ETH worth $2,850,945.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $2.9M and took out $2.1M. 0xebe1495e left $4.6M and 0x405237f3 left $3.8M and 0xa3802a0a left $1.8M, and each had sent ETH to an owner who then ran the Safe. Other accounts left $4.8M, the largest 0x56eddb7a with $1.6M. Money that reached an owner from another plain account in the week before it paid in counts as passing through. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $2.9M and took out $2.1M. 0x405237f3, whose ETH was most of the ETH an owner ran the Safe with, left $3.8M. Other accounts left $11.2M, the largest 0xebe1495e with $4.6M. Money that reached an owner from another plain account in the week before it paid in counts as passing through. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: `whose` kept: 0xebe1495e and 0xa3802a0a left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).

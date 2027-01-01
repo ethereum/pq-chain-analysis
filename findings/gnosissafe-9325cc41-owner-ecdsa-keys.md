@@ -304,6 +304,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: holds-2/holds-3 (409,523 cUSDCv3, 401,771 aEthUSDT) and taken-2 pass; the front's 'above all' names the three largest; no Aave or Comet debt (I read zero); value, whose and MEDIUM unchanged."
   claims: "d05a12e3e1b5c36d73f5fa3f67169df62c7a826a504d3d015aa60e68ae5c5f19"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mixed holds: owner 0x35c72072 paid in $1.9M while 0xb8dfe011 and others left untied $1.2M, matching the 67% share; role-limits line 109 of Roles.sol confirmed on Etherscan."
+  claims: "185627c3cbe6818db7adbcaa1c9c9163ced6bb247ceb50ea88284387f6ed7893"
 related: []
 ---
 
@@ -338,7 +344,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 836,126 aEthUSDC ($0.8M), 409,523 cUSDCv3 ($0.4M), 401,771 aEthUSDT ($0.4M), 179,520 sUSDS ($0.2M), 180,811 cUSDTv3 ($0.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $1.9M and took out $600k. 0x8c545be5 left $390k, and it had sent ETH to an owner who then ran the Safe. Other accounts left $793k, the largest 0xb8dfe011 with $777k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $1.9M and took out $600k. Other accounts left $1.2M, the largest 0xb8dfe011 with $777k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -346,3 +352,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: `whose` kept: 0x8c545be5 left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).

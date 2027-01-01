@@ -140,7 +140,7 @@ checks:
   from: "0xa75c21c5be284122a87a37a76cc6c4dd3e55a1d4"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0xa75c21c5be284122a87a37a76cc6c4dd3e55a1d4"
   data: "0xe318b52b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000070c7f3e7ea2d6aa817aa209e714a4ab643838634000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -259,6 +259,36 @@ checks:
   has: "onlyRole(DEFAULT_ADMIN_ROLE)"
   says: "only an admin can cancel an order"
   for: [notes]
+- id: own-holds
+  call: "0x0f81001ef0a83ecce5ccebf63eb302c70a39a654"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa75c21c5be284122a87a37a76cc6c4dd3e55a1d4"]
+  is: 15435307181946394419811574
+  says: "the Safe itself holds 15,435,307 DOLO"
+  for: [what, notes]
+- id: own-taken
+  call: "0xa75c21c5be284122a87a37a76cc6c4dd3e55a1d4"
+  data: "0x6a7612020000000000000000000000000f81001ef0a83ecce5ccebf63eb302c70a39a6540000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb00000000000000000000000044444444444444444444444444444444444444440000000000000000000000000000000000000000000cc48dadd1c9df955a54f6000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082731bbb86dc9ba58623a1395816306785a84991bf700a7924c9deae6666e0a1190d389e984a36285c0e0f3f55a5d477fe41defb341f71deb7864cf5918c82f7151c8916fc8cab5fc31d8131ebe8a5cc1c40cb27ebea62c28e90bed41de5804fbb2f396cc11ad47b47ed24aba49478e9fc172b82258946d5bb845cf9f470f2e01ac31b000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xa75c21c5be284122a87a37a76cc6c4dd3e55a1d4":
+      stateDiff:
+        "0x03be5d3c2d0b496f7391dd3400b7cf4c820201877c9260984fb9c066c34c8f57": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0xd35aa8c15912a037fcd75bd3825cd625a156fef7385d11355b0dcd416006c4ac": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with two test keys as owners, it sends all its DOLO to a stranger"
+  for: [what, notes]
+- id: own-refused
+  call: "0xa75c21c5be284122a87a37a76cc6c4dd3e55a1d4"
+  data: "0x6a7612020000000000000000000000000f81001ef0a83ecce5ccebf63eb302c70a39a6540000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb00000000000000000000000044444444444444444444444444444444444444440000000000000000000000000000000000000000000cc48dadd1c9df955a54f6000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082731bbb86dc9ba58623a1395816306785a84991bf700a7924c9deae6666e0a1190d389e984a36285c0e0f3f55a5d477fe41defb341f71deb7864cf5918c82f7151c8916fc8cab5fc31d8131ebe8a5cc1c40cb27ebea62c28e90bed41de5804fbb2f396cc11ad47b47ed24aba49478e9fc172b82258946d5bb845cf9f470f2e01ac31b000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "with the real owners the same signatures are refused"
+  for: [notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -272,12 +302,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test keys give the first order at the block; after five minutes a false price lets the four main tokens be borrowed. Only this Safe can cancel."
   claims: "dbcfaf25b61fcdb99dd531d9147818a8f8c07f331773bcd21dc5d7fb39b5f1d6"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own-holds (15,435,307 DOLO), own-taken and own-refused pass; DOLO is the largest of $797k (Dolomite margin account 0: USDC $212k, USD1 $206k, no debt); Safe 1.4.1 (bytes,bytes) right; MEDIUM stands."
+  claims: "4df50c097e750ba768616daa38234ffb9ebd7abeb69082f259d854e82975b311"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Record: 2 of 3 keys replace every owner, old owners refused; no guard or module; cancel is DEFAULT_ADMIN_ROLE and this Safe is its only holder; 'nobody can stop it' is true."
+  claims: "10c9d2ec85a03e7a0d3da8e2c1a7198ea5e819abc4df6b2b8358aa05cb8e19c6"
 related: []
 ---
 
 ## What happens
 
-This Safe runs the control contract of Dolomite's lending market, which holds 234 weETH, 337,726 USDC and 177 WETH and other tokens of users. It obeys two of its three ECDSA keys. A quantum attacker who derives two sets a false price and borrows nearly everything after five minutes.
+This Safe runs the control contract of Dolomite's lending market, which holds 234 weETH, 337,726 USDC and 177 WETH and other tokens of users. It obeys two of its three ECDSA keys. Whoever derives two sets a false price and borrows nearly everything after five minutes. It also holds $797,450 itself.
 
 ## Evidence
 
@@ -295,15 +337,18 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- What the Safe holds itself, about $797,450 at block 26,738,500, isn't in `value.usd`: DOLO $220,229, dUSDC $212,283, dUSD1 $206,306, LINK $157,088, WETH $1,544. The tool doesn't price DOLO, dUSDC, dUSD1; those are DefiLlama's or the vaults' own prices. That price says nothing about how much of it can be sold. The same keys send it away at once; the run does it for DOLO.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - paid-0 gives the control contract one USDT to supply; the attacker would bring his own.
 - Other tokens worth about $15,000, 76,265 CRV above all, stay in the run and aren't counted.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
-- Who can stop it: only this Safe can cancel an order (check `cancel`); by the role logs it is the only admin. A pause contract can only change price sources, which the forged owners can set again.
+- Who can stop it: nobody. Only this Safe can cancel an order (check `cancel`), and with no wait the forged keys put new owners in the real ones' places first (owners-replaced). By the role logs it is the only admin. A pause contract can only change price sources, which the forged owners can set again.
 - Whose money: the lending market's depositors, who pay in through Dolomite's own router.
 
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: read for #6874: who can cancel, and what the run leaves; the signer's interface corrected.
+- 2026-12-31: what the Safe holds itself added to the front and the notes (#6922).
+- 2027-01-01: this Safe's real owners can't cancel or undo an order made with their forged keys, which can replace them first (#6869).

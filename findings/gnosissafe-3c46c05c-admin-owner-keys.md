@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 12989168
+  usd: 16245484
   whose: users
   basis: escrow
 activity:
@@ -257,6 +257,34 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: bridge-admin
+  call: "0xa2dca85bb892de55d8b262d1806114733106e8d1"
+  fn: "owner()(address)"
+  is: "0x3c46c05c2eba8edd0b0f0c8b1d2fbf9fc53ea01e"
+  says: "the same proxy admin, which the chain's token bridge 0x3b95bc95 obeys too, obeys this Safe"
+  for: [what, notes]
+- id: bridge-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3b95bc951ee0f553ba487327278cac44f29715e5"]
+  is: 2015700538706
+  says: "the chain's token bridge holds 2,015,701 USDT"
+  for: [evidence-3, notes]
+- id: bridge-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3b95bc951ee0f553ba487327278cac44f29715e5"]
+  is: 1159320423284
+  says: "the chain's token bridge holds 1,159,320 USDC"
+  for: [evidence-3, notes]
+- id: others-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/3c46c05c.txt"
+  says: "the run on a fork: the same five forged keys also take what these contracts hold; with one fewer the Safe refuses"
+  for: [what, evidence-3, justification, notes]
+- id: others-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/Rollups.t.sol"
+  says: "the script that made it"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -270,24 +298,32 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Five of seven owners, proxy admin and upgrade read; pinned run matches 8,437 ETH; whose reading not contradicted."
   claims: "1ffd7bae0e73e3d9ca0180406b79970836c1a1fa32b4c4208f59c372e1632473"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Amounts and ownership reproduce: the token bridge 0x3b95bc95 has proxy admin 0xa2dca85b (owner is this Safe), its messenger names the same portal, and its 8 tokens price to $3,256,316 exactly."
+  claims: "e5ff64b1180ee67687305c46fa36e17ca4e8fae507b1241cd1588d05f7377d5a"
 related: []
 ---
 
 ## What happens
 
-This Safe can replace the code of a withdrawal portal of the OP kind, which holds ETH for users of a second chain. It obeys five of its seven ECDSA keys. A quantum attacker who derives five installs code that sends him everything, at once. Nobody else can stop it.
+This Safe can replace the code of a second chain's withdrawal portal and token bridge, which hold its users' ETH and tokens. It obeys five of its seven ECDSA keys. A quantum attacker who derives five installs code that sends him everything, at once. Nobody else can stop it.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x3c46c05c2eba8edd0b0f0c8b1d2fbf9fc53ea01e) needs five of its seven owners, all ECDSA keys. It has no guard, module or wait.
 - It owns [the proxy admin](https://etherscan.io/address/0xa2dca85bb892de55d8b262d1806114733106e8d1) of the contract, which can replace its code.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt), five forged keys take all 8,437 ETH of [the contract](https://etherscan.io/address/0x9168765ee952de7c6f8fc6fad5ec209b960b7622). With four, the Safe refuses.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt), five forged keys take all 8,437 ETH of [the portal](https://etherscan.io/address/0x9168765ee952de7c6f8fc6fad5ec209b960b7622). In [another run](https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/3c46c05c.txt) they also take 2,015,701 USDT and 1,159,320 USDC of [the bridge](https://etherscan.io/address/0x3b95bc951ee0f553ba487327278cac44f29715e5). With four, the Safe refuses.
 
 ## Reviewer notes
 
 ### Mechanism
 
 The Safe owns the proxy admin. Its upgrade call sets new code at once. In the run the new code sends everything to a test account.
+
+The chain's token bridge 0x3b95bc95 has the same proxy admin, and goes the same way.
 
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
@@ -297,7 +333,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
 - Which chain it serves isn't read: neither the contract nor its admin names it.
+- Other contracts' money in `value.usd`: the token bridge 0x3b95bc95 ($3.3M). It has no card of its own.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2027-01-01: the run now covers the other escrows that the same keys open (#209). `value.usd` from 12,989,168 to 16,245,484. The rating stands.
