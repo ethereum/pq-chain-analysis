@@ -305,6 +305,7 @@ checks:
   is: '0x5aabbd895f7d173d2923ee433b871c1507e67e9f'
   says: the account that can change the verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -316,6 +317,7 @@ checks:
   is: 0x
   says: that account can set other verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -333,8 +335,17 @@ checks:
   is: empty
   says: that account is a plain key
   for:
+  - what
   - evidence-3
   - notes
+- id: run-one-key
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/run-one-key.txt"
+  says: "the run on a fork: that account names itself the only verifier and a message it invented mints"
+  for: [what, justification, notes]
+- id: run-one-key-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/OneKey.t.sol"
+  says: "the test that made it"
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-30
@@ -347,6 +358,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the mint line, the route's fixed verifiers and quorums, the plain-key account that sets other verifiers, and the fork run that mints and mints nothing one key short, all re-read; MEDIUM by the setting with nothing to switch to"
   claims: "89553e3552ce43b0f36109d6bbaf29f109e71fc1ce928b6fcd66bee7f0e79553"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1 route re-read: 6 keys, as the front says; delegate 0x5aabbd89 is a plain key whose switch works, stranger reverts; run-one-key mints with that one key (the owner is a Safe, not needed)."
+  claims: "36c7335acb5b62a02f56229a7a9ebe94e56b361a60e119786367be3a6ac76643"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -356,7 +373,7 @@ related:
 
 ## What happens
 
-This LayerZero application mints GAIB on messages from other chains. A message from BNB Chain counts once four fixed verifiers sign it with ECDSA keys. A quantum attacker who derives six of those keys can fake a message and mint at least 1,000,000,000 at once.
+This LayerZero application mints GAIB on messages from other chains. A message from BNB Chain counts once four fixed verifiers sign it with ECDSA keys. With six of those keys, or the plain key 0x5aabbd89, which can first switch the verifiers, a quantum attacker mints at least 1,000,000,000 at once.
 
 ## Evidence
 
@@ -383,6 +400,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - The other routes were not read.
+- Fewest keys: one. 0x5aabbd89 can switch the verifiers, name itself and have any message mint (switch, run-one-key).
 
 ### History
 
@@ -390,3 +408,4 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - 2026-12-30: judgment and checks written; the forged message run through the full route.
 - 2026-12-30: the sentence on other routes that no check read is gone (#6579).
 - 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands.
+- 2027-01-02: the front names the one key that can switch the verifiers (#7194).
