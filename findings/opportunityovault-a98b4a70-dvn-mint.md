@@ -229,6 +229,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint line, required verifiers and quorums, the delegate that switches them, the pinned fork run, and whose: transfers from non-owner accounts (deposit code for the vault), all re-read"
   claims: "9ff605cd8d046433cfade17299a8d6ecf47eed307c29d336bed3e40365a3b404"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Recomputed the Monad tx's signing hash (type 2, chain id 143): 0xa0409eec\u2026; the tx hash matches and it recovers to 0x5c2affd4, as the ecrecover check returns; 15 Monad txs; front backed."
+  claims: "b1d9c4629bb0970a3ca9ee7dbfd823af1e583d06bb989d07bd1fb6295d1d4b56"
 related: [dvn-373a6e5c-dvn-ecdsa-signers, dvn-373a6e5c-rotate-signer-before-migrating, dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-c9ca319f-dvn-ecdsa-signers, dvn-c9ca319f-rotate-signer-before-migrating]
 ---
 
