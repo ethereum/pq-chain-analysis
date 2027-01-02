@@ -1,0 +1,6 @@
+exec(open('rev.py').read().split("for n,t,ad_")[0])
+D=json.load(open('/tmp/m79r2.json'))
+for p,t in(('3300f27e','0x7a56e1c57c7475ccf742a1832b028f0456652f97'),('d8f734c9','0x7a56e1c57c7475ccf742a1832b028f0456652f97'),('df4cd862','0x7a56e1c57c7475ccf742a1832b028f0456652f97'),('779a9dc9','0xd9d920aa40f578ab794426f5c90f6c731d159def'),('ba0e1c1f','0x325dc9ebcec31940c658acaca45f8293418d811e'),('7b6e9ea7','0xe7c253ead50976caf7b0c2cbca569146a7741b50'),('d4304d2d','0xe7c253ead50976caf7b0c2cbca569146a7741b50')):
+    a=[d['a'] for d in D.values() if d['a'].startswith('0x'+p)][0];r=full(t,SB);h=multi([(t,s('hasRole(bytes32,address)')+bytes.fromhex(r[2:])+encode(['address'],[a])),(t,s('getRoleAdmin(bytes32)')+bytes.fromhex(r[2:]))],b);print(p,r,int(h[0][1].hex(),16),h[1][1].hex()[:10])
+for p,t in(('229a1956','0xdbb5cf12408a3ac17d668037ce289f9ea75439d7'),('9797e886','0xdbb5cf12408a3ac17d668037ce289f9ea75439d7'),('4109f7e5','0x59d9356e565ab3a36dd77763fc0d87feaf85508c'),('fd34e186','0x22ae3d9a738471f405169af055d31c687087d4c7')):
+    a=[d['a'] for d in D.values() if d['a'].startswith('0x'+p)][0];h=multi([(t,s('hasRole(bytes32,address)')+bytes.fromhex(M[2:])+encode(['address'],[a]))],b);print(p,int(h[0][1].hex(),16))
