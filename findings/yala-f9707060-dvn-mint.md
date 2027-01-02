@@ -2,7 +2,7 @@
 id: yala-f9707060-dvn-mint
 format: 2
 title: "Forged bridge messages mint YALA without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -90,14 +90,14 @@ checks:
   args: ["0xf970706063b7853877f39515c96932d49d5ac9cd"]
   is: "0xaa57db9286b6d3c1ff85aa06629e48ff32db7149"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000f970706063b7853877f39515c96932d49d5ac9cd000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0xaa57db9286b6d3c1ff85aa06629e48ff32db7149"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000f970706063b7853877f39515c96932d49d5ac9cd000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
@@ -109,7 +109,7 @@ checks:
   code: "0xaa57db9286b6d3c1ff85aa06629e48ff32db7149"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-sent"
   nonce: "0xaa57db9286b6d3c1ff85aa06629e48ff32db7149"
   min: 82
@@ -129,18 +129,36 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/8e809afa1e9fe08fabf05bcc14b68134f6ae5072/message-minters-below-24/MintersBelow24.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: run-switch
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b8b12176d532662c8950763748dd767f9fe10742/minter-homes-7507/run.txt"
+  says: "the run on a fork: that account names itself the only verifier, and a message it invented mints"
+  for: [what, justification, notes]
+- id: run-switch-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b8b12176d532662c8950763748dd767f9fe10742/minter-homes-7507/M7507.t.sol"
+  says: "the test that made it"
+  for: [notes]
+- id: home
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b8b12176d532662c8950763748dd767f9fe10742/minter-homes-7507/README.md"
+  says: "every route's verifiers, and what the other chains' ends mint or lock"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: YALA: two routes, two verifiers, three keys; the plain key 0xaa57db92 may switch them and the run mints with it alone; the owner is a 3-of-5 Safe; no end locks YALA"
+  claims: "6d8774771cc7e2956aa9fc2dc3bbe7972070ec87757dd3b48c435cf9434d72bc"
 related: ["yala-f9707060-signed-shortcut-lost"]
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of YALA: it mints YALA when a message from BNB Chain says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints YALA at will.
+This contract is the LayerZero bridge of YALA: it mints YALA when a message from BNB Chain says so. The message counts once two verifiers have signed it with ECDSA keys. With three keys, or just the plain key 0xaa57db92, which can first switch the verifiers, a quantum attacker mints YALA at will.
 
 ## Evidence
 
@@ -168,9 +186,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Every route was read: none asks for fewer than three keys (home). Not run: the other routes.
+- Where forged YALA can go: On BNB Chain and Base the other ends mint too and lock none (home).
+- Another way in: 0xaa57db92 alone can name other verifiers and have any message mint (switch, run-switch), and is ECDSA too. That is fewer than the three keys the verifiers need.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the other way in, every route and where the forged tokens can go (#7507).

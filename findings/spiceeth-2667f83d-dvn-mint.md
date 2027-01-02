@@ -2,7 +2,7 @@
 id: spiceeth-2667f83d-dvn-mint
 format: 2
 title: "Forged bridge messages mint SPICE without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -46,11 +46,17 @@ checks:
   is: "SPICE"
   says: "the token's symbol"
   for: [what]
-- id: "supply"
+- id: supply
+  call: "0x2667f83dcb580894e26c7e67170ac8ef044dcb66"
+  fn: "localSupply()(uint256)"
+  is: 2218938783125000000000000
+  says: "the SPICE that exists on Ethereum is 2,218,938"
+  for: [evidence-3, notes]
+- id: supply-told
   call: "0x2667f83dcb580894e26c7e67170ac8ef044dcb66"
   fn: "totalSupply()(uint256)"
   is: 22179029943600000000000
-  says: "the supply here is 22,179 SPICE"
+  says: "totalSupply() answers 22,179, from two older snapshots"
   for: [evidence-3, notes]
 - id: "peer"
   call: "0x2667f83dcb580894e26c7e67170ac8ef044dcb66"
@@ -102,14 +108,14 @@ checks:
   args: ["0x2667f83dcb580894e26c7e67170ac8ef044dcb66"]
   is: "0xf18e0f5b1555102358dd564b65a0e64707b62406"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000002667f83dcb580894e26c7e67170ac8ef044dcb66000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0xf18e0f5b1555102358dd564b65a0e64707b62406"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000002667f83dcb580894e26c7e67170ac8ef044dcb66000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
@@ -121,7 +127,7 @@ checks:
   code: "0xf18e0f5b1555102358dd564b65a0e64707b62406"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-sent"
   nonce: "0xf18e0f5b1555102358dd564b65a0e64707b62406"
   min: 43
@@ -141,24 +147,42 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/8e809afa1e9fe08fabf05bcc14b68134f6ae5072/message-minters-below-24/MintersBelow24.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: run-switch
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b8b12176d532662c8950763748dd767f9fe10742/minter-homes-7507/run.txt"
+  says: "the run on a fork: that account names itself the only verifier, and a message it invented mints"
+  for: [what, justification, notes]
+- id: run-switch-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b8b12176d532662c8950763748dd767f9fe10742/minter-homes-7507/M7507.t.sol"
+  says: "the test that made it"
+  for: [notes]
+- id: home
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b8b12176d532662c8950763748dd767f9fe10742/minter-homes-7507/README.md"
+  says: "every route's verifiers, and what the other chains' ends mint or lock"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SPICE: one route, four verifiers, six keys; the owner's plain key may switch them, run with it; the supply here is localSupply(), 2,218,938, not totalSupply()"
+  claims: "2f18f238c25df5d76770fefff8692269d228a8afa30ac71a29caf3f2f3327745"
 related: ["spiceeth-2667f83d-signed-shortcut-lost"]
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of SPICE: it mints SPICE when a message from Arbitrum says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys mints SPICE at will.
+This contract is the LayerZero bridge of SPICE: it mints SPICE when a message from Arbitrum says so. The message counts once four verifiers have signed it with ECDSA keys. With six keys, or just its owner's plain key, which can first switch the verifiers, a quantum attacker mints SPICE at will.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x2667f83dcb580894e26c7e67170ac8ef044dcb66#code) mints whatever amount a delivered message states.
 - [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Arbitrum through once four verifiers have signed it.
-- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/8e809afa1e9fe08fabf05bcc14b68134f6ae5072/message-minters-below-24/run-1.txt), test keys in the verifiers' place mint 22,179 SPICE, the whole supply here again; one verifier short, the message is refused.
+- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/8e809afa1e9fe08fabf05bcc14b68134f6ae5072/message-minters-below-24/run-1.txt), test keys in the verifiers' place mint 22,179 SPICE, where 2,218,938 existed; one verifier short, the message is refused.
 
 ## Reviewer notes
 
@@ -178,11 +202,14 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - owner() at block 26,740,000: 0xf18e0f5b1555102358dd564b65a0e64707b62406
 - Sourcify for 0x2667f83dcb580894e26c7e67170ac8ef044dcb66: verified, name SpiceETH
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
-- `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
+- `value.usd` is what the contract itself holds. The run minted 22,179 SPICE, the number totalSupply() answers. That is not the supply here: it adds two older snapshots (supply-told), and localSupply() says 2,218,938 (supply). What they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Every route was read: none asks for fewer than six keys (home). Not run: the other routes.
+- Where forged SPICE can go: On Arbitrum the other end mints too and locks none (home).
+- Another way in: 0xf18e0f5b alone can name other verifiers and have any message mint (switch, run-switch), and is ECDSA too. That is fewer than the six keys the verifiers need.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the other way in, every route and where the forged tokens can go (#7507).
