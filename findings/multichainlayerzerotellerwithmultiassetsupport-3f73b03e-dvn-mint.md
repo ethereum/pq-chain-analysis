@@ -217,7 +217,7 @@ related: []
 
 ## What happens
 
-This contract is the LayerZero teller of the Nest Mineral vault: it mints vault shares (nMNRL), with nothing paid in, when a message from Plume says so. Two verifiers must sign it with ECDSA keys, but one plain key may replace them. A quantum attacker who recovers that key mints at will.
+This LayerZero teller mints shares of the Nest Mineral vault (nMNRL), with nothing paid in, when a message from Plume says so. Three forged keys of its two verifiers are enough, or one forged key of the account that can switch the verifiers first. Either way a quantum attacker mints at will.
 
 ## Evidence
 
@@ -253,3 +253,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: confirmed by a second reader, who ran the shorter way in: one plain key names itself as the verifier (#7435).
+- 2027-01-02: the front names both ways in, by the census's rule (#7435).
