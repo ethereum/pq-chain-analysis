@@ -3,8 +3,8 @@ id: contract-f0a5cebd-ccip-forged-mint
 format: 2
 title: "Forged CCIP messages from Wemix mint CROW on Ethereum"
 status: candidate
-severity: HIGH
-justification: "Forged CCIP signatures mint CROW at will; no way to change its router is known, so it is rated as if none exists."
+severity: MEDIUM
+justification: "Forged CCIP signatures mint CROW at will; its router is fixed, and only CCIP's timelock can switch the router's off-ramps."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -150,6 +150,26 @@ checks:
   is: false
   says: "and is not paused"
   for: [what, notes]
+- id: "router-owner"
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  fn: "owner()(address)"
+  is: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  says: "CCIP's timelock owns the router"
+  for: [justification, notes]
+- id: "ramp-switch"
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  data: "0xda5fcac80000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000475f3a7c1964d249000000000000000000000000c1ecce580b2c96f4fd202fb7c2a259ece19a1bf20000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  is: "0x"
+  says: "called by that timelock, the router drops the Wemix off-ramp"
+  for: [justification, notes]
+- id: "ramp-switch-other"
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  data: "0xda5fcac80000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000475f3a7c1964d249000000000000000000000000c1ecce580b2c96f4fd202fb7c2a259ece19a1bf20000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
@@ -175,9 +195,9 @@ This contract mints CROW on Ethereum when CCIP's router delivers a message from 
 
 The router calls ccipReceive with a message an off-ramp has executed; the receiver refuses another caller, another source chain and another sender than its partner 0x26e07c47 on Wemix, and mints the amount the message states to the account it names. The simulation took the message of a real delivery (block 20,717,812, off-ramp 0x3a129e6c) and changed its receiver and amount. The Wemix off-ramp 0xc1ecce58 (EVM2EVMOffRamp 1.5.0) executes a message only under a root that commit store 0xa4755cd6 holds, which takes f+1 = 6 ECDSA signatures from a listed sender, whose keys are public; the older off-ramp 0x3a129e6c and the 2.0 off-ramp 0x408428bc also serve Wemix.
 
-Who can change it: the owner, a plain key, can pause the receiver (the selector is there; not simulated). No function to change its router or upgrade it is known: the code is unverified, has no setRouter selector and is not a proxy. CROW's minter role is kept by a role contract this card did not read.
+Who can change it: the owner, a plain key, can pause the receiver (the selector is there; not simulated). No function to change its router or upgrade it is known: the code is unverified, has no setRouter selector and is not a proxy. What the router delivers is CCIP's to change: its owner, CCIP's timelock 0x44835bbb, lists and drops the off-ramps (simulated for Wemix's). CROW's minter role is kept by a role contract this card did not read.
 
-Rating: it is not established that anyone can switch what the receiver trusts, so it is rated as if nobody can (step 4): HIGH.
+Rating: one known operator's setting, the router's off-ramps, still switches what the receiver trusts, but nothing that checks post-quantum signatures exists to switch to: MEDIUM, as for the renounced LayerZero apps on defaults.
 
 ### Checks
 
@@ -191,7 +211,7 @@ Rating: it is not established that anyone can switch what the receiver trusts, s
 
 ### Questions
 
-- Chainlink's router owner can list other off-ramps for Wemix; does that count as a setting that switches the verification (MEDIUM), or is HIGH right for a receiver nobody else can change?
+- Only CCIP's timelock, through the router's off-ramps, can switch what this receiver trusts; does that count as a setting (MEDIUM), or is HIGH right for a receiver its own team cannot change?
 - Who holds CROW's minter role besides this receiver, and can the role contract's admin take it away?
 
 ### History
