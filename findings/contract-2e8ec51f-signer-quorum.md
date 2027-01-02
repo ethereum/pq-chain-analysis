@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintFromLock needs the relayer role and two ECDSA signers; the admin can grant or revoke the relayer role, a stranger can't: LOW (a setting that names an account); whose=users backed by users-mint."
   claims: "1e6926da45342abc6f69de4c14e8a5117d1a995da13f196c11e8a4c46a868155"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 28 of LockMintBridge.sol at 0x47ab5ce1 reads `contract LockMintBridge is ...`; runtime code at both addresses is identical (keccak 0x2cfef214\u2026, 9,897 bytes) at block 26,724,900."
+  claims: "a268a0f466a82cf1e479827901ed70b3b37c2eb587305c235975084da5461088"
 related: []
 ---
 
