@@ -13,7 +13,7 @@ block: 26600000
 contract:
   address: "0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c"
   name: "LockReleaseTokenPool"
-  project:
+  project: chainlink
   label:
   code: bytecode
   code_url: https://etherscan.io/address/0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c#code
@@ -295,6 +295,41 @@ checks:
   is: "0x5fc7fd9b995f0d966ae3abfd8e73321c58c8c0fcbd6ade8a136ceba97037280c"
   says: "so does the code of the contract the source lines are read at: the same code but for that"
   for: [evidence-1, evidence-2, justification, what, whose]
+- id: docs
+  ref: https://github.com/smartcontractkit/documentation/blob/1524868a6b135e02faa4c22e6c8bd08ba57e79df/src/config/data/ccip/v1_2_0/mainnet/tokens.json
+  says: "Chainlink's own CCIP token list names this address as the Ethereum pool for PIXEL"
+  for: [project]
+- id: no-rebalancer
+  call: "0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c"
+  fn: "getRebalancer()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "no account is named that may take the pool's tokens out"
+  for: [notes]
+- id: ronin-in
+  logs: "0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c"
+  topic: "0xc17cea59c2955cb181b03393209566960365771dbba9dc3d510180e7cb312088"
+  from: 22338104
+  to: 22338104
+  topics: ["0x00000000000000000000000064192819ac13ef72bf6b5ae239ac672b43a9af08"]
+  count: 1
+  says: "Ronin's gateway 0x64192819 put tokens in as the pool's rebalancer"
+  for: [notes]
+- id: owner-out
+  logs: "0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c"
+  topic: "0xc2c3f06e49b9f15e7b4af9055e183b0d73362e033ad82a07dec9bf9840171719"
+  from: 26386857
+  to: 26386857
+  topics: ["0x00000000000000000000000044835bbba9d40deda9b64858095ecfb2693c9449"]
+  count: 1
+  says: "the timelock took one unit of the token out of the pool"
+  for: [notes]
+- id: registry-admin
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getTokenConfig(address)((address,address,address))"
+  args: ["0x3429d03c6f7521aec737a0bbf2e5ddcef2c3ae31"]
+  is: ["0x44835bbba9d40deda9b64858095ecfb2693c9449", "0x0000000000000000000000000000000000000000", "0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c"]
+  says: "CCIP's token registry has the same timelock as the token's administrator, and names the pool"
+  for: [project, notes]
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -319,6 +354,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
   claims: "bd728293ed3c95a5d76d43248ed06d6f7478fbbfd091a8d7035a41d8e488b6af"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Timelock 0x44835bbb owns it and is registry admin; Chainlink's token list names it for PIXEL; rebalancer zero; Ronin put in 2,265,973,647 PIXEL; the timelock took 1 unit at 26,386,857."
+  claims: "89843d896866a9715f384cb04079d21bab98d8a6646124b01a0bb54b6d7b4ace"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---
@@ -337,7 +378,9 @@ This pool holds the PIXEL that CCIP users send from Ethereum and pays it out whe
 
 ### Mechanism
 
-releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, the caller must be an off-ramp the router lists for that chain, the risk proxy must not curse it, and the inbound rate limit must allow the amount; it then pays the receiver. The Ronin off-ramp 0x9a3ed700 (EVM2EVMOffRamp 1.5.0) executes a message only under a root that CommitStore 0xe4167750 holds; that store accepts a root on f+1 ECDSA signatures of its signers. Rated MEDIUM like the LINK pool on the same router: a fix needs new commit verification and a router or pool change.
+releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, the caller must be an off-ramp the router lists for that chain, the risk proxy must not curse it, and the inbound rate limit must allow the amount; it then pays the receiver. The Ronin off-ramp 0x9a3ed700 (EVM2EVMOffRamp 1.5.0) executes a message only under a root that CommitStore 0xe4167750 holds; that store accepts a root on f+1 ECDSA signatures of its signers.
+
+Who can change it: the timelock 0x44835bbb, which owns the pool and runs CCIP for Chainlink. It is the contract's own administration, so the fix is its to make: MEDIUM. PIXEL's own team can't take the tokens out: besides a delivered message, only the rebalancer can withdraw them, and only the owner names one. None is named (no-rebalancer). Ronin's gateway 0x64192819, the rebalancer at block 22,338,104, put 2,265,973,647 PIXEL in then (ronin-in). The timelock can: it took one unit out at block 26,386,857 (owner-out).
 
 ### Checks
 
@@ -349,10 +392,10 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - Sourcify/Blockscout for 0xe26d9c68cf6d284367c5e90ec834c6ec0051f73c: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Found by listing the token admin registry's pools that support Ronin. Inbound limits by source chain (most at once, a day), read at the block on the 1 the router lists an off-ramp for: 300,000,000, 299,999,998. The pool holds 2,790,546,414 PIXEL; the release on the widest lane, 6916147374840168594, was simulated.
-- Project left empty: the token team that owns the pool is not named by a check.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.
 - 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
+- 2027-01-02: #7479: the card names CCIP's timelock as the pool's own administration, and who can take the tokens out. MEDIUM stays (the census).

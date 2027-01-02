@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1422301
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -221,7 +221,41 @@ checks:
 - id: who-paid
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/368c9a00388d6734fc673bd23859b54980a4a1e4/safe-cards/whose/group-b2.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
-  for: [whose, notes]
+  for: [notes]
+- id: bridge-mint-1
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xab8530f87dc9b59234c4623bf917212bb2536d647574c8e7e5da92c2ede0c9f8"
+  topics: ["0x000000000000000000000000fd78ee919681417d192449715b2594ab58f5d002", "0x00000000000000000000000021b203dda252b19c0194f704daf1fd2738ae0205"]
+  from: 26006863
+  to: 26006863
+  count: 1
+  says: "the minter 0xfd78ee91 mints USDC straight to this Safe at block 26,006,863"
+  for: [notes]
+- id: bridge-mint-2
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xab8530f87dc9b59234c4623bf917212bb2536d647574c8e7e5da92c2ede0c9f8"
+  topics: ["0x000000000000000000000000fd78ee919681417d192449715b2594ab58f5d002", "0x00000000000000000000000021b203dda252b19c0194f704daf1fd2738ae0205"]
+  from: 26235721
+  to: 26235721
+  count: 1
+  says: "the minter 0xfd78ee91 mints USDC straight to this Safe at block 26,235,721"
+  for: [notes]
+- id: bridge-mint-3
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xab8530f87dc9b59234c4623bf917212bb2536d647574c8e7e5da92c2ede0c9f8"
+  topics: ["0x000000000000000000000000fd78ee919681417d192449715b2594ab58f5d002", "0x00000000000000000000000021b203dda252b19c0194f704daf1fd2738ae0205"]
+  from: 26480008
+  to: 26480008
+  count: 1
+  says: "the minter 0xfd78ee91 mints USDC straight to this Safe at block 26,480,008"
+  for: [notes]
+- id: bridge-minter
+  source: "0xfd78ee919681417d192449715b2594ab58f5d002"
+  file: src/v2/TokenMinterV2.sol
+  line: 32
+  has: "contract TokenMinterV2 is ITokenMinterV2, TokenMinter {"
+  says: "that minter is Circle's cross-chain TokenMinterV2, a bridge"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-02
@@ -262,8 +296,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: sUSDS $658k, steakUSDC $496k, aEthUSDC $268k.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. No owner was ever removed. Of what it holds today, about 23% is the owners' by three ways of counting. The rest came from other accounts, the most from ; nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. No owner was ever removed. The reading gives the owners about 23% of what it holds today, by three ways of counting. That part is the USDC that Circle's bridge minted here three times from September to November 2026 (checks bridge-mint-1 to bridge-mint-3, bridge-minter), counted as the owners' purchase. A bridge mint is not a purchase: it is the burner's money, followed across the bridge (the census, 2027-01-01). The rest came from 0x2744dfd9 ($1.5M); nothing shows whose it is.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: whose left open: the owners' part in the reading is bridged USDC (#7517).
+
+### Questions
+
+- Whose is what it holds? No owner or owner-side account paid in, and where the bridged USDC came from on the other chain is not read.
