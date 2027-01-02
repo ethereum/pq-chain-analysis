@@ -2,7 +2,7 @@
 id: safe-f0743b6e-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -233,7 +233,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d52f-eadc-74e7-8487-8ae3bde8a32b, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2 of 4 plain-key owners read, no module or guard; owner-key run moves the 901 wstETH; no Liquity trove or stake; whose: owner side paid in all, none untied"
+  claims: "21993563579a38450a161d54f96ec521289e25ce6a922465c7ff39046fde6cb9"
 related: []
 ---
 
