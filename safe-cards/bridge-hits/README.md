@@ -7,7 +7,7 @@ A bridge pays an owner on Ethereum with money that someone sent on another chain
 **`0x0fbf251c79b649caf381fde4ff0dd4df14ccfd22`** (100%, 100%, 100% the owners').
 - $999,640 came over Circle's bridge in `0x3b8f785b65855656e88e19442c55ae7800f4aa6f4554f15e1480610d93d8fb7c`. The owner `0x728ac133` sent it himself on Base (`0x52a037bd2688db79444a223b6832aa0918a07543192f4ca51087815647625f3d`).
 - He had $1.18M on Base from a Safe with the same four owners, `0x84eb4b80273177e8cb0698f4647a3a5095e32fd4`. That Safe had just withdrawn $6.18M of its own from a lending market (`0xc5382af61a92f59cde729d3296b01c8ec7367c6fead9a91765503ae318371dcf`).
-- The other payouts, $2.8M, are his withdrawals from the exchange Lighter (`0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7`).
+- The other payouts, $2.7M, are his withdrawals from the exchange Lighter (`0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7`).
 
 **`0xfd4838e0bd3955ffa902cb0e6ffa93704f863232`** (99.9%, 100%, 99.7%). The former owner `0xd7d870220a28d01f2fe914f06f0418c8bbe7b261` sent every one himself.
 
@@ -20,9 +20,9 @@ A bridge pays an owner on Ethereum with money that someone sent on another chain
 | 62,423 USDC, block 16,507,211 | Synapse | Arbitrum `0x0ff4de0dc0de6d401bc03262e0f9e183cd4947cf83d22a13e81c2a9a0969d25e` |
 | ETH, blocks 13,775,936 to 13,775,966 (three) | Ronin | Ronin blocks 9,179,035, 9,179,108 and 9,179,184, his calls to the gateway |
 | ETH, block 14,031,074 | Ronin | Ronin block 10,314,942, the same |
-| ETH and USDC, blocks 14,100,511 and 14,100,770 | Ronin | one call at Ronin block 10,624,218; his second transaction in that window wasn't read |
+| ETH and USDC, blocks 14,100,511 and 14,100,770 | Ronin | Ronin blocks 10,624,218 and 10,625,358, the same |
 
-In the week before, no plain account sent him tokens on Avalanche, Arbitrum or Fantom, as far as the scans ran (`week_before.py`; the last Fantom week wasn't finished). On Ronin that wasn't read. The sale proceeds that he received on Ethereum came from NFT exchanges.
+In the week before, no plain account sent him tokens on Avalanche, Arbitrum or Fantom (`week_before.py`). On Ronin that wasn't read. The sale proceeds that he received on Ethereum came from NFT exchanges.
 
 **`0xf2beb771e75a19bd5e308609be7a2d65da27b6ce`** (3.3%, 3.7%, 2.4%, so `mixed`). The $71,884 came from BNB Chain, sent there by the owner's own account `0x93e5fdea` (`0x296be57d38d1710a1d4335a39f429b73b6f809903d5a8e1daba9d4232ddc49d0`). $38,006 of it had been there for more than a week. He got the rest in a swap of his own minutes before.
 
