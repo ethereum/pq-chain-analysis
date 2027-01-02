@@ -90,14 +90,14 @@ checks:
   args: ["0x3f690f43a9fca689829a22bf925c89b7a48ca57f"]
   is: "0xc1364ad857462e1b60609d9e56b5e24c5c21a312"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000003f690f43a9fca689829a22bf925c89b7a48ca57f000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
   from: "0xc1364ad857462e1b60609d9e56b5e24c5c21a312"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000003f690f43a9fca689829a22bf925c89b7a48ca57f000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
@@ -109,7 +109,7 @@ checks:
   code: "0xc1364ad857462e1b60609d9e56b5e24c5c21a312"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-sent"
   nonce: "0xc1364ad857462e1b60609d9e56b5e24c5c21a312"
   min: 1290
@@ -151,6 +151,14 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/8853f2d842c7bbb8f53feb86e68f061dbede18a2/minter-homes-3/README.md"
   says: "no contract on the other chains that were read locks SBTC; the vault is open to anyone for cbBTC"
   for: [notes]
+- id: run-one-key
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/run-one-key.txt"
+  says: "the run on a fork: that account names itself the only verifier and a message it invented mints"
+  for: [what, justification, notes]
+- id: run-one-key-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/OneKey.t.sol"
+  says: "the test that made it"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
@@ -163,12 +171,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SBTC: one verifier, two keys; the key 0xc1364ad8 can switch it; the run mints the supply again; the daily cap limits only sends; the vault pays cbBTC to anyone"
   claims: "8caee7272559ef290e4c696fa275c37773b81de37d89d5e717e541a4d752fce9"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0xc1364ad8 as the one switch key; switch passes from it and reverts from another; one verifier gives two keys; the one-key run mints."
+  claims: "8765d6f6670fe751c783d058d027c39a7ad04f6b9620974f1de45bef49f98491"
 related: []
 ---
 
 ## What happens
 
-This LayerZero bridge mints SBTC when a message from BNB Chain says so. It counts once one verifier has signed it with ECDSA keys, two of its signers. Whoever recovers two keys mints SBTC at will. Anyone who holds it gets cbBTC for it from its vault here, while that has some.
+This LayerZero bridge mints SBTC on messages from BNB Chain. One counts once one verifier signs it with ECDSA keys. With two keys, or its owner's plain key, which can first switch the verifiers, a quantum attacker mints SBTC at will. Its vault here pays cbBTC for it while it has some.
 
 ## Evidence
 
@@ -199,9 +213,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Not run: the other routes, and a pause by the team.
 - A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the two keys the verifiers need.
 - Where forged SBTC can go: its vault 0x7dbac0aa pays cbBTC for it to anyone, one for one, as far as it has any: 0.269 at the block (redeem, redeem-pot). WBTC and FBTC are for listed accounts. The other ends mint and hold none locked; two of the nine could not be read (home).
+- Fewest keys: one. 0xc1364ad8 owns this contract and can switch the verifiers, name itself and have any message mint (switch, run-one-key).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: confirmed by a second reader, who added where the forged tokens can go and another way in (#7391).
+- 2027-01-02: the front names the one key that can switch the verifiers (#7194).
