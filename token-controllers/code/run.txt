@@ -1,0 +1,69 @@
+No files changed, compilation skipped
+
+Ran 6 tests for test/Code.t.sol:Code
+[PASS] test_busd0() (gas: 1222038)
+Logs:
+  the token's code: 0x9F2BD21bF8012fce0D5845537c1DefF3a89BC85B
+  owners: 15
+  keys needed: 8
+  the real owners' Safe, one key fewer and a stranger are refused
+  all of it before, whole tokens: 476406255
+  made-up tokens the attacker holds: 10000000000
+  with the real code back, he sends all of it on
+
+[PASS] test_earneth() (gas: 1293456)
+Logs:
+  the token's code: 0x000000000c79D2B5cD58AE545afc83030233D7B6
+  owners: 8
+  keys needed: 5
+  the real owners' Safe, one key fewer and a stranger are refused
+  all of it before, whole tokens: 87302
+  made-up tokens the attacker holds: 10000000000
+  with the real code back, he sends all of it on
+
+[PASS] test_eigen_nine() (gas: 1456611)
+Logs:
+  the token's code: 0x2C4A81e257381F87F5A5C4bd525116466D972E50
+  owners: 13
+  keys needed: 9
+  the real owners' Safe, one key fewer and a stranger are refused
+  all of it before, whole tokens: 1877489464
+  made-up tokens the attacker holds: 10000000000
+  with the real code back, he sends all of it on
+
+[PASS] test_eigen_three() (gas: 1525790)
+Logs:
+  the token's code: 0x2C4A81e257381F87F5A5C4bd525116466D972E50
+  the timelock waits, seconds: 864000
+  owners: 5
+  keys needed: 3
+  the real owners' Safe, one key fewer and a stranger are refused
+  one second before the wait ends the order is refused
+  all of it before, whole tokens: 1877489464
+  made-up tokens the attacker holds: 10000000000
+  with the real code back, he sends all of it on
+
+[PASS] test_fdusd() (gas: 968126)
+Logs:
+  the token's code: 0x7378124A4977A16ECd0FbA4631ad0feB7a1926B9
+  owners: 6
+  keys needed: 4
+  the real owners' Safe, one key fewer and a stranger are refused
+  all of it before, whole tokens: 187442599
+  made-up tokens the attacker holds: 10000000000
+  with the real code back, he sends all of it on
+
+[PASS] test_linea() (gas: 979184)
+Logs:
+  the token's code: 0xe03F157dE67AC4b2A9a949D64d2A3C64Ffa1BC55
+  owners: 9
+  keys needed: 5
+  the real owners' Safe, one key fewer and a stranger are refused
+  all of it before, whole tokens: 71593816498
+  made-up tokens the attacker holds: 10000000000
+  with the real code back, he sends all of it on
+
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 132.79s (222.82s CPU time)
+
+Ran 1 test suite in 132.92s (132.79s CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)
+exit 0
