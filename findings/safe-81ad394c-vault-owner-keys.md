@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 13328980
-  whose: users
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -459,7 +459,7 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $759,927
 - `value.usd` is what the run took: 13,353,548 USD0 at the feed's price (check usd0-price). The vault counts 17.4 million; the rest is lent out.
 - `value.usd` leaves out the bUSD0, because our tool has no price for it. DefiLlama gave it as $0.977 at the block's time, so the 4,709,902 bUSD0 were worth about $4.6 million. None of it was lent out (not-lent-2).
-- Whose money, and where else it is counted: USD0's reserve Safe has 89.4% of the USD0 vault and this Safe the other 10.6% (reserve-share, own-share, all-shares). The reserve's card, gnosissafe-dd82875f-owner-ecdsa-keys, describes the same USD0 in its text, outside its `value.usd`. The reserve backs USD0, so that part is its holders' money. Nothing shows whose this Safe's own part is. The bUSD0 belongs to other depositors, and no other card counts that vault; the card of bUSD0 itself, usd0pp-35d89493-permit-ecdsa-only, counts the whole supply.
+- Whose money, and where else it is counted: USD0's reserve Safe has 89.4% of the USD0 vault and this Safe the other 10.6% (reserve-share, own-share, all-shares). The reserve's card, gnosissafe-dd82875f-owner-ecdsa-keys, describes the same USD0 in its text, outside its `value.usd`. The reserve backs USD0, so that part is its holders' money. This Safe's own part is the operator's: a vault owner's own deposit counts as such unless a check shows otherwise, and none does. At 10.6% it is over 1%, so the value is mixed. The bUSD0 belongs to other depositors, and no other card counts that vault; the card of bUSD0 itself, usd0pp-35d89493-permit-ecdsa-only, counts the whole supply.
 - No wait: every step ran in the same block. Nobody can cancel.
 - The USD0 vault had switched some of its operations off. The run switches them on again first, which the governor can do at once.
 - What this Safe holds itself is on the card safe-81ad394c-owner-ecdsa-keys.
@@ -469,3 +469,4 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 
 - 2026-12-30: found by reading who owns the vaults of other systems (#209).
 - 2027-01-02: the vault for bUSD0 added, from a second run (#7194).
+- 2027-01-02: `whose` from users to mixed, because 10.6% of the USD0 vault is this Safe's own (census, #7563).
