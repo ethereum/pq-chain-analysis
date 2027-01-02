@@ -259,6 +259,10 @@ checks:
   is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000d7031c32b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000001f89931346f"
   says: "that transaction pays the stranger 2,109,517 USDC"
   for: [what, evidence-3, notes]
+- id: who-paid
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e33bb63c8dfc13220aad2c2c45f211180ba7b9e6/safe-cards/whose/group-n3.md"
+  says: "who paid in and took out, and the owners' share of what it holds today"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-02
@@ -297,8 +301,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 4.40 ETH + 5 priced tokens = $359,993, of it $305,280 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, by our price list: USTB worth $2,109,697, USDT worth $30,276, USDC worth $17,669, ETH worth $6,769.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: MPLhysUSDC1 $305k, USDT $30k, USDC $18k, ETH $7k. `value.usd` doesn't count USTB $2.11M.
 - The simulation writes test keys into the owner list and changes nothing else.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xbd146d2e paid in $330k; the owners took out $73k. 0x1cc7886d paid in $64k, and gave an owner most of its ETH before that owner ran the Safe. 0x2f12c0be, a wallet contract tied to the owners, paid in $619k; where that came from isn't read, so it doesn't count as theirs. Six former owners count as owners. Of what it holds today, under 1% is shown to be the owners'. The rest came from other accounts, the most from 0x9416fd2b ($24.0M), 0x2faf487a ($7.2M), 0xf89d7b9c ($5.3M). Nothing shows whose that is.
 
 ### Questions
 
