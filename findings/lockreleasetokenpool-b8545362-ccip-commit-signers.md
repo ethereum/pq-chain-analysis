@@ -13,7 +13,7 @@ block: 26738500
 contract:
   address: "0xb854536206eb6c1013b1642b576196e5ef19d7ba"
   name: "LockReleaseTokenPool"
-  project:
+  project: chainlink
   label:
   code: verified
   code_url: https://etherscan.io/address/0xb854536206eb6c1013b1642b576196e5ef19d7ba#code
@@ -226,6 +226,24 @@ checks:
   says: "that account withdraws them"
   for: [action, notes]
   source: "0xb854536206eb6c1013b1642b576196e5ef19d7ba"
+- id: router-owner
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  fn: "owner()(address)"
+  is: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  says: "CCIP's router belongs to the same timelock as the pool"
+  for: [project, notes]
+- id: pool-type
+  call: "0xb854536206eb6c1013b1642b576196e5ef19d7ba"
+  fn: "typeAndVersion()(string)"
+  is: "LockReleaseTokenPool 1.4.0"
+  says: "the contract calls itself a CCIP pool of version 1.4.0"
+  for: [project]
+- id: no-rebalancer
+  call: "0xb854536206eb6c1013b1642b576196e5ef19d7ba"
+  fn: "getRebalancer()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "no account is named that may take the pool's tokens out"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -261,6 +279,8 @@ Who can change it: CCIP's timelock 0x44835bbb owns the pool and both off-ramps. 
 
 Rating: the fix is a new pool with a post-quantum check, once one exists, that TRUF's bridge moves to: MEDIUM.
 
+Who can change it: the timelock 0x44835bbb, which owns the pool and runs CCIP for Chainlink. It is the contract's own administration, so the fix is its to make: MEDIUM. TRUF's own team can't take the tokens out: besides a delivered message, only the rebalancer can withdraw them, and only the owner names one. None is named (no-rebalancer).
+
 ### Checks
 
 - eth_getCode at block 26,738,500: 13,907 bytes
@@ -278,3 +298,4 @@ Rating: the fix is a new pool with a post-quantum check, once one exists, that T
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found from parithosh's list of old pools that v1.2 off-ramps still name (#6611, comment 8219654383); judgment and checks written.
 - 2026-12-31: confirmed by a second reader, outside its finder's sessions (#7094).
+- 2027-01-02: #7479: the card names CCIP's timelock as the pool's own administration, and who can take the tokens out. MEDIUM stays (the census).

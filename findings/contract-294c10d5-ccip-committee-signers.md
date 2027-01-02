@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x294c10d55e6b7580ab88dff5a873572e8db6dedc'
   name: null
-  project: null
+  project: chainlink
   label: null
   code: bytecode
   code_url: https://etherscan.io/address/0x294c10d55e6b7580ab88dff5a873572e8db6dedc#code
@@ -161,6 +161,17 @@ checks:
   says: the owner can remove the pool from the lockbox's callers, which closes the route
   for:
   - notes
+- id: docs
+  ref: https://github.com/smartcontractkit/documentation/blob/1524868a6b135e02faa4c22e6c8bd08ba57e79df/src/config/data/ccip/v1_2_0/mainnet/tokens.json
+  says: "Chainlink's own CCIP token list names 0x80992fd3, which pays out of this lockbox, as the Ethereum pool for USDat"
+  for: [project]
+- id: registry-admin
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getTokenConfig(address)((address,address,address))"
+  args: ["0x23238f20b894f29041f48d88ee91131c395aaa71"]
+  is: ["0x44835bbba9d40deda9b64858095ecfb2693c9449", "0x0000000000000000000000000000000000000000", "0x80992fd38ba9ca5948771832956f9ffae1b30fcd"]
+  says: "CCIP's token registry has the same timelock as the token's administrator, and names the pool"
+  for: [project, notes]
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-25
@@ -194,6 +205,8 @@ This lockbox holds the 58 million USDat that back the token on other chains. A C
 
 The off-ramp 0x408428bc asks the lane's default verifier, the committee verifier 0x7bce1a32 behind the resolver 0x2caafd3b, then calls releaseOrMint on the pool 0x80992fd3. The pool checks that the caller is an off-ramp the router lists, consumes the lane's inbound limit and calls withdraw on this lockbox, which pays the receiver in the message. The pool sets no further verifier of its own (getAdvancedPoolHooks is zero).
 
+Who can change it: the timelock 0x44835bbb, which owns the lockbox and runs CCIP for Chainlink. It is the contract's own administration, so the fix is its to make: MEDIUM. USDat's own team can't take the tokens out: the lockbox pays only the callers its owner lists.
+
 ### Checks
 
 - eth_getCode at block 26,700,000: 4,139 bytes
@@ -212,3 +225,4 @@ The off-ramp 0x408428bc asks the lane's default verifier, the committee verifier
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; releases simulated from the off-ramp.
+- 2027-01-02: #7479: the card names CCIP's timelock as the lockbox's own administration, and who can take the tokens out. MEDIUM stays (the census).

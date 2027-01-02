@@ -13,7 +13,7 @@ block: 26600000
 contract:
   address: "0xb18ee11849a805651ac5d456034fd6352cff635d"
   name: "LockReleaseTokenPool"
-  project:
+  project: chainlink
   label:
   code: bytecode
   code_url: https://etherscan.io/address/0xb18ee11849a805651ac5d456034fd6352cff635d#code
@@ -295,6 +295,32 @@ checks:
   is: "0x5fc7fd9b995f0d966ae3abfd8e73321c58c8c0fcbd6ade8a136ceba97037280c"
   says: "so does the code of the contract the source lines are read at: the same code but for that"
   for: [evidence-1, evidence-2, justification, what, whose]
+- id: docs
+  ref: https://github.com/smartcontractkit/documentation/blob/1524868a6b135e02faa4c22e6c8bd08ba57e79df/src/config/data/ccip/v1_2_0/mainnet/tokens.json
+  says: "Chainlink's own CCIP token list names this address as the Ethereum pool for BANANA"
+  for: [project]
+- id: no-rebalancer
+  call: "0xb18ee11849a805651ac5d456034fd6352cff635d"
+  fn: "getRebalancer()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "no account is named that may take the pool's tokens out"
+  for: [notes]
+- id: ronin-in
+  logs: "0xb18ee11849a805651ac5d456034fd6352cff635d"
+  topic: "0xc17cea59c2955cb181b03393209566960365771dbba9dc3d510180e7cb312088"
+  from: 22338104
+  to: 22338104
+  topics: ["0x00000000000000000000000064192819ac13ef72bf6b5ae239ac672b43a9af08"]
+  count: 1
+  says: "Ronin's gateway 0x64192819 put tokens in as the pool's rebalancer"
+  for: [notes]
+- id: registry-admin
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getTokenConfig(address)((address,address,address))"
+  args: ["0x94e496474f1725f1c1824cb5bdb92d7691a4f03a"]
+  is: ["0x44835bbba9d40deda9b64858095ecfb2693c9449", "0x0000000000000000000000000000000000000000", "0xb18ee11849a805651ac5d456034fd6352cff635d"]
+  says: "CCIP's token registry has the same timelock as the token's administrator, and names the pool"
+  for: [project, notes]
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -337,7 +363,9 @@ This pool holds the BANANA that CCIP users send from Ethereum and pays it out wh
 
 ### Mechanism
 
-releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, the caller must be an off-ramp the router lists for that chain, the risk proxy must not curse it, and the inbound rate limit must allow the amount; it then pays the receiver. The Ronin off-ramp 0x9a3ed700 (EVM2EVMOffRamp 1.5.0) executes a message only under a root that CommitStore 0xe4167750 holds; that store accepts a root on f+1 ECDSA signatures of its signers. Rated MEDIUM like the LINK pool on the same router: a fix needs new commit verification and a router or pool change.
+releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, the caller must be an off-ramp the router lists for that chain, the risk proxy must not curse it, and the inbound rate limit must allow the amount; it then pays the receiver. The Ronin off-ramp 0x9a3ed700 (EVM2EVMOffRamp 1.5.0) executes a message only under a root that CommitStore 0xe4167750 holds; that store accepts a root on f+1 ECDSA signatures of its signers.
+
+Who can change it: the timelock 0x44835bbb, which owns the pool and runs CCIP for Chainlink. It is the contract's own administration, so the fix is its to make: MEDIUM. BANANA's own team can't take the tokens out: besides a delivered message, only the rebalancer can withdraw them, and only the owner names one. None is named (no-rebalancer). Ronin's gateway 0x64192819, the rebalancer at block 22,338,104, put 5,089,567 BANANA in then (ronin-in).
 
 ### Checks
 
@@ -349,10 +377,10 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - Sourcify/Blockscout for 0xb18ee11849a805651ac5d456034fd6352cff635d: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Found by listing the token admin registry's pools that support Ronin. Inbound limits by source chain (most at once, a day), read at the block on the 1 the router lists an off-ramp for: 1,500,000, 1,500,000. The pool holds 1,047,773 BANANA; the release on the widest lane, 6916147374840168594, was simulated.
-- Project left empty: the token team that owns the pool is not named by a check.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.
 - 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
+- 2027-01-02: #7479: the card names CCIP's timelock as the pool's own administration, and who can take the tokens out. MEDIUM stays (the census).

@@ -268,6 +268,19 @@ checks:
   has: "000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000001"
   says: "in its last configuration three of its groups must approve"
   for: [notes]
+- id: no-rebalancer
+  call: "0x36a72ed0096b414521c45e3ddc9ed657d1d9c141"
+  fn: "getRebalancer()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "no account is named that may take the pool's tokens out"
+  for: [notes]
+- id: registry-admin
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getTokenConfig(address)((address,address,address))"
+  args: ["0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d"]
+  is: ["0x44835bbba9d40deda9b64858095ecfb2693c9449", "0x0000000000000000000000000000000000000000", "0x36a72ed0096b414521c45e3ddc9ed657d1d9c141"]
+  says: "CCIP's token registry has the same timelock as the token's administrator, and names the pool"
+  for: [project, notes]
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -312,6 +325,8 @@ This pool holds the USD1 that CCIP users send from Ethereum and pays it out when
 
 releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain must be supported, the caller must be an off-ramp the router lists for that chain (_onlyOffRamp, router.isOffRamp), the risk-management proxy must not curse the chain, and the inbound rate limit must allow the amount; it then safeTransfers the amount to the receiver. The CCIP OffRamp 0x26d3681d (one of the off-ramps the router lists for this pool's lanes) executes messages from roots committed by MultiOCR3Base, which recovers each commit signature with ecrecover and needs F+1 distinct signers. The router's owner (Chainlink's timelock) sets which off-ramps count; the pool's owner sets its router and rate limits. The pool is a hybrid: for the checked lane it is in the lock-and-release group, so a release pays the receiver from the pool's balance; for lanes in its burn-and-mint group an external minter mints instead.
 
+Who can change it: the timelock 0x44835bbb, which owns the pool and runs CCIP for Chainlink. It is the contract's own administration, so the fix is its to make: MEDIUM. USD1's own team can't take the tokens out: besides a delivered message, only the rebalancer can withdraw them, and only the owner names one. None is named (no-rebalancer).
+
 ### Checks
 
 - eth_getCode at block 26,590,000: 20,955 bytes
@@ -322,7 +337,6 @@ releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain mu
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $20,881,033
 - No card or review row on this address before.
 - Inbound limits by source chain (most at once, a day), read at the block on the 13 the router lists an off-ramp for: 8,800,000, 8,743,680 (on 5 chains); 55,000,000, 54,933,120 (on 2 chains); 20,000,000, 19,999,872; 2,200,000, 2,185,920; 22,000,000, 21,954,240; 2e-18, 9e-14; and 2 other settings. The pool holds 20,902,766 USD1; the release on the widest lane, 1556008542357238666, was simulated.
-- Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 - Who acts for the owner, timelock 0x44835bbb: two many-signer contracts propose, each with four signatures, two from each of two groups, and anyone runs the call three hours later. A third contract skips the wait with three of its groups (tl-).
 
 ### History
@@ -330,3 +344,4 @@ releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain mu
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.
 - 2026-12-31: who can start the timelock, with checks (#209).
+- 2027-01-02: #7479: the card names CCIP's timelock as the pool's own administration, and who can take the tokens out. MEDIUM stays (the census).
