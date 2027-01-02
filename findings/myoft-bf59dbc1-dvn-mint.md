@@ -96,14 +96,14 @@ checks:
   args: ["0xbf59dbc154421a7b37f4f2841e11f4ed2a1dee7c"]
   is: "0x9a1f4408252d524419c2d8ccb4845e47799c1376"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000bf59dbc154421a7b37f4f2841e11f4ed2a1dee7c000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff400000000000000000000000058249a2ec05c1978bf21df1f5ec1847e42455cf4000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x9a1f4408252d524419c2d8ccb4845e47799c1376"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000bf59dbc154421a7b37f4f2841e11f4ed2a1dee7c000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff400000000000000000000000058249a2ec05c1978bf21df1f5ec1847e42455cf4000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000000"
@@ -115,7 +115,7 @@ checks:
   code: "0x9a1f4408252d524419c2d8ccb4845e47799c1376"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-sent"
   nonce: "0x9a1f4408252d524419c2d8ccb4845e47799c1376"
   min: 67
@@ -146,6 +146,42 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/d130515743b22f79ae1f9d187b0d36dbf94774ed/minter-homes/README.md"
   says: "the contract on Base locks 57.8 million EDEL and pays all of it out on a genuine message from here"
   for: [what, notes]
+- id: "peer-weak"
+  call: "0xbf59dbc154421a7b37f4f2841e11f4ed2a1dee7c"
+  fn: "peers(uint32)(bytes32)"
+  args: [30416]
+  is: "0x00000000000000000000000088c4c42ed68584ff02f5a00d5d3d985108a3961c"
+  says: "a sender is set for Robinhood Chain, so its messages are accepted too"
+  for: [what, notes]
+- id: "library-weak"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0xbf59dbc154421a7b37f4f2841e11f4ed2a1dee7c", 30416]
+  is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
+  says: "the same library decides whether a message from Robinhood Chain counts"
+  for: [evidence-2, notes]
+- id: "verifiers-weak"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000bf59dbc154421a7b37f4f2841e11f4ed2a1dee7c00000000000000000000000000000000000000000000000000000000000076d0"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000200000000000000000000000058249a2ec05c1978bf21df1f5ec1847e42455cf4000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000000"
+  says: "a message from Robinhood Chain counts with two required verifiers, no optional one"
+  for: [what, evidence-2, justification, notes]
+- id: "run-setter"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4979507276e7ca1fe2055ccb34519984186cbf8/minter-routes/run-setters.txt"
+  says: "the run on a fork: that key names a verifier and mints; a stranger may not"
+  for: [what, evidence-3, justification, notes]
+- id: "run-setter-test"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4979507276e7ca1fe2055ccb34519984186cbf8/minter-routes/Setters.t.sol"
+  says: "the test that made it"
+  for: [evidence-3, notes]
+- id: "run-weak"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4979507276e7ca1fe2055ccb34519984186cbf8/minter-routes/run.txt"
+  says: "the run on a fork for Robinhood Chain: minted with two test keys, refused with one"
+  for: [what, evidence-3, justification, notes]
+- id: "run-weak-test"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4979507276e7ca1fe2055ccb34519984186cbf8/minter-routes/WeakRoutes.t.sol"
+  says: "the test that made it"
+  for: [evidence-3, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
@@ -163,13 +199,13 @@ related: []
 
 ## What happens
 
-This contract is the LayerZero bridge of EDEL: it mints EDEL when a message from BNB Chain says so. It counts once three verifiers have signed it with ECDSA keys. Whoever recovers three keys mints EDEL at will. Sent home to Base, they release the 57.8 million EDEL locked there.
+This LayerZero bridge mints EDEL when a message from another chain says so. Two forged verifier keys on the route from Robinhood Chain are enough, or one forged key of the account that can switch the verifiers first. Sent home to Base, forged EDEL releases the 57.8 million EDEL locked there.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0xbf59dbc154421a7b37f4f2841e11f4ed2a1dee7c#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from BNB Chain through once three verifiers have signed it.
-- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/352375a88505867ab8b52dfebfbc219c88d8a07a/message-minters-below-6/run-1.txt), test keys in the verifiers' place mint 13,207,103 EDEL, the whole supply here again; one verifier short, the message is refused.
+- [One plain key](https://etherscan.io/address/0x9a1f4408252d524419c2d8ccb4845e47799c1376) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Robinhood Chain through once two have signed it.
+- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/c4979507276e7ca1fe2055ccb34519984186cbf8/minter-routes/run-setters.txt), that key names a verifier of its own and mints 1,000,000 EDEL. Forging the two verifiers' keys [does the same](https://github.com/ethereum/pq-chain-analysis/blob/c4979507276e7ca1fe2055ccb34519984186cbf8/minter-routes/run.txt); with one of them, the message is refused.
 
 ## Reviewer notes
 
@@ -177,7 +213,7 @@ This contract is the LayerZero bridge of EDEL: it mints EDEL when a message from
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-Peers are set for 4 chains; the run uses BNB Chain. Who can change it: 0x9a1f4408, a plain account that has sent 67 transactions, sets the verifiers.
+Peers are set for 4 chains. Three of them need three verifiers, three keys; Robinhood Chain (30416) needs two, two keys. Who can change it: 0x9a1f4408, a plain account that has sent 67 transactions, sets the verifiers.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -191,8 +227,8 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
-- A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the three keys the verifiers need.
+- Runs: BNB Chain (run), Robinhood Chain (run-weak) and the setter (run-setter). Not run: Solana, Base, and a pause by the team.
+- A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the two keys the weakest route needs.
 - Where forged EDEL can go: its home contract on Base locks 57.8 million EDEL and pays out to whoever sends EDEL home. That message is genuine, so no further key is needed (home, read on that chain on 1 January 2027). So a forger takes the originals too, not only new tokens.
 
 ### History
@@ -200,3 +236,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the shorter way in (#7379).
+- 2027-01-02: the weakest open route and the setter's key give the number of keys (#7435).

@@ -154,14 +154,14 @@ checks:
   args: ["0xd65d39c859c6754b3bc14f5c03c4a1ae80fc4c15"]
   is: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action, notes]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d65d39c859c6754b3bc14f5c03c4a1ae80fc4c15000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076a20000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action, notes]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d65d39c859c6754b3bc14f5c03c4a1ae80fc4c15000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076a20000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
@@ -179,7 +179,7 @@ checks:
   fn: "getThreshold()(uint256)"
   is: 3
   says: "it is a Safe that needs 3 of its 6 owners"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "owner"
   call: "0xd65d39c859c6754b3bc14f5c03c4a1ae80fc4c15"
   fn: "owner()(address)"
@@ -199,37 +199,37 @@ checks:
   fn: "getOwners()(address[])"
   is: ["0xe57f85ddf8923ebf787d09e4d20968d266731199", "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3", "0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4", "0x8583383122c98985d50a49ddb8dd1e550ac49631", "0x635123a42549896177612eaa6f8218f752b03783", "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"]
   says: "the owners of that Safe"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-1"
   code: "0xe57f85ddf8923ebf787d09e4d20968d266731199"
   is: empty
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-2"
   code: "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3"
   is: empty
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-3"
   code: "0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4"
   is: empty
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-4"
   code: "0x8583383122c98985d50a49ddb8dd1e550ac49631"
   is: empty
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-5"
   code: "0x635123a42549896177612eaa6f8218f752b03783"
   is: empty
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-6"
   code: "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"
   is: empty
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "redeem-pot"
   call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: "balanceOf(address)(uint256)"
@@ -261,6 +261,41 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/56fa572f2295c0c4a1e99df8fedb11abf72c905a/minter-homes-7402/README.md"
   says: "who pays USDC for nELIXIR"
   for: [notes]
+- id: "peer-weak"
+  call: "0xd65d39c859c6754b3bc14f5c03c4a1ae80fc4c15"
+  fn: "peers(uint32)(bytes32)"
+  args: [30318]
+  is: "0x000000000000000000000000d65d39c859c6754b3bc14f5c03c4a1ae80fc4c15"
+  says: "a sender is set for Plume's first chain, so its messages are accepted too"
+  for: [what, notes]
+- id: "library-weak"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0xd65d39c859c6754b3bc14f5c03c4a1ae80fc4c15", 30318]
+  is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", true]
+  says: "the same library decides whether a message from Plume's first chain counts"
+  for: [evidence-2, notes]
+- id: "verifiers-weak"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000d65d39c859c6754b3bc14f5c03c4a1ae80fc4c15000000000000000000000000000000000000000000000000000000000000766e"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
+  says: "a message from Plume's first chain counts with one required verifier, no optional one"
+  for: [what, evidence-2, justification, notes]
+- id: "route-weak"
+  call: "0xd65d39c859c6754b3bc14f5c03c4a1ae80fc4c15"
+  fn: "selectorToChains(uint32)(bool,bool,address,uint64,uint64)"
+  args: [30318]
+  is: [true, true, "0xd65d39c859c6754b3bc14f5c03c4a1ae80fc4c15", 100000, 0]
+  says: "messages from Plume's first chain are let in too, once the teller is unpaused"
+  for: [what, notes]
+- id: "run-weak"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4979507276e7ca1fe2055ccb34519984186cbf8/minter-routes/run.txt"
+  says: "the run on a fork for Plume's first chain, once unpaused: minted with two test keys, refused without them"
+  for: [what, evidence-3, justification, notes]
+- id: "run-weak-test"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4979507276e7ca1fe2055ccb34519984186cbf8/minter-routes/WeakRoutes.t.sol"
+  says: "the test that made it"
+  for: [evidence-3, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
@@ -278,13 +313,13 @@ related: []
 
 ## What happens
 
-This contract is the LayerZero teller of the Nest Elixir vault: it mints its shares, with nothing paid in, when a message from Plume says so. It is paused, and its owner can unpause it in one call. Then a quantum attacker who recovers four keys of three verifiers mints shares at will.
+This LayerZero teller mints Nest Elixir vault shares, with nothing paid in, when a message from another chain says so. It is paused. Three forged keys of its owner, a Safe, can unpause it and switch the verifiers. Once open, two forged verifier keys on the route from Plume's first chain are enough.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0xd65d39c859c6754b3bc14f5c03c4a1ae80fc4c15#code) has the vault mint shares for whatever amount a delivered message states, with nothing paid in.
 - [Its settings](https://etherscan.io/address/0xd65d39c859c6754b3bc14f5c03c4a1ae80fc4c15#readContract) have it paused; [a Safe](https://etherscan.io/address/0xa08a0dc480bd60d1d56c8eec6c722125eafea982) that needs three owners can unpause it in one call.
-- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/f6487c7d7d29ed779818a080bcee8cf7670aeefb/message-minters-below-10/run-nelixir.txt), a forged message is refused as things stand. Once the Safe unpauses, test keys in the verifiers' place mint 28,781 nELIXIR, the whole supply here again.
+- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/c4979507276e7ca1fe2055ccb34519984186cbf8/minter-routes/run.txt), once the Safe unpauses, two test keys in one verifier's place mint shares through Plume's first chain; without them, the message is refused. [As things stand](https://github.com/ethereum/pq-chain-analysis/blob/f6487c7d7d29ed779818a080bcee8cf7670aeefb/message-minters-below-10/run-nelixir.txt), all are.
 
 ## Reviewer notes
 
@@ -294,10 +329,10 @@ The LayerZero endpoint delivers a message once the receive library has the appro
 
 Rating: the teller is shut by its pause, and only its owner or authority can reopen it. But 2,062.82 nELIXIR are on Plume, where the teller back to Ethereum is paused too, so keeping it shut strands their holders. It is rated as open, as the other shut minters are.
 
-Peers are set for 2 chains; the run uses Plume. Who can change it: 0xa08a0dc4, a Safe that needs 3 of 6 owners, sets the verifiers.
+Peers are set for 2 chains. Plume needs three verifiers, four keys; Plume's first chain (30318) needs one, two keys. Who can change it: 0xa08a0dc4, a Safe that needs 3 of 6 owners, sets the verifiers.
 
 - Where forged nELIXIR can go: a holder can ask the team for USDC from the vault, which had 29,986 USDC (redeem-pot). One account of the team carries a request out (home), and a stranger can't withdraw alone (redeem-stranger). The pause doesn't stop that (redeem-last).
-- A shorter way in: three ECDSA keys of the same Safe can unpause this contract (unpause-owner) and name other verifiers (switch). The verifiers need four.
+- A shorter way in: three ECDSA keys of the same Safe can unpause this contract (unpause-owner) and name other verifiers (switch). While the teller is paused, that is the only way.
 
 The same Safe can switch the verifiers, but none checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -311,10 +346,11 @@ The same Safe can switch the verifiers, but none checks post-quantum signatures 
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Each of the two routes has a run (run, run-weak).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: who pays USDC for nELIXIR, and the Safe's owners added; confirmed for #7402.
+- 2027-01-02: the weakest open route, Plume's first chain, gives the number of keys (#7435).

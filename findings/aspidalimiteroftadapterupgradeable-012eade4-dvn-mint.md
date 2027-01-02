@@ -140,14 +140,14 @@ checks:
   args: ["0x012eade4c69d81e7064fc5766c5b86dd954c96ea"]
   is: "0xec852538b5b6a62390fee1432756a61834b7d79a"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000012eade4c69d81e7064fc5766c5b86dd954c96ea000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0xec852538b5b6a62390fee1432756a61834b7d79a"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000012eade4c69d81e7064fc5766c5b86dd954c96ea000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
@@ -165,7 +165,7 @@ checks:
   fn: "getThreshold()(uint256)"
   is: 3
   says: "it is a Safe that needs 3 of its 5 owners"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "owner"
   call: "0x012eade4c69d81e7064fc5766c5b86dd954c96ea"
   fn: "owner()(address)"
@@ -240,6 +240,34 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1bd4f46b08d692620656caa5f14af587ee65add4/minter-homes-2/README.md"
   says: "anyone may turn aETH into ETH here; on the five other chains no aETH is locked"
   for: [notes]
+- id: "peer-weak"
+  call: "0x012eade4c69d81e7064fc5766c5b86dd954c96ea"
+  fn: "peers(uint32)(bytes32)"
+  args: [30243]
+  is: "0x00000000000000000000000055b6af0e89ead974a80b70c5b30589b088113e24"
+  says: "a sender is set for Blast, so its messages are accepted too"
+  for: [what, notes]
+- id: "library-weak"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0x012eade4c69d81e7064fc5766c5b86dd954c96ea", 30243]
+  is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
+  says: "the same library decides whether a message from Blast counts"
+  for: [evidence-2, notes]
+- id: "verifiers-weak"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000012eade4c69d81e7064fc5766c5b86dd954c96ea0000000000000000000000000000000000000000000000000000000000007623"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
+  says: "a message from Blast counts with one required verifier, no optional one"
+  for: [what, evidence-2, justification, notes]
+- id: "run-weak"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4979507276e7ca1fe2055ccb34519984186cbf8/minter-routes/run.txt"
+  says: "the run on a fork for Blast: minted with two test keys, refused without them"
+  for: [what, evidence-3, justification, notes]
+- id: "run-weak-test"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4979507276e7ca1fe2055ccb34519984186cbf8/minter-routes/WeakRoutes.t.sol"
+  says: "the test that made it"
+  for: [evidence-3, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
@@ -257,13 +285,13 @@ related: []
 
 ## What happens
 
-This contract is the LayerZero bridge of aETH: it mints aETH when a message from BNB Chain says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys mints up to 499.65 aETH, what is left of a 500 aETH limit that the owner can raise.
+This LayerZero bridge mints aETH when a message from another chain says so. Two forged verifier keys on the route from Blast are enough, or three of the Safe that can switch the verifiers first. They mint up to 499.65 aETH, what is left of a 500 aETH limit that the owner can raise.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0xecc8e61c44ff611cff54602ad4a5f63913e9c8c6#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from BNB Chain through once four verifiers have signed it.
-- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/2f9f631f9cf05d60e754838b56c8a20a3165b80e/message-minters-below-8/run-1.txt), test keys in the verifiers' place mint 1 aETH, the whole supply here again; one verifier short, the message is refused.
+- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Blast through once one verifier has signed it; from the other four chains it asks for four.
+- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/c4979507276e7ca1fe2055ccb34519984186cbf8/minter-routes/run.txt), two test keys in that verifier's place mint 100 aETH, a hundred times the supply here; without them, the message is refused.
 
 ## Reviewer notes
 
@@ -271,7 +299,7 @@ This contract is the LayerZero bridge of aETH: it mints aETH when a message from
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The adapter then checks the sender it has on file for that chain and mints at AspidaLimiterOFTAdapter.sol line 79, once the adapter is not paused and the mint fits in the limit (line 74). The limit is 500 aETH, 0.349 aETH of it used; the owner sets it (line 33).
 
-Peers are set for 5 chains; the run uses BNB Chain. Who can change it: 0xec852538, a Safe that needs 3 of 5 owners, sets the verifiers.
+Peers are set for 5 chains. Four of them need four verifiers, six keys; Blast (30243) needs one, two keys. Who can change it: 0xec852538, a Safe that needs 3 of 5 owners, sets the verifiers.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -285,9 +313,9 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Runs: BNB Chain (run) and Blast (run-weak). Not run: the other routes, and a pause by the team.
 - The adapter's limit and pause are set by the owner, the same Safe that sets the verifiers.
-- A shorter way in: three keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the six keys the verifiers need.
+- Another way in: three keys of that Safe can name other verifiers at once (switch), and are ECDSA too. Blast's verifier needs two.
 - Where forged aETH can go: anyone may turn it into ETH one for one at Aspida's contract 0x5341864d (withdraw-run). That had 0.0008 ETH to give at the block (withdraw-pot). A larger amount waits in a queue, paid from ETH that comes in later (queue-rule). On the five other chains each end burns and mints, and holds none locked (home).
 
 ### History
@@ -295,3 +323,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the other ways in (#7392).
+- 2027-01-02: the weakest open route, Blast, gives the number of keys (#7435).
