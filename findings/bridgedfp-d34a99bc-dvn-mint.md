@@ -25,12 +25,12 @@ contract:
 value:
   usd: 0
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Require a verifier that checks post-quantum signatures on every route, once one exists."
+action: "Close all three of its routes before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: mint
@@ -96,14 +96,14 @@ checks:
   args: ["0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7"]
   is: "0x047f606fd5b2baa5f5c6c4ab8958e45cb6b054b7"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076d000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x047f606fd5b2baa5f5c6c4ab8958e45cb6b054b7"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch-other
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076d000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
@@ -115,7 +115,7 @@ checks:
   code: "0x047f606fd5b2baa5f5c6c4ab8958e45cb6b054b7"
   is: empty
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, notes]
 - id: delegate-sent
   nonce: "0x047f606fd5b2baa5f5c6c4ab8958e45cb6b054b7"
   min: 2980
@@ -129,6 +129,66 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/Minters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: home-peer
+  call: "0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7"
+  fn: "peers(uint32)(bytes32)"
+  args: [30184]
+  is: "0x000000000000000000000000ab152db8aac047b6757ffcf495ffe88d7712690a"
+  says: "the contract on Base that this one sends IMD to"
+  for: [what, notes]
+- id: home-lock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b6a6c92faf061e5c8959f110eb22309222d81196/minter-homes-lock/README.md"
+  says: "the contract on Base locks 4.28 million Fren Pet and pays it out on a genuine message from here"
+  for: [what, action, notes]
+- id: route-owner
+  call: "0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7"
+  fn: "owner()(address)"
+  is: "0x047f606fd5b2baa5f5c6c4ab8958e45cb6b054b7"
+  says: "this account sets which contract on each chain counts"
+  for: [action, notes]
+- id: route-close
+  call: "0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075e80000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x047f606fd5b2baa5f5c6c4ab8958e45cb6b054b7"
+  is: "0x"
+  says: "called by that account, it clears the route to Base"
+  for: [action, notes]
+- id: route-close-other
+  call: "0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075e80000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it refuses"
+  for: [notes]
+- id: route-closed
+  source: "0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7"
+  file: "lib/devtools/packages/oapp-evm/contracts/oapp/OAppCore.sol"
+  line: 69
+  has: 'if (peer == bytes32(0)) revert NoPeer(_eid);'
+  says: "with no contract set for a chain, nothing is sent there or accepted from there"
+  for: [action, notes]
+- id: route-close-30110
+  call: "0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x047f606fd5b2baa5f5c6c4ab8958e45cb6b054b7"
+  is: "0x"
+  says: "called by that account, it clears the route to Arbitrum too"
+  for: [action, notes]
+- id: route-close-30416
+  call: "0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000076d00000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x047f606fd5b2baa5f5c6c4ab8958e45cb6b054b7"
+  is: "0x"
+  says: "called by that account, it clears the route to chain 30416 too"
+  for: [action, notes]
+- id: ways-home
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6691c4e08d5f8548d20677891d322aede4accea/minter-homes-lock/ways-home.txt"
+  says: "the other chains it sends to, and whether each has a route on to Base"
+  for: [action, notes]
+- id: close-all
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6691c4e08d5f8548d20677891d322aede4accea/minter-homes-lock/close-all.txt"
+  says: "the run on a fork: with every route cleared by the owner, every send and every delivery is refused"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -142,12 +202,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint line, the route's required verifiers and quorums, the setter that switches them (and refuses others), and the pinned fork run, which mints and refuses one verifier short, all re-read"
   claims: "eca28db3b600d4988957a9caa4f1aca44055c1076aef24c74f280b7e0f4f5e68"
+- who: "skylenet:T-01a2d512-8a78-7778-81d7-e575aa0addb4, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks pass: two chain-30416 verifiers (three keys) and the owner key that switches them (refused from another); all three routes clear in the fork run; 4.28M Fren Pet locked on Base pays on a genuine message."
+  claims: "4d86ee7cc1fe7c97b5e46ffc57fb2a22c6e288925b83967baf738b6088cf524d"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-IMD is a LayerZero token: it mints IMD when a message from chain id 30416 says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys can double the supply with one message, at every holder's expense.
+IMD is a LayerZero token, minted on messages from chain 30416. One counts once two verifiers sign it with ECDSA keys. With three keys, or the owner's one key, which can first switch the verifiers, a quantum attacker mints IMD, sends it home to Base, and takes the 4.28 million Fren Pet locked there.
 
 ## Evidence
 
@@ -176,9 +242,15 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 4,193,912 IMD; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- Where forged IMD can go: the contract on Base locks 4.28 million Fren Pet, its name there, and pays them out when IMD is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
+- What it is worth: about $3.7 million at a market price that no feed here checks, and nobody could sell it at that price: the liquidity found on that chain was about $0.25 million. `value.usd` leaves it out, because our price list has no feed for it.
+- Closing the routes: forged IMD can also reach Base through Arbitrum or chain 30416 (ways-home), so all three have to be cleared. 0x047f606f can do it (route-owner, route-close). Then nothing can be sent or minted (close-all), honest IMD included.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
 - 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. The sentence on the other routes was dropped: no check reads them.
+- 2027-01-02: names the Fren Pet locked on Base that forged IMD takes, and the route its team can close (#7391).
+- 2027-01-02: the front counts the fewest forged keys by either path, the verifiers' or those that can switch them (#7194).
+- 2027-01-02: the action closes every route (skylenet, #7452).

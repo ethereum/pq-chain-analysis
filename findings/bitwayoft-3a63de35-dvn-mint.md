@@ -25,12 +25,12 @@ contract:
 value:
   usd: 0
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Require a verifier that checks post-quantum signatures on every route, once one exists."
+action: "Close the route to BNB Chain before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: mint
@@ -108,14 +108,14 @@ checks:
   args: ["0x3a63de3572c69a1307ff08394f3ee7702c16d25d"]
   is: "0x89ab9241aab22a86b4b5fd05628f3e3c34f9777f"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000003a63de3572c69a1307ff08394f3ee7702c16d25d000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x89ab9241aab22a86b4b5fd05628f3e3c34f9777f"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch-other
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000003a63de3572c69a1307ff08394f3ee7702c16d25d000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
@@ -128,13 +128,13 @@ checks:
   fn: "getThreshold()(uint256)"
   is: 2
   says: "that account is a Safe that needs two of its owners"
-  for: [notes]
+  for: [what, notes]
 - id: safe-owners
   call: "0x89ab9241aab22a86b4b5fd05628f3e3c34f9777f"
   fn: "getOwners()(address[])"
   is: ["0x87dc0e03e7ac509cd4500b18a3d104be1c9b1383", "0x7c86f7fe5843c226b7c7878656ea70d34ba8e37c", "0x7d455713a6e14967fa145c7f5204122aebfd9256"]
   says: "the Safe's 3 owners"
-  for: [notes]
+  for: [what, notes]
 - id: safe-used
   call: "0x89ab9241aab22a86b4b5fd05628f3e3c34f9777f"
   fn: "nonce()(uint256)"
@@ -149,6 +149,47 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/Minters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: home-lock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b6a6c92faf061e5c8959f110eb22309222d81196/minter-homes-lock/README.md"
+  says: "the contract on BNB Chain locks 7.29 billion BTW and pays it out on a genuine message from here"
+  for: [what, action, notes]
+- id: route-owner
+  call: "0x3a63de3572c69a1307ff08394f3ee7702c16d25d"
+  fn: "owner()(address)"
+  is: "0x89ab9241aab22a86b4b5fd05628f3e3c34f9777f"
+  says: "this account sets which contract on each chain counts"
+  for: [action, notes]
+- id: route-close
+  call: "0x3a63de3572c69a1307ff08394f3ee7702c16d25d"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x89ab9241aab22a86b4b5fd05628f3e3c34f9777f"
+  is: "0x"
+  says: "called by that account, it clears the route to BNB Chain"
+  for: [action, notes]
+- id: route-close-other
+  call: "0x3a63de3572c69a1307ff08394f3ee7702c16d25d"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it refuses"
+  for: [notes]
+- id: route-closed
+  source: "0x3a63de3572c69a1307ff08394f3ee7702c16d25d"
+  file: "@layerzerolabs/oapp-evm/contracts/oapp/OAppCore.sol"
+  line: 69
+  has: 'if (peer == bytes32(0)) revert NoPeer(_eid);'
+  says: "with no contract set for a chain, nothing is sent there or accepted from there"
+  for: [action, notes]
+- id: delegate-owner-1
+  code: "0x87dc0e03e7ac509cd4500b18a3d104be1c9b1383"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: delegate-owner-2
+  code: "0x7c86f7fe5843c226b7c7878656ea70d34ba8e37c"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -162,12 +203,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint line, the route's required verifiers and quorums, the setter that switches them (and refuses others), and the pinned fork run, which mints and refuses one verifier short, all re-read"
   claims: "68f608568e4dfd890150c770cfea3372e88d3743c91445c040132ade875b54aa"
+- who: "skylenet:T-01a2d4b2-f5fe-76cb-8faa-c5b343e9113e, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mint line, BNB route's four verifiers (six keys), Safe that switches them and clears the route; BNB Chain lock of 7.29B BTW pays out on a delivered message (re-read at BSC block 142882597)"
+  claims: "ea8f990a45a7ca3377186320b44749a01fff23856d51b32ce4b264228ee80b03"
+- who: "skylenet:T-01a2d512-8a78-7778-81d7-e575aa0addb4, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks pass: four BNB verifiers (six keys) and the 2-of-3 Safe that switches them (refused from another account); 7.29B BTW locked on BNB Chain pays on a genuine message; one route home."
+  claims: "e3fc99ee02af52bd1ef424b189029ca455d8980994de733f1673f40a62a2e5a7"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-BTW is a LayerZero token: it mints BTW when a message from BNB Chain says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys can double the supply with one message, at every holder's expense.
+BTW is a LayerZero token, minted on messages from BNB Chain. One counts once four verifiers sign it with ECDSA keys. With six keys, or two of the Safe that can first switch the verifiers, a quantum attacker mints BTW at will, sends it home to BNB Chain, and takes the 7.29 billion locked there.
 
 ## Evidence
 
@@ -196,9 +249,14 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 7,291,863,942 BTW; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- Where forged BTW can go: the contract on BNB Chain locks 7.29 billion BTW and pays them out when BTW is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
+- What it is worth: about $2.0 billion at a market price that no feed here checks, and nobody could sell it at that price: the liquidity found on that chain was about $89,000. `value.usd` leaves it out, because our price list has no feed for it.
+- Closing the route: 0x89ab9241 can clear it in one call (route-owner, route-close). Honest BTW can't go home either until it is reopened.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
 - 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. The sentence on the other routes was dropped: no check reads them.
+- 2027-01-02: names the BTW locked on BNB Chain that forged BTW takes, and the route its team can close (#7391).
+- 2027-01-02: the front counts the fewest forged keys by either path, the verifiers' or those that can switch them (#7194).

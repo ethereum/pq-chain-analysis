@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 4071213
+  usd: 11701670
   whose: mixed
   basis: held
 activity:
@@ -216,6 +216,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the `whose` note (recounted: owner paid in $31.6M, took out $1.5M, $698k from one other account) and a History line changed; all 25 checks re-ran ok. `mixed` is uncontradicted; MEDIUM stands."
   claims: "59a6d7651a6f5712c0bebe6889c44486af28f4659f5bed163d6aa276614de36f"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $11,701,670 (was $4,071,213), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "1d8c0246a0dca5ac386fb64cc081a455f72cc869c20621a4fee53626974e0d17"
 related: []
 ---
 
@@ -245,9 +251,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xea8d287e23f1e005fa8bd3c9d1efae2c726db9a4: verified, name Proxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 3 priced tokens = $4,071,213
+- value at block 26,738,500: 0.00 ETH + 3 priced tokens = $11,701,670, of it $7,630,457 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $14,864,812 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Spark counts $14.9M of deposits against $7.2M of debt, so $7.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $31.6M and took out $1.5M. Other accounts left $698k, the largest 0xb23360cc with $698k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
@@ -257,3 +263,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

@@ -373,7 +373,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,740,000: 3,182.63 ETH + 2 priced tokens = $4,901,889
 - An owner that is itself a Safe is not needed for the attack: the plain keys are enough. Its own owners have to swap their keys too, or the owners replace it.
 - The Allowance Module is a second way in, with one delegate (checks allowance-…). Swapping the owners leaves the delegates their limits. The delegate 0x8280f5c5 is a Safe; who controls it is on no check here beyond its threshold. No guard is set.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: ETH $4.90M, COMP $2k. `value.usd` doesn't count cUSDCv3 $908k.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: ETH $4.90M, COMP $2k. `value.usd` doesn't count cUSDCv3 $908k. DefiLlama prices the tokens that our list lacks, for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - Shared keys: one forgery of four keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0xcc83a84d (safe-cc83a84d-owner-ecdsa-keys), $4.4M; 0x5b920572 (safe-5b920572-owner-ecdsa-keys).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. Sixteen former owners count as owners. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0x9364cfa6 ($1.9M), 0x480a6913 ($1.5M), 0x2ec7c077 ($1.4M). Nothing shows whose that is.
@@ -385,3 +385,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).
