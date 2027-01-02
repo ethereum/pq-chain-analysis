@@ -13,7 +13,7 @@ block: 26600000
 contract:
   address: "0x3a2ea8bae01410425d01c2c5f488e4777daa54df"
   name: "LockReleaseTokenPool"
-  project:
+  project: chainlink
   label:
   code: bytecode
   code_url: https://etherscan.io/address/0x3a2ea8bae01410425d01c2c5f488e4777daa54df#code
@@ -295,6 +295,23 @@ checks:
   is: "0x5fc7fd9b995f0d966ae3abfd8e73321c58c8c0fcbd6ade8a136ceba97037280c"
   says: "so does the code of the contract the source lines are read at: the same code but for that"
   for: [evidence-1, evidence-2, justification, what, whose]
+- id: docs
+  ref: https://github.com/smartcontractkit/documentation/blob/1524868a6b135e02faa4c22e6c8bd08ba57e79df/src/config/data/ccip/v1_2_0/mainnet/tokens.json
+  says: "Chainlink's own CCIP token list names this address as the Ethereum pool for rETH"
+  for: [project]
+- id: no-rebalancer
+  call: "0x3a2ea8bae01410425d01c2c5f488e4777daa54df"
+  fn: "getRebalancer()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "no account is named that may take the pool's tokens out"
+  for: [notes]
+- id: registry-admin
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getTokenConfig(address)((address,address,address))"
+  args: ["0xae78736cd615f374d3085123a210448e74fc6393"]
+  is: ["0x44835bbba9d40deda9b64858095ecfb2693c9449", "0x0000000000000000000000000000000000000000", "0x3a2ea8bae01410425d01c2c5f488e4777daa54df"]
+  says: "CCIP's token registry has the same timelock as the token's administrator, and names the pool"
+  for: [project, notes]
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -319,6 +336,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
   claims: "def7d07ff381495d993510b1a18cf6e99e380c23f3735beac8f065059a7cc5bf"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Project chainlink (was empty) is backed by registry-admin (timelock admin, this pool) and the docs ref; owner is the timelock; getRebalancer is zero at the block; rating, value, whose unchanged."
+  claims: "d79af7efc529b2e8b7c647050152d3c94024bf45e9c73991891114201db46e2e"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---
@@ -337,7 +360,9 @@ This pool holds the rETH that CCIP users send from Ethereum and pays it out when
 
 ### Mechanism
 
-releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, the caller must be an off-ramp the router lists for that chain, the risk proxy must not curse it, and the inbound rate limit must allow the amount; it then pays the receiver. The Ronin off-ramp 0x9a3ed700 (EVM2EVMOffRamp 1.5.0) executes a message only under a root that CommitStore 0xe4167750 holds; that store accepts a root on f+1 ECDSA signatures of its signers. Rated MEDIUM like the LINK pool on the same router: a fix needs new commit verification and a router or pool change.
+releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, the caller must be an off-ramp the router lists for that chain, the risk proxy must not curse it, and the inbound rate limit must allow the amount; it then pays the receiver. The Ronin off-ramp 0x9a3ed700 (EVM2EVMOffRamp 1.5.0) executes a message only under a root that CommitStore 0xe4167750 holds; that store accepts a root on f+1 ECDSA signatures of its signers.
+
+Who can change it: the timelock 0x44835bbb, which owns the pool and runs CCIP for Chainlink. It is the contract's own administration, so the fix is its to make: MEDIUM. rETH's own team can't take the tokens out: besides a delivered message, only the rebalancer can withdraw them, and only the owner names one. None is named (no-rebalancer).
 
 ### Checks
 
@@ -349,10 +374,10 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - Sourcify/Blockscout for 0x3a2ea8bae01410425d01c2c5f488e4777daa54df: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,600,000: 0.00 ETH + 1 priced token = $74,354
 - Found by listing the token admin registry's pools that support Ronin. Inbound limits by source chain (most at once, a day), read at the block on the 4 the router lists an off-ramp for: 1,800, 500 (on 4 chains). The pool holds 43.64 rETH; the release on the widest lane, 6916147374840168594, was simulated.
-- Project left empty: the token team that owns the pool is not named by a check.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.
 - 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
+- 2027-01-02: #7479: the card names CCIP's timelock as the pool's own administration, and who can take the tokens out. MEDIUM stays (the census).
