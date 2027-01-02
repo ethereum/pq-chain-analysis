@@ -4,7 +4,7 @@ format: 2
 title: "MOON's Nova gateway mints on states a forged data committee can confirm"
 status: candidate
 severity: MEDIUM
-justification: "Forged committee, poster and validator keys mint MOON; the gateway cannot change, but the DAO can fix Nova."
+justification: "Forged committee, poster and validator keys mint MOON; the only fix is Nova's owner changing the rollup."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Ask Arbitrum's DAO to stop Nova admitting committee batches; the gateway itself can no longer be upgraded."
+action: "Ask Arbitrum's DAO to change Nova's rollup, inbox or outbox so no batch rests on committee keys; the gateway cannot change."
 evidence_level: executed
 checks:
 - id: "finalize"
@@ -306,9 +306,9 @@ This gateway mints MOON on Ethereum when a withdrawal from Arbitrum Nova is exec
 
 The gateway finalizes a withdrawal that Nova's bridge delivers from its L2 gateway and mints MOON (bridgeMint); the bridge delivers it when Nova's outbox proves it against a root the rollup confirmed. How a false state gets confirmed is on rollupadminlogic-e7e8ccc7-dac-certificate: a committee batch whose data only the attacker holds (SequencerInbox line 624, Nitro's certificate check), posted with the batch poster's key (line 339), and a false state posted with a listed validator's key that no honest validator can refute, since the disputed step needs that data (OneStepProverHostIo line 146). It takes all three together: the batch poster key 0x0c5911d5, 7 of 8 committee BLS keys and one validator key, 0xdfb23dfe in this path.
 
-Who can change it: nobody can upgrade the gateway (its proxy admin has no owner, and the gateway has none). Nova's owner, Arbitrum's upgrade executor acting for the Security Council or the DAO's L1 timelock, can unregister the committee keysets or change the rollup, which closes the path.
+Who can change it: nobody can upgrade the gateway (its proxy admin has no owner, and the gateway has none), so the only fix is Nova's owner changing the rollup, inbox or outbox. That owner, Arbitrum's upgrade executor acting for the Security Council or the DAO's L1 timelock, can unregister the committee keysets (simulated) or upgrade them: one administration can act.
 
-Rating: by the minter rule, the verification can be switched by Nova's owner: MEDIUM.
+Rating: by the minter rule, one administration, Nova's owner, can switch what the gateway relies on, and no check shows that path closed: MEDIUM.
 
 ### Checks
 
