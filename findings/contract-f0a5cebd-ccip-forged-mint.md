@@ -481,6 +481,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,740,000: 6 of 16 signers and one transmitter on the two older Wemix off-ramps, 9 of 15 on the 2.0 lane; CROW's owner, the receiver's owner, can move the mint right."
   claims: "b0a91e12816c59f715afc3100cb6c66112ecb73f7499053247fe80d7cc65e729"
+- who: "skylenet:T-01a2d54c-01f9-708a-ab68-ba4e9761758f, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,740,000: 6 of 16 signers and one transmitter on the two older Wemix off-ramps, 9 of 15 on the 2.0 lane; CROW's owner, the receiver's owner, can move the mint right."
+  claims: "fabe0193af8aaa9a6804e7ea8ddcc2f26701f73040736078a737a899ca0350a1"
 related: []
 ---
 
@@ -498,27 +504,27 @@ This contract mints CROW on a CCIP message from Wemix. Six forged signer keys an
 
 ### Mechanism
 
-The router 0x80226fc0 calls ccipReceive; the receiver takes only its router's calls, from Wemix (5142893604156789321) and sender 0x26e07c47eF5925daFBcb9eb2525E013B1E5EC85d (run). The router lists three Wemix off-ramps: 0x3a129e6c (1.2) under commit store 0x31f6ab38, 6 of 16 ECDSA signers (f = 5) and one transmitter, live; 0xc1ecce58 (1.5.0) under 0xa4755cd6, the same 6 of 16 and one transmitter, live; 0x408428bc (2.0.0) with default CCV 0x2caafd3b, a resolver to CommitteeVerifier 0x7bce1a32, 9 of 15 signers, anyone may execute. The risk network behind ARMProxy 0x411de17f is RMN 0x0b047953, which blesses every root. The receiver mints CROW itself (CROW.mint, onlyValidRole(CROWMinter)); no pool is in the path, and the off-ramps' rate limits, which bound token transfers, do not bound it. Amount and recipient come from the payload (run: 1,000,000; 530.68 exist).
+The router 0x80226fc0 calls ccipReceive; the receiver takes only its router's calls, from Wemix (5142893604156789321) and sender 0x26e07c47 (run). The router lists three Wemix off-ramps: 0x3a129e6c (1.2) under commit store 0x31f6ab38, 6 of 16 ECDSA signers (f = 5) and one transmitter, live; 0xc1ecce58 (1.5.0) under 0xa4755cd6, the same; 0x408428bc (2.0.0) with default CCV 0x2caafd3b, a resolver to CommitteeVerifier 0x7bce1a32, 9 of 15 signers, permissionless. The risk network behind 0x411de17f is RMN 0x0b047953, which blesses every root. The receiver mints CROW itself (CROW.mint, onlyValidRole(CROWMinter)); no pool is in the path, and the off-ramps' rate limits bound token transfers only. Amount and recipient come from the payload (run: 1,000,000).
 
-Who can change it: CCIP's timelock 0x44835bbb (three-hour delay) owns the router, both commit stores, the committee verifier, the resolver and the 2.0 off-ramp. Its proposers are two ManyChainMultiSigs; 0xe53289f3 has 42 signers in three groups of quorum 2 under a root quorum of 2, so four keys; anyone executes a ready batch through forwarder 0xf3e54a1f: shared infrastructure. The receiver's owner 0x0f28d2d7, a plain key with no transaction at the block, can pause it; it also owns CROW and holds CROW's role admin, so it can revoke the receiver's CROWMinter role and grant it to a new bridge (owner passes, another account reverts).
+Who can change it: CCIP's timelock 0x44835bbb (three-hour delay) owns the router, both commit stores, the committee verifier, the resolver and the 2.0 off-ramp. Its proposers are two ManyChainMultiSigs; 0xe53289f3 has 42 signers in three groups of quorum 2 under a root quorum of 2, so four keys; anyone executes a ready batch through 0xf3e54a1f: shared infrastructure. The receiver's owner 0x0f28d2d7, a plain key with no transaction at the block, can pause it; it also owns CROW and holds CROW's role admin, so it can revoke the receiver's CROWMinter role and grant it to a new bridge (owner passes, another reverts).
 
-Rating: MEDIUM. CROW's admin, the same key, can move the mint right to a new bridge with its own post-quantum check; holders keep their CROW. CCIP's timelock switch is shared infrastructure and does not lower it. The Wemix side is peer 0x26e07c47; Wemix was not read here.
+Rating: MEDIUM. CROW's admin, the same key, can move the mint right to a new bridge with its own post-quantum check; holders keep their CROW. CCIP's timelock switch is shared infrastructure and does not lower it. The Wemix side is peer 0x26e07c47; the census read it on Wemix's RPC at block 132,645,187: it has code and owner() 0x8443ae01, a plain key with nonce 4,546, not the Ethereum owner. Moving the mint right fixes it only if 0x8443ae01 repoints the peer too; two accounts acting is several parties, still MEDIUM (census, 8302845076).
 
 ### Checks
 
-- eth_getCode: 23,273 bytes; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not a clone
-- not a proxy: no DELEGATECALL, upgradeTo, upgradeToAndCall or upgrade selector
+- eth_getCode: 23,273 bytes; proxy slots empty; not a clone
+- not a proxy: no DELEGATECALL or upgrade selector
 - owner(): 0x0f28d2d7; nonce 0 at the block, presumed live
 - Sourcify and Etherscan: not verified
 - value: 0.00 ETH + 0 priced tokens = $0
 - Wemix off-ramps: 1.2 and 1.5 with 6 of 16 signers and one transmitter each; 2.0 with 9 of 15
-- CROW: owner 0x0f28d2d7, role manager 0x9ff1d43e, minters the owner, 0x96e27c55 and the receiver; owner holds role admin
-- simulations: grantRole, revokeRole, setRoleManager and pause from the owner pass, from another account revert
-- CCIP timelock: 10,800 seconds; two proposer multisigs, four keys each; forwarder 0xf3e54a1f
+- CROW: owner 0x0f28d2d7, role manager 0x9ff1d43e, minters the owner, 0x96e27c55 and the receiver
+- simulations: grantRole, revokeRole, setRoleManager and pause pass from the owner, revert from another
+- CCIP timelock: 10,800 seconds; two proposer multisigs; forwarder 0xf3e54a1f
 - the same message id was accepted twice in the run: replays are the off-ramps'
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
-- 2027-01-02: filed for #6611; the receiver has no verified source, so the evidence is a fork run of a real delivery.
-- 2027-01-02: rated MEDIUM: CROW's owner, the receiver's owner too, holds CROW's role admin and can move the mint right; CCIP's timelock is shared infrastructure.
+- 2027-01-02: filed for #6611; no verified source, so the evidence is a fork run of a real delivery.
+- 2027-01-02: rated MEDIUM: CROW's owner, the receiver's owner too, holds CROW's role admin and can move the mint right; the timelock is shared infrastructure.
