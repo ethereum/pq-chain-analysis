@@ -263,6 +263,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every re-runnable check holds at block 26,740,000: four ECDSA verifiers with quorums 2,2,1,1 (six keys), a live delegate key switches them, the fee mints to its liquidity wallet, and Linea's bridge releases 12.59 billion LINDA sent home."
   claims: "eb3c2f81c07b14776752eb21b1a0402fa4ed58e95669539bb7f700c9346b9ccc"
+- who: "skylenet:T-01a2d444-d270-7737-bae0-7555104d50ad, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,740,000: four ECDSA verifiers, quorums 2,2,1,1 (six keys); one plain key, the delegate, switches them, fewer than the six the front names; the fee and Linea's 12.59 billion release stand."
+  claims: "9c33cc4c55542b92465d5c8dde43fc9abbbada0b3887b41d6a53a742eb0590f1"
 related: []
 ---
 
@@ -282,7 +288,7 @@ This bridge mints LINDA when a message from Linea says so. The message counts on
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints in its own `_credit` (Linda.sol lines 441 to 456, which replaces the library's): it mints 5 in 10,000 of the amount to its liquidity wallet (line 449) and the rest to the receiver (line 450), which is why the run's stranger got slightly less than the supply grew by. The owner sets the inbound fee (at most 0.10%), the liquidity wallet, the peer and the delegate; no cap, pause or rate-limit function exists in the code, and no message inspector is set.
 
-A sender is set for one chain, Linea. Who can change it: 0x1922c71c, a plain account that has sent 17 transactions, sets the verifiers.
+A sender is set for one chain, Linea, its only route. Who can change it: 0x1922c71c, a plain account that has sent 17 transactions, sets the verifiers.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 

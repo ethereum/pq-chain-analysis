@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 57756
+  usd: 5832153
   whose: mixed
   basis: held
 activity:
@@ -259,6 +259,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send all 4,515,931 aEthUSDC at the block; the real Safe refuses it, and the Safe can also send its Uniswap position away."
   claims: "87023e8c6b25ff00742862a7bf131b9a1df28ee4f54645ad06048a5dcd841a20"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $5,832,153 (was $57,756), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "da39ebafef3867f843116e8aa59d001b40ea89a0209683406f71937aeb1405af"
 related: []
 ---
 
@@ -287,9 +293,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x8b6b3846d44e40d6733c582800c715ee1c93a571: verified, name SafeProxy
-- value at block 26,738,500: 1.60 ETH + 1 priced token = $57,756
+- value at block 26,738,500: 1.60 ETH + 1 priced token = $5,832,153, of it $5,774,396 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $5,774,311 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Left out of that sum: a Uniswap WBTC/USDT position worth about $0.3M, all in WBTC at the block, that 0xef1f360d sent (check `uniswap`).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. The owners' accounts paid in $3.8M and took out nothing. One other account, 0xef1f360d, paid in $2.0M; it funded no owner, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
@@ -300,3 +306,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-30: read and confirmed for #6709; the amounts under Checks recounted.
 - 2026-12-31: #6709: corrected by its confirmer, who had missed the Uniswap position.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
