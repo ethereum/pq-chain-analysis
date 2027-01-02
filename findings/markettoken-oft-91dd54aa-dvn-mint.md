@@ -2,9 +2,9 @@
 id: markettoken-oft-91dd54aa-dvn-mint
 format: 2
 title: "Forged bridge messages mint GM tokens of the BTC market without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
+justification: "Forged verifier keys mint tokens; MEDIUM while the team account that switches verifiers controls the home release."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -102,14 +102,14 @@ checks:
   args: ["0x91dd54aa8ba9dfde8b956cfb709a7c418f870e21"]
   is: "0x8d1d2e24ec641edc6a1ebe0f3ae7af0ebc573e0d"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f9000000000000000000000000091dd54aa8ba9dfde8b956cfb709a7c418f870e21000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d"
   from: "0x8d1d2e24ec641edc6a1ebe0f3ae7af0ebc573e0d"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f9000000000000000000000000091dd54aa8ba9dfde8b956cfb709a7c418f870e21000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d"
@@ -121,13 +121,13 @@ checks:
   code: "0x8d1d2e24ec641edc6a1ebe0f3ae7af0ebc573e0d"
   is: "contract"
   says: "that account is a contract"
-  for: [notes]
+  for: [what, evidence-2, justification, action, notes]
 - id: "delegate-threshold"
   call: "0x8d1d2e24ec641edc6a1ebe0f3ae7af0ebc573e0d"
   fn: "getThreshold()(uint256)"
   is: 5
   says: "it is a Safe that needs 5 of its 8 owners"
-  for: [notes]
+  for: [what, evidence-2, justification, action, notes]
 - id: "owner"
   call: "0x91dd54aa8ba9dfde8b956cfb709a7c418f870e21"
   fn: "owner()(address)"
@@ -142,18 +142,51 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/309d908d95d07b9f3ac728f577592f60364aed05/message-minters-below-27/MintersBelow27.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "routes"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/97ee0a4326d75f45131579d18035b0177740de77/minter-routes-7531/routes.txt"
+  says: "every chain with a peer set, the verifiers each needs and their keys, and who can switch them"
+  for: [what, evidence-2, justification, notes]
+- id: "routes-script"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/97ee0a4326d75f45131579d18035b0177740de77/minter-routes-7531/lz2routes.py"
+  says: "the script that read them"
+  for: [notes]
+- id: "peers-held"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/97ee0a4326d75f45131579d18035b0177740de77/minter-routes-7531/peers.md"
+  says: "what each peer on another EVM chain holds of its token"
+  for: [notes]
+- id: "home-reads"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/97ee0a4326d75f45131579d18035b0177740de77/minter-routes-7531/home-reads.txt"
+  says: "the contract on Arbitrum locks 89,837 GM: BTC/USD, is set back to this one, and is owned by 0x8d1d2e24"
+  for: [what, notes]
+- id: "home-script"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/97ee0a4326d75f45131579d18035b0177740de77/minter-routes-7531/homeread.py"
+  says: "the script that read it, with its calls"
+  for: [notes]
+- id: "home-peer"
+  call: "0x91dd54aa8ba9dfde8b956cfb709a7c418f870e21"
+  fn: "peers(uint32)(bytes32)"
+  args: [30110]
+  is: "0x00000000000000000000000091dd54aa8ba9dfde8b956cfb709a7c418f870e21"
+  says: "the contract on Arbitrum that this one sends to"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5d4-447e-70b9-86b6-7ea9fe4868e6, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mint at OFT source line; 4 keys on any of 4 routes; switch passes from Safe, refused elsewhere; Arbitrum lock ~$174k, basis held"
+  claims: "51ee8d5d7ade2b8d9291bc6230299071c22189539962635ff63b627175c9859e"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of GM: BTC/USD [WBTC-USDC]: it mints GM: BTC/USD [WBTC-USDC] when a message from BNB Chain says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints GM: BTC/USD [WBTC-USDC] at will.
+This contract is the LayerZero bridge of a GMX market token, GM: BTC/USD [WBTC-USDC]: it mints it when a message from one of four chains says so. Four forged verifier keys on any route are enough. Sent home to Arbitrum, the tokens release the 89,837 locked there.
 
 ## Evidence
 
@@ -167,7 +200,7 @@ This contract is the LayerZero bridge of GM: BTC/USD [WBTC-USDC]: it mints GM: B
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-Peers are set for 4 chains; the run uses BNB Chain. Who can change it: 0x8d1d2e24, a Safe that needs 5 of 8 owners, sets the verifiers.
+Peers are set for 4 chains, BNB Chain, Arbitrum (30110), Base (30184) and Berachain (30362); each asks for two required verifiers and one of two optional ones, four keys (routes). The run uses BNB Chain. Who can change it: 0x8d1d2e24, a Safe that needs 5 of 8 owners, sets the verifiers (switch; refused from another account). Only four of its owners have sent a transaction (routes), so it is no shorter way in.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -182,8 +215,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- Every v2 chain id of LayerZero's metadata read for a peer (routes): 30102, 30110, 30184 and 30362. The peers on BNB Chain, Base and Berachain burn and mint and hold none (peers-held).
+- Where forged GM can go: the contract on Arbitrum that this one sends to (home-peer) locks 89,837 GM: BTC/USD and pays them out on a genuine message from here (home-reads, read on that chain on 2 January 2027). Its owner there is 0x8d1d2e24, the same Safe address that switches the verifiers here (delegate), 5 of 8 owners there too. What it is worth: about $174,000 at the value of GMX's pool, which no feed here checks; under $1M, so `value.basis` stays held.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by skylenet:T-01a2d5d4-447e-70b9-86b6-7ea9fe4868e6 (#7531): every open route read; the front names the route's four keys (#7194).
+- 2027-01-02: MEDIUM kept, step 2: the team's own account switches the verifiers and controls the home release (#7531, 8305243313; #7194, 8295541869).
