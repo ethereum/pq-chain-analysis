@@ -2,7 +2,7 @@
 id: contract-7488b23f-dvn-mint
 format: 2
 title: "Forged bridge messages mint nAXI without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xc00c10108ef04b94974a655ab93bdc949eda76e1"
 value:
   usd: 2
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -96,14 +96,14 @@ checks:
   args: ["0x7488b23f4c26b44eef2e0766896be47443e86d79"]
   is: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000007488b23f4c26b44eef2e0766896be47443e86d79000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076a20000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000007488b23f4c26b44eef2e0766896be47443e86d79000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076a20000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
@@ -121,7 +121,7 @@ checks:
   fn: "getThreshold()(uint256)"
   is: 3
   says: "it is a Safe that needs 3 of its 6 owners"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "owner"
   call: "0x7488b23f4c26b44eef2e0766896be47443e86d79"
   fn: "owner()(address)"
@@ -136,24 +136,92 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/MintersBelow11.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
+  fn: "getOwners()(address[])"
+  is: ["0xe57f85ddf8923ebf787d09e4d20968d266731199", "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3", "0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4", "0x8583383122c98985d50a49ddb8dd1e550ac49631", "0x635123a42549896177612eaa6f8218f752b03783", "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"]
+  says: "the six owners of that Safe"
+  for: [what, notes]
+- id: "delegate-owner-1"
+  code: "0xe57f85ddf8923ebf787d09e4d20968d266731199"
+  is: empty
+  says: "this owner is a plain key"
+  for: [what, notes]
+- id: "delegate-owner-2"
+  code: "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3"
+  is: empty
+  says: "this owner is a plain key"
+  for: [what, notes]
+- id: "delegate-owner-3"
+  code: "0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4"
+  is: empty
+  says: "this owner is a plain key"
+  for: [what, notes]
+- id: "delegate-owner-4"
+  code: "0x8583383122c98985d50a49ddb8dd1e550ac49631"
+  is: empty
+  says: "this owner is a plain key"
+  for: [what, notes]
+- id: "delegate-owner-5"
+  code: "0x635123a42549896177612eaa6f8218f752b03783"
+  is: empty
+  says: "this owner is a plain key"
+  for: [what, notes]
+- id: "delegate-owner-6"
+  code: "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"
+  is: empty
+  says: "this owner is a plain key"
+  for: [what, notes]
+- id: "run-switch"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/004b1509885b0ac2f554e4b592664112aee0fe7e/minter-routes-7467-beea/run.txt"
+  says: "the run on a fork: a call from that Safe names another verifier, which mints; a stranger may not"
+  for: [what, evidence-3, justification, notes]
+- id: "run-switch-test"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/004b1509885b0ac2f554e4b592664112aee0fe7e/minter-routes-7467-beea/Five7467.t.sol"
+  says: "the test that made it"
+  for: [evidence-3, notes]
+- id: "redeem-open"
+  call: "0xcafb95a75376ab336426a599109f4e7564e76f31"
+  fn: "canCall(address,address,bytes4)(bool)"
+  args: ["0x9999999999999999999999999999999999999999", "0xe154b281bd9ef3bd94df2364799d0b22b1d4ebd0", "0x77a84317"]
+  is: true
+  says: "anyone may redeem nAXI at once at the vault 0xe154b281"
+  for: [what, whose, notes]
+- id: "redeem-pot"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x7488b23f4c26b44eef2e0766896be47443e86d79"]
+  is: 2202684
+  says: "2.20 USDC are there to pay holders who redeem"
+  for: [what, whose, notes]
+- id: "redeem-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/004b1509885b0ac2f554e4b592664112aee0fe7e/minter-routes-7467-beea/naxi-redeem.txt"
+  says: "a redemption of 1.98 nAXI pays 2.17 USDC from this contract; more than it holds is refused"
+  for: [what, whose, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One route (Plume): three verifiers, five keys; the Safe (3 of 6 plain keys) switches them, run on a fork. Anyone may redeem nAXI for the 2.20 USDC held here, so whose is users. Code is a Similar Match only."
+  claims: "a6eac62ebe75f352ef9039218336d1deab043fd9fd16ba6b84155a6f97ace72d"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of nAXI: it mints nAXI when a message from Plume says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints nAXI at will.
+This LayerZero bridge mints nAXI when a message from Plume says so. Five forged verifier keys are enough, or three of the Safe that can switch the verifiers first. Forged nAXI can be redeemed here for the 2.20 USDC set aside for holders.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x8849b9e38748b4c58c3f088e3c126b6363c126f6#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Plume through once three verifiers have signed it.
-- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt), test keys in the verifiers' place mint 2.078 nAXI, the whole supply here again; one verifier short, the message is refused.
+- [A Safe](https://etherscan.io/address/0xa08a0dc480bd60d1d56c8eec6c722125eafea982) that needs three owners may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Plume through once three have signed it.
+- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/004b1509885b0ac2f554e4b592664112aee0fe7e/minter-routes-7467-beea/run.txt), a call from that Safe names another verifier, which mints 10,000 nAXI. Test keys in the verifiers' place [mint too](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt); one verifier short, the message is refused.
 
 ## Reviewer notes
 
@@ -161,7 +229,7 @@ This contract is the LayerZero bridge of nAXI: it mints nAXI when a message from
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFTUpgradeable.sol line 94.
 
-A sender is set for one chain, Plume. Who can change it: 0xa08a0dc4, a Safe that needs 3 of 6 owners, sets the verifiers.
+Routes and the fewest keys each needs: Plume: three verifiers, five keys. Who can change it: 0xa08a0dc4, a Safe that needs 3 of 6 owners, sets the verifiers.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -175,9 +243,13 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 1 priced token = $2
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Runs: Plume (run) and the switch (run-switch: the call is sent as the safe, its signatures are not forged there). Not run: a pause by the team.
+- Where forged nAXI can go: anyone may redeem it for USDC at once at the vault 0xe154b281 (redeem-open), as far as this contract has USDC: 2.20 at the block (redeem-pot). On Plume the same contract runs.
+- Whose money: the 2.20 USDC are what redeeming holders are paid from (redeem-run), so they are the holders'.
+- A third way in: the owner, a timelock that waits two days, also owns the proxy admin and can replace the code. Who can use the timelock was not read.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the other way in, the weakest route and where forged tokens can go (#7428).
