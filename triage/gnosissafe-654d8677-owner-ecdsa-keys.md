@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 1649164
+  usd: 5058000
   whose:
   basis: held
 activity:
@@ -301,9 +301,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x654d8677a6a3776a70f0d453b46cf6223ad52686: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 3.99 ETH + 7 priced tokens = $1,649,164
+- value at block 26,738,500: 3.99 ETH + 7 priced tokens = $5,058,000, of it $3,408,836 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,645 aEthwstETH ($7.0M), 1,007 stETH ($1.5M), 108,785 aEthcrvUSD ($0.1M), 100,000 USDC ($100k). It owes $3.7M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,645 aEthwstETH ($7.0M), 1,007 stETH ($1.5M), 108,785 aEthcrvUSD ($0.1M), 100,000 USDC ($100k). It owes $3.7M to Aave. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $7.0M of deposits against $3.7M of debt, so $3.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else.
 
@@ -316,3 +316,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2027-01-01: a line taken out that no check backed, on how much of a deposit can leave before the debt is repaid (#7096).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

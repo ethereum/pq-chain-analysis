@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 4448
+  usd: 20597440
   whose:
   basis: held
 activity:
@@ -385,9 +385,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x7f6d23e436099ec78a73c430b16782b0d68585bd: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.80 ETH + 3 priced tokens = $4,448
+- value at block 26,738,500: 0.80 ETH + 3 priced tokens = $20,597,440, of it $20,592,992 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $44,480,689 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $44.5M of deposits against $23.8M of debt, so $20.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: no owner paid in. Safe 0x4093f559, which five of these owners also control, paid in $36M (check paid-by-shared) but took out $49M, so it left nothing. 0xebede4b0 paid in 13,000 ETH, 1,000,000 USDT and 1,000,000 USDC, and 0xe84a0618 13,389 stETH. 0xebede4b0 had sent owner 0x6193a02b 1 ETH, but that went into a Uniswap position (check funding-spent) before the owner ran the Safe. So nothing shows whose the rest is.
@@ -402,3 +402,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from payments by an account that funded an owner, by the census's test on #6632.
 - 2026-12-30: `whose` corrected from `operator` to `mixed`: accounts that are no owner paid in more than 1% (#6709).
 - 2026-12-31: back to a candidate with whose empty (mixed before): the payer isn't tied to an owner by the census's ruling on #6753 (#6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
