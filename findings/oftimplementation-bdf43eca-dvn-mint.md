@@ -25,12 +25,12 @@ contract:
 value:
   usd: 0
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Close the route to Sei before keys can be forged; require verifiers that check post-quantum signatures once one exists."
+action: "Close all three of its routes before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: mint
@@ -178,6 +178,28 @@ checks:
   is: empty
   says: "this owner is a plain ECDSA key"
   for: [what, notes]
+- id: route-close-30168
+  call: "0xbdf43ecadc5cef51b7d1772f722e40596bc1788b"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075d80000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x54f565c70322708540b48e427c43973e25419d70"
+  is: "0x"
+  says: "called by that account, it clears the route to Solana too"
+  for: [action, notes]
+- id: route-close-30367
+  call: "0xbdf43ecadc5cef51b7d1772f722e40596bc1788b"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000769f0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x54f565c70322708540b48e427c43973e25419d70"
+  is: "0x"
+  says: "called by that account, it clears the route to HyperEVM too"
+  for: [action, notes]
+- id: ways-home
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6691c4e08d5f8548d20677891d322aede4accea/minter-homes-lock/ways-home.txt"
+  says: "the other chains it sends to, and whether each has a route on to Sei"
+  for: [action, notes]
+- id: close-all
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6691c4e08d5f8548d20677891d322aede4accea/minter-homes-lock/close-all.txt"
+  says: "the run on a fork: with every route cleared by the owner, every send and every delivery is refused"
+  for: [action, notes]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -226,7 +248,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Not run: the other routes, and a pause by the team.
 - Where forged SEI can go: the contract on Sei locks 41.8 million SEI and pays them out when SEI is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
 - What it is worth: about $1.2 million at a market price that no feed here checks, and nobody could sell it at that price: the liquidity found on that chain was about $4 million. `value.usd` leaves it out, because our price list has no feed for it.
-- Closing the route: 0x54f565c7 can clear it in one call (route-owner, route-close). Honest SEI can't go home either until it is reopened.
+- Closing the routes: forged SEI can also reach Sei through Solana or HyperEVM (ways-home), so all three have to be cleared. 0x54f565c7 can do it (route-owner, route-close). Then nothing can be sent or minted (close-all), honest SEI included.
 
 ### History
 
@@ -235,3 +257,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2026-12-30: confirmed for #6671 by a second reader, who reran the test on another node session: the supply minted again, one verifier short refused.
 - 2027-01-02: names the SEI locked on Sei that forged SEI takes, and the route its team can close (#7391).
 - 2027-01-02: the front counts the fewest forged keys by either path, the verifiers' or those that can switch them (#7194).
+- 2027-01-02: the action closes every route (skylenet, #7452).

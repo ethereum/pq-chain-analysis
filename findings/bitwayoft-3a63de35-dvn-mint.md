@@ -25,7 +25,7 @@ contract:
 value:
   usd: 0
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:

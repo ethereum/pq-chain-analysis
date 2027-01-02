@@ -25,12 +25,12 @@ contract:
 value:
   usd: 0
   whose: users
-  basis: held
+  basis: escrow
 activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: "Close the route to Gensyn before keys can be forged; require verifiers that check post-quantum signatures once one exists."
+action: "Close both of its routes before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: token
@@ -367,6 +367,21 @@ checks:
   has: 'if (peer == bytes32(0)) revert NoPeer(_eid);'
   says: "with no contract set for a chain, nothing is sent there or accepted from there"
   for: [action, notes]
+- id: route-close-30184
+  call: "0x44a39b6b0f544f7f1b0624d312eccd995433a3e4"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075e80000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x8488dd29cfada0048214e87f1dcd4805e151b3f1"
+  is: "0x"
+  says: "called by that account, it clears the route to Base too"
+  for: [action, notes]
+- id: ways-home
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6691c4e08d5f8548d20677891d322aede4accea/minter-homes-lock/ways-home.txt"
+  says: "the other chains it sends to, and whether each has a route on to Gensyn"
+  for: [action, notes]
+- id: close-all
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6691c4e08d5f8548d20677891d322aede4accea/minter-homes-lock/close-all.txt"
+  says: "the run on a fork: with every route cleared by the owner, every send and every delivery is refused"
+  for: [action, notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -424,7 +439,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Who can use the timelock 0x8488dd29, at block 26,738,500: one key, 0x732008c7 orders any call, and seven days later anyone runs the call.
 - Where forged AI can go: the contract on Gensyn locks 418.0 million AI and pays them out when AI is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
 - What it is worth: about $4.5 million at a market price that no feed here checks, and nobody could sell it at that price: the liquidity found on that chain was none there, and about $0.3 million on Ethereum and Base. `value.usd` leaves it out, because our price list has no feed for it.
-- Closing the route: 0x8488dd29 can clear it in one call (route-owner, route-close). Honest AI can't go home either until it is reopened.
+- Closing the routes: forged AI can also reach Gensyn through Base (ways-home), so both have to be cleared. 0x8488dd29 can do it (route-owner, route-close). Then nothing can be sent or minted (close-all), honest AI included.
 
 ### History
 
@@ -433,3 +448,4 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - 2026-12-31: who can start the timelock, with checks (#209).
 - 2027-01-02: names the AI locked on Gensyn that forged AI takes, and the route its team can close (#7391).
 - 2027-01-02: the front counts the fewest forged keys by either path, the verifiers' or those that can switch them (#7194).
+- 2027-01-02: the action closes every route (skylenet, #7452).

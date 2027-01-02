@@ -25,12 +25,12 @@ contract:
 value:
   usd: 0
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Close the route to peaq before keys can be forged; require verifiers that check post-quantum signatures once one exists."
+action: "Close all four of its routes before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: mint
@@ -162,6 +162,35 @@ checks:
   has: 'if (peer == bytes32(0)) revert NoPeer(_eid);'
   says: "with no contract set for a chain, nothing is sent there or accepted from there"
   for: [action, notes]
+- id: route-close-30102
+  call: "0x1eef208926667594e5136e89d0e9dd6907959197"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x96d542e956d1b367ab1a82579f882cc56aededf7"
+  is: "0x"
+  says: "called by that account, it clears the route to BNB Chain too"
+  for: [action, notes]
+- id: route-close-30184
+  call: "0x1eef208926667594e5136e89d0e9dd6907959197"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075e80000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x96d542e956d1b367ab1a82579f882cc56aededf7"
+  is: "0x"
+  says: "called by that account, it clears the route to Base too"
+  for: [action, notes]
+- id: route-close-30168
+  call: "0x1eef208926667594e5136e89d0e9dd6907959197"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075d80000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x96d542e956d1b367ab1a82579f882cc56aededf7"
+  is: "0x"
+  says: "called by that account, it clears the route to Solana too"
+  for: [action, notes]
+- id: ways-home
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6691c4e08d5f8548d20677891d322aede4accea/minter-homes-lock/ways-home.txt"
+  says: "the other chains it sends to, and whether each has a route on to peaq"
+  for: [action, notes]
+- id: close-all
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6691c4e08d5f8548d20677891d322aede4accea/minter-homes-lock/close-all.txt"
+  says: "the run on a fork: with every route cleared by the owner, every send and every delivery is refused"
+  for: [action, notes]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -210,7 +239,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Not run: the other routes, and a pause by the team.
 - Where forged PEAQ can go: the contract on peaq locks 192.7 million PEAQ and pays them out when PEAQ is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
 - What it is worth: about $3.3 million at a market price that no feed here checks, and nobody could sell it at that price: the liquidity found on that chain was about $0.26 million. `value.usd` leaves it out, because our price list has no feed for it.
-- Closing the route: 0x96d542e9 can clear it in one call (route-owner, route-close). Honest PEAQ can't go home either until it is reopened.
+- Closing the routes: forged PEAQ can also reach peaq through BNB Chain, Base or Solana (ways-home), so all four have to be cleared. 0x96d542e9 can do it (route-owner, route-close). Then nothing can be sent or minted (close-all), honest PEAQ included.
 
 ### History
 
@@ -218,3 +247,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2026-12-30: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2026-12-30: confirmed for #6671 by a second reader, who reran the test on another node session: the supply minted again, one verifier short refused.
 - 2027-01-02: names the PEAQ locked on peaq that forged PEAQ takes, and the route its team can close (#7391).
+- 2027-01-02: the action closes every route (skylenet, #7452).
