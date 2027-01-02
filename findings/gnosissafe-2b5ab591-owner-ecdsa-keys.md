@@ -2,7 +2,7 @@
 id: gnosissafe-2b5ab591-owner-ecdsa-keys
 format: 2
 title: "Five forged owner keys can empty this 5-of-10 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -101,6 +101,11 @@ checks:
   fn: isValidSignature(bytes32,bytes)
   absent: true
   says: the final ERC-1271 selector 0x1626ba7e is not in the singleton's code
+  for: [action, notes]
+- id: sel-swap
+  selector: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  fn: swapOwner(address,address,address)
+  says: the singleton's code holds swapOwner's selector
   for: [action, notes]
 - id: swap
   source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
@@ -272,6 +277,12 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/940c54087690da44de9ee0ed70a9f2d45b879faf/safe-cards/whose/group-n1.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [whose, notes]
+- id: tied-wallet
+  call: "0x71e4f98e8f20c88112489de3dded4489802a3a87"
+  fn: "getOwners()(address[])"
+  is: ["0x66096e581863ec2682e4e317da41b80510a274f6", "0x18d32b1ab042b5e9a3430e77fde8b4783a019234", "0xb93c042c688f1cf038bab03c4f832f2630bb7d8f", "0x66892c66711b2640360c3123e6c23c0cfa50550f", "0xe3f95f2e1adec092337fb5d93c1fe87558658b11", "0x99682f56f4cccf61bd7e449924f2f62d395e1e45", "0x980742edea6b0df3566c19ff4945c57e95449a13", "0x54d0d64f7326b128959bf37ed7b5f2510656a471", "0xe987e14b2e204fdf5827a3cfca7d476e8df6a99e", "0xe5ca87da3a209ad85fdcbb515e1bd92644e9e1a6"]
+  says: "the wallet contract that paid in $35.6M has the same ten owners as this Safe"
+  for: [whose, notes]
 - id: shared-1
   call: "0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862"
   fn: "getOwners()(address[])"
@@ -294,7 +305,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d3ae-27f5-75fa-bc09-a8f36c8324d3, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran at block 26,740,000: five of ten ECDSA owners sign execTransaction, five test keys send all 42,019,153 USDtb while the real owners are refused, and swapOwner runs only through the Safe."
+  claims: "2601333fd7c2710885a7c5d1ccb6ebf31f0918c09d6523fcc115f86bfa581854"
 related: [gnosissafe-3b0aaf6e-admin-owner-keys]
 ---
 
