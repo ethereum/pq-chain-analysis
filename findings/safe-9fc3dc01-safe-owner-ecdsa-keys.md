@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 61431058
+  usd: 105185809
   whose: operator
   basis: held
 activity:
@@ -388,6 +388,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,738,500: the Safe is a Safe 1.3.0 proxy needing three of its five plain ECDSA owners, with no module and no guard; it holds 20,176 ETH, 22,930,048 USDC and 10,360 aEthLidoWETH; three test keys in the owners' places send all its ETH to a stranger while the real owners and one key fewer are refused; swapOwner puts a contract in an owner's place only through a Safe self-call. whose operator: the Ethereum Foundation named this Safe as its own; 50,000 ETH came from 0xde0b2956 (paid-1) and 25,000 ETH plus 10,000 WETH from Safe 0xc0614578, whose ether all came from 0xde0b2956 (paid-2, paid-3, payer-paid; shared owner 0x5ed8cee6 owns 0xde0b2956); and the 22,921,500 USDC from 0xcd531ae9 is the price of 10,000 ETH the Foundation sold: two USDC payments of 100 and 22,921,400 (paid-usdc) equal 10,000 at $2,292.15 to the dollar, and the Safe delivered 10,000 ETH the next day at block 25,001,467 (before-sale, after-sale). Sale proceeds of the Foundation's own ether are the operator's (#6922; #6921)."
   claims: "513fd6c63b34a4a0640e6748409a7715ec42f90988732dc7d93e6586f380a076"
+- who: "skylenet:T-01a2d47c-40ff-7619-aa03-ffc3249fc7a6, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $105,185,809 matches the tool and an independent read at block 26,738,500: $43,754,750 of aToken, spToken and vault deposits plus the unchanged $61,431,058; every check re-ran ok."
+  claims: "3bb275c3ee87336a258b428141e63ca236641f625322fd375d86dbd53353a8b9"
 related: []
 ---
 
@@ -413,12 +419,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- owner() and admin() at block 26,738,500: no answer
-- Sourcify for 0x9fc3dc011b461664c835f2527fffb1169b3c213e: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 20,176.05 ETH + 7 priced tokens = $61,431,058
+- value at block 26,738,500: 20,176.05 ETH + 7 priced tokens = $105,185,809, of it $43,754,750 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 20,176 ETH ($30.9M), 22,930,048 USDC ($22.9M), 10,360 aEthLidoWETH ($15.9M), 10,324 spWETH ($15.8M), 5,105,852 DAI ($5.1M), 2,601 steakETH ($4.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 20,176 ETH ($30.9M), 22,930,048 USDC ($22.9M), 10,360 aEthLidoWETH ($15.9M), 10,324 spWETH ($15.8M), 5,105,852 DAI ($5.1M), 2,601 steakETH ($4.2M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: the Ethereum Foundation's own. [Its announcement](https://x.com/icebearhww/status/1881413731780821405) gives this address and the 50,000 ETH that came from 0xde0b2956 (named, paid-1). The next largest payer, the Safe 0xc0614578, sent 25,000 ETH and 10,000 WETH, and all its own ether came from 0xde0b2956 (paid-2, paid-3, payer-paid). The 22,921,500 USDC from 0xcd531ae9 is the price of ether it sold: the Foundation [announced](https://x.com/ethereumfndn/status/2050260388046836177) 10,000 ETH at $2,292.15, which is that sum to the dollar, and the Safe delivered the ether the next day (paid-usdc, before-sale, after-sale). Read from Etherscan's full lists up to block 26,738,500.
 
@@ -432,3 +436,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
 - 2027-01-01: `project` and `whose` set: the Ethereum Foundation named the Safe as its own (#209).
 - 2027-01-01: the USDC tied to the Foundation's sale of 10,000 ETH, after skylenet's reading on #7164.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

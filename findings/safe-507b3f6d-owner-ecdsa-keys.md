@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 129034
+  usd: 14351225
   whose: mixed
   basis: held
 activity:
@@ -316,6 +316,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-7 Safe 1.4.1, seven plain ECDSA owners; three test keys move aEthAAVE; no modules or guard; swapOwner is a self-call; Aave counts $4.4M debt matching the front; mixed whose reading in Checks ($63.0M in and $36.2M out by owners against $67.4M others), owner payments checked; project emptied."
   claims: "5caada225f5951361a9e090126bd08e35485da200f463b4d210230ff031c1789"
+- who: "skylenet:T-01a2d47c-40ff-7619-aa03-ffc3249fc7a6, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $14,351,225 matches the tool and an independent read at block 26,738,500: 204,442 aEthAAVE ($18,619,269) less $4,397,078 Aave v3 debt; every check re-ran ok."
+  claims: "a1050994bd1726b62ff2b1bde8a6a17ab179bc7cd6850c4f3050ec3499fe2f75"
 related: []
 ---
 
@@ -345,9 +351,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x507b3f6d4f85c451f7914006c647391a1afb96d6: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 7 priced tokens = $129,034
+- value at block 26,738,500: 0.00 ETH + 7 priced tokens = $14,351,225, of it $14,222,191 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 204,442 aEthAAVE ($18.6M), 57,501 stkAAVE ($5.3M), 1,613 WETH in Aave v4 ($2.5M), 1,115 AAVE ($0.1M). It owes $4.4M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 204,442 aEthAAVE ($18.6M), 57,501 stkAAVE ($5.3M), 1,613 WETH in Aave v4 ($2.5M), 1,115 AAVE ($0.1M). It owes $4.4M to Aave. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $63.0M and took out $36.2M. Others left $67.4M: 0x308861a4 $26.5M, 0xe466d6cf $19.1M and 0xe4581af1 $10.9M the most. So part is the owners' own and part isn't shown to be.
 
@@ -360,3 +366,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: `whose` changed from users to mixed, now with a reading of who paid in (#6921).
 - 2026-12-31: `project` emptied: Safe wrote the code and doesn't hold these keys (#6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
