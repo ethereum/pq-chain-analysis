@@ -2,7 +2,7 @@
 id: gnosissafe-c912b568-owner-ecdsa-keys
 format: 2
 title: "Nine forged owner keys can empty the Safe that holds ETH0's reserve"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Nine forged owner keys move the reserve behind ETH0; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -387,7 +387,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 9-of-15 plain-key owners at the block; the run's nine test keys recover to the override slots keccak(addr,2) alone and move all 775.3 wstETH; DaoCollateral names the Safe as ETH0's treasury"
+  claims: "9b655b8473b372d7d0fd082dce61c258177187397ba3281de3a0e3f113e57da2"
 related: [gnosissafe-dd82875f-owner-ecdsa-keys]
 ---
 
@@ -426,3 +432,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2027-01-01: filed for #6610, from the list of Safes of $1M to $2M without a card.
 - 2027-01-01: named as the treasury of Usual's ETH0 by the code that mints it, so `whose` is the users (#6610).
 - 2027-01-01: checked at block 26,740,000: owners and threshold, the run, the action's selector, the team and whose; left a candidate for a reader with a working source lookup to stamp.
+- 2027-01-02: confirmed for #7375; its name and code read with a working source lookup.
