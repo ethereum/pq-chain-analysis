@@ -198,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint line, required verifiers and quorums, the delegate that switches them, the pinned fork run, and whose: transfers from non-owner accounts (deposit code for the vault), all re-read"
   claims: "2e8663a7d27bd37e8e0b329b565a6d2ade9f756e3ac82a7ce463508855cd3ace"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BNB and Base both need 6 keys, the minimum; delegate 0x06c7d811 is a plain key (nonce 43), switch passes and stranger reverts; run-one-key mints."
+  claims: "cf50b9400a77ec2869da54febd541f4a19c5744a34c6f0e1e4d3ec21a79e33d9"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

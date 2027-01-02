@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: TYCO mints at OFT.sol:85; our rerun minted the 10B supply again on six test keys and refused one verifier short; the delegate is a plain key."
   claims: "c45caeff475f43656db0147799c20fd9838e4838c9581058154485316c0e4cc5"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only route is Arbitrum: 6 keys, the minimum; owner 0xe752dd24 is the delegate, plain (nonce 15), switch passes and stranger reverts; run-one-key mints."
+  claims: "48b1ef987873cd93feee773b964c74d84c23278e1674daa1f0134bcab18e2561"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

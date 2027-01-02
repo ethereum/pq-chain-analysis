@@ -294,6 +294,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the mint line, the route's fixed verifiers and quorums, the plain-key account that sets other verifiers, and the fork run that mints and mints nothing one key short, all re-read; MEDIUM by the setting with nothing to switch to"
   claims: "ca1a01eed59618d5a3c57a30b490db2ee5dbb670b98acb464d292ecd0fab0983"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Arbitrum, Base and Etherlink each need 2 fixed verifiers, 4 keys, the minimum; owner 0x1bb0b266 is the delegate, plain (nonce 26), switch passes, stranger reverts; run-one-key mints."
+  claims: "454d0ebc6cd21c74744fea75ed86ea48cc5c286214dd313a2b570a48fd1786c1"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

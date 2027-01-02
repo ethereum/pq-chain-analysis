@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: DAY mints at OFT.sol:96; our rerun minted the 813.4M supply again on six test keys and refused one verifier short; the delegate, not the owner, is a plain key that has sent 150 transactions."
   claims: "4d3748b2a54316f2f0e300d58d1a0308fdcbc7ef71fd2f064f293cef6edfc7fb"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only route is Base: 4 verifiers, 6 keys, the minimum; delegate 0xe04b5715 is a plain key (nonce 150), switch passes and stranger reverts; run-one-key mints."
+  claims: "a525249a66a5fef6fc6322396f1e36624c1b04650ce96f638ceef1590ba461d6"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Peer, library and the four-verifier config re-ran ok (six keys by quorum); the delegate, a plain key with 117 txs, can switch verifiers, others refused. MEDIUM fits (nothing to switch to)."
   claims: "8cf8ea3a89560631b7bbe8448d203b5b72e66f9bb63206787ec35c77fa3e01e7"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1 route re-read: 6 keys, as the front says; delegate = owner 0x661fc5f2 is a plain key (nonce 117, checked), switch works, stranger reverts; run-one-key mints with that one key."
+  claims: "bf4124670676f6a094bc7112a2a99e003585cc2d8dc0b9a56f903952dfd20362"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

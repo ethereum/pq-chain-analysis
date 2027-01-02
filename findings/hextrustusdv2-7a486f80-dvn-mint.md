@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Flare route needs one required DVN (0x589dedbd, 2 of 3 ECDSA signers), unpaused, no cap; a plain-key delegate can switch verifiers; run-5 matches; $0 with empty whose is allowed."
   claims: "ab5aadec9a638867db1b4e55fafa658fa6db6aab4ab8b5f75b294e6723159459"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1 route re-read: one verifier with quorum 2, so 2 keys, as the front says; delegate 0x47345bb8 is a plain key (nonce 70, checked), switch works, stranger reverts; run-one-key mints."
+  claims: "9f20164a93c43204df74d2f4d23facc3640fb841564d33831b97caeafc964402"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating]
 ---
 

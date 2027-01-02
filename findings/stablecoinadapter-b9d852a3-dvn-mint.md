@@ -188,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SBC refuses its mint today and one plain key can grant the role again; no other contract has it (I read every grant), so shut isn't shown to strand nobody: MEDIUM as if open."
   claims: "01a6adae6a2b20f1c5eedd83ae9d50e07f0c6ced6836f63d35508ee395ef2597"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 7 routes need 4 keys; mint-refused true (role revoked at 26,608,597); only admin 0xb180f980 holds default admin, regrant passes from it, reverts from others; History records MEDIUM to LOW."
+  claims: "f62a30497d007d87cbf57a50130254dab2645a5303668cb6792fa183e8585bee"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating]
 ---
 

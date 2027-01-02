@@ -303,6 +303,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: release/one-key-short show 4 keys mint 755,135,609 PYUSD, 3 mint nothing; the delegate (plain key, no code) sets other verifiers: a setting naming a verifier kind, MEDIUM."
   claims: "6f8e717cf452002e81105f38d76387f59083d51d99f13974a8874859899b64cd"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All seven routes need 4 keys; delegate and owner 0x3af3e85f is a plain key (558 transactions); switch passes, a stranger reverts; the one-key run mints."
+  claims: "cb84ab1031b9108807afc51315fd65806459e015709ef55b1e8dda0a6cf7bbe0"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a4fe5a5b-dvn-ecdsa-signers

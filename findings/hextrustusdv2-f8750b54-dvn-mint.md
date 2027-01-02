@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: USDX mints at HexTrustUSDV2.sol:114; our rerun minted the 666,255 supply again on one verifier, two test keys, and refused the message with no verifier; the delegate is a plain key."
   claims: "917ea6258f06a4e22bc7c0d70f66cb8b1f5cbbfd66d90efefc1d2567d32dfb54"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1 route re-read: one verifier with quorum 2, so 2 keys, as the front says; delegate = owner 0xb8ce31ad is a plain key (nonce 25, checked), switch works, stranger reverts; run-one-key mints."
+  claims: "6dc26f603afefaf5331b8a1a1865a8b56bdcbe3ba0091d411f50e6f3a69f4e22"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating]
 ---
 

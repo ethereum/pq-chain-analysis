@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _credit mints pALPHA even when paused (sol:387); our rerun minted the 667,686 supply again on four test keys and refused one verifier short; the delegate is a plain key."
   claims: "87c9a4efe9d5047b9f96f0544a8593ad41419c05ddd8caefbd4cf993efea7dec"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1 route re-read: 4 keys, as the front says; delegate = owner 0xe9f9f43f is a plain key (nonce 236, checked), switch works, stranger reverts; run-one-key mints with that one key."
+  claims: "52511888e4250b47afca656a88020a4763936e81c7ee16b0575b13af160acffb"
 related: [dvn-373a6e5c-dvn-ecdsa-signers, dvn-373a6e5c-rotate-signer-before-migrating, dvn-3a4636e9-dvn-ecdsa-signers, dvn-3a4636e9-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

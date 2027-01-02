@@ -358,6 +358,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the mint line, the route's fixed verifiers and quorums, the plain-key account that sets other verifiers, and the fork run that mints and mints nothing one key short, all re-read; MEDIUM by the setting with nothing to switch to"
   claims: "89553e3552ce43b0f36109d6bbaf29f109e71fc1ce928b6fcd66bee7f0e79553"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1 route re-read: 6 keys, as the front says; delegate 0x5aabbd89 is a plain key whose switch works, stranger reverts; run-one-key mints with that one key (the owner is a Safe, not needed)."
+  claims: "36c7335acb5b62a02f56229a7a9ebe94e56b361a60e119786367be3a6ac76643"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
