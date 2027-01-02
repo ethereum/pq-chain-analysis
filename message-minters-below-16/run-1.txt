@@ -1,0 +1,33 @@
+Compiling 1 files with Solc 0.8.39
+Solc 0.8.39 finished in 582.21ms
+Compiler run successful!
+
+Ran 1 test for test/MintersBelow13.t.sol:MintersBelow13
+[PASS] test_78bb4882() (gas: 2006064)
+Logs:
+  USDp supply, whole: 53877
+  required: 2
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  one verifier short: refused
+  required: 2
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 250000
+  USDp got, raw: 250000000000000000000000
+  USDp supply grew, raw: 250000000000000000000000
+  bridge token got, raw: 750000000000000000000000
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 211.75ms (199.55ms CPU time)
+
+Ran 1 test suite in 212.18ms (211.75ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
