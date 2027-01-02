@@ -1,0 +1,15 @@
+EDU bsc block 142882724 locked 7888827.48832028 sd 8 endpoint 0x3c2269811836af69497e5f486a85d7316753cf62 trusted f8173a39c56a554837c4c7f104153a005d284d1167fb304001ad03c282266b965b51e97aa54a2fab
+ all it locks: PASSES | one more: refused {'code': 3, 'message': 'execution reverted: arithmetic underflow or over | from the endpoint, real sender: PASSES | other sender: refused {'code': 3, 'message': 'execution reverted: LzApp: invalid source sending contract: 0x08c379a000000000 | not the endpoint: refused {'code': 3, 'message': 'execution reverted: LzApp: invalid endpoint caller: 0x08c3
+CTC creditcoin block 4925424 locked 1001325.09264343 | all it locks: PASSES | one more: refused {'code': -32603, 'message': 'VM Exception while processing transaction: revert', 'data': '0x'} | other sender: refused {'code': -32603, 'message': 'VM Exception while processing transaction: revert', 'data': '0xaf1181fa00 | not the transceiver: refused {'code': -32603, 'message': 'VM Exception while processing transaction: revert', 'data': '0xa0ae911d00
+EDU quote 0.000697788062413787 None
+EDU send home, the whole supply: PASSES
+CTC quote 0.0 None
+CTC transfer home skip relayer PASSES
+CTC transfer home default PASSES
+CENT incentiv block 7619484 mailbox 0x3a464f746d23ab22155710f44db16dca53e0775e holds native 105058041.18564397 scale 0x0000000000000000000000000000000000000000000000000000000000000001 chain 0x5e25
+ all it holds: PASSES | one more: refused {'code': 3, 'message': 'execution reverted: Address: insufficient balance', 'data': '0x08c379a0000000000000000 | other sender: refused {'code': 3, 'message': 'execution reverted: Enrolled router does not match sender', 'data': '0x08c379a00000000 | not the mailbox: refused {'code': 3, 'message': 'execution reverted: MailboxClient: sender not mailbox', 'data': '0x08c379a000000000000
+CENT send home to 24101 105000000.0 fee 0.000101487450831971 PASSES
+CENT send home to 56 105000000.0 fee 0.000101487450831971 {'code': 3, 'message': "execution reverted: Configured IGP doesn't support domain 56", 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000
+{'ethereum:0xbbde7efb7a1ab3ed9122a14b33dc5c07d982367e': {'decimals': 18, 'symbol': 'CENT', 'price': 0.0007790758170652346, 'timestamp': 1798863782, 'confidence': 0.99}, 'bsc:0x1e9a8531548aed9b7fb83e80ef66422d182998c3': {'decimals': 18, 'symbol': 'CENT', 'price': 0.0007790758170652346, 'timestamp': 1798863782, 'confidence': 0.99}}
+ethereum/0xb []
+bsc/0x1e9a85 []
