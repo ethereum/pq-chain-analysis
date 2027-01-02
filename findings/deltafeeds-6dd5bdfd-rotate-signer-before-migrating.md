@@ -13,7 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x6dd5bdfd7684cf365d3d858be98b08f799d8ae62'
-  name:
+  name: DeltaFeeds
   project: multidata
   code: bytecode
   code_url: https://etherscan.io/address/0x6dd5bdfd7684cf365d3d858be98b08f799d8ae62#code
@@ -197,6 +197,13 @@ checks:
   says: the signing domain names the Multidata multiparty protocol
   for:
   - project
+- id: name
+  source: "0x6dd5bdfd7684cf365d3d858be98b08f799d8ae62"
+  file: contracts/DeltaFeeds.sol
+  line: 15
+  has: "contract DeltaFeeds is ICoreMultidataFeedsReader,"
+  says: "the contract's name in its source"
+  for: [name]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -236,6 +243,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold: only the owner key (EIP-7702, nonce 27) signs update and privilegedCall, so users can't make it vouch (unfixed fits); copies 2 is real (0x7f55ee2a, same code and deployer)."
   claims: "79e7d56795aa809c90841123d31b460ad798d71105f5586292dc9640f5c54936"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: contracts/DeltaFeeds.sol line 15 at the card's own address reads `contract DeltaFeeds is ICoreMultidataFeedsReader, ...` (Routescan; Etherscan names it DeltaFeeds too); tool name check passes."
+  claims: "8cac4a62db04b76be9c7ae99d5a64da06df675c456d9c2513a880323d82efc0b"
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Name DeltaFeeds: contracts/DeltaFeeds.sol line 15 at the card's address; Etherscan names it DeltaFeeds (Similar Match of 0x7f55ee2a, same code hash 0x48ecbed2); every check passes"
+  claims: "8cac4a62db04b76be9c7ae99d5a64da06df675c456d9c2513a880323d82efc0b"
 related: []
 ---
 
@@ -269,3 +288,4 @@ update() calls checkUpdateAccess, which hashes the epoch ids, metric ids, prices
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
 - 2026-12-28: re-read under the census's ruling on #6162 (8156439433): unfixed third-party: users submit the owner's signatures and only signatures of that key replace it; nothing shows that only the owner or its operator sends the update. Code set to bytecode: the explorer shows a Similar Match only.
+- 2027-01-01: contract.name filled in from the source of the contract with the same code (#7253).
