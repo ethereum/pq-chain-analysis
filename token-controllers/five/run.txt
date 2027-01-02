@@ -1,0 +1,59 @@
+No files changed, compilation skipped
+
+Ran 6 tests for test/Ctrl.t.sol:Ctrl
+[PASS] test_btw() (gas: 746972)
+Logs:
+  may set the verifiers: 0x89Ab9241Aab22A86b4B5fD05628f3e3C34F9777F
+  owners: 3
+  keys needed: 2
+  the real owners' Safe, one key fewer and a stranger are refused
+  all of it before, whole tokens: 7291863941
+  made-up tokens the attacker holds: 1000000000
+
+[PASS] test_morpho() (gas: 685945)
+Logs:
+  owners: 10
+  keys needed: 6
+  the real owners' Safe, one key fewer and a stranger are refused
+  all of it before, whole tokens: 999999999
+  made-up tokens the attacker holds: 10000000000
+
+[PASS] test_morpho_old() (gas: 1032421)
+Logs:
+  old MORPHO the Safe holds: 173140344
+  owners: 10
+  keys needed: 6
+  the real owners' Safe, one key fewer and a stranger are refused
+  new MORPHO the attacker holds for it: 173140344
+
+[PASS] test_ondo() (gas: 538168)
+Logs:
+  owners: 8
+  keys needed: 4
+  the real owners' Safe, one key fewer and a stranger are refused
+  all of it before, whole tokens: 10000000000
+  made-up tokens the attacker holds: 10000000000
+
+[PASS] test_pieverse() (gas: 855412)
+Logs:
+  its cap, whole tokens: 1000000000
+  owners: 3
+  keys needed: 2
+  the real owners' Safe, one key fewer and a stranger are refused
+  the cap refuses a mint of that size
+  the Safe sets the counter behind the cap to 0, and the cap is minted twice
+  all of it before, whole tokens: 909238907
+  made-up tokens the attacker holds: 2000000000
+
+[PASS] test_wbtc() (gas: 1135163)
+Logs:
+  owners: 10
+  keys needed: 6
+  owners that are plain keys: 7
+  with one confirmation fewer nothing has happened
+  all of it before, whole tokens: 117484
+  made-up tokens the attacker holds: 1000000
+
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 64.44ms (24.73ms CPU time)
+
+Ran 1 test suite in 68.12ms (64.44ms CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)
