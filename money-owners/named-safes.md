@@ -50,3 +50,11 @@ If that is right, the M-BTC belongs to brBTC's holders. Bedrock's own pages don'
 ## TheDAO fund's curators' Safe: `0xa0526349a100618ee4f981b016a51c53ff0dec07`
 
 The code of the fund's website lists it as `ogCuratorsMultisig` under "Treasury Configuration", with the Safe `0x5256d6d94ed14667fa1661a99f5b142b1e051b8e` as `operationalMultisig`: [treasury.ts, lines 31 to 40](https://github.com/Giveth/thedao-frontend/blob/141d0abdb942911ac7634f7885ff3f0eb6e5fe03/lib/treasury.ts#L31-L40). That second Safe sent it the 390,645 TheDAO tokens at block 26,638,039.
+
+## Seed Club's vesting beneficiary: `0x2db60257e3c7cefd0ff66ebbedefd7cd6c65f037`
+
+The verified source of Seed Club's token [CLUB](https://etherscan.io/address/0xb2e6cc275a74bbbd5baf8a7d4c6f40490ec8f2c9#code), line 1583, names it in a comment as the `_vestingBeneficiary` of the 10 million tokens minted. This says who got the tokens, not whose money the Safe holds today.
+
+## Apostro's vault owner: `0xf726311f85d45a7fecffbc94bd8508a0a39958c6`
+
+DefiLlama's [list of curators, line 225](https://github.com/DefiLlama/DefiLlama-Adapters/blob/main/registries/curators.js#L225) names it as an owner of vaults that Apostro curates. That is a third party's list, a lead only.
