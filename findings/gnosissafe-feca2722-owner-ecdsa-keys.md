@@ -2,7 +2,7 @@
 id: gnosissafe-feca2722-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -249,7 +249,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d52f-eadc-74e7-8487-8ae3bde8a32b, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3 of 5 plain-key owners read, no module or guard; owner-key run moves the 1.69M USDC; swapOwner run; whose: owner side 8.7-9.1% of holdings"
+  claims: "90ffa8e1c98efa3d2c853805ef68bc623febdd9c1dc4c3574707c7d3fa10e48f"
 related: []
 ---
 

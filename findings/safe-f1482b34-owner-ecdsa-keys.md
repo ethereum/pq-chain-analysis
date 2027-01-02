@@ -2,7 +2,7 @@
 id: safe-f1482b34-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -228,7 +228,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d52f-eadc-74e7-8487-8ae3bde8a32b, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2 of 3 plain-key owners read, no module or guard; run moves spwstETH within the debt; value nets the Spark debt; whose: owners 57.5-64.2%"
+  claims: "d7c77760b2026e6bedad5ce4fdefcc1c76896722d9aec9e5e0fa6043442d1d6d"
 related: []
 ---
 
