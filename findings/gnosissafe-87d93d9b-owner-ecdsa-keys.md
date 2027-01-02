@@ -2,7 +2,7 @@
 id: gnosissafe-87d93d9b-owner-ecdsa-keys
 format: 2
 title: "Five forged owner keys can empty this 5-of-9 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -301,7 +301,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ac-5df6-745c-addc-55cae3f229e9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check and header fact re-reads as stated at block 26,740,000: a 5-of-9 Safe of code-less ECDSA owners with no module or guard, holding 1,506,500 USDT. Lido's documents name it, and accounts not tied to Lido make up at most 0.47% of what it holds by all three counts, so whose: operator follows the 1% line."
+  claims: "443248b70ac6ba425de92bb89232d3b9657055c81bfc3d438cdb34bd5bac8676"
 related: [safe-f6f0732c-owner-ecdsa-keys]
 ---
 

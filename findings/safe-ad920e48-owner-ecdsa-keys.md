@@ -2,7 +2,7 @@
 id: safe-ad920e48-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can empty this 1-of-2 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -229,7 +229,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ac-5df6-745c-addc-55cae3f229e9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check and header fact re-reads as stated at block 26,740,000: a 1-of-2 Safe of two code-less ECDSA owners with no module or guard, holding 30.06 WBTC. The validator record shows no stake left, so the keys reach only what it holds. whose: mixed matches the owners' 14% share."
+  claims: "19a9ec30808e19f37c6a37ed82d110f9112a6200d41f660ae886f0b9904c15ea"
 related: []
 ---
 
