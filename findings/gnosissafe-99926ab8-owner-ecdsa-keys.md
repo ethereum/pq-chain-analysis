@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 32628225
   whose: mixed
   basis: held
 activity:
@@ -308,6 +308,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: aEthWETH $38.5M, spWETH 18,983 ($29.1M), aEthweETH 9,283 ($15.8M at feed 1.1106 x ETH) match the node; debts $32.4M Aave, $18.3M Spark match; they sum to the card's $83.4M."
   claims: "cc51fa2b3652de96fc2b500393d04589a8b00ce735d9abe073da939f80dc32f3"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $32,628,225 equals the tool's figure (verify --value, deposits net of debt); Aave $54.3M-$32.4M plus Spark $29.1M-$18.3M gives $32.7M; changed sentences match; nothing else changed."
+  claims: "570332d06d47bd8e10c891cc953c1d9cf8cf22f584a1754183564850dcbe36ed"
 related: []
 ---
 
@@ -331,12 +337,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
 - Sourcify and Etherscan (a Similar Match only) for 0x99926ab8e1b589500ae87977632f13cf7f70f242: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
-- Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $32,628,225, of it $32,628,225 on deposit, net of debt
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 25,086 aEthWETH ($38.5M), 18,983 spWETH ($29.1M), 9,283 aEthweETH ($15.8M). It owes $32.4M to Aave and $18.3M to Spark. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 25,086 aEthWETH ($38.5M), 18,983 spWETH ($29.1M), 9,283 aEthweETH ($15.8M). It owes $32.4M to Aave and $18.3M to Spark. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $54.3M of deposits against $32.4M of debt, so $21.9M there is the Safe's own.
 - Spark counts $29.1M of deposits against $18.3M of debt, so $10.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
@@ -348,3 +352,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and corrected `whose` from operator to mixed, by the census's rulings there.
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

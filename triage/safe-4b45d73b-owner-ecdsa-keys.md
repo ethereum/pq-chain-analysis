@@ -313,7 +313,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,740,000: 0.10 ETH + 1 priced token = $2,693
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: CRV $3k. `value.usd` doesn't count ffrxUSD(sfrxETH)-58 $4.38M, sfrxUSD $3.07M, KPKfrxUSD $1.61M, frxUSDUSDT $1.01M, ffrxUSD(sfrxUSD)-69 $625k, ffrxUSD(WFRAX)-68 $454k, sfrscrvUSD $200k.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: CRV $3k. `value.usd` doesn't count ffrxUSD(sfrxETH)-58 $4.38M, sfrxUSD $3.07M, KPKfrxUSD $1.61M, frxUSDUSDT $1.01M, ffrxUSD(sfrxUSD)-69 $625k, ffrxUSD(WFRAX)-68 $454k, sfrscrvUSD $200k. DefiLlama prices the tokens that our list lacks, for the time of block 26,740,000 (2026-12-30 02:00 UTC); a vault share is its rate times that price.
 - Shared keys: one forgery of four keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0xe0d77552 (gnosissafe-e0d77552-owner-ecdsa-keys); 0x8306300f (gnosissafe-8306300f-owner-ecdsa-keys); 0x56398b89, $1.5M.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0xb1748c79, a wallet contract tied to the owners, paid in $5.7M; where that came from isn't read, so it doesn't count as theirs. No owner was ever removed. By how withdrawals are counted, 32 to 48% of today's money would be tokens minted in transactions an owner sent. But no owner paid in, and what was given for those tokens isn't shown. It shares three owners with 0xb1748c79, which Frax's own code lists as its Comptrollers. Nothing shows whose the money is.
@@ -325,3 +325,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).

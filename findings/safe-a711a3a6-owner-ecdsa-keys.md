@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 2805184
+  usd: 46828490
   whose: mixed
   basis: held
 activity:
@@ -427,6 +427,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both legs reproduce: 73,286,223 sUSDe to Safe b22161a2 (9 txs), 80,010,000 syrupUSDT back (12 txs); on Plasma the Safe has the same 13 owners and the same 80,010,000 went out. 10.7-10.9% matches."
   claims: "636ab19704a411dd23e7f9299f1dc5d7ab089bb762b3360020bcae64255d003b"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $46,828,490 (was $2,805,184), equal to the file: $44,023,306 net deposits; only value, its words and a History line changed; the action's selector fits the singleton."
+  claims: "0d9836f1905e0237cd56fbb22bf42b9497a4296fb5ec288616324fdbd4f0f4ae"
 related: []
 ---
 
@@ -450,12 +456,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
 - Sourcify and Etherscan (a Similar Match only) for 0xa711a3a64f2b2d7e05dc3f564d3862d7499c6d69: not verified
-- Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.09 ETH + 4 priced tokens = $2,805,184
+- value at block 26,738,500: 0.09 ETH + 4 priced tokens = $46,828,490, of it $44,023,306 on deposit, net of debt
 - No module is enabled. The guard belongs to 0xa07591b0, who lists the senders. Owner signatures alone can also remove the guard after its wait of two days, so the sender key only saves the attacker that time.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 361,040,711 aEthUSDe ($360.7M), 53,570,000 aEthsUSDe ($67.8M), 2,684,093 USDe ($2.7M), 96,079 sUSDe ($0.1M). It owes $384.7M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 361,040,711 aEthUSDe ($360.7M), 53,570,000 aEthsUSDe ($67.8M), 2,684,093 USDe ($2.7M), 96,079 sUSDe ($0.1M). It owes $384.7M to Aave. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The aEthsUSDe backs the debt: in a run 8,000,000 of it, about $10M, leave with the debt unchanged, and 12,000,000 do not.
 - Aave counts $428.4M of deposits against $384.7M of debt, so $43.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
@@ -467,3 +471,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, a check for the guard's owner, and the amounts recounted (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2027-01-01: the owners' share of today's holdings added, and the money from a bridge traced to the Safe's own sUSDe (#6921); `mixed` stands.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

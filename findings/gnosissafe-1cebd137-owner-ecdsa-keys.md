@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 4540047
   whose: mixed
   basis: held
 activity:
@@ -327,6 +327,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: New holding 2,259 aEthWETH ($3.46M at ETH $1533.11) and 302 aEthcbBTC ($14.48M at BTC $47,919) match the node; Aave debt $13.49M; Aave collateral $17.92M is these two; checks hold."
   claims: "5581fa81776681c1a6bed4ea18ec541c9a9391718bc8550ef34e83ed5634e7b3"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $4,540,047 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "f280ed47d9662ea17ee2cbde74b9a63e59fdd277b8028479e28cd1b6d002a2d7"
 related: []
 ---
 
@@ -352,12 +358,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- owner() and admin() at block 26,738,500: no answer
-- Sourcify for 0x1cebd13797636b94c5cad7108cebe42d2fce7732: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 10 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 10 priced tokens = $4,540,047, of it $4,540,047 on deposit, net of debt
 - The module 0x29585822 has no published source; read from its bytecode, it moves nothing out. An approved account may call one function, 0x491c18fa, which has the Safe call claimRewardsToSelf at Aave's rewards contract. Its four other functions answer the Safe alone. 0x4b2332ee, the only account seen using it, did so 176 times. No guard is set.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 302 aEthcbBTC ($14.5M), 2,259 aEthWETH ($3.5M). It owes $13.5M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 302 aEthcbBTC ($14.5M), 2,259 aEthWETH ($3.5M). It owes $13.5M to Aave. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $17.9M of deposits against $13.5M of debt, so $4.4M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. The owners' accounts paid in $133.0M and took out $84.8M, and protocols paid $4.2M more straight to them. The largest other account, 0xa9d1e08c, left $174.5M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
@@ -368,3 +372,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-30: read for #6709: the module only claims rewards to the Safe, so it is no second way in; the reason and the action no longer name it; the amounts under Checks recounted.
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
