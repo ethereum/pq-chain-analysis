@@ -179,7 +179,7 @@ checks:
   says: "anyone else is refused"
   for: [what, evidence-2, notes]
 - id: "peers"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/README.md"
   says: "the peers of each manager, read for every Wormhole chain id in use"
   for: [notes]
 - id: "owner-owners"
@@ -235,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: One transceiver, threshold 1, guardians 13 of 19 (checks, run log); owner Safe 4 of 7 plain keys can setTransceiver, others refused; attestationReceived executes at threshold 1"
   claims: "2449fd17d1b788dbaaaab6fcc6318ee1fe78a659dc51d02493e473fb11583653"
+- who: "skylenet:T-01a2d4de-1099-7567-8019-90e06b12b293, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One transceiver, threshold 1, guardians 13 of 19 (checks, run log); owner Safe 4 of 7 plain keys can setTransceiver, others refused; attestationReceived executes at threshold 1"
+  claims: "83cf26d1ecc9ede86778424ae3ef3c7983b09074c5522ca658460d0ec9df5a29"
 related: []
 ---
 

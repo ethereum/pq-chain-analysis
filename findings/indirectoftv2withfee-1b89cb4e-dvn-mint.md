@@ -118,11 +118,11 @@ checks:
   says: "the test that made it"
   for: [evidence-3, notes]
 - id: "routes"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/routes.txt"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/routes.txt"
   says: "every chain with a trusted sender, the verifiers each needs and their keys"
   for: [what, notes]
 - id: "routes-script"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/lz1routes.py"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/lz1routes.py"
   says: "the script that read them"
   for: [notes]
 - id: "app-default"
@@ -333,6 +333,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Base (184) follows ReceiveUln301's default (app-default empty): 4 DVNs, 6 keys; OneSig 5 of 9 plain keys passes setDefaultUlnConfigs, others refused; run mints under cap; Safe 3/5 revokes"
   claims: "86d967f92990a8c35990654d1d0f36ee2d412fc37ee3941822ce8dc47a18d9e9"
+- who: "skylenet:T-01a2d4de-1099-7567-8019-90e06b12b293, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Base (184) follows ReceiveUln301's default (app-default empty): 4 DVNs, 6 keys; OneSig 5 of 9 plain keys passes setDefaultUlnConfigs, others refused; run mints under cap; Safe 3/5 revokes"
+  claims: "6f1b4db605290454c38975f9c4117ef0670cffa358cc1f3e2f762132c05339ad"
 related: []
 ---
 

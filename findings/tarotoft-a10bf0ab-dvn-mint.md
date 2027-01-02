@@ -142,11 +142,11 @@ checks:
   says: "the test that made it"
   for: [evidence-3, notes]
 - id: "routes"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/routes.txt"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/routes.txt"
   says: "every chain with a trusted sender, the verifiers each needs and their keys"
   for: [what, notes]
 - id: "routes-script"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/lz1routes.py"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/lz1routes.py"
   says: "the script that read them"
   for: [notes]
 - id: "remote-weak"
@@ -163,11 +163,11 @@ checks:
   says: "a message from Fantom counts once three verifiers confirm it"
   for: [what, evidence-2, evidence-3, justification, notes]
 - id: "run-weak"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/run-tarot-112.txt"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/run-tarot-112.txt"
   says: "the run on a fork from Fantom: minted with five test keys, refused with one verifier missing"
   for: [what, evidence-3, justification, notes]
 - id: "run-weak-test"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/Lz1Routes7467.t.sol"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/Lz1Routes7467.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
 - id: "lz-endpoint-owner"
@@ -205,6 +205,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fantom route 112 needs DVNs of quorum 2+2+1=5 (verifiers-weak, quorums); run-tarot-112 mints 1,011,271 and is refused one short; plain-key owner's setConfig passes, others refused"
   claims: "a2d46aba9b7d43cb1eeebe798f954c071d0d7f68784321c3f4ed0ea072f91cb6"
+- who: "skylenet:T-01a2d4de-1099-7567-8019-90e06b12b293, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fantom route 112 needs DVNs of quorum 2+2+1=5 (verifiers-weak, quorums); run-tarot-112 mints 1,011,271 and is refused one short; plain-key owner's setConfig passes, others refused"
+  claims: "c2700dcee4caa8a7f30ec89c7f750d8742b85533515598b5b444f929f5403670"
 related: []
 ---
 
@@ -216,7 +222,7 @@ This LayerZero v1 bridge mints TAROT when a message from Fantom or another chain
 
 - [Its code](https://etherscan.io/address/0xa10bf0aba0c7953f279c4cb8192d3b5de5ea56e8#code) mints whatever amount a delivered transfer states.
 - [One plain key](https://etherscan.io/address/0x5b0390bccca1f040d8993eb6e4ce8ded93721765) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0x245b6e8ffe9ea5fc301e32d16f66bd4c2123eefc#readContract) lets a message from Fantom through once three have signed it.
-- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/run-tarot-112.txt), test keys in the place of the three verifiers from Fantom mint 1,011,271 TAROT, the whole supply here again; one verifier short, the message is refused.
+- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/run-tarot-112.txt), test keys in the place of the three verifiers from Fantom mint 1,011,271 TAROT, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
 

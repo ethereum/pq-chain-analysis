@@ -132,11 +132,11 @@ checks:
   says: "the test that made it"
   for: [evidence-3, notes]
 - id: "routes"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/routes.txt"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/routes.txt"
   says: "every chain with a trusted sender, the verifiers each needs and their keys"
   for: [what, notes]
 - id: "routes-script"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/lz1routes.py"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/lz1routes.py"
   says: "the script that read them"
   for: [notes]
 - id: "owner-owners"
@@ -177,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mint at OFTWithFee.sol:40; Avalanche needs 3 DVNs, 5 keys, fewest of 8 routes (routes); Safe 2 of 4, all four owners codeless, passes setConfig, others revert; run minted 0.1116"
   claims: "0b86151277300168fc468861a101cf77be258bfbeff8e02b7b94544b31de4680"
+- who: "skylenet:T-01a2d4de-1099-7567-8019-90e06b12b293, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mint at OFTWithFee.sol:40; Avalanche needs 3 DVNs, 5 keys, fewest of 8 routes (routes); Safe 2 of 4, all four owners codeless, passes setConfig, others revert; run minted 0.1116"
+  claims: "4b8e609fccf2dc258557cc85b50dbcaea694ef2059d0afe5d183228576436668"
 related: []
 ---
 

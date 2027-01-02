@@ -142,11 +142,11 @@ checks:
   says: "the test that made it"
   for: [evidence-3, notes]
 - id: "routes"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/routes.txt"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/routes.txt"
   says: "every chain with a trusted sender, the verifiers each needs and their keys"
   for: [what, notes]
 - id: "routes-script"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/lz1routes.py"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/lz1routes.py"
   says: "the script that read them"
   for: [notes]
 - id: "usdt-held"
@@ -216,6 +216,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Arbitrum route needs DVNs of quorum 2+2+1+1 (verifiers, quorum checks), run-1 minted 6,611,874 STAR and refused one short; owner plain key passes setConfig, others refused"
   claims: "10417933c92a8abad976b6687ea9b3c8f4f25460e8e82d9253ee1c0e85e46dba"
+- who: "skylenet:T-01a2d4de-1099-7567-8019-90e06b12b293, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Arbitrum route needs DVNs of quorum 2+2+1+1 (verifiers, quorum checks), run-1 minted 6,611,874 STAR and refused one short; owner plain key passes setConfig, others refused"
+  claims: "881bcf628227ca4eab923a4f2008af0b0923c7dcf7696cc494cd8fb05500670f"
 related: []
 ---
 

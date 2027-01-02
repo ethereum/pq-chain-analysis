@@ -142,11 +142,11 @@ checks:
   says: "the test that made it"
   for: [evidence-3, notes]
 - id: "routes"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/routes.txt"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/routes.txt"
   says: "every chain with a trusted sender, the verifiers each needs and their keys"
   for: [what, notes]
 - id: "routes-script"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/lz1routes.py"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/lz1routes.py"
   says: "the script that read them"
   for: [notes]
 - id: "lz-endpoint-owner"
@@ -184,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mint at OFTV2.sol:40; 101/102 need 4 DVNs, 6 keys (routes); 159's sole verifier 0x\u2026dEaD has no code; plain-key owner's setConfig passes, others revert; run minted 12,221,780 CANTO"
   claims: "b3093a513ab3559d167ef59de975145841c31244168fa3c2c04650de44c1241b"
+- who: "skylenet:T-01a2d4de-1099-7567-8019-90e06b12b293, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mint at OFTV2.sol:40; 101/102 need 4 DVNs, 6 keys (routes); 159's sole verifier 0x\u2026dEaD has no code; plain-key owner's setConfig passes, others revert; run minted 12,221,780 CANTO"
+  claims: "edb855034e8abc0339ae8bb99082b9d2145a2efd36b2fbeeb357ea240b3a0814"
 related: []
 ---
 

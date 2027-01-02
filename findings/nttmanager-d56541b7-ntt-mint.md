@@ -183,7 +183,7 @@ checks:
   says: "anyone else is refused"
   for: [what, evidence-2, notes]
 - id: "peers"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/README.md"
   says: "the peers of each manager, read for every Wormhole chain id in use"
   for: [notes]
 sources:
@@ -198,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only peer is Solana, one transceiver, threshold 1, 13 of 19 guardians; plain-key owner's setTransceiver passes, others refused; fork run minted 398,397,763 QBIO"
   claims: "bd3bc609d78414376cc60f2435d7e026e7bdd609bb30997210562dfb871b8860"
+- who: "skylenet:T-01a2d4de-1099-7567-8019-90e06b12b293, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only peer is Solana, one transceiver, threshold 1, 13 of 19 guardians; plain-key owner's setTransceiver passes, others refused; fork run minted 398,397,763 QBIO"
+  claims: "915f4589a7c7c5b7e6d5bd233c299e844086ed277fb6e3ac0ff195e055fd4223"
 related: []
 ---
 

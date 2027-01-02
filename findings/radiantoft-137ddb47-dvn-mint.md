@@ -138,11 +138,11 @@ checks:
   says: "the test that made it"
   for: [evidence-3, notes]
 - id: "routes"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/routes.txt"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/routes.txt"
   says: "every chain with a trusted sender, the verifiers each needs and their keys"
   for: [what, notes]
 - id: "routes-script"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/lz1routes.py"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/lz1routes.py"
   says: "the script that read them"
   for: [notes]
 - id: "team"
@@ -243,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Routes 102/110/184 each need 6 DVN keys (routes.txt, quorums); owner Safe 4 of 11 plain keys passes setConfig, others refused; fork run minted 160,684,710 RDNT; @author Radiant Devs"
   claims: "4eb7eb182718fbac32985d6819b1ace8ff29dfbd7394324eff283550c4a833ad"
+- who: "skylenet:T-01a2d4de-1099-7567-8019-90e06b12b293, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Routes 102/110/184 each need 6 DVN keys (routes.txt, quorums); owner Safe 4 of 11 plain keys passes setConfig, others refused; fork run minted 160,684,710 RDNT; @author Radiant Devs"
+  claims: "0f651933c328d8f6e27acf29133675387e927bc289c43f5447fe160033db838f"
 related: []
 ---
 

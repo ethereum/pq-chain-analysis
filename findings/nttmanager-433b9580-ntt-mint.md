@@ -189,7 +189,7 @@ checks:
   says: "anyone else is refused"
   for: [what, evidence-2, notes]
 - id: "peers"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c264fa4bb38269feab18af09849a1d948adf6119/minter-routes-7467/README.md"
   says: "the peers of each manager, read for every Wormhole chain id in use"
   for: [notes]
 sources:
@@ -204,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only peer is Optimism, one transceiver, threshold 1, 13 of 19 guardians; plain-key owner's setTransceiver passes, others refused; cap minus supply = 23,382,478 FASH minted in the run"
   claims: "ecb4ccc7c929240c1563c627b719bcc49d19c89ee205cc06a5fd8b454274ccf2"
+- who: "skylenet:T-01a2d4de-1099-7567-8019-90e06b12b293, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only peer is Optimism, one transceiver, threshold 1, 13 of 19 guardians; plain-key owner's setTransceiver passes, others refused; cap minus supply = 23,382,478 FASH minted in the run"
+  claims: "4e0b9799cf418cfdbe50c8d6a8dbd3ed0054107789bd8e1c9f74cfc661bc18c6"
 related: []
 ---
 
