@@ -1,0 +1,24 @@
+Compiling 1 files with Solc 0.8.39
+Solc 0.8.39 finished in 283.78ms
+Compiler run successful!
+
+Ran 2 tests for test/NovaMinters.t.sol:NovaMinters
+[PASS] test_65d3eb6a() (gas: 485274)
+Logs:
+  MOON supply on L1, whole: 22955752
+  refused: 0x8730d7c8b54cfef7ac8d91eaf7eb258163dfb5c1fcab09de8c9bb342a0c3c566e8aafaa8
+  no confirmed root: refused
+  forger got, whole: 22955752
+  RAW GOT: 22955752953305492027196593
+  supply grew, raw: 22955752953305492027196593
+
+[PASS] test_bridge_eth() (gas: 263866)
+Logs:
+  bridge ETH, whole: 3428
+  no confirmed root: refused
+  stranger got ETH, whole: 3428
+  bridge ETH left, raw: 0
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 55.94ms (77.91ms CPU time)
+
+Ran 1 test suite in 56.42ms (55.94ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
