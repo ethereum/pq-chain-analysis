@@ -222,7 +222,7 @@ Rating: replaceOwner puts another account in an owner's place by an order of the
 - Sourcify and Etherscan (a Similar Match only) for 0xad95327b6fe075e58adff44d570d372946a92879: not verified; Etherscan shows only a Similar Match of 0x62b3a0f6ffc5efd7692053a9040fe44f9ac8c5cb, a lead
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $7
 - The simulation gives three owner accounts a few bytes of code that pass on a call. That stands for a transaction each forged key would send. Nothing in the wallet is changed.
-- What it holds, of the 889 tokens searched, at the block's prices: USAT worth $10,692,507. `value.usd` doesn't count its USAT, which our price list lacks.
+- What it holds, of the 889 tokens searched: USAT worth $10,691,491. `value.usd` doesn't count its USAT, which our price list lacks. The price of USAT is DefiLlama's for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - Three of its five owners are also named on dvn-3b0531eb-rotate-signer-before-migrating. The source's file name says TetherMultiSigWallet: a lead to Tether, not proof.
 - Who paid in was not read.
 
@@ -233,3 +233,4 @@ Rating: replaceOwner puts another account in an owner's place by an order of the
 ### History
 
 - 2027-01-01: filed for #6610, from the search of holders of 889 tokens.
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).

@@ -2,7 +2,7 @@
 id: wormholebridgeadapter-6c49e1ec-wormhole-mint
 format: 2
 title: "Forged Wormhole messages mint POKT without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "13 forged guardian keys mint POKT within its bridge limit; the fix is an upgrade, and no post-quantum verifier exists."
 category: quantum-exposure
@@ -155,18 +155,64 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9e105954787777acfde9659e3344c88bbd1267ef/wormhole-relayer-minters/WhRelayerMinters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: home
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/05a609d482d4cddd69e1b0a92a2290fe8f55e49e/minter-homes-7458/README.md"
+  says: "the other ends, on six chains, mint POKT too; none has a lock box"
+  for: [notes]
+- id: token-owner
+  call: "0x764a726d9ced0433a8d7643335919deb03a9a935"
+  fn: "owner()(address)"
+  is: "0xa6830f8f02903b66900b61b887e31d5f9b691f55"
+  says: "the same Safe owns the token, which sets the minting limit"
+  for: [notes]
+- id: own-sender
+  call: "0x6c49e1ecfbe1ab0184ddf5f2200b58827293940f"
+  data: "0xd68d945b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0xa6830f8f02903b66900b61b887e31d5f9b691f55"
+  is: "0x"
+  says: "the owner can trust another sender, whose genuine messages then mint"
+  for: [what, justification, notes]
+- id: own-sender-other
+  call: "0x6c49e1ecfbe1ab0184ddf5f2200b58827293940f"
+  data: "0xd68d945b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
+- id: owner-list
+  call: "0xa6830f8f02903b66900b61b887e31d5f9b691f55"
+  fn: "getOwners()(address[])"
+  is: ["0xb90754fb9f25c305f9cd936dd8ada40dbb65a1ec", "0xcc6e1f2a9339b2ac5624f83e970089005a174c70"]
+  says: "the owners of that Safe"
+  for: [what, notes]
+- id: owner-list-1
+  code: "0xb90754fb9f25c305f9cd936dd8ada40dbb65a1ec"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: owner-list-2
+  code: "0xcc6e1f2a9339b2ac5624f83e970089005a174c70"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: POKT: 13 of 19 guardians on all six routes, within the mint limit; a 2-of-2 Safe can upgrade it; the run mints the supply again; no end has a lock box"
+  claims: "a09c82ccba4f41f2899dda6d21fb3174dad2ffeed69a73b47652120dd2f6fb0f"
 related: []
 ---
 
 ## What happens
 
-This Wormhole bridge mints POKT when a message from Base or another trusted chain says so, up to its minting limit (50,000,000 now). Wormhole's relayer delivers the message once 13 of its 19 guardians sign it with ECDSA keys. A quantum attacker who derives 13 of those keys mints POKT.
+This Wormhole bridge mints POKT on messages from Base and five more chains, up to a limit (50,000,000 now). A message counts once 13 of Wormhole's 19 guardians sign it with ECDSA keys. A quantum attacker needs 13 of those keys, or the two keys of the owner Safe, which can first trust its own sender.
 
 ## Evidence
 
@@ -180,7 +226,7 @@ This Wormhole bridge mints POKT when a message from Base or another trusted chai
 
 Wormhole's relayer 0x27428dd2 verifies the delivery VAA with the core bridge (WormholeRelayerDelivery.sol line 67), which recovers each guardian signature with ecrecover (Messages.sol line 93) and needs 13 of 19; the VAA must come from the relayer registered for the source chain. It then calls receiveWormholeMessages, which takes only the relayer (WormholeBridgeAdapter.sol line 264) and a trusted sender (line 268), decodes (to, amount) and mints through the xERC20 (xERC20BridgeAdapter.sol line 88). The token lets this bridge mint 50,000,000 POKT now, refilling toward 100,000,000.
 
-Who can change it: the Safe 0xa6830f8f (2 of 2) owns the adapter, its proxy admin and the token; it can stop trusting senders, lower the minting limit or upgrade the adapter.
+Who can change it: the Safe 0xa6830f8f (2 of 2) owns the adapter, its proxy admin and the token; it can stop trusting senders, lower the minting limit or upgrade the adapter. So a shorter way in is both keys of that Safe.
 
 Rating: no setting switches the verification to a post-quantum one; the fix is an upgrade once such a verifier exists: MEDIUM.
 
@@ -194,9 +240,11 @@ Rating: no setting switches the verification to a post-quantum one; the fix is a
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the adapter itself holds. What the minted tokens would sell for was not measured.
 - The run writes test-key addresses into the current guardian set's storage, standing in for an attacker who derived the guardians' keys, signs a delivery VAA from the relayer registered for Base, and calls the relayer's deliver. With 12 signatures it is refused ("no quorum").
-- Not run: the other trusted chains.
+- Not run: the other trusted chains, BNB Chain, Polygon, Avalanche, Arbitrum and OP Mainnet. The same guardians sign for them.
+- Where forged POKT can go: nowhere that pays out something else. On each of the six other chains the token mints too (home).
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who read every route, the shorter way in and where forged tokens can go (#7458).

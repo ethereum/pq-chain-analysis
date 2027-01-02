@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 1449960
+  usd: 3667486
   whose: mixed
   basis: held
 activity:
@@ -270,6 +270,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok: 2-of-4 Safe 1.1.1, four plain keys, no module or guard; test keys send out all aEthWETH and WBTC, the real owners' refusal and the key swap hold. whose mixed re-read: 0xb30e7753 gave owner 0x692a3f35 0.93 ETH at block 12,832,177, all that owner held at its first 18 runs, before paying in 1,999 ETH; 500 ETH came straight from Tornado Cash. MEDIUM by the swap."
   claims: "722fb548bc986d9104ccd11d6e1080b9c683df65a8eb3119df4e1b69549e3f41"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $3,667,486 equals the value tool's figure at the block (was $1,449,960 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "864325b556eb45291158efebae917f8c214158e2170810a4cde7aad6915b7978"
 related: []
 ---
 
@@ -299,9 +305,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x43c50d3ef219d319a0b4373575d87eda744cd2c4: verified, name Proxy
 - Sourcify for 0x34cfac646f301356faa8b21e94227e3583fe3f5f: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 4 priced tokens = $1,449,960
+- value at block 26,738,500: 0.00 ETH + 4 priced tokens = $3,667,486, of it $2,217,525 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,446 aEthWETH ($2.2M), 30.23 WBTC ($1.4M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,446 aEthWETH ($2.2M), 30.23 WBTC ($1.4M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in nothing and took out $5k. 0xb30e7753 left $1.5M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $767k, the largest 0xa160cdab with $767k. Money that reached an owner from another plain account in the week before it paid in counts as passing through. So part is the owners' own and part isn't shown to be.
 
@@ -310,3 +316,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: confirmed by a second reader (not the finder): every fact and check re-read, and the payer's ETH traced to the owner's first runs (#6855).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

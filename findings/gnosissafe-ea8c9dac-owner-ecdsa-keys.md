@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 2151517
   whose: mixed
   basis: held
 activity:
@@ -283,6 +283,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.9944/0.9944/0.9596 = 99.4, 99.4, 96.0%); untied 0.56%, 0.56% and 4.0%: mixed by the #7102 rule (some untied under one accounting) though not above 1% in all three."
   claims: "3cd453ce1d8f520d8a2f4e13ae31294aec0af5830981b7de214018535a77a0ec"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $2,151,517 equals the tool's figure (verify --value, deposits net of debt); senRLUSDv2 and senPYUSDmain come to about $2.15M; changed text matches; nothing else changed."
+  claims: "5284cfe933bb5006ac888851357f21f5e802f342d46176bc093352c7ad9c7d95"
 related: []
 ---
 
@@ -309,12 +315,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xea8c9dacf681fbb0760bc2fc5e21475f3a234f75: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $0
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $2,151,517, of it $2,151,517 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,615,460 senRLUSDv2 ($1.6M), 248,277 senPYUSDmain ($0.5M), 313,730 steakEURCV ($0.3M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,615,460 senRLUSDv2 ($1.6M), 248,277 senPYUSDmain ($0.5M), 313,730 steakEURCV ($0.3M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $5.3M and took out $4.2M. 0x617c34a9, whose ETH was most of the ETH an owner ran the Safe with, left $963k. Other accounts left $93k, the largest 0xf05ae39b with $66k, and nothing shows whose that is. Of what it holds now, 99.4%, 99.4% and 96.0% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). So part is the owners' own and part isn't shown to be.
 
@@ -325,3 +330,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` kept: 0x82b7ab2e left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).
 - 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

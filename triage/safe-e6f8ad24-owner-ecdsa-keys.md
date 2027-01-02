@@ -341,7 +341,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,740,000: 0.22 ETH + 2 priced tokens = $16,866,801
 - An owner that is itself a Safe is not needed for the attack: the plain keys are enough. Its own owners have to swap their keys too, or the owners replace it.
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: apxUSD $12.32M, apyUSD $4.55M. `value.usd` doesn't count apxUSDC-v3 $4.13M.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: apxUSD $12.32M, apyUSD $4.55M. `value.usd` doesn't count apxUSDC-v3 $4.11M. DefiLlama prices the tokens that our list lacks, for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - On Morpho, which that reading and `value.usd` leave out, the Safe also has 2,323,535 USDC lent (morpho-1); 1,392,694 apxUSD lent (morpho-2); 532,645 USDC lent, 306,716 of them free to withdraw at the block (morpho-3); and 1 smaller position. The forged keys can take these too.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xb98cd8c8 paid in $23.8M; the owners took out $58.1M. 0xf9862efc, a wallet contract tied to the owners, paid in $74.7M; where that came from isn't read, so it doesn't count as theirs. One former owner counts as owner. By how withdrawals are counted, 22 to 42% of today's money traces to that owner. But the owners took out more than they paid in, and $2.4M had reached him within the week before, $0.3M of it over a bridge. The most came from 0x2744dfd9 ($140.2M). Nothing shows whose that is.
@@ -353,3 +353,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).
