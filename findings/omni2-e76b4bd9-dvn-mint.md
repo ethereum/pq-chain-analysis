@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checks ok: four verifiers over six keys on each route, renounced owner, OneSig 5-of-9 default switch passes and is refused from another, peers burn and mint, run and route scan back the counts"
   claims: "2c5b10bbaa2c2469892812705e6c1858e8b2b137504a284f3a66c70581f553b6"
+- who: "skylenet:T-01a2d566-8563-7652-be1b-e161ed8cd94c, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks ok: four verifiers over six keys on each route, renounced owner, OneSig 5-of-9 default switch passes and is refused from another, peers burn and mint, run and route scan back the counts"
+  claims: "642ecb7eddce03196d54818c8f161ae24f6f4756a614a0d5351eb70ff24de498"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
@@ -219,11 +225,11 @@ With five forged keys of LayerZero's OneSig, which can switch the default verifi
 
 ### Mechanism
 
-The app is on LayerZero v1's endpoint 0x66a71dce with receive library version 5, ReceiveUln301 0x245b6e8f; the executor calls commitVerification, which delivers the packet through the v1 endpoint. The app checks the sender it trusts for the chain, and its credit mints through the token (OMNI2.sol line 2267). Trusted senders are set for 102 (BNB Chain), 109 (Polygon), 111 (Optimism) (routes); each needs four verifiers and six keys.
+The app is on LayerZero v1's endpoint 0x66a71dce, receive library version 5 (ReceiveUln301 0x245b6e8f); commitVerification delivers it. The app checks its trusted sender and mints through the token (OMNI2.sol line 2267). Trusted senders: 102 (BNB Chain), 109 (Polygon), 111 (Optimism) (routes); each needs six keys.
 
-Who can change it: nobody on the app's side: its ownership is renounced and it set no verifiers of its own, so every route follows the library's default. LayerZero's OneSig 0xbe010a7e, five of nine signers, owns the endpoint and the library and can set a new default in one call (default-switch; lz-endpoint-owner, lz-threshold, lz-signers). That is five keys, fewer than the route's six, but LayerZero's default is shared infrastructure, so its setting is not a fix (census, 2027-01-02). The remote peers mint and burn (high-peers), so a forged mint creates new units only; a market pool is not pooled value (census, #7302).
+Who can change it: nobody on the app's side: ownership is renounced, no verifiers set, so every route uses the library's default. LayerZero's OneSig 0xbe010a7e, five of nine signers, owns the endpoint and library and can set a new default (default-switch; lz-endpoint-owner, lz-threshold, lz-signers): five keys, fewer than six, but shared infrastructure, not a fix (census, 2027-01-02). Remote peers mint and burn (high-peers, peers-read): a forged mint creates new units only; a market pool is not pooled value (census, #7302).
 
-Rating: nobody in the app's own administration can switch the verifiers, and no pooled value is locked or released: HIGH.
+Rating: nobody in the app's administration can switch the verifiers, and no pooled value is locked or released: HIGH.
 
 ### Checks
 
@@ -233,20 +239,19 @@ Rating: nobody in the app's own administration can switch the verifiers, and no 
 - owner() and admin() at block 26,740,000: no answer
 - Sourcify for 0xe76b4bd9b889e34c4b7d9ce888ec2c3954f980c9: verified, name OMNI2
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
-- `value.usd` is what the contract holds; what minted tokens would sell for was not measured.
+- `value.usd` is what the contract holds, not what minted tokens would sell for.
 - One verifier short in the run is refused.
-- Every LayerZero v1 chain id from 101 to 459 read for a trusted sender (routes): 102, 109, 111; each needs six keys (routes).
-- Fewest keys: six, through any route, with 0x38027580 (2), 0x589dedbd (2), 0xa4fe5a5b (1), 0xa59ba433 (1) (verifiers, quorums, run); five keys of LayerZero's OneSig can set the default verifiers first (default-switch, lz-threshold).
-- Runs: BNB Chain (run). Not run: the other routes, which need as many keys or more, and a pause by the team.
-- Team: the verified source names the token Omnicat 2.0 (project).
-- Peers on other chains (record: check peers-read), read with public RPCs on 2027-01-02: on BNB Chain, Polygon and Optimism, token() is the peer itself and its own balance is 0, so those peers burn and mint and hold no escrow.
+- Every LayerZero v1 chain id from 101 to 459 read for a trusted sender (routes): 102, 109, 111; six keys each.
+- Fewest keys: six, through any route, with 0x38027580 (2), 0x589dedbd (2), 0xa4fe5a5b (1), 0xa59ba433 (1) (verifiers, quorums, run); OneSig needs five (lz-threshold).
+- Runs: BNB Chain (run). Not run: the other routes, which need as many keys or more, and a team pause.
+- Team: the verified source names Omnicat 2.0 (project).
+- Peers on other chains (peers-read), read on 2027-01-02: on BNB Chain, Polygon and Optimism, token() is the peer itself, balance 0: they burn and mint, holding no escrow.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
-- 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611).
+- 2027-01-02: found in the list of contracts that minted on another chain's message (#209, #6611).
 - 2027-01-02: the front counts the fewest forged keys by either path: the weakest route (BNB Chain), or switching the verifiers first (#7194).
 - 2027-01-02: confirmed by skylenet:T-01a2d566-8563-7652-be1b-e161ed8cd94c (#7502): every route read.
-- 2027-01-02: HIGH holds: no originals are locked on any peer (high-peers), so a forged mint creates new units only; a market pool is not pooled value (#7302).
-- 2027-01-02: HIGH on the census's ruling (via the lead on #6611): a messaging layer's operator is shared infrastructure, not the app's administration.
-- 2027-01-02: peers on other chains read for the home-lockbox rule (#7524): no EVM peer escrows the token.
+- 2027-01-02: HIGH holds: no originals are locked (high-peers), a market pool is not pooled value (#7302), and a messaging layer's operator is shared infrastructure, not the app's administration (census, #6611).
+- 2027-01-02: peers read for the home-lockbox rule (#7524): no EVM peer escrows the token.
