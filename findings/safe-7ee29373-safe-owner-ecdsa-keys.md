@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 10967
+  usd: 35759533
   whose: mixed
   basis: held
 activity:
@@ -372,9 +372,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x7ee29373f075ee1d83b1b93b4fe94ae242df5178: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.04 ETH + 3 priced tokens = $10,967
+- value at block 26,738,500: 0.04 ETH + 3 priced tokens = $35,759,533, of it $35,748,566 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 80,604 wstETH in Morpho ($154.5M), 36,440 ctwstETH+ ($69.8M), 29,697 aEthweETH ($50.6M), 39,987,070 thUSD ($39.9M). It owes $52.3M to Morpho and $14.8M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 80,604 wstETH in Morpho ($154.5M), 36,440 ctwstETH+ ($69.8M), 29,697 aEthweETH ($50.6M), 39,987,070 thUSD ($39.9M). It owes $52.3M to Morpho and $14.8M to Aave. `value.usd` counts ETH, the tokens our tool prices and the Aave deposit net of its debt, but not what is in Morpho, ctwstETH+ or thUSD. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: owner 0xc6badce2 paid in aEthwstETH, worth $474.3M at the block's prices; paid-by-1 is one payment. 499,884,071 USDT came in over a bridge from another chain (bridged-in), and nothing shows who sent it there. Of what the Safe holds today, 48% is the owners' by three ways of counting if that USDT was someone else's, and 99% if it was theirs (who-paid). So part is the owners' own and part isn't shown to be.
 
@@ -386,3 +386,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: written again at block 26,738,500, with a check for each owner and a run with test keys (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: `whose` changed from users to mixed, with a reading of who paid in (#6921); 2027-01-01: read again against what it holds today.
+- 2027-01-02: `value.usd` now counts the Aave deposit, net of debt (#6905).
