@@ -2,7 +2,7 @@
 id: pangeaoft-4c043497-dvn-mint
 format: 2
 title: "Forged bridge messages mint OMNI without backing"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Forged verifier keys mint at will and dilute holders; the launch factory pinned the verifiers for good."
 category: quantum-exposure
@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x4c043497b009f3fd0ff91d211852c2d5b02826ea"
   name: "PangeaOFT"
-  project:
+  project: pangea
   label:
   code: verified
   code_url: https://etherscan.io/address/0x4c043497b009f3fd0ff91d211852c2d5b02826ea#code
@@ -152,23 +152,79 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/72282c222b6656bab11e50d8a8215a0849952a4a/minter-peer-escrow/peers.md"
   says: "on every EVM peer token() is the peer itself with a balance of 0; the Solana peer is not read"
   for: [notes]
+- id: "solana-peers"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/cdd6be4431c23650a2cb865f58600b778b2237f8/launch-solana-peers/README.md"
+  says: "on Solana the peer is a Native OFT store: it mints on receive, burns on send, and holds fees only"
+  for: [what, notes]
+- id: "peer-solana"
+  call: "0x4c043497b009f3fd0ff91d211852c2d5b02826ea"
+  fn: "peers(uint32)(bytes32)"
+  args: [30168]
+  is: "0x042eb8158eff22e6c354700837044e7c236da7c7448024525450848473556bf2"
+  says: "a sender is set for Solana, so its messages are accepted"
+  for: [what, notes]
+- id: "peer-base"
+  call: "0x4c043497b009f3fd0ff91d211852c2d5b02826ea"
+  fn: "peers(uint32)(bytes32)"
+  args: [30184]
+  is: "0x000000000000000000000000ce590519e61c5cd5bb9e49ec6819aa39cef4e6ea"
+  says: "a sender is set for Base, so its messages are accepted"
+  for: [what, notes]
+- id: "peer-robinhood"
+  call: "0x4c043497b009f3fd0ff91d211852c2d5b02826ea"
+  fn: "peers(uint32)(bytes32)"
+  args: [30416]
+  is: "0x000000000000000000000000619b1bb8eee6180805a0188ad6f06810d6dac6ea"
+  says: "a sender is set for Robinhood, so its messages are accepted"
+  for: [what, notes]
+- id: "verifiers-solana"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000004c043497b009f3fd0ff91d211852c2d5b02826ea00000000000000000000000000000000000000000000000000000000000075d8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000005fa03555f186e53a644405817e1beac894bd6562000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  says: "a message from Solana counts with 0 required verifiers, and two of 5 optional"
+  for: [what, evidence-2, justification]
+- id: "verifiers-base"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000004c043497b009f3fd0ff91d211852c2d5b02826ea00000000000000000000000000000000000000000000000000000000000075e8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000005fa03555f186e53a644405817e1beac894bd6562000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  says: "a message from Base counts with 0 required verifiers, and two of 5 optional"
+  for: [what, evidence-2, justification]
+- id: "verifiers-robinhood"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000004c043497b009f3fd0ff91d211852c2d5b02826ea00000000000000000000000000000000000000000000000000000000000076d0"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000005fa03555f186e53a644405817e1beac894bd6562000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  says: "a message from Robinhood counts with 0 required verifiers, and two of 3 optional"
+  for: [what, evidence-2, justification]
+- id: "project"
+  source: "0x4c043497b009f3fd0ff91d211852c2d5b02826ea"
+  file: "src/ITokenParams.sol"
+  line: 12
+  has: "Pangea launch"
+  says: "the verified source names Pangea as the launch platform"
+  for: [project]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5e2-622a-77ab-a89e-00083917df3d, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold: all four routes need two keys, no peer escrows originals (the Solana peer is a Native OFT store), and nobody can switch the verifiers."
+  claims: "0bd82e67fb6d42d5b3569ce68b486865fe5923614863307eaca0a25b1b8242ae"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of OMNI: it mints OMNI when a message from BNB Chain says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers two keys mints OMNI at will.
+This contract is the LayerZero bridge of OMNI: it mints OMNI when a message from any of its four routes (BNB Chain, Solana, Base, Robinhood) says so. Each counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers two keys mints OMNI at will.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x4c043497b009f3fd0ff91d211852c2d5b02826ea#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from BNB Chain through once two verifiers have signed it.
+- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from any of its four routes through once two verifiers have signed it.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/167a92da2b0a632e46b29a5b8ddfb01d69ebb223/message-minters-below-28/run-1.txt), test keys in the verifiers' place mint 1,241,210,871 OMNI; the balances on Ethereum add up to 927,193,058.
 
 ## Reviewer notes
@@ -177,7 +233,7 @@ This contract is the LayerZero bridge of OMNI: it mints OMNI when a message from
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-Peers are set for 4 chains; the run uses BNB Chain. Who can change it: nobody. The endpoint lets the delegate, the launch factory 0x1d583e6e, set the verifiers; its source says it pins each route at launch and cannot change one afterwards. The owner, a LaunchOwner contract 0x9fc31a55, has no setDelegate and its peers are sealed.
+Peers are set for 4 chains; the run uses BNB Chain. All four routes need two keys: no required verifier and two optional verifiers with quorum 1 (two of five on BNB Chain, Solana and Base; two of three on Robinhood). Who can change it: nobody. The endpoint lets the delegate, the launch factory 0x1d583e6e, set the verifiers; its source says it pins each route at launch and cannot change one afterwards. The owner, a LaunchOwner contract 0x9fc31a55, has no setDelegate and its peers are sealed.
 
 Rating: the token holds nothing; a forged mint creates new units, so the loss falls on holders by dilution and on whoever buys the minted tokens. Nothing in the token's administration can change the verifiers, and the only fix is a new token holders move to: HIGH, as for PANGEA (pangeaoft-6434e57e). The verifiers' own admins are outside the token's administration, which is no fix.
 
@@ -192,14 +248,11 @@ Rating: the token holds nothing; a forged mint creates new units, so the loss fa
 - `value.usd` is what the contract itself holds. The run minted the supply the platform reports; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
-- Peers on other chains (record: check peers-read), read with public RPCs on 2027-01-02: on BNB Chain, Base and Robinhood, token() is the peer itself and its own balance is 0, so those peers burn and mint and hold no escrow. The Solana peer (eid 30168) is not read.
+- Peers on other chains (record: check peers-read), read with public RPCs on 2027-01-02: on BNB Chain, Base and Robinhood, token() is the peer itself and its own balance is 0, so those peers burn and mint and hold no escrow. The Solana peer (eid 30168, check solana-peers) is a Native OFT store that mints on receive and burns on send; its escrow holds fees only.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
-- 2027-01-02: peers on other chains read for the home-lockbox rule (#7524): no EVM peer escrows the token; the Solana peer is a question.
-
-### Questions
-
-- Is the Solana peer (eid 30168) a lockbox holding real tokens? Nothing here reads it. If it is, forged tokens minted here and sent there redeem it, which makes this CRITICAL by the home-lockbox rule (#7524).
+- 2027-01-02: peers on other chains read for the home-lockbox rule (#7524): no EVM peer escrows the token; the Solana peer is a Native OFT store, not a lockbox (check solana-peers).
+- 2027-01-02: confirmed by a second reader; all four routes read and the Solana peer is a Native OFT store, not a lockbox (#7535).

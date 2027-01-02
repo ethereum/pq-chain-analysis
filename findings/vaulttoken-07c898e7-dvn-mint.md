@@ -2,7 +2,7 @@
 id: vaulttoken-07c898e7-dvn-mint
 format: 2
 title: "Forged bridge messages mint zvUSDC without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x07c898e77310870770f88d18a01009cb65a1c1a9"
   name: "VaultToken"
-  project:
+  project: zircuit
   label:
   code: verified
   code_url: https://etherscan.io/address/0x07c898e77310870770f88d18a01009cb65a1c1a9#code
@@ -96,38 +96,38 @@ checks:
   args: ["0x07c898e77310870770f88d18a01009cb65a1c1a9"]
   is: "0xc0a7c631f50abaaab9942839720803e16a24172d"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f9000000000000000000000000007c898e77310870770f88d18a01009cb65a1c1a9000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075e800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001e7800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
   from: "0xc0a7c631f50abaaab9942839720803e16a24172d"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f9000000000000000000000000007c898e77310870770f88d18a01009cb65a1c1a9000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075e800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001e7800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
   from: "0x1111111111111111111111111111111111111111"
   reverts: true
   says: "from another account it refuses"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-code"
   code: "0xc0a7c631f50abaaab9942839720803e16a24172d"
   is: "contract"
   says: "that account is a contract"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-threshold"
   call: "0xc0a7c631f50abaaab9942839720803e16a24172d"
   fn: "getThreshold()(uint256)"
   is: 3
   says: "it is a Safe that needs 3 of its 5 owners"
-  for: [notes]
+  for: [what, notes]
 - id: "owner"
   call: "0x07c898e77310870770f88d18a01009cb65a1c1a9"
   fn: "owner()(address)"
   is: "0xc0a7c631f50abaaab9942839720803e16a24172d"
   says: "the owner, who sets the senders and the delegate"
-  for: [notes]
+  for: [what, notes]
 - id: "run"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/167a92da2b0a632e46b29a5b8ddfb01d69ebb223/message-minters-below-28/run-1.txt"
   says: "the run on a fork: minted with test keys, and refused with one verifier missing"
@@ -136,12 +136,30 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/167a92da2b0a632e46b29a5b8ddfb01d69ebb223/message-minters-below-28/MintersBelow28.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "project"
+  call: "0x07c898e77310870770f88d18a01009cb65a1c1a9"
+  fn: "name()(string)"
+  is: "Zircuit Finance Vault Token: USDC"
+  says: "the token names itself a Zircuit Finance vault token"
+  for: [project]
+- id: "delegate-owners"
+  call: "0xc0a7c631f50abaaab9942839720803e16a24172d"
+  fn: "getOwners()(address[])"
+  is: ["0x0402dded94d0bea5dc5d5c51d8ff4705bb2149ef", "0x0080e79e5f53f7f0e9c186a849d6bd6f246c635f", "0x5de1f4c72148ff67fc3076b69ceb8251fc553c9f", "0x86c2917e56e32815c194f8bdd5edb9f25bcf4180", "0xd97e4fa145cecb3d642130a4ff0bae8a175e9c88"]
+  says: "the five owners of that Safe"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5e2-622a-77ab-a89e-00083917df3d, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold: the Base route needs two keys and the owner Safe three; the token names Zircuit; the source mints on delivery."
+  claims: "34e717f97b4f0d5ebbc437b6f417671288ccb9b614941b1d186105083bc5cf98"
 related: ["vaulttoken-07c898e7-rotate-signer-before-migrating"]
 ---
 
@@ -161,7 +179,7 @@ This contract is the LayerZero bridge of zvUSDC: it mints zvUSDC when a message 
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFTUpgradeable.sol line 116.
 
-A sender is set for one chain, Base. Who can change it: 0xc0a7c631, a Safe that needs 3 of 5 owners, sets the verifiers.
+A sender is set for one chain, Base; the route needs two keys (no required verifier and two of three optional verifiers with quorums 2, 1 and 1). Who can change it: 0xc0a7c631, a Safe that needs 3 of 5 owners, sets the verifiers; three keys of it are more than the two the route needs.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -177,8 +195,10 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- Fewest keys: two, on the Base route. The owner Safe needs three keys, so it is not a shorter way in.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader; the front names the fewest keys and who can switch the verifiers first (#7535).
