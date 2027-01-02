@@ -23,8 +23,8 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
-  whose: operator
+  usd: 88304
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so its one owner approves them
   for: [action, justification]
 - id: threshold
   call: "0x4b2877a94ead57e8a5e07b7b044eaeb59f605886"
@@ -203,6 +203,10 @@ checks:
   is: [178290968512984, 169208898731675, 0, 9500, 9300, 1000990026865699592]
   says: "Aave counts $1.8M of this Safe's deposits and $1.7M of its debt"
   for: [what, justification, notes]
+- id: monad-traders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/4337c5d20df9cc16eaf1babd0b2e75ecaceaa932/safe-owner-payments/monad-traders/README.md"
+  says: "who sent the owner's money from Monad, and the owner's share without what isn't his"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -216,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: one forged owner key meets the 1-of-1 threshold, the owners can swap in signer contracts, and whose is operator from the corrected whole-life reading."
   claims: "f5470f788a01ded0228c2e088bf9ab2f7e369600697507014901464969268d94"
+- who: "skylenet:T-01a2d497-0b09-77c8-9493-af437c1c3178, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks hold at block 26,738,500: 1-of-1 Safe, one plain ECDSA owner, no module or guard, owner can swap in a post-quantum signer contract; whose mixed 60%, 54%, 60% and $88,304 with deposits match."
+  claims: "8e0c885baacc549ed2a2e85674dae3046e2b6a137368bc5c6a27d171775876ee"
 related: []
 ---
 
@@ -245,15 +255,16 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x4b2877a94ead57e8a5e07b7b044eaeb59f605886: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $88,304, all of it on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,782,910 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $1.8M of deposits against $1.7M of debt, so $0.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $18.3M and took out $17.6M. No other account paid in. So the money is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $18.3M and took out $17.6M. No other account paid in. But part of what he paid in had just come from trading accounts on Monad that sent him more than he had sent them (monad-traders). Without that part, his share of what the Safe holds is 60%, 54% and 60% by three counts. So part is his own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2027-01-02: `whose` from operator to mixed: the senders of the owner's money were read on Monad (#6677). `value.usd` now counts deposits.
