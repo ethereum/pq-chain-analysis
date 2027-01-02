@@ -23,8 +23,8 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
-  whose: operator
+  usd: 177593
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -273,6 +273,10 @@ checks:
   at: 24904768
   says: "this Safe needed one signature then"
   for: [whose, notes]
+- id: monad-traders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/4337c5d20df9cc16eaf1babd0b2e75ecaceaa932/safe-owner-payments/monad-traders/README.md"
+  says: "who sent the owner's money from Monad, and the owner's share without what isn't his"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -305,16 +309,14 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xe83f596297dc4ebbd97e7e17843716103cddbdf6: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $177,593, all of it on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,592,386 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $3.6M of deposits against $3.4M of debt, so $0.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. The owner paid in $8.7M and took out $8.7M. The Safe 0xbd76f0a3 paid in $1.9M; at that block it had the same one owner and a threshold of one (checks `payer-owner-then`, `payer-threshold-then`), so it is the owner's own account. The one plain account that ever paid into it is that owner, with $9.4M; the rest it received came from lending protocols it used. With it counted as the owner's, the owner paid in more than it took out, and nobody else paid in. So the money is read as the owner's own.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. The owner paid in $8.7M and took out $8.7M. The Safe 0xbd76f0a3 paid in $1.9M; at that block it had the same one owner and a threshold of one (checks `payer-owner-then`, `payer-threshold-then`), so it is the owner's own account. The one plain account that ever paid into it is that owner, with $9.4M; the rest it received came from lending protocols it used. With it counted as the owner's, the owner paid in more than it took out, and nobody else paid in. But part of what he paid in had just come from trading accounts on Monad that sent him more than he had sent them (monad-traders). Without that part, his share of what the Safe holds is 92%, 92% and 92% by three counts. So part is his own and part isn't shown to be.
 
 ### History
 
@@ -322,3 +324,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` left open again: other accounts paid in too, or the payments cited no longer cover the balance after what left (#6709).
 - 2026-12-31: `whose` settled as operator: the one other payer is a Safe with the same single owner, by the census's ruling on #6709.
+- 2027-01-02: `whose` from operator to mixed: the senders of the owner's money were read on Monad (#6677). `value.usd` now counts deposits.

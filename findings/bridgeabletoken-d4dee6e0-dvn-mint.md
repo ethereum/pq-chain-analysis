@@ -2,7 +2,7 @@
 id: bridgeabletoken-d4dee6e0-dvn-mint
 format: 2
 title: "Forged bridge messages mint paUSD without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifiers pay out 15,000 paUSD a day; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0xd4dee6e089969600d3359cdbcd34e3111bc838eb"
   name: "BridgeableToken"
-  project:
+  project: parallel-protocol
   label:
   code: verified
   code_url: https://etherscan.io/address/0xd4dee6e089969600d3359cdbcd34e3111bc838eb#code
@@ -232,18 +232,103 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/bb9bf367d638462459a11105c78ef5c2978571fd/message-minters-below-16/MintersBelow14.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "compose-part"
+  source: "0xd4dee6e089969600d3359cdbcd34e3111bc838eb"
+  file: "contracts/tokens/BridgeableToken.sol"
+  line: 393
+  has: "(, bool feeApplicable) = abi.decode(_message.composeMsg(), (bytes32, bool));"
+  says: "a delivered message must carry a compose part the contract decodes as (bytes32, bool)"
+  for: [what, notes]
+- id: "owner-code"
+  code: "0x25fc7ffa8f9da3582a36633d04804f0004706f9b"
+  is: "contract"
+  says: "the owner is a contract, a Safe"
+  for: [notes]
+- id: "owner-threshold"
+  call: "0x25fc7ffa8f9da3582a36633d04804f0004706f9b"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "the owner Safe needs 4 of its 6 owners"
+  for: [justification, notes]
+- id: "owner-owners"
+  call: "0x25fc7ffa8f9da3582a36633d04804f0004706f9b"
+  fn: "getOwners()(address[])"
+  is: ["0x29b62c32f18a10b7caaf7935faa488c608b5affc", "0x9061e7260b0b17d5cd9e236ceadf503f427f8aaf", "0xd758e17c0d96a6c753995d86e891e07286858130", "0x79603115df2ba00659adc63192325cf104ca529c", "0xbabb038737a7ae0dca02075e79ed5b7704c29827", "0x244a875233a8898aa97753cd919857271079682c"]
+  says: "the owners of the owner Safe"
+  for: [notes]
+- id: "limit-setter"
+  source: "0xd4dee6e089969600d3359cdbcd34e3111bc838eb"
+  file: "contracts/tokens/BridgeableToken.sol"
+  line: 327
+  has: "function setDailyCreditLimit(uint256 _dailyCreditLimit) external onlyOwner {"
+  says: "the owner sets the daily credit limit"
+  for: [justification, notes]
+- id: "global-setter"
+  source: "0xd4dee6e089969600d3359cdbcd34e3111bc838eb"
+  file: "contracts/tokens/BridgeableToken.sol"
+  line: 333
+  has: "function setGlobalCreditLimit(uint256 _globalCreditLimit) external onlyOwner {"
+  says: "the owner sets the global credit limit"
+  for: [justification, notes]
+- id: "delegate-setter"
+  source: "0xd4dee6e089969600d3359cdbcd34e3111bc838eb"
+  file: "@layerzerolabs/lz-evm-oapp-v2/contracts/oapp/OAppCore.sol"
+  line: 80
+  has: "function setDelegate(address _delegate) public onlyOwner {"
+  says: "the owner can name another account to set the verifiers"
+  for: [justification, action, notes]
+- id: "owner-sets-limit"
+  call: "0xd4dee6e089969600d3359cdbcd34e3111bc838eb"
+  fn: "setDailyCreditLimit(uint256)()"
+  args: [15000000000000000000000]
+  from: "0x25fc7ffa8f9da3582a36633d04804f0004706f9b"
+  is: "0x"
+  says: "called by the owner Safe, the bridge takes a new daily limit"
+  for: [justification, notes]
+- id: "stranger-sets-limit"
+  call: "0xd4dee6e089969600d3359cdbcd34e3111bc838eb"
+  fn: "setDailyCreditLimit(uint256)()"
+  args: [15000000000000000000000]
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "0x118cdaa7"
+  says: "another account is refused"
+  for: [notes]
+- id: "owner-sets-delegate"
+  call: "0xd4dee6e089969600d3359cdbcd34e3111bc838eb"
+  fn: "setDelegate(address)()"
+  args: ["0x9999999999999999999999999999999999999999"]
+  from: "0x25fc7ffa8f9da3582a36633d04804f0004706f9b"
+  is: "0x"
+  says: "called by the owner Safe, the bridge names a new delegate"
+  for: [justification, action, notes]
+- id: "token-name"
+  call: "0x571f54d23cdf2211c83e9a0cbd92aca36c48fa02"
+  fn: "name()(string)"
+  is: "paUSD Stablecoin"
+  says: "the token this bridge mints is named paUSD Stablecoin on chain"
+  for: [project, what]
+- id: "project-page"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/99cb0c8c57604e6660208dd28c8d06e3ed0a9a47/money-owners/project-pages/parallel-protocol.md"
+  says: "Parallel's own documentation lists the paUSD token on Ethereum and names it Parallel V2's"
+  for: [project, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d47c-3413-70c1-91f8-20b9ccdb18d5, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran: the Polygon route needs 3 verifiers (three ECDSA keys and a BN254 proof), limits are 15,000 a day and 100,000 net, and the delegate key and owner Safe can change them."
+  claims: "411de594fa536f3891a05f2b47ea2e0d04e4b16ea903fe22f73fdf2b2f36883f"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of paUSD: it pays out paUSD when a message from Polygon says so, up to 15,000 a day, and its own token for the rest. The message counts once three verifiers confirm it: two with ECDSA keys, one with a Groth16 proof. A quantum attacker can forge both kinds.
+This contract is the LayerZero bridge of paUSD: it pays out paUSD on a message from Polygon, up to 15,000 a day, and its own token for the rest. Three verifiers confirm a message: two with ECDSA keys (three keys in all) and zkBridge's with a Groth16 proof. A quantum attacker can forge both kinds.
 
 ## Evidence
 
@@ -255,27 +340,26 @@ This contract is the LayerZero bridge of paUSD: it pays out paUSD when a message
 
 ### Mechanism
 
-The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The adapter then checks the sender it has on file for that chain and pays out paUSD, from the 120.54 it holds first (line 543) and then minted (BridgeableToken.sol line 540), as much as the daily limit (15,000, all of it free today) and the global net limit (100,000) allow. It mints the rest as its own token lz-paUSD (line 493), which swaps for paUSD later within the same limits (line 181). The message must carry a compose part the contract decodes as (bytes32, bool).
+The endpoint delivers a message once the receive library's settings approve it. The adapter checks its sender for that chain and pays out paUSD, from the 120.54 it holds first (line 543) then minted (line 540), up to 15,000 a day (all free today) and 100,000 net in all; the rest is minted as lz-paUSD (line 493), which swaps for paUSD later within the same limits (line 181). A message must carry a compose part it decodes as (bytes32, bool) (compose-part).
 
-The route needs LayerZero Labs' DVN (ECDSA signers, quorum 2) and zkBridge's DVN 0x8ddf05f9, plus one of two optional ECDSA verifiers. zkBridge's verifier takes a Polygon packet once its updater 0xcc069839 (PolygonBlockUpdater) holds the block, and the updater imports a block on a Groth16 proof (line 136) checked by verifiers over BN254 (0x33cc7154 and 0x61780900). A quantum attacker can forge such a proof, as the card zkbridgeoraclev2-8ddf05f9-dvn-groth16-receipt says of the BSC updater. The run stood in for zkBridge's verifier by calling from its address.
+A sender is set for one chain only, Polygon (30109), peer 0x4311321f (peer). The receive library (0xc02ab410, not the default) names two required verifiers and one of two optional (verifiers): required are LayerZero Labs' DVN 0x589dedbd (quorum 2) and zkBridge's 0x8ddf05f9, which takes Polygon blocks from updater 0xcc069839 (zkbridge-no-quorum, zkbridge-updater); optional are 0xa59ba433 (quorum 1) and 0xd56e4eab (quorum 2). The weakest way is 0x589dedbd's two keys, 0xa59ba433's one key and zkBridge's Groth16 proof: three ECDSA keys and one proof (quorums; polygon-proof; polygon-bn254). The updater imports a block on a proof (line 136) checked over BN254, which a quantum attacker can forge, as card zkbridgeoraclev2-8ddf05f9-dvn-groth16-receipt says of the BSC updater.
 
-A sender is set for one chain, Polygon. Who can change it: 0x3676b6ed, a plain account that has sent 72 transactions, sets the verifiers.
+Who can change the verifiers: the endpoint delegate 0x3676b6ed, a plain key with 72 transactions (delegate, delegate-key, delegate-sent), sets them (switch; switch-other). The owner, the Safe 0x25fc7ffa, needs 4 of its 6 owners (owner-code, owner-threshold, owner-owners) and can name a new delegate (delegate-setter, owner-sets-delegate) and set both credit limits (limit-setter, global-setter, owner-sets-limit, stranger-sets-limit). A shorter way in: the delegate's one key is fewer than the verifiers' three keys and proof.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
 ### Checks
 
-- eth_getCode at block 26,740,000: 17,782 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,740,000: 0x25fc7ffa8f9da3582a36633d04804f0004706f9b
-- Sourcify for 0xd4dee6e089969600d3359cdbcd34e3111bc838eb: verified, name BridgeableToken
-- value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
-- `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
-- Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- eth_getCode: 17,782 bytes; EIP-1967/1822, beacon, ZeppelinOS slots empty; not a clone; no DELEGATECALL or upgrade selector
+- owner() at block 26,740,000: 0x25fc7ffa8f9da3582a36633d04804f0004706f9b; Sourcify: verified, name BridgeableToken
+- value: $0 (0.00 ETH + 0 priced tokens); it holds 120.54 paUSD, unpriced, so `whose` stays empty; `value.basis` `held`, as on #7305
+- The token's source names no team; Parallel's own documentation lists it on Ethereum (project-page, token-name)
+- Peers read for every LayerZero eid at the block: Polygon (30109) only
+- The run carries the compose part, paid out with test keys, stood in for zkBridge from its address; one verifier short, refused
+- Not run: a pause by the team
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed for #7440; route, verifiers, limits and setters read; team from Parallel's own page.
