@@ -2,7 +2,7 @@
 id: xusdoftupgradeable-ec2af1c8-dvn-mint
 format: 2
 title: "Forged bridge messages mint USDm without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -148,12 +148,81 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/2f9f631f9cf05d60e754838b56c8a20a3165b80e/message-minters-below-8/MintersBelow5.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "proposer-1"
+  call: "0xbcfc599bcf30063b5d371a95af7b17c07b95c178"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x141c03abc062a9d5d4238e1666b849c929e53cb2"]
+  is: true
+  says: "0x141c03ab may order changes through the timelock"
+  for: [notes]
+- id: "proposer-1-need"
+  call: "0x141c03abc062a9d5d4238e1666b849c929e53cb2"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "it is a Safe that needs four of its eight owners"
+  for: [notes]
+- id: "proposer-1-owners"
+  call: "0x141c03abc062a9d5d4238e1666b849c929e53cb2"
+  fn: "getOwners()(address[])"
+  is: ["0x9be91e640b980184e6bf0f8083f8dff05dd8df3f", "0xe3731a0ad5e59c3083fd899e234b7b2361d25b33", "0x73a2063e47a6e20420b40a4655327de631ca70e0", "0xd1e25f0e9193d7d69acf0348ab6b7936801090ec", "0xd2668a22ecbe34cf651a7522312e4563d96a5aed", "0x83408cc6157b2bb3a47acc912f7c30520ce4782b", "0xbdc5974832b41c829b62eb3f713809910bef0237", "0xa516af633efc0e856e4357514462e6195b1b2154"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "proposer-1-owner-1"
+  code: "0x9be91e640b980184e6bf0f8083f8dff05dd8df3f"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "proposer-1-owner-2"
+  code: "0xe3731a0ad5e59c3083fd899e234b7b2361d25b33"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "proposer-1-owner-3"
+  code: "0x73a2063e47a6e20420b40a4655327de631ca70e0"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "proposer-1-owner-4"
+  code: "0xd1e25f0e9193d7d69acf0348ab6b7936801090ec"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "proposer-1-owner-5"
+  code: "0xd2668a22ecbe34cf651a7522312e4563d96a5aed"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "proposer-1-owner-6"
+  code: "0x83408cc6157b2bb3a47acc912f7c30520ce4782b"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "proposer-1-owner-7"
+  code: "0xbdc5974832b41c829b62eb3f713809910bef0237"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "proposer-1-owner-8"
+  code: "0xa516af633efc0e856e4357514462e6195b1b2154"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c0d19c22cfabd35ff675bb13fdc56f8d733adbfb/minter-homes-2/README.md"
+  says: "no contract on the other chains locks USDm: each burns and mints"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: USDm: four verifiers, five keys; a one-day timelock ordered by a 4-of-8 Safe can switch them; MegaETH locks nothing"
+  claims: "db6924b7c9138da5c7fe4055cc85544b29ab46701e8f830010401e44fa53a72b"
 related: []
 ---
 
@@ -189,8 +258,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- The token's own code has a blacklist, set by the owner, and no cap.
+- Another way in: four of eight owners of the Safe 0x141c03ab, all ECDSA keys, can order other verifiers through the timelock, which waits a day. That Safe also has a guard, which was not read. The verifiers need five keys.
+- Where forged USDm can go: nowhere that pays out something else. On MegaETH the other end burns and mints too, and holds none locked (home, read on 1 January 2027).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the other ways in (#7392).

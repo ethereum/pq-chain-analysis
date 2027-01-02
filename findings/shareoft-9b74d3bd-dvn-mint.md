@@ -2,7 +2,7 @@
 id: shareoft-9b74d3bd-dvn-mint
 format: 2
 title: "Forged bridge messages mint limUSD without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -148,18 +148,74 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/2f9f631f9cf05d60e754838b56c8a20a3165b80e/message-minters-below-8/MintersBelow5.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "proposer-1"
+  call: "0xa74a3589072a3031bf1bfe0d14619a72328f0aef"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0xe4cf02d7657e4f3d124b24c7e574bdc99ebd4571"]
+  is: true
+  says: "0xe4cf02d7 may order changes through the timelock"
+  for: [notes]
+- id: "proposer-1-need"
+  call: "0xe4cf02d7657e4f3d124b24c7e574bdc99ebd4571"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "it is a Safe that needs two of its three owners"
+  for: [notes]
+- id: "proposer-1-owners"
+  call: "0xe4cf02d7657e4f3d124b24c7e574bdc99ebd4571"
+  fn: "getOwners()(address[])"
+  is: ["0xcb7dee93b092f6b4a081a6f626670830dd17d2c5", "0x96255781592e1f7cd53cfe61654c2e4391a11eba", "0x3afd7a1a77bf9369654677de99388bd7620c8321"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "proposer-1-owner-1"
+  code: "0xcb7dee93b092f6b4a081a6f626670830dd17d2c5"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "proposer-1-owner-2"
+  code: "0x96255781592e1f7cd53cfe61654c2e4391a11eba"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "proposer-1-owner-3"
+  code: "0x3afd7a1a77bf9369654677de99388bd7620c8321"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "proposer-2"
+  call: "0xa74a3589072a3031bf1bfe0d14619a72328f0aef"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0xcb7dee93b092f6b4a081a6f626670830dd17d2c5"]
+  is: true
+  says: "0xcb7dee93 may order changes through the timelock"
+  for: [notes]
+- id: "proposer-2-key"
+  code: "0xcb7dee93b092f6b4a081a6f626670830dd17d2c5"
+  is: empty
+  says: "it is a plain ECDSA key"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c0d19c22cfabd35ff675bb13fdc56f8d733adbfb/minter-homes-2/README.md"
+  says: "the contract on Hyperliquid locks 318,037 limUSD and pays all of it out on a genuine message from here"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: limUSD: four verifiers, five keys; a two-day timelock can switch them, and one plain key can order it; Hyperliquid pays out its 318,037 limUSD"
+  claims: "720758946e5469bbf77fe180a4045e395b9a5f625e9cd8b52ec40fe96f14e627"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of limUSD: it mints limUSD when a message from Arbitrum says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints limUSD at will.
+This contract is the LayerZero bridge of limUSD: it mints limUSD when a message from Arbitrum says so. It counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints limUSD at will. Sent home to Hyperliquid, they release the 318,037 limUSD locked there.
 
 ## Evidence
 
@@ -188,8 +244,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- The token's own code adds nothing to the library's mint: no cap and no limit.
+- A shorter way in: one plain key, 0xcb7dee93, can order other verifiers through the timelock (proposer-2), and so can a Safe of two in three (proposer-1). The order waits two days. One key is fewer than the five the verifiers need, and ECDSA too.
+- Where forged limUSD can go: its home contract on Hyperliquid locks 318,037 limUSD and pays out to whoever sends limUSD home. That message is genuine, so no further key is needed (home, read on that chain on 1 January 2027). So a forger takes the originals too, not only new tokens.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the other ways in (#7392).

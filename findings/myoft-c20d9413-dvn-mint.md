@@ -2,7 +2,7 @@
 id: myoft-c20d9413-dvn-mint
 format: 2
 title: "Forged bridge messages mint TAC without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -136,18 +136,64 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/2f9f631f9cf05d60e754838b56c8a20a3165b80e/message-minters-below-8/MintersBelow5.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0x592e0d5f382e83406eadc6532a559a457aae7d3b"
+  fn: "getOwners()(address[])"
+  is: ["0x97df5af9a70f1420e74c11531e8603683c291e59", "0xebb45142b73656824b3cf61b653f737fd758154d", "0x8bb484e9a49b12586fe3243f8bb364e9f61b3c2f", "0x13b76c2be8f7d750c7713160ac606bf810e2a59a", "0x0e25544ce588b125bf45634a734ce161fa6d12b5", "0x6ece2bdb904bcfcb46a3c41b760062e551039101"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0x97df5af9a70f1420e74c11531e8603683c291e59"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0xebb45142b73656824b3cf61b653f737fd758154d"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0x8bb484e9a49b12586fe3243f8bb364e9f61b3c2f"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-4"
+  code: "0x13b76c2be8f7d750c7713160ac606bf810e2a59a"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-5"
+  code: "0x0e25544ce588b125bf45634a734ce161fa6d12b5"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-6"
+  code: "0x6ece2bdb904bcfcb46a3c41b760062e551039101"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c0d19c22cfabd35ff675bb13fdc56f8d733adbfb/minter-homes-2/README.md"
+  says: "TAC's chain locks 3.1 billion TAC, reached over BNB Chain; the second step is refused today"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: TAC: three verifiers, three keys; a 4-of-6 Safe can switch them; TAC's chain locks 3.1B, and the last step there is refused today"
+  claims: "5167fea2ad2dc791f499120bac3760898c88aee2b51f212be8dc478dc827485e"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of TAC: it mints TAC when a message from BNB Chain says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints TAC at will.
+This LayerZero bridge mints TAC when a message from BNB Chain says so. It counts once three verifiers have signed it with ECDSA keys. Whoever recovers three keys mints TAC at will. The 3.1 billion TAC locked on TAC's chain can be released with them once the way home reopens.
 
 ## Evidence
 
@@ -176,8 +222,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- The token's own code adds nothing to the library's mint: no cap and no limit.
+- Another way in: four keys of that Safe can name other verifiers at once (switch), and are ECDSA too. The verifiers need three keys, so this is no shorter.
+- Where forged TAC can go: TAC's own chain locks 3.1 billion TAC. The way there goes over BNB Chain, and needs no further key. Its second step is shut today: LayerZero's executor does not serve TAC's chain, so the quote is refused. No payout was run there (home). Another executor can be named, and LayerZero can serve the chain again.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the other ways in (#7392).
