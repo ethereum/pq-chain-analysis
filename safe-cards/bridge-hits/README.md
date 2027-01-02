@@ -22,7 +22,12 @@ A bridge pays an owner on Ethereum with money that someone sent on another chain
 | ETH, block 14,031,074 | Ronin | Ronin block 10,314,942, the same |
 | ETH and USDC, blocks 14,100,511 and 14,100,770 | Ronin | Ronin blocks 10,624,218 and 10,625,358, the same |
 
-In the week before, no plain account sent him tokens on Avalanche, Arbitrum or Fantom (`week_before.py`). On Ronin that wasn't read. The sale proceeds that he received on Ethereum came from NFT exchanges.
+In the week before each, no plain account sent him tokens on Avalanche, Arbitrum or Fantom (`week_before.py`). The sale proceeds that he received on Ethereum came from NFT exchanges.
+
+On Ronin nobody paid him in the week before either:
+- **December 2021, 91 WETH sent:** he ended his own stake of AXS at block 9,178,932 (3,637 AXS, and 41 AXS of rewards), swapped it for 92.4 WETH and sent 91 of them. His only other transaction that week put rewards back into the stake (`ronin_transfers.txt`).
+- **January 2022, 99.7 WETH sent:** the same with 4,290 AXS, at block 10,314,879. He made no transaction in the week before, so the stake was older, and he held no WETH then.
+- **Late January, 15.25 WETH and 42,124.06 USDC sent:** a week before, at block 10,423,758, he already held exactly these amounts (`ronin_balances.txt`).
 
 **`0xf2beb771e75a19bd5e308609be7a2d65da27b6ce`** (3.3%, 3.7%, 2.4%, so `mixed`). The $71,884 came from BNB Chain, sent there by the owner's own account `0x93e5fdea` (`0x296be57d38d1710a1d4335a39f429b73b6f809903d5a8e1daba9d4232ddc49d0`). $38,006 of it had been there for more than a week. He got the rest in a swap of his own minutes before.
 
