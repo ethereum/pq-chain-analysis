@@ -3,8 +3,8 @@ id: contract-65d3eb6a-dac-certificate
 format: 2
 title: "MOON's Nova gateway mints on states a forged data committee can confirm"
 status: candidate
-severity: MEDIUM
-justification: "Forged committee, poster and validator keys mint MOON; the only fix is Nova's owner changing the rollup."
+severity: HIGH
+justification: "Forged committee, poster and validator keys mint MOON; neither the gateway nor the MOON token has an owner to fix it."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Ask Arbitrum's DAO to change Nova's rollup, inbox or outbox so no batch rests on committee keys; the gateway cannot change."
+action: "Ask Arbitrum's DAO to change Nova's rollup, inbox or outbox so no batch rests on committee keys; nothing of MOON's can change."
 evidence_level: executed
 checks:
 - id: "finalize"
@@ -90,6 +90,30 @@ checks:
   fn: "owner()(address)"
   is: "0x0000000000000000000000000000000000000000"
   says: "whose ownership is renounced: nobody can upgrade the gateway"
+  for: [justification, notes]
+- id: "token-trusts-gateway"
+  call: "0xb2490e357980ce57bf5745e181e537a64eb367b1"
+  fn: "gateway()(address)"
+  is: "0x65d3eb6a9b654ac7290de059b612dc78bf0adb50"
+  says: "the MOON token mints for this gateway"
+  for: [justification, notes]
+- id: "token-no-owner"
+  call: "0xb2490e357980ce57bf5745e181e537a64eb367b1"
+  fn: "owner()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the token has no owner"
+  for: [justification, notes]
+- id: "token-beacon"
+  storage: "0xb2490e357980ce57bf5745e181e537a64eb367b1"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x000000000000000000000000bc0904ff1745b2af0ebdb3d5d2ec2f53fb95bc5b"
+  says: "its code comes from beacon 0xbc0904ff"
+  for: [justification, notes]
+- id: "beacon-no-owner"
+  call: "0xbc0904ff1745b2af0ebdb3d5d2ec2f53fb95bc5b"
+  fn: "owner()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "and that beacon has no owner: nobody can change the token's code"
   for: [justification, notes]
 - id: "das-rule"
   source: "0x98a58adab0f8a66a1bf4544d804bc0475dff32c7"
@@ -306,9 +330,9 @@ This gateway mints MOON on Ethereum when a withdrawal from Arbitrum Nova is exec
 
 The gateway finalizes a withdrawal that Nova's bridge delivers from its L2 gateway and mints MOON (bridgeMint); the bridge delivers it when Nova's outbox proves it against a root the rollup confirmed. How a false state gets confirmed is on rollupadminlogic-e7e8ccc7-dac-certificate: a committee batch whose data only the attacker holds (SequencerInbox line 624, Nitro's certificate check), posted with the batch poster's key (line 339), and a false state posted with a listed validator's key that no honest validator can refute, since the disputed step needs that data (OneStepProverHostIo line 146). It takes all three together: the batch poster key 0x0c5911d5, 7 of 8 committee BLS keys and one validator key, 0xdfb23dfe in this path.
 
-Who can change it: nobody can upgrade the gateway (its proxy admin has no owner, and the gateway has none), so the only fix is Nova's owner changing the rollup, inbox or outbox. That owner, Arbitrum's upgrade executor acting for the Security Council or the DAO's L1 timelock, can unregister the committee keysets (simulated) or upgrade them: one administration can act.
+Who can change it: nobody on MOON's side. The gateway's proxy admin has no owner, and the gateway has none; the MOON token that trusts it has no owner either, and its beacon has none, so no one can take the mint right away or change either contract. Nova's owner, Arbitrum's upgrade executor acting for the Security Council or the DAO's L1 timelock, can unregister the committee keysets (simulated) or change the rollup, inbox or outbox, but Nova is shared infrastructure to this gateway.
 
-Rating: by the minter rule, one administration, Nova's owner, can switch what the gateway relies on, and no check shows that path closed: MEDIUM.
+Rating: no administration of MOON's own can act, and a shared-infrastructure setting is not a fix: HIGH.
 
 ### Checks
 
@@ -330,3 +354,4 @@ Rating: by the minter rule, one administration, Nova's owner, can switch what th
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: filed for #6611 on the census's ruling, beside the rollup's card.
+- 2027-01-02: MEDIUM in #7462; HIGH on the census's correction from parithosh's #7479 reading, step 3: a shared-infrastructure setting is not a fix.
