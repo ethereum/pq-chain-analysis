@@ -19,6 +19,10 @@ Lido's own documentation, [committees.md](https://github.com/lidofinance/docs/bl
 - `0xf6f0732c1e9971497342c295141566e6f1a31e96`, line 470: "Liquidity Observation Lab Committee DAO Asset Treasury Multisig".
 - `0x9eb81629245c5248a8f4ffcdf11a73e0d0c74071`, line 1036: "Bug Bounty Reserve Multisig".
 
+The same page also names, in section 2.8.1 (read on 2027-01-02 at commit [d46f111](https://github.com/lidofinance/docs/blob/d46f1114d9f61c8db30eae60dd975ca80844f2dd/docs/multisigs/committees.md)):
+
+- `0x87d93d9b2c672bf9c9642d853a8682546a5012b5`, the "Liquidity Observation Lab Committee (Ethereum)": "signing off, and perform LOL operations of allocating grants across DeFI & is funded through Easy Track motions". Easy Track is the DAO's own payment process, so the money is the DAO's.
+
 ## Nexus Mutual's vault for real-world insurance
 
 Its [deployment script](https://github.com/NexusMutual/rwi-vault/blob/c59807df35f63ed46d8e970c7b4e643831df2f1d/ignition/modules/MainnetDeployment.ts#L19-L21) names `0x51ad1265c8702c9e96ea61fe4088c2e22ed4418e` as `FINAL_GOVERNOR`, and `0x09f0fb4405e4445849519511a407e68f697d1822` as `VAULT_OPERATOR` and `MEMBERSHIP_OPERATOR`. This says what they do for the vault, not whose money they hold.
