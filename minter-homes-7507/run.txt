@@ -1,0 +1,154 @@
+
+Ran 2 tests for test/M7507.t.sol:Cheaper7507
+[PASS] test_4afc4522_mantle() (gas: 1848101)
+Logs:
+  supply before, whole: 380798015
+  required: 2
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0x7a23612F07d81F16B26cF0b5a4C3eca0E8668df2
+      quorum: 1
+  one verifier short: refused
+  required: 2
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0x7a23612F07d81F16B26cF0b5a4C3eca0E8668df2
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 380798015
+  supply grew, raw: 380798015652500000000000000
+
+[PASS] test_840b20fa_polygon() (gas: 1373946)
+Logs:
+  supply before, whole: 408065
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 408065
+  supply grew, raw: 408065694776000000000000
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 48.90s (48.76s CPU time)
+
+Ran 13 tests for test/M7507.t.sol:Switch7507
+[PASS] test_switch_0fc036cf() (gas: 368978)
+Logs:
+  may set the verifiers: 0x7E77D80d5c799335f97EBaA43144ba7B463D4ee4
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_switch_255f1b39() (gas: 447945)
+Logs:
+  may set the verifiers: 0xAcBB59441eB5b94D4B259F28A47284517A4E4b03
+  its code, bytes: 171
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_switch_2667f83d() (gas: 430918)
+Logs:
+  may set the verifiers: 0xF18e0f5B1555102358Dd564B65A0e64707B62406
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 0
+
+[PASS] test_switch_2d3a1adc() (gas: 415119)
+Logs:
+  may set the verifiers: 0x3DD1fBDe214894432BAa10e60879e143dE697b88
+  its code, bytes: 171
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_switch_4afc4522() (gas: 374509)
+Logs:
+  may set the verifiers: 0x91988c6818239550FC7360f4EEf0Bebc15326A78
+  its code, bytes: 171
+  a stranger may not switch the verifiers
+  it got, raw: 100000000000000000000
+  supply grew, raw: 100000000000000000000
+
+[PASS] test_switch_840b20fa() (gas: 399902)
+Logs:
+  may set the verifiers: 0x72f9A355e48F228B72c4e8FA90bD91c3eC0bC868
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_switch_b5130f47() (gas: 369171)
+Logs:
+  may set the verifiers: 0xFfA65E9693f1635415D66984C8837F7df2D41893
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_switch_c56b154d() (gas: 392269)
+Logs:
+  may set the verifiers: 0x29e2021753B0c79621347cB0e89106d662f2c9a2
+  its code, bytes: 23
+  a stranger may not switch the verifiers
+  it got, raw: 1000000
+  supply grew, raw: 1000000
+
+[PASS] test_switch_ce7c3b5e() (gas: 427317)
+Logs:
+  may set the verifiers: 0xe62226b7A25Ea0d0CfE4c0001f473d0556750017
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_switch_df8ef8fe() (gas: 424505)
+Logs:
+  may set the verifiers: 0x7a93016Fbc3CBdADED02D4f45373f6E74b117c2D
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_switch_e868084c() (gas: 369219)
+Logs:
+  may set the verifiers: 0x585EA40FA58d12e2519B7801113AfE4E47A2baF2
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_switch_f9707060() (gas: 369277)
+Logs:
+  may set the verifiers: 0xAa57db9286B6d3C1FF85aa06629E48Ff32db7149
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_switch_f97467c4() (gas: 424477)
+Logs:
+  may set the verifiers: 0x8cd70Dfe41d57d44416b165423041101E3e215e4
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 125.70s (125.62s CPU time)
+
+Ran 2 test suites in 174.89s (174.60s CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
