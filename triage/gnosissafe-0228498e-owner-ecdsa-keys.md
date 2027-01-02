@@ -313,7 +313,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 0.00 ETH + 4 priced tokens = $5,573,113, of it $170,154 on deposit, net of debt
 - The Allowance Module is a second way in, with one delegate (checks allowance-…). Swapping the owners leaves the delegates their limits. No guard is set.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: sUSDe $4.78M, USDC $627k, aEthUSDC $170k. `value.usd` doesn't count cUSDO $2.12M.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: sUSDe $4.78M, USDC $627k, aEthUSDC $170k. `value.usd` doesn't count cUSDO $2.11M. The price is the vault's own rate, times the price of what it takes in.
 - Shared keys: one forgery of two keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0x2c2f7642 (gnosissafel2-2c2f7642-owner-ecdsa-keys).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. Two former owners count as owners. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0x267be1c1 ($1.4M), 0x19fd5bc5 ($1.3M), 0x63e8388a ($886k). Nothing shows whose that is.
@@ -325,3 +325,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).

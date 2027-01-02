@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 177905
+  usd: 1317083
   whose:
   basis: held
 activity:
@@ -331,10 +331,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x8e53d04644e9ab0412a8c6bd228c84da7664cfe3: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.01 ETH + 4 priced tokens = $177,905
+- value at block 26,738,500: 0.01 ETH + 4 priced tokens = $1,317,083, of it $1,139,178 on deposit, net of debt
 - Roles module 0x767fb3ad: another Safe (2 of 6) and a contract can each make the calls its roles allow. What they allow was not read, so nothing here says how much can be taken that way.
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,261,701 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -344,3 +344,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

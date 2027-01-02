@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 18601321
+  usd: 23680948
   whose:
   basis: held
 activity:
@@ -280,9 +280,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x2dcf8d2c91e7cdf869b047e2d68e6127d8039c88: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $18,601,321
+- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $23,680,948, of it $5,079,627 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 9,865,462 USDC ($9.9M), 8,747,075 USDT ($8.7M), 5,084,661 aEthUSDT ($5.1M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 9,865,462 USDC ($9.9M), 8,747,075 USDT ($8.7M), 5,084,661 aEthUSDT ($5.1M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -293,3 +293,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

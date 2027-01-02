@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 121802
+  usd: 1222077
   whose:
   basis: held
 activity:
@@ -369,13 +369,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- Sourcify for 0xd995cf995fbe2bf2304df2b94c9a7325f04f252e: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.02 ETH + 2 priced tokens = $121,802
+- value at block 26,738,500: 0.02 ETH + 2 priced tokens = $1,222,077, of it $1,100,275 on deposit, net of debt
 - Allowance Module: 0xa992c9b2 (a key) may send 10,000 USDC a day; 0xa992c9b2 (a key) may send 10,000 USDT a day; 0x386b05f9 (a key) may send 10,000 USDT a day; 0x386b05f9 (a key) may send 10,000 USDC a day; 0x8550f5e7 (a key) may send 10,000 USDT a day; 0x8550f5e7 (a key) may send 10,000 USDC a day; 0xc563c14c (a key) may send 10,000 USDT a day; 0xc563c14c (a key) may send 10,000 USDC a day.
 - The four delegates are the four owners. The module keeps obeying those keys when the owners change, so it has to be disabled too. No guard is set.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,001,242 aEthUSDT ($1.0M), 100,050 aEthUSDC ($0.1M), 91,918 USDC ($92k), 29,902 USDT ($30k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,001,242 aEthUSDT ($1.0M), 100,050 aEthUSDC ($0.1M), 91,918 USDC ($92k), 29,902 USDT ($30k). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. 0xd1353d4f left $36k and 0x4887096a left $20k, and each was an owner before. Other accounts left $5.9M, the largest 0xe01c425c with $2.0M, and nothing shows whose that is. The owners and those accounts brought about 1% of all that came in, too little to call part of the Safe the owners' own.
 
@@ -389,3 +387,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: `whose` back to open: the owners' part is under 1% (#6715).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

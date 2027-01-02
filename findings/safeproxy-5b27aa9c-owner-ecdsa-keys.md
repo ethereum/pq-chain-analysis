@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 153
+  usd: 2001861
   whose: mixed
   basis: held
 activity:
@@ -306,6 +306,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: two plain ECDSA owners, one signs, no module or guard; one test key moves 785 aEthWETH, refused without it; 27% came from an exchange-like account, so mixed"
   claims: "0b2c28fd7a998b695e357a6063e870fb978f3d0bbe8c778b24c611a5a94975b2"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $2,001,861 (was $153), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "fd4af52434f123d312ad4b7b17a1d923a2e752fe03c4f6fc4a0100894ea9ec6e"
 related: []
 ---
 
@@ -334,9 +340,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x5b27aa9c4f19d3e5a0da25b8cde907aaa72035db: verified, name SafeProxy
-- value at block 26,738,500: 0.10 ETH + 1 priced token = $153
+- value at block 26,738,500: 0.10 ETH + 1 priced token = $2,001,861, of it $2,001,708 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $4,817,278 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $4.8M of deposits against $2.8M of debt, so $2.0M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions. Owner 0xc9a4ced8 paid in aEthWETH that it already held in its own account, 1,720 of it in the two payments cited (checks owner-held, safe-held-none, paid-by-owner). 0x0d070796, not an owner, pays many accounts as an exchange does, and paid in 547,995 USDC (checks paid-by-other, other-busy), about 27% of the $2.0M the Safe holds, net of its debt. A payment from such an account doesn't show whose the money is. So `whose` is mixed.
@@ -346,3 +352,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who corrected `whose` from operator to mixed, by the census's rulings there.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 6530541
+  usd: 7617454
   whose: mixed
   basis: held
 activity:
@@ -248,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mixed holds: owner 0x8ca3cff6 paid in $4.45M; plain accounts 0x659c3f3d and 0x837fe4e4 left $274k, incl. 18 WBTC, with no tie shown; Cooler debt 9,345,041 USDS, Aave debt $0.11M, 1.4.1 selector read."
   claims: "2191ff16c41dac8f9796ec36cef310050e43527e5eb2903bd266e0700173263f"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $7,617,454 (was $6,530,541), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "8199b65fdb32a76b1c92ce500c3aa89295749b73679b10ab3573ae44a31fdf91"
 related: []
 ---
 
@@ -274,12 +280,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0xadf9e6c82ed1828db23435fe57f5d42fbcb116db: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 11.48 ETH + 4 priced tokens = $6,530,541
+- value at block 26,738,500: 11.48 ETH + 4 priced tokens = $7,617,454, of it $1,086,913 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,202 gOHM in Olympus's Cooler ($11.5M), 6,262,285 USDC ($6.3M), 25.00 aEthWBTC ($1.2M), 5.21 WBTC ($0.2M). It owes $9.3M to Olympus and $0.1M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,202 gOHM in Olympus's Cooler ($11.5M), 6,262,285 USDC ($6.3M), 25.00 aEthWBTC ($1.2M), 5.21 WBTC ($0.2M). It owes $9.3M to Olympus and $0.1M to Aave. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $1.2M of deposits against $0.1M of debt, so $1.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $4.4M and took out nothing. Other accounts left $274k, the largest 0x837fe4e4 with $137k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
@@ -290,3 +295,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2027-01-01: a line taken out that no check backed, on how much of a deposit can leave before the debt is repaid (#7096).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

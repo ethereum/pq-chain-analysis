@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 125880732
+  usd: 150791497
   whose:
   basis: held
 activity:
@@ -332,9 +332,9 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xf54cc14343701a3adbae07e2283c4aeac8dd179a: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $125,880,732
+- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $150,791,497, of it $24,910,765 on deposit, net of debt
 - No module and no guard at the block on this Safe, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 126,005,477 USDT ($125.9M), 14,332,880 aEthUSDC ($14.3M), 10,592,085 aEthUSDT ($10.6M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 126,005,477 USDT ($125.9M), 14,332,880 aEthUSDC ($14.3M), 10,592,085 aEthUSDT ($10.6M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner lists and changes nothing else.
 
 ### Questions
@@ -346,3 +346,4 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: one check named two owners where the Safe needs three (#209).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

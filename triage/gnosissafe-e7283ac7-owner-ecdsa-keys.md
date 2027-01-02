@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 507
+  usd: 2006774
   whose:
   basis: held
 activity:
@@ -302,9 +302,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xe7283ac7ca9fcac73ae9b4413de54a82cb184247: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.33 ETH + 0 priced tokens = $507
+- value at block 26,738,500: 0.33 ETH + 0 priced tokens = $2,006,774, of it $2,006,267 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,405,343 RLUSD in Aave v4 ($3.4M), 980,475 senPYUSDPRIMEv2 ($2.0M), 1,501,374 RED ($0.1M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,405,343 RLUSD in Aave v4 ($3.4M), 980,475 senPYUSDPRIMEv2 ($2.0M), 1,501,374 RED ($0.1M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -315,3 +315,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

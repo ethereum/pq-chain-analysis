@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 80
+  usd: 3244247
   whose: operator
   basis: held
 activity:
@@ -486,10 +486,10 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xaa12bad4a501d45a5b771e49c2fd415ba8bfc79d: verified, name GnosisSafeProxy
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $80
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $3,244,247, of it $3,244,167 on deposit, net of debt
 - Allowance Module: 0xaa7a1910 (a Safe) may send 1,000,000 aEthLidoGHO a week.
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,244,694 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner lists and changes nothing else.
 - Whose money: the Aave DAO's own. Aave's address book names this address the Finance Committee's Safe for its exchange earnings, and a governance post of June 2026 lists it, with these three owners, among the Safes that hold the DAO's funds (named). All of its money came from Aave's treasury contract 0x464c71f6 and from the Finance Committee's other Safe, 0x22740deb (treasury-1, treasury-2). That money is the treasury's own; users' deposits stay in Aave's pools. Money that governance hands out counts as the operator's (the census on #6753).
 
@@ -497,3 +497,4 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2027-01-01: whose money it is, from Aave's address book and governance (#6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

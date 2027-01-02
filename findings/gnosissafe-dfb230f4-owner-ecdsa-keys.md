@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 6047209
   whose: operator
   basis: held
 activity:
@@ -313,6 +313,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: One test owner key sends 52.41 aEthWBTC at the block and the real Safe refuses it; the Safe can also send half its Compound wstETH away."
   claims: "2a5b13aee79b9858e8e0ead0d7da7d0bd267c45a031007ca0d853dfe51185a5c"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $6,047,209 equals the tool's figure (verify --value, deposits net of debt); Aave $12.3M less $6.3M is $6.0M, as the card says; changed sentences match; nothing else changed."
+  claims: "8e826e99343e0fc434c3d8f8382e54c529539b55f43f21354596c9d99a4848ae"
 related: []
 ---
 
@@ -339,12 +345,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xdfb230f42579f3d0fac257fb3a1d69bab7891615: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $6,047,209, of it $6,047,209 on deposit, net of debt
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $12,338,977 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Left out of that sum: Compound, $16.8M of collateral against $6.9M of debt.
 - Aave counts $12.3M of deposits against $6.3M of debt, so $6.0M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
@@ -356,3 +361,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from mixed to operator: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: read and confirmed for #6709: the Compound position added, checks for the module's wait and the smart account. `whose` stands, with its reason rewritten.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
