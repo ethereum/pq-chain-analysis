@@ -2,7 +2,7 @@
 id: benchmarktoken-f4e21623-dvn-mint
 format: 2
 title: "Forged bridge messages mint BENCH without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -102,14 +102,14 @@ checks:
   args: ["0xf4e21623496ad3cf88a58b5e3a6b1fd22fdbe3e4"]
   is: "0xe03e6e176ecc47306a932a9c82a496e3c045b3d2"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [justification, action, what, evidence-2]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000f4e21623496ad3cf88a58b5e3a6b1fd22fdbe3e4000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075e80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0xe03e6e176ecc47306a932a9c82a496e3c045b3d2"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [justification, action, what, evidence-2]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000f4e21623496ad3cf88a58b5e3a6b1fd22fdbe3e4000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075e80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
@@ -121,12 +121,12 @@ checks:
   code: "0xe03e6e176ecc47306a932a9c82a496e3c045b3d2"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [notes, what, evidence-2]
 - id: "delegate-sent"
   nonce: "0xe03e6e176ecc47306a932a9c82a496e3c045b3d2"
   min: 19
   says: "transactions it has sent"
-  for: [notes]
+  for: [notes, what, evidence-2]
 - id: "owner"
   call: "0xf4e21623496ad3cf88a58b5e3a6b1fd22fdbe3e4"
   fn: "owner()(address)"
@@ -141,23 +141,45 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/566ae4920f933941f94aeb62b2abf1d598766146/message-minters-below-25/MintersBelow25.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "routes"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b7b3500e083d99ee9e703b82f534cefd1719a202/minter-routes-7526/routes.txt"
+  says: "every chain with a peer at the block, the verifiers each route needs and the fewest of their keys"
+  for: [what, notes]
+- id: "routes-script"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b7b3500e083d99ee9e703b82f534cefd1719a202/minter-routes-7526/rt.py"
+  says: "the script that read them"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/aeb805a4b2e1c131786c44c5005cca8ba528edea/minter-homes-7526/README.md"
+  says: "the other end of every open route mints and burns; none locks BENCH"
+  for: [notes]
+- id: "home-data"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/aeb805a4b2e1c131786c44c5005cca8ba528edea/minter-homes-7526/home.txt"
+  says: "what the other chains answered"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ba-dc5c-7390-a76c-4dba9746ddbb, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Six keys on Base (quorums 2+2+1+1) match verifiers and routes.txt; delegate 0xe03e6e17 is a plain key with nonce 19, its switch passes and 0x1111 is refused"
+  claims: "6692816d6c71bd635649d755cdff41b23738ab8432b32f550198668e3026a219"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of BENCH: it mints BENCH when a message from Base says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys mints BENCH at will.
+This LayerZero bridge mints BENCH when a message from Base says so. Six forged verifier keys are enough, or one forged key of the owner, a plain key that can switch the verifiers first. Either way a quantum attacker mints BENCH at will.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0xf4e21623496ad3cf88a58b5e3a6b1fd22fdbe3e4#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Base through once four verifiers have signed it.
+- [One plain key](https://etherscan.io/address/0xe03e6e176ecc47306a932a9c82a496e3c045b3d2) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Base through once four verifiers have signed it.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/566ae4920f933941f94aeb62b2abf1d598766146/message-minters-below-25/run-1.txt), test keys in the verifiers' place mint 14,202,106 BENCH, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -166,7 +188,7 @@ This contract is the LayerZero bridge of BENCH: it mints BENCH when a message fr
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at BechOFT.sol line 724.
 
-A sender is set for one chain, Base. Who can change it: 0xe03e6e17, a plain account that has sent 19 transactions, sets the verifiers.
+Routes and the fewest keys each needs (routes): Base: six keys. Who can change it: 0xe03e6e17, a plain key that has sent 19 transactions, sets the verifiers (switch; refused from another account) and is the owner.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -180,9 +202,13 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Every LayerZero v2 chain id from 30100 to 30459 read for a peer at block 26,740,000 (routes); a second reading gave the same peers and keys.
+- Fewest keys: 6, through Base; the switch: one key, fewer than any route needs.
+- Runs: Base (run). Not run: a pause by the team.
+- The other end of every open route is the token itself or a contract that mints and burns; none locks BENCH (home).
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by skylenet:T-01a2d5ba-dc5c-7390-a76c-4dba9746ddbb (#7526): every open route read; the front gives the fewest forged keys by either path, the weakest route or switching the verifiers first (#7194).
