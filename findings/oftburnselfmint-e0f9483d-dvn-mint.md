@@ -228,6 +228,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every re-runnable check holds at the block: three verifiers of four keys in all, and the token's allowance stops the mint at 19,999,998.9 CADC"
   claims: "b9609b190239191ecaac3e0c7a4369a9c2eda5d7ec9ff365a5b30bc7dc422052"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the plain key 0x3f09aa24 as the one switch key; switch passes from it and reverts from another; three verifiers give four keys; the one-key run mints."
+  claims: "abee6e2de74901a89127df6a011ddea7a1ba363abcf941420d722adf8e292626"
 related: []
 ---
 

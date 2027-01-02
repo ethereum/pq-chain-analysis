@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 0G: route, two verifiers and three keys re-read; the key 0x7a0cceb3 can switch them; the run mints the supply again; the 0G chain's contract pays out its locked coins"
   claims: "90ba217dca8c85e672050793beb380b2464f396a0be5ea310b2e37bf2176678d"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0x7a0cceb3 as the one switch key; switch passes from it and reverts from another; two verifiers give three keys; the one-key run mints."
+  claims: "f972a6c4266771b8f6868051318a9e012e0d2ada6f70ffdcd7b579c4a529dfb0"
 related: []
 ---
 

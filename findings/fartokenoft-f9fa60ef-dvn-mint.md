@@ -185,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: FAR: four verifiers, six keys, within a fixed cap; the key 0x59d8e70a can switch them; the run mints the supply again; Polygon's contract pays out its locked tokens"
   claims: "c6d043791e4ba5cec1e7d807b8b56c38636239d14423de70b79ac1da3024bd5a"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0x59d8e70a as the one switch key; switch passes from it and reverts from another; four verifiers give six keys; the one-key run mints."
+  claims: "85bcee5328501ffd452342b27a14b1e78a8e00b854959a4577724650f5aefb9d"
 related: []
 ---
 

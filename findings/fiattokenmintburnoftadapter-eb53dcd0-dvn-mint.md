@@ -184,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MXNB: four verifiers, six keys; the key 0xcf3783ab can switch them and sets the mint cap; the run mints the supply again; no peer locks tokens"
   claims: "e0da1221c81de1c74d4b4bf127aa49e0c27d2b1fa45c35ac58219a05096fe292"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0xcf3783ab as the one switch key; switch passes from it and reverts from another; four verifiers give six keys; the one-key run mints."
+  claims: "8d100970c57a8e58b782e05a03b0867325809a7a227ec8e3df57d3aa853c7015"
 related: []
 ---
 

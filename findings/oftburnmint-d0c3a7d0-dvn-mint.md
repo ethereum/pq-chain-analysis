@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every re-runnable check holds at the block: two verifiers of three keys in all, 1,000,000 USDGO accepted and one unit more refused, and the one key that can switch the verifiers"
   claims: "16d715556c6d463b178297e31eb6df86e4d5d9513445fa562791a6a14b6366b7"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the plain key 0xd93826bb as the one switch key; switch passes from it and reverts from another; two verifiers give three keys; the one-key run mints."
+  claims: "1d25d1d7b87ad109c2fee6e40ac2dbd88c8f1fc58420f2411d7466b7df9f7d04"
 related: []
 ---
 

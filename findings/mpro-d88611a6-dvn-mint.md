@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MPRO: four verifiers, six keys; one plain key can switch them; a fixed 500M cap leaves 442.6M to mint and one unit more is refused; the end on Base locks none"
   claims: "d7d7e1d5d6c3a208191f17b1205303756d302e18795cfa4f7e07743e67ad9b47"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0x03a1b656 as the one switch key; switch passes from it and reverts from another; four verifiers give six keys; the one-key run mints."
+  claims: "cfaeb1d35318dbf9fabc543c8b25db993f894bef4ef9530f77e6f47224cd7672"
 related: []
 ---
 

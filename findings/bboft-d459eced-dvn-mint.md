@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BB: two verifiers, four keys; one plain key can switch them; the run mints the supply again; BounceBit holds no BB to release and sending there is refused"
   claims: "b0c8dc9c9e676012b387dafd49c47c2d25a43e8eca9b27f0540c29dad366bbac"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0x681a12a2 as the one switch key; switch passes from it and reverts from another; two verifiers of quorum 2 give four keys; the one-key run mints."
+  claims: "66a2ab37e6491a6ca095ae3e93602a0f673c41be9f8500077cdc19d767430010"
 related: []
 ---
 

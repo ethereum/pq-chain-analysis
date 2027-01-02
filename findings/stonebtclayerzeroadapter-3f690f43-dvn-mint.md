@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SBTC: one verifier, two keys; the key 0xc1364ad8 can switch it; the run mints the supply again; the daily cap limits only sends; the vault pays cbBTC to anyone"
   claims: "8caee7272559ef290e4c696fa275c37773b81de37d89d5e717e541a4d752fce9"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0xc1364ad8 as the one switch key; switch passes from it and reverts from another; one verifier gives two keys; the one-key run mints."
+  claims: "8765d6f6670fe751c783d058d027c39a7ad04f6b9620974f1de45bef49f98491"
 related: []
 ---
 

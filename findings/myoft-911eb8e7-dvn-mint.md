@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: wTURTLE: three verifiers, five keys; the key 0x1d28456f can switch them; the run mints the supply again; Cronos's contract pays out its locked tokens"
   claims: "a84c3061f209f13179339f42aacefe2f63c44baa7fadd2f628a95a945f81eab4"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the plain key 0x1d28456f as the one switch key; switch passes from it and reverts from another; three verifiers give five keys; the one-key run mints."
+  claims: "271db5b366cb367395de6739efb2e64a62d34680590f7fc0416f144d3b561f41"
 related: []
 ---
 

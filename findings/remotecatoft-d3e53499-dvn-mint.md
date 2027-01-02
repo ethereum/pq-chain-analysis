@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: CAT: two verifiers, three keys; the key 0xb21fd2a6 can switch them; the run mints the supply again; Ink's contract pays out its locked tokens"
   claims: "6284c0f94d2e65305fec83b93d9d17fcc62763c0c5e5c93e06a91cbddf56f526"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0xb21fd2a6 as the one switch key; switch passes from it and reverts from another; two verifiers give three keys; the one-key run mints."
+  claims: "01dbc3e105d4fab17285d894deff1312cec3cbae5f5256edf1e28c448f044caf"
 related: []
 ---
 

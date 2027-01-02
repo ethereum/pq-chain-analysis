@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: KOLZ: four verifiers, six keys; one key with a delegation can switch them; the run mints the supply again; the end on Base locks none"
   claims: "76f24f4348b56e1ad1f1e913ba9584fba85125050e27de2172e6d475f0aa1ad7"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0xb45b6024 as the one switch key; switch passes from it and reverts from another; four verifiers give six keys; the one-key run mints."
+  claims: "0a318862061d7e8ec9c8476e7bd5d30a33105831f0b2c68fbacb719518237558"
 related: []
 ---
 

@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SNSY: four verifiers, six keys; the key 0xf80aa027 can switch them; the run mints the supply again; Arbitrum and Base burn and mint, nothing locked"
   claims: "10e7d424c46c11d1f658c675dd1bff200cab6969a087a76fd856bd9ff159954b"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0xf80aa027 as the one switch key; switch passes from it and reverts from another; four verifiers give six keys; the one-key run mints."
+  claims: "edb42bc496d50f7d0c2b7438146cf310c347f637af0004f11a7ed81ffa3d978e"
 related: []
 ---
 

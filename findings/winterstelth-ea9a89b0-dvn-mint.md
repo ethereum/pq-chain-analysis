@@ -225,6 +225,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every re-runnable check holds: two verifiers of three keys; any amount minted; the vault has no USDC, so redeeming is refused today; one plain key can switch the verifiers"
   claims: "7c1c661ae8e2141205013c47c6c196a0ef83215558744b05692c5e5fd0e6f759"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0xd73e8447 as the one switch key; switch passes from it and reverts from another; two verifiers give three keys; the one-key run mints."
+  claims: "5b78ebef65aab70232dcb766a8e9559e882fa332fbb918de5857d86dd1a3d925"
 related: []
 ---
 

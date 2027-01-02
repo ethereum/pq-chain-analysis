@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ABR0: two verifiers, four keys; the key 0x646c7089 can switch them; the run mints the supply again; no peer locks tokens and old tokens can't come out"
   claims: "9a097dd3abe0fe6a4f4ff01c5f148d12e8ef1b89a0828a5ecf6744a6e1a86de7"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0x646c7089 as the one switch key; switch passes from it and reverts from another; two verifiers of quorum 2 give four keys; the one-key run mints."
+  claims: "e685dcf404894670f907d13839c4c624dd5d7d89916ab190660174f7e6ce1f89"
 related: []
 ---
 

@@ -191,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: xavier: two verifiers, three keys; a 1-of-1 Safe can switch them; the run mints the supply again; the Solana end locks originals"
   claims: "c70055717aacac3c1bc1b86a76b72014c32b91be87aade111c6f0486f1d60b4e"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names one key of the Safe 0xab315111 (1 of 1, no module or guard) as the switch; switch passes from it and reverts from another; two verifiers give three keys; the one-key run mints."
+  claims: "0a14a59a0de54c4b924dd4dce0f6a41e9f07b377a0cef444110f29ab4c8d3260"
 related: []
 ---
 

@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: KYO: four verifiers, five keys; the key 0x0ab8fd29 can switch them; the run mints the supply again; the other ends mint, nothing locked"
   claims: "a20769759afdfe86e15736c7ba7254d400a6a978303b87af66667bc52adf3a55"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the plain key 0x0ab8fd29 as the one switch key; switch passes from it and reverts from another; four verifiers give five keys; the one-key run mints."
+  claims: "d8647c2db6cd2bf88af25279ff7dcd598f73bb364f78fec48034c491aacc2c52"
 related: []
 ---
 
