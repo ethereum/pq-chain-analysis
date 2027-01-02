@@ -180,6 +180,10 @@ checks:
   has: "contract NFTEarthOFT is OFTV2 {"
   says: "the verified source names the token NFTEarthOFT"
   for: [project]
+- id: peers-read
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/72282c222b6656bab11e50d8a8215a0849952a4a/minter-peer-escrow/peers.md"
+  says: "on every EVM peer token() is the peer itself with a balance of 0"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
@@ -192,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checks ok: four verifiers over six keys on each route, renounced owner, OneSig 5-of-9 default switch passes and is refused from another, run and route scan back the counts"
   claims: "2384012de05fb2465ed23c21f5333bae3f5adf6929c5a2251d99a483a0bf4313"
+- who: "skylenet:T-01a2d566-8563-7652-be1b-e161ed8cd94c, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks ok: four verifiers over six keys on each route, renounced owner, OneSig 5-of-9 default switch passes and is refused from another, peers burn and mint, run and route scan back the counts"
+  claims: "7d84e9424072a429ced2e62d53c99181a48ea10a12c509d7754e01c64beccbff"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
@@ -229,6 +239,7 @@ Rating: nobody in the app's own administration can switch the verifiers, and no 
 - Fewest keys: six, through any route, with 0x38027580 (2), 0x589dedbd (2), 0xa4fe5a5b (1), 0xa59ba433 (1) (verifiers, quorums, run); five keys of LayerZero's OneSig can set the default verifiers first (default-switch, lz-threshold).
 - Runs: Polygon (run). Not run: the other routes, which need as many keys or more, and a pause by the team.
 - Team: the verified source names the token NFTEarthOFT (project).
+- Peers on other chains (record: check peers-read), read with public RPCs on 2027-01-02: on Polygon, Arbitrum, Optimism, Linea and Base, token() is the peer itself and its own balance is 0, so those peers burn and mint and hold no escrow.
 
 ### History
 
@@ -237,3 +248,5 @@ Rating: nobody in the app's own administration can switch the verifiers, and no 
 - 2027-01-02: the front counts the fewest forged keys by either path: the weakest route (Polygon), or switching the verifiers first (#7194).
 - 2027-01-02: confirmed by skylenet:T-01a2d566-8563-7652-be1b-e161ed8cd94c (#7502): every route read.
 - 2027-01-02: HIGH holds: no originals are locked on any peer (high-peers), so a forged mint creates new units only; a market pool is not pooled value (#7302).
+- 2027-01-02: HIGH on the census's ruling (via the lead on #6611): a messaging layer's operator is shared infrastructure, not the app's administration.
+- 2027-01-02: peers on other chains read for the home-lockbox rule (#7524): no EVM peer escrows the token.
