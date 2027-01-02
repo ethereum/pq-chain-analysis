@@ -1,0 +1,31 @@
+Compiling 1 files with Solc 0.8.39
+Solc 0.8.39 finished in 566.76ms
+Compiler run successful!
+
+Ran 1 test for test/MintersBelow14.t.sol:MintersBelow14
+[PASS] test_d4dee6e0() (gas: 1599229)
+Logs:
+  paUSD supply, whole: 5779
+  required: 2
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    NOT a LayerZero DVN contract: 0x8ddF05F9A5c488b4973897E278B58895bF87Cb24
+  one verifier short: refused
+  required: 2
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    NOT a LayerZero DVN contract: 0x8ddF05F9A5c488b4973897E278B58895bF87Cb24
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 0
+  forger got, whole tokens: 15000
+  paUSD got, raw: 15000000000000000000000
+  paUSD supply grew, raw: 14879458299000000000000
+  bridge token got, raw: 85000000000000000000000
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 119.65ms (107.94ms CPU time)
+
+Ran 1 test suite in 120.03ms (119.65ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
