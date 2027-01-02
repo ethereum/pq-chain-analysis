@@ -492,7 +492,13 @@ sources:
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ef-fe40-741e-9d71-8b7810191a94, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,740,000: all four routes need two forged keys (quorum-1 verifiers disjoint), nobody can change the verifiers, and the Solana peer is Native (mints and burns, no lock)."
+  claims: "0d1a4aa14e79227b87e0efc83b0752bbf1ba4249f2ce7b80b7b6942a90e3fee6"
 related: []
 ---
 

@@ -576,7 +576,13 @@ sources:
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ef-fe40-741e-9d71-8b7810191a94, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,740,000: all four routes need two forged keys, nobody can change the verifiers, and Solana's Adapter store locks 758,777,704.38 DINU that the send home redeems; no fix is available."
+  claims: "fa1a6ec8780ff084a962accafb8ec789a30ca78965a30f13fab8561c042b84e2"
 related: []
 ---
 
