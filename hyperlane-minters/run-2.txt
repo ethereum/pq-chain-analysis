@@ -1,0 +1,50 @@
+Compiling 1 files with Solc 0.8.39
+Solc 0.8.39 finished in 852.54ms
+Compiler run successful!
+
+Ran 2 tests for test/HyperlaneMinters.t.sol:HyperlaneMinters
+[PASS] test_0720747c() (gas: 420866)
+Logs:
+  supply, whole tokens: 3254643
+  modules: 2
+  modules needed: 1
+  module type: 6
+  module type: 1
+  trusted relayer: 0xAEaf0EFBd23D02A8241d9C5e643222d2F730D6dD
+  delivery refused: 0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000072176657269667900000000000000000000000000000000000000000000000000
+  delivered by anyone else: refused
+  modules: 2
+  modules needed: 1
+  module type: 6
+  module type: 1
+  trusted relayer: 0xAEaf0EFBd23D02A8241d9C5e643222d2F730D6dD
+  forger got, whole tokens: 3254643
+  RAW GOT: 3254643542102515037249716
+  supply grew, raw: 3254643542102515037249716
+
+[PASS] test_bbde7efb() (gas: 1518840)
+Logs:
+  supply, whole tokens: 143745587
+  aggregation ISM: 0xB94e8E80cF43429fB0857037c4d6DE6f3BE77458
+  modules: 2
+  modules needed: 2
+  module type: 4
+  validators: 3
+  threshold: 2
+  module type: 6
+  delivery refused: 0x
+  one signature short: refused
+  aggregation ISM: 0xB94e8E80cF43429fB0857037c4d6DE6f3BE77458
+  modules: 2
+  modules needed: 2
+  module type: 4
+  validators: 3
+  threshold: 2
+  module type: 6
+  forger got, whole tokens: 143745587
+  RAW GOT: 143745587305573981799682876
+  supply grew, raw: 143745587305573981799682876
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 167.27ms (253.95ms CPU time)
+
+Ran 1 test suite in 167.77ms (167.27ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
