@@ -33,7 +33,7 @@ import find  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 TOKENS = json.loads((ROOT / "tools" / "tokens.json").read_text())
 MULTICALL = "0xca11bde05977b3631167028862be2a173976ca11"  # Multicall3
-STABLE = {"USDT", "USDC", "DAI", "USDS", "USDe", "PYUSD", "FDUSD", "USD1", "USDtb", "crvUSD", "GHO", "FRAX", "LUSD", "TUSD", "USDP", "RLUSD", "USD0"}
+STABLE = {"USDT", "USDC", "DAI", "USDS", "USDe", "PYUSD", "FDUSD", "USD1", "USDtb", "crvUSD", "GHO", "FRAX", "LUSD", "TUSD", "USDP", "RLUSD", "USD0", "frxUSD"}
 MAX_FEED_AGE = 2 * 86400
 PEGGED = {"M": "0x866a2bf4e572cbcf37d5071a7a58503bfb36be1b"}  # symbol -> address: the only tokens a `peg` may price, each approved by the owner by name (M: 2026-12-25)
 
@@ -612,7 +612,7 @@ def uups_hook_locked(files: dict[str, str]) -> tuple[bool | None, str]:
 
 class Value:
     def __init__(self, at: str, now: int):
-        self.at, self.now, self.feed_cache, self.tokens = at, now, {}, None
+        self.at, self.now, self.feed_cache, self.tokens, self.aave4 = at, now, {}, None, None
 
     def feed_price(self, pair: str) -> float | None:
         if pair in self.feed_cache:
@@ -678,30 +678,35 @@ class Value:
                 price = self.price_of(symbol, spec, self.tokens)
                 if price is None:
                     continue
-                self.tokens[symbol] = {"address": addr, "decimals": int.from_bytes(dec_raw, "big"), "usd": price, "peg": "peg" in spec}
+                self.tokens[symbol] = {"address": addr, "decimals": int.from_bytes(dec_raw, "big"), "usd": price, "peg": "peg" in spec,
+                                       "late": "added" in spec}
         return self.tokens
 
     def usd(self, address: str) -> tuple[float | None, float, int, dict]:
         """(total usd or None, eth held, number of priced tokens held, symbol -> usd of the part of the total priced by
         peg, not by a feed). The total includes what the address has on deposit: an Aave or Spark token at 1:1 of its
         underlying, less the debt the address owes that lender and never below zero, and a vault share at the vault's
-        convertToAssets; and its positions on Morpho Blue (`morpho_usd`). `self.deposits` is that part, in usd,
-        `self.morpho` what of it is on Morpho, and `self.bare` the rest."""
-        self.deposits = self.bare = self.morpho = 0
-        self.morpho_notes: list[str] = []
+        convertToAssets; and its positions on Morpho Blue, Aave v4 and Compound v3, each market net of its own loan
+        (`markets_usd`). `self.deposits` is that part, in usd, `self.morpho` what of it is on Morpho and `self.lenders` what
+        of it is on Aave v4 and Compound v3. `self.was` is the total as this tool gave it before: without those two lenders
+        and the tokens `added` for them (#7548), then also without Morpho (#7425), then also without deposits (#6905)."""
+        self.deposits = self.morpho = self.lenders = 0
+        self.was, self.notes = [0, 0, 0], []
         eth_usd = self.feed_price("ETH / USD")
         eth = int(rpc("eth_getBalance", [address, self.at]), 16) / 1e18
         if eth_usd is None:
             return None, eth, 0, {}
-        total, held, pegged = eth * eth_usd, 0, {}
+        total, late, held, pegged = eth * eth_usd, 0, 0, {}
         for symbol, t in self.priced().items():
             bal_raw = call(t["address"], sel("balanceOf(address)") + "000000000000000000000000" + address[2:], self.at)
             bal = int.from_bytes(bal_raw, "big") if bal_raw else 0
             if bal:
-                total += bal / 10 ** t["decimals"] * t["usd"]
+                worth = bal / 10 ** t["decimals"] * t["usd"]
+                total += worth
                 held += 1
+                late += worth if t.get("late") else 0
                 if t["peg"]:
-                    pegged[symbol] = bal / 10 ** t["decimals"] * t["usd"]
+                    pegged[symbol] = worth
         lent: dict[str, float] = {}  # lender -> usd of the address's deposits there
         shares = TOKENS["deposits"] + TOKENS["vaults"]
         for spec, bal in zip(shares, balances([d["address"] for d in shares], address, self.at)):
@@ -713,11 +718,15 @@ class Value:
             else:
                 self.deposits += worth
             held += 1
-        self.morpho = self.morpho_usd(address)
-        self.deposits += self.morpho + sum(max(0, usd - self.debt(lender, address, eth_usd)) for lender, usd in lent.items())
-        self.bare = total
-        total += self.deposits
-        return total, eth, held, pegged
+        self.deposits += sum(max(0, usd - self.debt(lender, address, eth_usd)) for lender, usd in lent.items())
+        bare, before = total - late, self.deposits
+        blue = morpho_positions(address, self.at)
+        self.morpho, self.lenders = self.markets_usd(blue), self.markets_usd(self.aave4_positions(address) + compound_positions(address, self.at))
+        if int(self.at, 16) > TOKENS["morpho"]["through"]:
+            self.notes.append(f"Morpho markets created after block {TOKENS['morpho']['through']:,} are not in the list and were not read")
+        self.was = [bare + before + self.markets_usd(blue, late=False), bare + before, bare]
+        self.deposits += self.morpho + self.lenders
+        return total + self.deposits, eth, held, pegged
 
     def share_usd(self, spec: dict, amount: int) -> float | None:
         """AMOUNT of a deposit token or vault share of tokens.json in usd, or None when it names another underlying."""
@@ -732,32 +741,52 @@ class Value:
             amount = int.from_bytes(worth[:32], "big")
         return amount / 10 ** under["decimals"] * under["usd"]
 
-    def token_usd(self, token: str, amount: int) -> float | None:
-        """AMOUNT of any token in usd, or None when tokens.json has no price for it."""
+    def token_usd(self, token: str, amount: int, late: bool = True) -> float | None:
+        """AMOUNT of any token in usd, or None when tokens.json has no price for it; without LATE, none for a token `added`."""
         t = next((t for t in self.priced().values() if t["address"].lower() == token), None)
         if t:
-            return amount / 10 ** t["decimals"] * t["usd"]
+            return amount / 10 ** t["decimals"] * t["usd"] if late or not t.get("late") else None
         spec = next((d for d in TOKENS["deposits"] + TOKENS["vaults"] if d["address"].lower() == token), None)
         return self.share_usd(spec, amount) if spec else None
 
-    def morpho_usd(self, address: str) -> float:
-        """What ADDRESS has on Morpho Blue in usd: in each market what it lent plus its collateral, less its loan there and
-        never below zero. A part without a price is left out and named in `self.morpho_notes`; a market whose loan has no
-        price is left out whole, because what the address has there can't be told. The totals are those of the market's
-        last transaction, so the interest since then is missing on both sides."""
+    def markets_usd(self, positions: list[tuple[str, list[tuple[str, int, str]]]], late: bool = True) -> float:
+        """What an address has in the lending markets of POSITIONS in usd: in each what it lent plus its collateral, less
+        its loans there and never below zero, so a loan takes nothing off another market. A part without a price is left
+        out and named in `self.notes`; a market with a loan that has no price is left out whole, because what the address
+        has there can't be told. Without LATE, as before the tokens `added` had a price, and nothing is noted."""
         total = 0.0
-        for market, loan, collateral, lent, owed, pledged in morpho_positions(address, self.at):
-            parts = [(self.token_usd(t, n) if n else 0.0, n, t, what) for n, t, what in
-                     ((lent, loan, "lent"), (owed, loan, "owed"), (pledged, collateral, "of collateral"))]
-            for usd, n, token, what in parts:
-                if usd is None:
-                    self.morpho_notes.append(f"no price for {_amount(token, n, self.at)} {what} in Morpho market {market[:10]}"
-                                             + (", so that market is left out whole" if what == "owed" else ""))
-            if parts[1][0] is not None:
-                total += max(0.0, (parts[0][0] or 0) + (parts[2][0] or 0) - parts[1][0])
-        if int(self.at, 16) > TOKENS["morpho"]["through"]:
-            self.morpho_notes.append(f"Morpho markets created after block {TOKENS['morpho']['through']:,} are not in the list and were not read")
+        for market, parts in positions:
+            worth = 0.0
+            for token, n, what in parts:
+                usd = self.token_usd(token, n, late) if n else 0.0
+                if usd is None and late:
+                    self.notes.append(f"no price for {_amount(token, n, self.at)} {what} in {market}"
+                                      + (", so that market is left out whole" if what == "owed" else ""))
+                if usd is None and what == "owed":
+                    worth = float("-inf")
+                worth += -(usd or 0) if what == "owed" else usd or 0
+            total += max(0.0, worth)
         return total
+
+    def aave4_positions(self, address: str) -> list[tuple[str, list[tuple[str, int, str]]]]:
+        """ADDRESS's open positions on Aave v4, by spoke: a spoke is one account there, whose collateral stands for its loans
+        alone. A share of a hub's ERC-4626 vault, Aave v4's only deposit token, is a market of its own."""
+        if self.aave4 is None:
+            self.aave4 = aave4_markets(self.at)
+        reserves, vaults = self.aave4
+        who = "0" * 24 + address[2:]
+        got = multicall([(spoke, sel(f) + f"{i:064x}" + who) for spoke, i, _ in reserves
+                         for f in ("getUserSuppliedAssets(uint256,address)", "getUserTotalDebt(uint256,address)")], self.at)
+        spokes: dict[str, list] = {}
+        for k, (spoke, _, token) in enumerate(reserves):
+            for raw, what in zip(got[2 * k:2 * k + 2], ("lent", "owed")):
+                if n := int.from_bytes(raw, "big"):
+                    spokes.setdefault(f"Aave v4 spoke {spoke[:10]}", []).append((token, n, what))
+        for (vault, token), shares in zip(vaults, balances([v for v, _ in vaults], address, self.at)):
+            if shares:
+                worth = call(vault, sel("convertToAssets(uint256)") + f"{shares:064x}", self.at)
+                spokes[f"Aave v4 vault {vault[:10]}"] = [(token, int.from_bytes(worth or b"", "big"), "lent")]
+        return list(spokes.items())
 
     def debt(self, lender: str, address: str, eth_usd: float) -> float:
         """What ADDRESS owes LENDER in usd, from the lender's own account data at the block."""
@@ -782,6 +811,8 @@ class Value:
 
 def multicall(calls: list[tuple[str, str]], at: str) -> list[bytes]:
     """The answer of each (to, calldata) in one Multicall3 aggregate3 call; empty for a call that fails."""
+    if not calls:
+        return []
     word = lambda n: n.to_bytes(32, "big")  # noqa: E731
     items = []
     for to, data in calls:
@@ -807,9 +838,10 @@ def balances(tokens: list[str], holder: str, at: str) -> list[int]:
     return [int.from_bytes(raw, "big") if len(raw) == 32 else 0 for raw in got]
 
 
-def morpho_positions(holder: str, at: str) -> list[tuple[str, str, str, int, int, int]]:
-    """HOLDER's open positions in the markets of tokens.json's `morpho`: (market, loan token, collateral token, lent, owed,
-    collateral), the amounts in the tokens' own units. Morpho rounds what was lent down and what is owed up."""
+def morpho_positions(holder: str, at: str) -> list[tuple[str, list[tuple[str, int, str]]]]:
+    """HOLDER's open positions in the markets of tokens.json's `morpho`: (market, [(token, amount in its own units, what it
+    is)]). Morpho rounds what was lent down and what is owed up. The totals are those of the market's last transaction, so
+    the interest since then is missing on both sides."""
     blue, markets = TOKENS["morpho"]["address"], TOKENS["morpho"]["markets"]
     words = lambda raw: [int.from_bytes(raw[i:i + 32], "big") for i in range(0, len(raw), 32)]  # noqa: E731
     found = []
@@ -825,7 +857,48 @@ def morpho_positions(holder: str, at: str) -> list[tuple[str, str, str, int, int
         totals, params = words(got[2 * k]), got[2 * k + 1]
         lent = supply_shares * (totals[0] + 1) // (totals[1] + 10**6)
         owed = -(-borrow_shares * (totals[2] + 1) // (totals[3] + 10**6))
-        out.append((m, "0x" + params[12:32].hex(), "0x" + params[44:64].hex(), lent, owed, collateral))
+        loan, pledged = "0x" + params[12:32].hex(), "0x" + params[44:64].hex()
+        out.append((f"Morpho market {m[:10]}", [(loan, lent, "lent"), (loan, owed, "owed"), (pledged, collateral, "of collateral")]))
+    return out
+
+
+def aave4_markets(at: str) -> tuple[list[tuple[str, int, str]], list[tuple[str, str]]]:
+    """Aave v4 at the block, read from the hubs of tokens.json's `aave4`: every reserve (spoke, its number there, token) and
+    every ERC-4626 vault (vault, token). A hub names its spokes, so a new spoke or reserve needs no new entry."""
+    num = lambda raw: int.from_bytes(raw, "big") if len(raw) == 32 else 0  # noqa: E731
+    hubs = TOKENS["aave4"]["hubs"]
+    assets = [(h, i) for h, raw in zip(hubs, multicall([(h, sel("getAssetCount()")) for h in hubs], at)) for i in range(num(raw))]
+    counts = multicall([(h, sel("getSpokeCount(uint256)") + f"{i:064x}") for h, i in assets], at)
+    named = multicall([(h, sel("getSpokeAddress(uint256,uint256)") + f"{i:064x}{k:064x}")
+                       for (h, i), raw in zip(assets, counts) for k in range(num(raw))], at)
+    spokes = list(dict.fromkeys("0x" + raw[12:32].hex() for raw in named if len(raw) == 32))
+    got = multicall([(s, sel(f)) for s in spokes for f in ("getReserveCount()", "asset()")], at)
+    reserves = [(s, i) for k, s in enumerate(spokes) for i in range(num(got[2 * k]))]
+    tokens = multicall([(s, sel("getReserve(uint256)") + f"{i:064x}") for s, i in reserves], at)
+    return ([(s, i, "0x" + raw[12:32].hex()) for (s, i), raw in zip(reserves, tokens) if raw],
+            [(s, "0x" + got[2 * k + 1][12:32].hex()) for k, s in enumerate(spokes) if len(got[2 * k + 1]) == 32])
+
+
+def compound_positions(holder: str, at: str) -> list[tuple[str, list[tuple[str, int, str]]]]:
+    """HOLDER's open positions in the Compound v3 markets of tokens.json's `compound3`, in the shape of `morpho_positions`. A
+    market's own token is what the holder lent there, so it is not counted among the tokens held; the collateral is apart."""
+    num = lambda raw: int.from_bytes(raw, "big") if len(raw) == 32 else 0  # noqa: E731
+    markets, who = TOKENS["compound3"]["markets"], "0" * 24 + holder[2:]
+    reads = ("baseToken()", "numAssets()", "balanceOf(address)", "borrowBalanceOf(address)")
+    got = multicall([(m["address"], sel(f) + (who if "address" in f else "")) for m in markets for f in reads], at)
+    rows = [(m, *got[4 * k:4 * k + 4]) for k, m in enumerate(markets)]
+    infos = [(m["address"], i) for m, _, assets, *_ in rows for i in range(num(assets))]
+    pledged: dict[str, list] = {}
+    tokens = ["0x" + raw[44:64].hex() for raw in multicall([(c, sel("getAssetInfo(uint8)") + f"{i:064x}") for c, i in infos], at)]
+    for (c, _), token, raw in zip(infos, tokens, multicall(
+            [(c, sel("userCollateral(address,address)") + who + "0" * 24 + t[2:]) for (c, _), t in zip(infos, tokens)], at)):
+        if n := int.from_bytes(raw[:32], "big"):  # (balance, reserved)
+            pledged.setdefault(c, []).append((token, n, "of collateral"))
+    out = []
+    for m, base, _, lent, owed in rows:
+        parts = [("0x" + base[12:32].hex(), num(raw), what) for raw, what in ((lent, "lent"), (owed, "owed")) if num(raw)]
+        if parts := parts + pledged.get(m["address"], []):
+            out.append((f"Compound {m['symbol']}", parts))
     return out
 
 
@@ -980,13 +1053,15 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
     if valuer is not None:
         usd, f["eth"], f["tokens_held"], pegged = valuer.usd(address)
         f["value_usd"] = None if usd is None else round(usd)
-        f["deposits_usd"], f["morpho_usd"], f["bare_usd"] = round(valuer.deposits), round(valuer.morpho), round(valuer.bare)
+        f["deposits_usd"], f["morpho_usd"], f["lenders_usd"] = round(valuer.deposits), round(valuer.morpho), round(valuer.lenders)
+        f["was_usd"] = [round(n) for n in valuer.was]
         log.append(f"value: ETH/USD feed unavailable; {f['eth']:,.2f} ETH held" if usd is None
                    else f"value at block {block_no:,}: {f['eth']:,.2f} ETH + {f['tokens_held']} priced token{'s' if f['tokens_held'] != 1 else ''} = ${round(usd):,}"
                    + (f", of it ${f['deposits_usd']:,} on deposit, net of debt" if f["deposits_usd"] else "")
-                   + (f" (${f['morpho_usd']:,} of it on Morpho)" if f["morpho_usd"] else "")
+                   + "".join(f" (${n:,} of it on {where})" for n, where in
+                             ((f["morpho_usd"], "Morpho"), (f["lenders_usd"], "Aave v4 and Compound v3")) if n)
                    + "".join(f"; the {s} part, ${round(v):,}, is priced by peg, not by a feed" for s, v in pegged.items())
-                   + "".join(f"; {note}" for note in valuer.morpho_notes))
+                   + "".join(f"; {note}" for note in valuer.notes))
     return f, log
 
 
@@ -1048,7 +1123,7 @@ def selftest_second_sources() -> list[str]:
 def selftest_deposits() -> list[str]:
     """What is on deposit, on a stand-in node: an aToken 1:1, a vault share at convertToAssets, a debt taken off its own
     lender's deposits only and never below zero, a deposit token that names another underlying left out, and positions on
-    Morpho, each market net of its own loan and never below zero."""
+    Morpho, Aave v4 and Compound v3, each market net of its own loan and never below zero."""
     global call, rpc
     usdc, holder = "0x" + "c1" * 20, "0x" + "aa" * 20
     lend = {d["symbol"]: d["address"].lower() for d in TOKENS["deposits"]}
@@ -1057,6 +1132,10 @@ def selftest_deposits() -> list[str]:
     word = lambda n: n.to_bytes(32, "big")  # noqa: E731
     held, owed, under, blue = {}, {}, {}, {}
     usdx, listed = "0x" + "c2" * 20, TOKENS["morpho"]["markets"]  # a token without a price
+    late = "0x" + "c3" * 20  # a token `added` later, at $2
+    hub, comets = TOKENS["aave4"]["hubs"][0], [m["address"] for m in TOKENS["compound3"]["markets"]]
+    spokes, shares = ["0x" + "d1" * 20, "0x" + "d2" * 20], "0x" + "d3" * 20  # two spokes with a reserve of each token, and a share vault
+    v4: dict = {}  # (spoke, reserve) -> (lent, owed); a comet -> (lent, owed, collateral)
 
     def fake_call(to: str, data: str, at: str) -> bytes | None:
         to, name = to.lower(), data[:8]
@@ -1078,6 +1157,26 @@ def selftest_deposits() -> list[str]:
             if name == sel("market(bytes32)"):
                 return word(10**15) + word(10**21) + word(10**15) + word(10**21) + word(0) * 2
             return word(int(loan, 16)) + word(int(collateral, 16)) + word(0) * 3
+        n = int(data[8:72], 16) if len(data) >= 72 else 0
+        if name == sel("getAssetCount()"):
+            return word(2) if to == hub else word(0)
+        if name == sel("getSpokeCount(uint256)"):  # both assets name the same spokes
+            return word(3)
+        if name == sel("getSpokeAddress(uint256,uint256)"):
+            return word(int([*spokes, shares][int(data[72:], 16)], 16))
+        if name == sel("getReserveCount()"):
+            return word(3) if to in spokes else None
+        if name == sel("getReserve(uint256)"):
+            return word(int((usdc, usdx, late)[n], 16)) + word(int(hub, 16))
+        if name in (sel("getUserSuppliedAssets(uint256,address)"), sel("getUserTotalDebt(uint256,address)")):
+            return word(v4.get((to, n), (0, 0))[name == sel("getUserTotalDebt(uint256,address)")])
+        if to in comets:
+            lent, loaned, pledged = v4.get(to, (0, 0, 0))
+            return {sel("baseToken()"): word(int(usdc, 16)), sel("numAssets()"): word(1), sel("balanceOf(address)"): word(lent),
+                    sel("borrowBalanceOf(address)"): word(loaned), sel("getAssetInfo(uint8)"): word(0) + word(int(usdx if to == comets[1] else usdc, 16)) + word(0) * 6,
+                    sel("userCollateral(address,address)"): word(pledged) + word(0)}.get(name)
+        if to in spokes:
+            return None
         if name in (sel("symbol()"), sel("decimals()")):
             return b"USDX".ljust(32, b"\0") if name == sel("symbol()") else word(6)
         if name == sel("getUserAccountData(address)"):
@@ -1088,17 +1187,20 @@ def selftest_deposits() -> list[str]:
             return word(int(data[8:], 16) * 3 // 2 // 10**12)  # an 18-decimal share worth 1.5 USDC
         return word(held.get(to, 0)) if name == sel("balanceOf(address)") else None
 
-    def value(balances_: dict, debts: dict = {}, other: dict = {}, markets: dict = {}) -> tuple[int, int]:
-        held.clear(), owed.clear(), under.clear(), blue.clear()
-        held.update(balances_), owed.update(debts), under.update(other), blue.update(markets)
+    def value(balances_: dict, debts: dict = {}, other: dict = {}, markets: dict = {}, lenders: dict = {}) -> tuple[int, int]:
+        held.clear(), owed.clear(), under.clear(), blue.clear(), v4.clear()
+        held.update(balances_), owed.update(debts), under.update(other), blue.update(markets), v4.update(lenders)
         v = Value(at, 0)
         v.feed_cache["ETH / USD"] = 2000.0
-        v.tokens = {"USDC": {"address": usdc, "decimals": 6, "usd": 1.0, "peg": False}}
+        v.tokens = {"USDC": {"address": usdc, "decimals": 6, "usd": 1.0, "peg": False},
+                    "LATE": {"address": late, "decimals": 6, "usd": 2.0, "peg": False, "late": True}}
         total = v.usd(holder)[0]
-        notes[:] = v.morpho_notes
+        was[:] = [round(n) for n in v.was]
+        notes[:] = v.notes
         return round(total), round(v.deposits)
 
-    at, notes, M, (first, *_, last) = hex(TOKENS["morpho"]["through"]), [], 10**6, listed
+    at, notes, was, M, (first, *_, last) = hex(TOKENS["morpho"]["through"]), [], [], 10**6, listed
+    (one, other), (comet, comet2, *_) = spokes, comets
     aave, spark, two = lend["aEthUSDC"], lend["spUSDC"], lend["aUSDC"]
     cases = [  # what, (balances, debts, other underlyings), (total, of it on deposit); the holder has 100 USDC throughout
         ("no deposit", ({},), (100, 0)),
@@ -1118,10 +1220,25 @@ def selftest_deposits() -> list[str]:
          ({}, {}, {}, {first: (usdc, usdc, 0, 70 * M, 50 * M), last: (usdc, usdx, 30 * M, 0, 0)}), (130, 30)),
         ("a loan on Morpho leaves an Aave deposit alone", ({aave: 50 * M}, {}, {}, {first: (usdc, usdc, 0, 70 * M, 50 * M)}), (150, 50)),
         ("a debt to Aave leaves Morpho alone", ({aave: 50 * M}, {"Aave v3": 70 * 10**8}, {}, {first: (usdc, usdx, 30 * M, 0, 0)}), (130, 30)),
+        ("lent on Aave v4", ({}, {}, {}, {}, {(one, 0): (50 * M, 0)}), (150, 50)),
+        ("lent on Aave v4, less a loan of another token there", ({}, {}, {}, {}, {(one, 0): (50 * M, 0), (one, 2): (0, 10 * M)}), (130, 30)),
+        ("a loan on one spoke of Aave v4 leaves another alone", ({}, {}, {}, {}, {(one, 0): (50 * M, 70 * M), (other, 0): (30 * M, 0)}), (130, 30)),
+        ("a share of an Aave v4 vault", ({shares: 40 * 10**18},), (160, 60)),
+        ("lent on Compound v3", ({}, {}, {}, {}, {comet: (50 * M, 0, 0)}), (150, 50)),
+        ("collateral on Compound v3, less the loan", ({}, {}, {}, {}, {comet: (0, 20 * M, 50 * M)}), (130, 30)),
+        ("a loan on Compound v3 leaves another market, Aave v4 and Morpho alone",
+         ({}, {}, {}, {first: (usdc, usdx, 30 * M, 0, 0)}, {comet: (0, 70 * M, 50 * M), comet2: (10 * M, 0, 0), (one, 0): (20 * M, 0)}), (160, 60)),
+    ]
+    before = [  # what, the arguments, the total as it was without Aave v4 and Compound v3, without Morpho, without deposits
+        ("every kind of deposit", ({aave: 50 * M, late: 5 * M}, {}, {}, {first: (usdc, late, 30 * M, 0, 4 * M)}, {(one, 0): (20 * M, 0), comet: (7 * M, 0, 0)}), 225, [180, 150, 100]),
+        ("a loan on Morpho in a token added later", ({}, {}, {}, {first: (late, usdc, 0, 5 * M, 50 * M)}), 140, [100, 100, 100]),
     ]
     unpriced = [  # what, markets, total, what the notes must name
         ("collateral without a price", {first: (usdc, usdx, 30 * M, 20 * M, 9 * M)}, 110, ["9.00 USDX of collateral"]),
         ("a loan without a price", {first: (usdx, usdc, 0, 20 * M, 50 * M)}, 100, ["left out whole"]),
+        ("a deposit on Aave v4 without a price", {(one, 1): (9 * M, 0), (one, 0): (30 * M, 20 * M)}, 110, ["9.00 USDX lent in Aave v4 spoke"]),
+        ("a loan on Aave v4 without a price", {(one, 1): (0, 9 * M), (one, 0): (30 * M, 0)}, 100, ["9.00 USDX owed in Aave v4 spoke 0xd1d1d1d1, so that market is left out whole"]),
+        ("collateral on Compound v3 without a price", {comet2: (0, 0, 9 * M)}, 100, ["9.00 USDX of collateral in Compound cWETHv3"]),
     ]
     old, wrong = (call, rpc), []
     call, rpc = fake_call, lambda method, params: "0x0"
@@ -1131,9 +1248,13 @@ def selftest_deposits() -> list[str]:
             if (got := value(*args)) != expected:
                 wrong.append(f"deposits, {what}: got {got}, expected {expected}")
         for what, markets, expected, named in unpriced:
-            got = value({usdc: 100 * M}, markets=markets)[0]
+            got = value({usdc: 100 * M}, markets=markets, lenders=markets)[0]
             if got != expected or len(notes) != len(named) or any(n not in note for n, note in zip(named, notes)):
-                wrong.append(f"Morpho, {what}: got {got} and {notes}, expected {expected} and {named}")
+                wrong.append(f"lending markets, {what}: got {got} and {notes}, expected {expected} and {named}")
+        for what, args, total, earlier in before:
+            args = ({usdc: 100 * M, **args[0]}, *args[1:])
+            if (got := (value(*args)[0], [*was])) != (total, earlier):
+                wrong.append(f"the value as it was, {what}: got {got}, expected {(total, earlier)}")
         at = hex(TOKENS["morpho"]["through"] + 1)
         value({})
         if len(notes) != 1 or "created after block" not in notes[0]:
@@ -1169,8 +1290,14 @@ def selftest() -> int:
     want("balances of deposit tokens", balances(["0xbdfa7b7893081b35fb54027489e2bc7a38275129", m], "0xf0bb20865277abd641a307ece5ee04e79073416c", hex(block)), [401798588774157447916971, 0])
     # safe-7ee29373 at block 26,740,000, read with `cast`: 80,604.31 wstETH of collateral against a loan of USDT
     want("positions on Morpho", morpho_positions("0x7ee29373f075ee1d83b1b93b4fe94ae242df5178", hex(26740000)), [(
-        "0xe7e9694b754c4d4f7e21faf7223f6fa71abaeb10296a4c43a54a7977149687d2", "0xdac17f958d2ee523a2206206994597c13d831ec7",
-        "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0", 0, 52373182748145, 80604309149784340231334)])
+        "Morpho market 0xe7e9694b", [("0xdac17f958d2ee523a2206206994597c13d831ec7", 0, "lent"), ("0xdac17f958d2ee523a2206206994597c13d831ec7", 52373182748145, "owed"),
+                                     ("0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0", 80604309149784340231334, "of collateral")])])
+    # the amounts with `cast call` on the spoke and the market, the tokens on Etherscan
+    want("Aave v4 position of 0x4b45d73b", Value(hex(26740000), 0).aave4_positions("0x4b45d73b83686e69d08e61105fdb7f7b51f41bc1"),
+         [("Aave v4 spoke 0x94e7a5dc", [("0xcacd6fd266af91b8aed52accc382b4e165586e29", 13_837_812_349_956_466_982_846_747, "lent")])])
+    want("Compound v3 position of 0xb1748c79", compound_positions("0xb1748c79709f4ba2dd82834b8c82d4a505003f27", hex(26740000)),
+         [("Compound cUSDTv3", [("0xdac17f958d2ee523a2206206994597c13d831ec7", 20_011_805_086_246, "owed"),
+                                ("0xa663b02cf0a4b149d2ad41910cb81e23e1c41c32", 32_550_927_989_188_964_083_475_517, "of collateral")])])
     for what, files, expected in HOOK_FIXTURES:
         want(what, uups_hook_locked(files)[0], expected)
     for name, address, expected in SELFTEST:
