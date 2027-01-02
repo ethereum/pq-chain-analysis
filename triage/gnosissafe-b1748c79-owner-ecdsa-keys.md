@@ -466,6 +466,20 @@ checks:
   is: 0
   says: "and owes nothing in that market"
   for: [notes]
+- id: aave-v4-free
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  data: "0x0ad58d2f000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000041a522386d9b95c000000000000000000000000000000b1748c79709f4ba2dd82834b8c82d4a505003f27"
+  from: "0xb1748c79709f4ba2dd82834b8c82d4a505003f27"
+  is: "0x000000000000000000000000000000000000000000040da5c01948e553d4f0d4000000000000000000000000000000000000000000041a522386d9b95c000000"
+  says: "the Safe can take 4,960,000 of it back at the block"
+  for: [notes]
+- id: aave-v4-lent-out
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  data: "0x0ad58d2f000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000044fbece9ce00420c80000000000000000000000000000b1748c79709f4ba2dd82834b8c82d4a505003f27"
+  from: "0xb1748c79709f4ba2dd82834b8c82d4a505003f27"
+  reverts: true
+  says: "but not all of it: borrowers have the rest"
+  for: [notes]
 - id: compound-debt
   call: "0x3afdc9bca9213a35503b077a6072f3d0d5ab0840"
   fn: "borrowBalanceOf(address)(uint256)"
@@ -509,7 +523,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Nobody but this Safe can cancel in the timelock, and forged keys can replace its owners first.
 - sfrxUSD: with no wait, new code moves a holder's balance to the attacker (run).
 - Ceilings, all of each token: FRAX $217.2M, FXS $28.9M, frxETH $91.6M, sfrxUSD $29.4M. Not what an attacker gets.
-- The Safe holds FRAX $8.02M, ETH $893k. Not in `value.usd`: sFRAX $37.5M on Compound, against $20.0M owed there; frxUSD $5.21M lent on Aave v4; FRAX/frxUSD $6.05M, WFRAX $1.61M, FXS $829k, other $3.4M. Prices outside our list: DefiLlama, at the block's time.
+- The Safe holds FRAX $8.02M, ETH $893k. Not in `value.usd`: sFRAX $37.5M on Compound, against $20.0M owed there; frxUSD $5.21M lent on Aave v4, of which $4.96M was free to take at the block; FRAX/frxUSD $6.05M, WFRAX $1.61M, FXS $829k, other $3.4M. Prices outside our list: DefiLlama, at the block's time.
 - Shared keys: all five owners are among the seven of gnosissafel2-ffffff4f-owner-ecdsa-keys, which runs frxUSD; any four of them open both. Also 0xe0d77552, 0x8306300f and 0x56398b89 share three or four.
 - Who paid in (who-paid, not re-run here): 0x733371d7 $371.8M and 0x5180db02 $285.0M, both tied to owners. By who paid in, 34 to 51% of today's money is the owners'. Frax's own code lists this Safe as its Comptrollers (named-by).
 
