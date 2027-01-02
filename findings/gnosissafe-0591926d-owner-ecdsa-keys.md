@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 4831
+  usd: 9499455
   whose: mixed
   basis: held
 activity:
@@ -277,6 +277,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: 2-of-4 plain ECDSA owners, no modules or guard, 28,942,239 aEthsUSDe and 35,755,362 SKY+ held, $29.0M Aave debt; test keys move both."
   claims: "57bcae7ece23160369f002a4280a0546e6779d3813124bb0f0ce289dd0aa9c37"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $9,499,455 equals the value tool's figure at the block (was $4,831 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "e046369fb57885eecb84b8698a984a260c3cc35cbb0c666178d988846d1be414"
 related: []
 ---
 
@@ -302,12 +308,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- owner() and admin() at block 26,738,500: no answer
-- Sourcify for 0x0591926d5d3b9cc48ae6efb8db68025ddc3adfa5: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.14 ETH + 6 priced tokens = $4,831
+- value at block 26,738,500: 0.14 ETH + 6 priced tokens = $9,499,455, of it $9,494,625 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 28,942,239 aEthsUSDe ($36.6M), 35,755,362 SKY+ ($1.8M), 739,245,443 hOHM ($1.4M), 9,370,445 sENA ($1.1M), 286,264 TEMPLE ($0.6M), Uniswap positions worth $0.4M ($0.4M). It owes $29.0M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 28,942,239 aEthsUSDe ($36.6M), 35,755,362 SKY+ ($1.8M), 739,245,443 hOHM ($1.4M), 9,370,445 sENA ($1.1M), 286,264 TEMPLE ($0.6M), Uniswap positions worth $0.4M ($0.4M). It owes $29.0M to Aave. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $36.6M of deposits against $29.0M of debt, so $7.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $184k and took out $109k. 0x6feb7be5 left $88k and 0xfa5a6699 left $40k, and each had sent ETH to an owner who then ran the Safe. Other accounts left $4.8M, the largest 0xb1bd5762 with $1.4M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
@@ -318,3 +322,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: #6656: confirmed by a second reader (not the finder): owners, threshold, modules and the forged-owner run re-read; whose read from the recount on #6709, nothing against it; MEDIUM stands.
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

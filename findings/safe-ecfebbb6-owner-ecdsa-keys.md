@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 24
+  usd: 1021898
   whose: operator
   basis: held
 activity:
@@ -248,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-2 Safe, two plain ECDSA owners; two test keys send all 1,022,887 aEthUSDT, refused with real owners and with one key short; no modules, no guard; swapOwner is a Safe self-call, so the owners can swap in post-quantum signer contracts in place; operator whose backed by the funder's USDT payment, owner funding and owner-run Safe transaction."
   claims: "1a05c91156370551bac50cdc86207d0d453f591c9270271b316a8ebc43bf8876"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $1,021,898 (was $24), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "71a7bc82c6b6310e7f6d71a90f2252d8d9a3ecbe9317954842b07b5f34b3e48e"
 related: []
 ---
 
@@ -277,9 +283,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xecfebbb67658b5990d50537e8a831d56566db529: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.01 ETH + 1 priced token = $24
+- value at block 26,738,500: 0.01 ETH + 1 priced token = $1,021,898, of it $1,021,874 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,021,874 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: 0x563232ef paid in 1,000,000 USDT (check paid-by-funder). 0x563232ef also sent owner 0x8c1220e7 ETH, and that owner runs the Safe. At the block's prices that is worth about $1.0M, about as much as the $1.0M the Safe holds. So the balance is read as the owners' own.
 
@@ -287,3 +293,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from payments by an account that funded an owner, by the census's test on #6632.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
