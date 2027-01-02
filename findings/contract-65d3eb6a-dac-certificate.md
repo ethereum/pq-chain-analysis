@@ -3,8 +3,8 @@ id: contract-65d3eb6a-dac-certificate
 format: 2
 title: "MOON's Nova gateway mints on states a forged data committee can confirm"
 status: confirmed
-severity: HIGH
-justification: "Forged committee, poster and validator keys mint MOON; neither the gateway nor the MOON token has an owner to fix it."
+severity: CRITICAL
+justification: "Forged keys mint MOON and redeem 23.49M escrowed on Nova; neither the gateway nor MOON has an owner to stop it."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -24,13 +24,13 @@ contract:
   admin: "0x74811f8ea18e5a18ed91a914aa9bd4f8993f07ab"
 value:
   usd: 0
-  whose:
-  basis: held
+  whose: users
+  basis: escrow
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Ask Arbitrum's DAO to change Nova's rollup, inbox or outbox so no batch rests on committee keys; nothing of MOON's can change."
+action: "Ask Arbitrum's DAO to unregister Nova's committee keysets or change its rollup; nothing of MOON's can change."
 evidence_level: executed
 checks:
 - id: "finalize"
@@ -49,6 +49,10 @@ checks:
   is: "0xa430a792c14d3e49d9d00fd7b4ba343f516fbb81"
   says: "the L2 gateway whose messages it trusts"
   for: [what, notes]
+- id: "nova-reads"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/114093739cd396d8f217681bd5bb03d0ef00140d/nova-moon-reads/nova-reads.md"
+  says: "at Nova block 85,299,924, the L2 gateway holds 23.49 million MOON and no admin or owner can stop it"
+  for: [what, evidence-3, justification, action, notes, whose]
 - id: "inbox"
   call: "0x65d3eb6a9b654ac7290de059b612dc78bf0adb50"
   fn: "inbox()(address)"
@@ -358,42 +362,47 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,740,000: the gateway, its proxy admin, the MOON token and its beacon have no owner, Nova's keysets and whitelist hold, and the fork run mints the supply."
   claims: "b54a7d630aa27435b2f45af23c48890d3ebd2b85ae64c71ac1f5752e1e8daacc"
+- who: "skylenet:T-01a2d520-71d4-76e0-8a35-948bbfd0084c, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,740,000 and Nova block 85,299,924: the gateway, MOON and beacon have no owner, and the L2 gateway holds 23.49 million MOON a forged mint redeems."
+  claims: "cc8a4a3b26982ca915269692afb0f78b3d7aba741d6a69a8299ef2219c721102"
 related: ["rollupadminlogic-e7e8ccc7-dac-certificate"]
 ---
 
 ## What happens
 
-This gateway mints MOON on Ethereum when a withdrawal from Arbitrum Nova is executed, which takes a state Nova confirmed. With 7 of the 8 committee keys, the batch poster's key and one validator's key, an attacker confirms a false state and mints MOON at will.
+This gateway mints MOON on Ethereum for withdrawals Nova's bridge proves against a state its committee and a validator confirmed. Forged keys mint MOON at will; deposited through it, Nova's gateway pays out the 23.49 million MOON it holds. Nobody can stop it.
 
 ## Evidence
 
-- The gateway's code is unverified; in [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/013382995846ddafaa50be403ac5e8f6a95dbbb4/nova-outbox/run-1.txt), a withdrawal under a confirmed false state mints 22,955,752 MOON, the L1 supply again; with none, nothing.
+- The gateway's code is unverified; in [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/013382995846ddafaa50be403ac5e8f6a95dbbb4/nova-outbox/run-1.txt), a confirmed false state mints 22,955,752 MOON, the L1 supply again; with none, nothing.
 - [Nova's inbox](https://etherscan.io/address/0x98a58adab0f8a66a1bf4544d804bc0475dff32c7#code) admits batches a committee vouches for with BLS, which [the replay checks](https://github.com/OffchainLabs/nitro/blob/b72783f5a8cccaf59884d78a1b1c1c0a073fa631/daprovider/anytrust/util/util.go#L260-L279) before fetching the data only the forger holds.
-- [Its proxy admin](https://etherscan.io/address/0x74811f8ea18e5a18ed91a914aa9bd4f8993f07ab#readContract) has no owner, so the gateway cannot be upgraded.
+- [On Nova](https://github.com/ethereum/pq-chain-analysis/blob/114093739cd396d8f217681bd5bb03d0ef00140d/nova-moon-reads/nova-reads.md), its gateway holds 23.49 million MOON with no admin or owner; [its proxy admin](https://etherscan.io/address/0x74811f8ea18e5a18ed91a914aa9bd4f8993f07ab#readContract) on Ethereum has no owner either.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The gateway finalizes a withdrawal that Nova's bridge delivers from its L2 gateway and mints MOON (bridgeMint); the bridge delivers it when Nova's outbox proves it against a root the rollup confirmed. How a false state gets confirmed is on rollupadminlogic-e7e8ccc7-dac-certificate: PQ-6, a BLS12-381 aggregate certificate checked with a pairing (8 keys, 7 signatures; a second keyset 6, 5), posted with the batch poster's key (SequencerInbox 339, 624) and confirmed with a listed validator's key; a dispute's last step needs the data (OneStepProverHostIo 146). The guards and setters at the block are read there: setValidKeyset and invalidateKeysetHash are onlyRollupOwner (rollup.owner() = UpgradeExecutor 0x3fffbada); the whitelist is on (10 validators: 6 contracts, 4 plain, 3 unsigned); the confirm period is 45,818 blocks; the Security Council Safe (9 of 12) and the DAO's L1 timelock (3-day delay) hold EXECUTOR_ROLE on the UpgradeExecutor; no wait or veto stops the path. It takes all three: poster key 0x0c5911d5, 7 of 8 committee BLS keys, and validator key 0xdfb23dfe.
+The gateway mints MOON (bridgeMint) for a withdrawal the bridge delivers once the outbox proves it against the rollup's confirmed root. PQ-6: a BLS12-381 aggregate certificate checked with a pairing (Nitro blsSignatures.go); SequencerInbox (339, 624) admits a poster's batch with committee data under a registered keyset (8 keys, 7 signatures; a second 6, 5). Poster key 0x0c5911d5 and validator key 0xdfb23dfe confirm a false state after 45,818 blocks (RollupUserLogic 82); a dispute's last step needs the data (OneStepProverHostIo 146).
 
-Who can change it: nobody on MOON's side. The gateway's proxy admin 0x74811f8e has no owner, and the gateway's own owner() is 0 (initialize is already done); the MOON token that trusts it has no owner either, and neither does its beacon 0xbc0904ff, so no one can take the mint right away or change either contract. Nova's owner, Arbitrum's upgrade executor acting for the Security Council or the DAO's L1 timelock, can unregister the committee keysets (simulated) or change the rollup, inbox or outbox, but Nova is shared infrastructure to this gateway.
+Step 3: the false state mints MOON on Ethereum through this gateway's bridgeMint (gateway-only); deposited through its outboundTransfer (router 0xc840838b), that genuine message makes Nova's gateway 0xa430a792 pay out the 23,494,485.53 MOON it holds of Nova's MOON 0x0057Ac2d. Nova's gateway (proxy, impl 0xbea24612): admin 0xafb1e4aa owner() 0, owner() reverts; Nova's MOON owner() 0, not a proxy, paused()/admin() revert.
 
-Rating: no administration of MOON's own can act, and a shared-infrastructure setting is not a fix: HIGH.
+Guards: setValidKeyset/invalidateKeysetHash onlyRollupOwner (UpgradeExecutor 0x3fffbada); setIsBatchPoster/setIsSequencer: owner or batchPosterManager Safe 0xd0fda692 (4/6); setValidator/setValidatorWhitelistDisabled/pause: admin only; removeWhitelistAfterValidatorAfk: anyone after 201,600 blocks; fastConfirmAssertion: anyTrustFastConfirmer unset; whitelist on (10 validators, 3 unsigned); not paused. EXECUTOR_ROLE: Security Council 0xf06e95ef (9/12), DAO timelock 0xe6841d92 (3 days); ProxyAdmin 0x71d78dc7.
+
+Nobody can change it: proxy admin 0x74811f8e, the gateway, MOON and beacon 0xbc0904ff have no owner; Nova's owner can unregister keysets or change the rollup, shared infrastructure. Rating: CRITICAL (lockbox ruling, 12-25 "A fix"): a forged state mints MOON and redeems the 23.49 million MOON escrowed on Nova.
 
 ### Checks
 
-- eth_getCode at block 26,740,000: 2,138 bytes; implementation 0xe0a3bd75 (unverified); proxy admin 0x74811f8e, owner() 0.
-- Sourcify for 0x65d3eb6a: verified, TransparentUpgradeableProxy.
-- value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0; MOON is not in tools/tokens.json, so it is $0.
-- The gateway's owner() is 0; its initialize reverts ALREADY_INIT; MOON's bridgeMint reverts for anyone but the gateway.
-- MOON's gateway() is this gateway, its owner() is 0, its beacon 0xbc0904ff has no owner.
-- The poster key has sent over 381,000 transactions; of the 4 plain validator keys, 3 have never signed; the path uses 0xdfb23dfe.
-- The run writes a confirmed root into Nova's outbox, standing in for a confirmed false state; the forger gets the whole L1 MOON supply and the bridge's ETH.
+- Sourcify: 0x65d3eb6a TransparentUpgradeableProxy; impl 0xe0a3bd75 (unverified); admin 0x74811f8e owner() 0.
+- value: $0 at block 26,740,000 (MOON not in tools/tokens.json); escrow: Nova's gateway 0xa430a792 holds 23,494,485.53 MOON at Nova block 85,299,924, about $51,000 at DefiLlama's $0.00217, unchecked.
+- Nova block 85,299,924 (last with l1BlockNumber 26,739,886 ≤ card block): counterpartGateway() is this gateway; owner() reverts; admin 0xafb1e4aa owner() 0; impl 0xbea24612; balanceOf 23,494,485.53; Nova MOON owner() 0, EIP-1967 slots zero, paused()/admin() revert.
+- Gateway owner() 0; initialize reverts ALREADY_INIT; MOON bridgeMint gateway-only; MOON gateway() is this gateway, owner() 0, beacon 0xbc0904ff owner 0.
+- Poster key sent over 381,000 transactions; 3 of 4 plain validator keys never signed; the run writes a confirmed root and mints the L1 supply.
 
 ### History
 
-- 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
-- 2027-01-02: filed for #6611 on the census's ruling, beside the rollup's card.
-- 2027-01-02: MEDIUM in #7462; HIGH on the census's correction (step 3: a shared-infrastructure setting is not a fix).
-- 2027-01-02: confirmed for #7484 at HIGH; the gateway, MOON, its beacon and Nova's administration read; PQ-6 kept.
+- 2027-01-02: MEDIUM in #7462; HIGH on the census's correction.
+- 2027-01-02: confirmed for #7484 at HIGH; PQ-6 kept.
+- 2027-01-02: CRITICAL on the census's home-chain lockbox ruling; Step 3: a forged mint redeems the home chain's escrow (23.49 million MOON in Nova's gateway 0xa430a792).
