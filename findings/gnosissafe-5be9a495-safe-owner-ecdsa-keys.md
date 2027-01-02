@@ -484,6 +484,30 @@ checks:
   is: 619979
   says: "the price feed gives WLFI as $0.0062"
   for: [notes]
+- id: vest-largest
+  call: "0x74b4f6a2e579d730aacb9dd23cfbbaeb95029583"
+  fn: "unclaimed(address)(uint256)"
+  args: ["0x1246e490308db61dca45ead613f47430de3830ad"]
+  is: 14175000000000000000000000000
+  says: "one account alone is owed 14.2 billion of it"
+  for: [whose, notes]
+- id: vest-holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/ffed5cbf02b07d4c36879161cf98a0099a64adaf/multisig-power/three-wallets/wlfi-vesting.md"
+  says: "who the vesting contract owes: 15 accounts 31.4 billion, about 64,600 others the rest"
+  for: [whose, notes]
+- id: staked
+  call: "0x196fee96efeaad585483a6d950e70286b6851923"
+  fn: "totalActiveWlfi()(uint256)"
+  is: 498185949999477846835708695
+  says: "people have locked 498 million WLFI in the staking contract"
+  for: [whose, notes]
+- id: wlfi-price-then
+  call: "0x14e5fc91ddb3f97c33013cc9fa74f54062ad1aa1"
+  fn: "latestAnswer()(int256)"
+  is: 4606874
+  at: 26438999
+  says: "at the earlier block the same feed gave WLFI as $0.0461"
+  for: [notes]
 - id: run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1aa3c751dd68a6376343c2f80b0e8760c3eb3973/multisig-power/three-wallets/world-liberty.txt"
   says: "the run on a fork: three test keys, one transaction, and what it takes"
@@ -533,7 +557,7 @@ related: []
 
 ## What happens
 
-This Safe obeys three of its five owners, all ECDSA keys. In one transaction, a quantum attacker who derives three of them empties it and the Safes and WLFI contracts it controls: 74 billion WLFI and 11.8 million USD1. They can also upgrade the WLFI token and take any holder's tokens.
+This Safe obeys three of its five owners, all ECDSA keys. In one transaction, a quantum attacker who derives three empties it and the Safes and contracts it controls: 74 billion WLFI, the project's own token, and 11.8 million USD1. They can also upgrade WLFI and take any holder's tokens.
 
 ## Evidence
 
@@ -561,10 +585,10 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 ### Checks
 
 - `value.usd` is all that the run takes, at the price feeds: 73,954,858,034 WLFI at $0.0062 (wlfi-price) is $458.5 million, and 11,830,396 USD1 is $11.8 million. The Safe's own part is $119.4 million.
-- At the earlier block, 2026-11-18, the same feed gave WLFI as $0.046. So the dollar value fell although the Safe holds more WLFI.
+- `value.usd` was $581.6 million before. It is lower now because WLFI's price fell from $0.0461 at block 26,438,999 to $0.0062 at block 26,740,000 (wlfi-price-then, wlfi-price), although the count is wider. 97% of the value is WLFI.
 - The count leaves out the WLFI that holders keep in their own wallets, which an upgrade of the token would also reach.
 - Two other cards count part of this money: lockreleasetokenpool-c785d059-ccip-commit-signers (the pool) and wlfistaking-196fee96-rotate-signer-before-migrating (the staking contract).
-- Whose money: what vests, is staked or was bridged belongs to users. What the Safe and its five Safes hold was not traced to its payers.
+- Whose money, in WLFI: 46.11 billion in the vesting contract belong to the accounts whose WLFI is vesting. Fifteen of them have 31.41 billion, and who they are isn't established (vest-holders, vest-largest); about 64,600 others have 14.70 billion. 498 million are stakers' (staked), 1.27 billion are owed to holders on other chains (pool-holds), and 26.07 billion, with 10.41 million USD1, are in the six Safes, not traced to who paid them in. The staking contract's 1.425 million USD1 are rewards. So the value is mixed.
 - The owners' keys are exposed: all five accounts have sent transactions.
 
 ### History
