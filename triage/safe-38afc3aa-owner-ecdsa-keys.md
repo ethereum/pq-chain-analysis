@@ -303,6 +303,30 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1aa3c751dd68a6376343c2f80b0e8760c3eb3973/multisig-power/three-wallets/mev-second-version-vault.txt"
   says: "the run on the tenth vault"
   for: [what, evidence-3, notes]
+- id: guard-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2193eb85fa4a1d2cc902df64f7dcbc4acc276651/multisig-power/three-wallets/mev-guardians.txt"
+  says: "the run: the forged keys cannot replace a guardian before the wait ends, and it cancels all they started"
+  for: [notes]
+- id: tenth-cancel
+  call: "0x9480034d908989b006d78bdbbd7bd509c92e8bbc"
+  data: "0x920ed70600000000000000000000000099999999999999999999999999999999999999990000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x38afc3aa2c76b4ca1f8e1daba68e998e1f4782db"
+  is: "0x"
+  says: "on the tenth vault, this Safe removes the accounts that can cancel, at once"
+  for: [notes]
+- id: tenth-cancel-other
+  call: "0x9480034d908989b006d78bdbbd7bd509c92e8bbc"
+  data: "0x920ed70600000000000000000000000099999999999999999999999999999999999999990000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: guardian-keys
+  call: "0x6e9d65ec80d69b1f508560bc7aea5003db1f7fb7"
+  fn: "getThreshold()(uint256)"
+  is: 8
+  says: "the guardian of four vaults is a Safe that needs eight signatures"
+  for: [notes]
 - id: vault-run-tests
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1aa3c751dd68a6376343c2f80b0e8760c3eb3973/multisig-power/three-wallets/README.md"
   says: "the tests and the commands"
@@ -344,7 +368,7 @@ This Safe obeys two of its five owners, all ECDSA keys, and owns ten Morpho lend
 
 ### Mechanism
 
-execTransaction hashes the call with the Safe's nonce, has checkNSignatures count 2 valid owner approvals, then runs any call or delegatecall. An ordinary signature is recovered with ecrecover, and the address only has to be an owner; the owner's own account is never asked. A contract owner is asked through isValidSignature(bytes,bytes), but only when the submitter picks that form.
+execTransaction hashes the call with the Safe's nonce, has checkNSignatures count 2 valid owner approvals, then runs any call or delegatecall. An ordinary signature is recovered with ecrecover, and the address only has to be an owner. A contract owner is asked through isValidSignature(bytes,bytes), but only when the submitter picks that form.
 
 Rating: the owners can fix it in place by swapping each key for a contract that checks a post-quantum signature. MEDIUM.
 
@@ -352,16 +376,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x38afc3aa2c76b4ca1f8e1daba68e998e1f4782db: verified, name GnosisSafeProxy
-- Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $0
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` is what the runs take in tokens our tool prices: 1,426,485 USDC and 224 WETH. It leaves out 468,493 USR, 24,090 EURCV, 216,916 USUAL and 3,165 USDCV, about $48,000 by DefiLlama's prices at the block's time.
 - The vaults: a new owner names a market with a worthless token as collateral, waits three days, moves the free money there and borrows it. Elixir USDC reports 7.8 million USDC (reports-elixir) and gives nothing, because all of it is lent out; the USD0 vault gives nothing either. What borrowers pay back later could go the same way.
-- Who could stop it: most of the vaults have a guardian who can cancel a new market in the three days, such as Usual's Safe 0x6e9d65ec. Depositors can also withdraw in that time.
-- The Safe's own 1,678 shares of Elixir USDC are worth $2.4 million by that vault's count, but nothing can be withdrawn there.
-- The simulation writes test keys into the owner list and changes nothing else.
+- Who could stop it: on six vaults, such as Usual Boosted USDC, a guardian. The forged keys can't replace it or shorten the wait in time, and it can cancel the new market (guard-run). Four of them have Usual's Safe 0x6e9d65ec, so eight more forged keys would end that. On the other four nobody can: three have no guardian, and on the tenth this Safe removes the accounts that can cancel. Depositors can withdraw in the three days, one day at Elixir USDC.
+- Its own 1,678 shares of Elixir USDC count as $2.4 million there, but can't be withdrawn.
 - Whose money: most of what the vaults hold is their depositors'. The Safe itself has 93% of the tenth vault's shares (own-shares, all-shares). Who paid the Safe was read from an index of the chain up to the block, not re-run here: the owners' accounts paid in nothing and took out $10k, 0x39cba2e8, which had sent ETH to an owner, left $34k, and others left $7.8M. Nothing shows whose that is.
 
 ### Questions
