@@ -96,14 +96,14 @@ checks:
   args: ["0x0a9e3dde12e4519c9d89df69bd738490c9466bf4"]
   is: "0xfb1fd7048522299d64db0c88c59412e54ccd60c2"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000000a9e3dde12e4519c9d89df69bd738490c9466bf4000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075d80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000000"
   from: "0xfb1fd7048522299d64db0c88c59412e54ccd60c2"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000000a9e3dde12e4519c9d89df69bd738490c9466bf4000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075d80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000000"
@@ -121,7 +121,7 @@ checks:
   fn: "getThreshold()(uint256)"
   is: 1
   says: "it is a Safe that needs 1 of its 2 owners"
-  for: [notes]
+  for: [what, notes]
 - id: "owner"
   call: "0x0a9e3dde12e4519c9d89df69bd738490c9466bf4"
   fn: "owner()(address)"
@@ -141,12 +141,12 @@ checks:
   fn: "getOwners()(address[])"
   is: ["0xfc23ef5dc2ebdde9b9f138bc4c4c5e972b088163", "0x532be72b9a40583714174bedd23365e1d26f807a"]
   says: "the owners of that Safe"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-1"
   code: "0xfc23ef5dc2ebdde9b9f138bc4c4c5e972b088163"
   is: empty
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-2"
   code: "0x532be72b9a40583714174bedd23365e1d26f807a"
   is: empty
@@ -162,6 +162,27 @@ checks:
 - id: "home"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/8853f2d842c7bbb8f53feb86e68f061dbede18a2/minter-homes-3/README.md"
   says: "the bridge on Solana locks 12.3 million MD for what is minted here; sending home from here passes"
+  for: [what, notes]
+- id: run-one-key
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/run-one-key.txt"
+  says: "the run on a fork: that account names itself the only verifier and a message it invented mints"
+  for: [what, justification, notes]
+- id: run-one-key-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/OneKey.t.sol"
+  says: "the test that made it"
+  for: [notes]
+- id: delegate-modules
+  call: "0xfb1fd7048522299d64db0c88c59412e54ccd60c2"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", 20]
+  is: [[], "0x0000000000000000000000000000000000000001"]
+  says: "that Safe has no module"
+  for: [notes]
+- id: delegate-guard
+  storage: "0xfb1fd7048522299d64db0c88c59412e54ccd60c2"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: 0
+  says: "that Safe has no guard, so one owner's signature is enough"
   for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
@@ -180,7 +201,7 @@ related: []
 
 ## What happens
 
-This contract is the LayerZero bridge of MD: it mints MD when a message from Solana says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints MD at will. Sent home to Solana, they release the 12.3 million MD locked there.
+This LayerZero bridge mints MD on messages from Solana. One counts once three verifiers sign it with ECDSA keys. With five keys, or one key of its owner Safe, which can first switch the verifiers, a quantum attacker mints MD at will, and takes the 12.3 million MD locked on Solana.
 
 ## Evidence
 
@@ -211,9 +232,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Not run: the other routes, and a pause by the team.
 - A shorter way in: the one key of that Safe can name other verifiers at once (switch), and is ECDSA too. That is fewer than the five keys the verifiers need.
 - Where forged MD can go: its bridge on Solana locks 12.3 million MD for whoever sends MD home. That message is genuine, so no further key is needed (home, read on 1 January 2027; the payout was not run there). So a forger takes the originals too, not only new tokens.
+- Fewest keys: one. 0xfb1fd704 owns this contract and can switch the verifiers, name itself and have any message mint (switch, run-one-key).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: confirmed by a second reader, who added where the forged tokens can go and another way in (#7391).
+- 2027-01-02: the front names the one key that can switch the verifiers (#7194).
