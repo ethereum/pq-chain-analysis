@@ -2,9 +2,9 @@
 id: worldshardsoft-6efe65c2-dvn-mint
 format: 2
 title: "Forged bridge messages mint SHARDS without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
+justification: "Forged verifier keys mint tokens; MEDIUM while the team account that switches verifiers controls the home release."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -84,14 +84,14 @@ checks:
   args: ["0x6efe65c2426b51e9aa0427b96c313e5d8715fd06"]
   is: "0xdf00f45fae7dd4a19b3709fee483347477af68d4"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000006efe65c2426b51e9aa0427b96c313e5d8715fd06000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
   from: "0xdf00f45fae7dd4a19b3709fee483347477af68d4"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000006efe65c2426b51e9aa0427b96c313e5d8715fd06000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
@@ -103,13 +103,13 @@ checks:
   code: "0xdf00f45fae7dd4a19b3709fee483347477af68d4"
   is: "contract"
   says: "that account is a contract"
-  for: [notes]
+  for: [what, evidence-2, justification, action, notes]
 - id: "delegate-threshold"
   call: "0xdf00f45fae7dd4a19b3709fee483347477af68d4"
   fn: "getThreshold()(uint256)"
   is: 3
   says: "it is a Safe that needs 3 of its 5 owners"
-  for: [notes]
+  for: [what, evidence-2, justification, action, notes]
 - id: "owner"
   call: "0x6efe65c2426b51e9aa0427b96c313e5d8715fd06"
   fn: "owner()(address)"
@@ -124,18 +124,44 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/309d908d95d07b9f3ac728f577592f60364aed05/message-minters-below-27/MintersBelow27.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "routes"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/97ee0a4326d75f45131579d18035b0177740de77/minter-routes-7531/routes.txt"
+  says: "every chain with a peer set, the verifiers each needs and their keys, and who can switch them"
+  for: [what, evidence-2, justification, notes]
+- id: "routes-script"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/97ee0a4326d75f45131579d18035b0177740de77/minter-routes-7531/lz2routes.py"
+  says: "the script that read them"
+  for: [notes]
+- id: "peers-held"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/97ee0a4326d75f45131579d18035b0177740de77/minter-routes-7531/peers.md"
+  says: "what each peer on another EVM chain holds of its token"
+  for: [notes]
+- id: "home-reads"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/97ee0a4326d75f45131579d18035b0177740de77/minter-routes-7531/home-reads.txt"
+  says: "the contract on BNB Chain locks 2,243,344,862 SHARDS, is set back to this one, and is owned by 0xdf00f45f"
+  for: [what, notes]
+- id: "home-script"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/97ee0a4326d75f45131579d18035b0177740de77/minter-routes-7531/homeread.py"
+  says: "the script that read it, with its calls"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5d4-447e-70b9-86b6-7ea9fe4868e6, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mint at OFT source line; 2 keys on BNB Chain, fewer than the 3-of-5 Safe; switch passes from Safe, refused elsewhere; SHARDS unpriced"
+  claims: "e638cb362d7a2c5fb54fd3f36ac7b00b71077b43569296084fbef3beb6371cad"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of SHARDS: it mints SHARDS when a message from BNB Chain says so. The message counts once one verifier has signed it with two ECDSA keys. A quantum attacker who recovers two keys mints SHARDS at will.
+This contract is the LayerZero bridge of SHARDS: it mints SHARDS when a message from BNB Chain says so. Two forged verifier keys are enough. Sent home to BNB Chain, the tokens release the 2.24 billion SHARDS locked there.
 
 ## Evidence
 
@@ -149,7 +175,7 @@ This contract is the LayerZero bridge of SHARDS: it mints SHARDS when a message 
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFTUpgradeable.sol line 94.
 
-A sender is set for one chain, BNB Chain. Who can change it: 0xdf00f45f, a Safe that needs 3 of 5 owners, sets the verifiers.
+A sender is set for one chain, BNB Chain; its one verifier needs two keys (routes). Who can change it: 0xdf00f45f, a Safe that needs 3 of 5 owners, sets the verifiers (switch; refused from another account): more keys than the route's two.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -164,8 +190,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- Every v2 chain id of LayerZero's metadata read for a peer (routes): 30102 only.
+- Where forged SHARDS can go: the contract on BNB Chain that this one sends to (peer) locks 2,243,344,862 SHARDS, the whole supply here, and pays them out on a genuine message from here (home-reads, read on that chain on 2 January 2027). Its owner there is 0xdf00f45f, the same Safe address that switches the verifiers here (delegate), with the same five owners, though there it needs only one of them. No market for that token on BNB Chain was found, so its price is not checked, and it is not established that the lock holds more than $1M: `value.basis` stays held.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by skylenet:T-01a2d5d4-447e-70b9-86b6-7ea9fe4868e6 (#7531): every open route read; the front names the route's two keys (#7194).
+- 2027-01-02: MEDIUM kept, step 2: the team's own account switches the verifiers and controls the home release (#7531, 8305243313; #7194, 8295541869).
