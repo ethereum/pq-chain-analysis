@@ -13,3 +13,9 @@ All 23 tests pass. Left out, for readings of their own:
 - INT `0x8afa3f03`: the forged delivery reverts with `ExceedMintCap()`.
 - UNITY `0xd2f0fc2b`: the forged delivery reverts with `RateLimitExceeded()`.
 - The launch tokens of these ranks: they are filed separately.
+
+`pharos-peers.md` is the output of `peerscan.py` (this folder) for PHAROS `0x8d7dc06b`, a Pharos launch token.
+- It reads every peer on Ethereum at the block.
+- On each EVM peer, it reads `token()`, the token's balance of the peer and `localSupply()`, on public RPCs on 2027-01-02.
+
+Every peer it lists is a burn-and-mint contract (`token()` is itself, with a balance of 0).
