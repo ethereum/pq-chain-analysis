@@ -1,7 +1,7 @@
 ---
 id: gnosissafe-5be9a495-safe-owner-ecdsa-keys
 format: 2
-title: Three forged owner keys let a quantum attacker empty this Safe and upgrade WLFI
+title: Three forged owner keys empty this Safe and the WLFI contracts it controls
 status: confirmed
 severity: MEDIUM
 justification: 'Fixable without a protocol change, but only if the owners act: 3 of 5 sign to swap each key for
@@ -9,8 +9,8 @@ justification: 'Fixable without a protocol change, but only if the owners act: 3
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-30
+block: 26740000
 contract:
   address: '0x5be9a4959308a0d0c7bc0870e319314d8d957dbb'
   name: GnosisSafe
@@ -20,13 +20,13 @@ contract:
   copies: 1
   upgradeable: 'yes'
 value:
-  usd: 581612573
+  usd: 470326637
   whose: mixed
-  basis: held
+  basis: escrow
 activity: {}
 impact: funds-loss
 action: Swap each owner via swapOwner for a post-quantum contract signer that answers the legacy isValidSignature(bytes,bytes).
-evidence_level: source
+evidence_level: executed
 checks:
 - id: singleton
   storage: '0x5be9a4959308a0d0c7bc0870e319314d8d957dbb'
@@ -272,8 +272,8 @@ checks:
   fn: getEthBalance(address)(uint256)
   args:
   - '0x5be9a4959308a0d0c7bc0870e319314d8d957dbb'
-  is: 97153224397198210
-  says: the Safe holds 0.097 ETH
+  is: 27483816256661
+  says: the Safe holds 0.00003 ETH
   for:
   - notes
 - id: wlfi
@@ -281,8 +281,8 @@ checks:
   fn: balanceOf(address)(uint256)
   args:
   - '0x5be9a4959308a0d0c7bc0870e319314d8d957dbb'
-  is: 12620954712407985733934658203
-  says: the Safe holds 12.62 billion of the token 0xda5e1988 (symbol WLFI)
+  is: 17638158289412375733934658203
+  says: the Safe itself holds 17.64 billion WLFI
   for:
   - what
   - whose
@@ -342,6 +342,180 @@ checks:
   for:
   - evidence-3
   - what
+- id: usd1
+  call: "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5be9a4959308a0d0c7bc0870e319314d8d957dbb"]
+  is: 10039915000100000000000000
+  says: "the Safe itself holds 10.04 million USD1"
+  for: [what, notes]
+- id: sub-1
+  call: "0x9e8f9a6ea64cbba627749de83c32d2096ba0c787"
+  fn: "getOwners()(address[])"
+  is: ["0x5be9a4959308a0d0c7bc0870e319314d8d957dbb"]
+  says: "this Safe's one owner is the Safe of this card"
+  for: [what, notes]
+- id: sub-1-holds
+  call: "0xda5e1988097297dcdc1f90d4dfe7909e847cbef6"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x9e8f9a6ea64cbba627749de83c32d2096ba0c787"]
+  is: 500000000000000000000000000
+  says: "and it holds 500 million WLFI"
+  for: [what, notes]
+- id: sub-2
+  call: "0x284cf133aa570f29da0961be897dbbb2a37962f8"
+  fn: "getOwners()(address[])"
+  is: ["0x5be9a4959308a0d0c7bc0870e319314d8d957dbb"]
+  says: "this Safe's one owner is the Safe of this card"
+  for: [what, notes]
+- id: sub-2-holds
+  call: "0xda5e1988097297dcdc1f90d4dfe7909e847cbef6"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x284cf133aa570f29da0961be897dbbb2a37962f8"]
+  is: 401963354269959328399435985
+  says: "and it holds 402 million WLFI"
+  for: [what, notes]
+- id: sub-3
+  call: "0xfef30c262676de9af5e5e9ba999cf774000b14b4"
+  fn: "getOwners()(address[])"
+  is: ["0x5be9a4959308a0d0c7bc0870e319314d8d957dbb"]
+  says: "this Safe's one owner is the Safe of this card"
+  for: [what, notes]
+- id: sub-3-holds
+  call: "0xda5e1988097297dcdc1f90d4dfe7909e847cbef6"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xfef30c262676de9af5e5e9ba999cf774000b14b4"]
+  is: 7154970754230000000000000000
+  says: "and it holds 7.15 billion WLFI"
+  for: [what, notes]
+- id: sub-4
+  call: "0xebf7497f4276610e57b7382c3b41e565e08bf394"
+  fn: "getOwners()(address[])"
+  is: ["0x5be9a4959308a0d0c7bc0870e319314d8d957dbb"]
+  says: "this Safe's one owner is the Safe of this card"
+  for: [what, notes]
+- id: sub-4-holds
+  call: "0xda5e1988097297dcdc1f90d4dfe7909e847cbef6"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xebf7497f4276610e57b7382c3b41e565e08bf394"]
+  is: 378310214430000000000000000
+  says: "and it holds 378 million WLFI"
+  for: [what, notes]
+- id: sub-5
+  call: "0x75ea96e5f51feb4dbb8460c602a5aa3ef8f4ef14"
+  fn: "getOwners()(address[])"
+  is: ["0x5be9a4959308a0d0c7bc0870e319314d8d957dbb"]
+  says: "this Safe's one owner is the Safe of this card"
+  for: [what, notes]
+- id: sub-5-holds
+  call: "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x75ea96e5f51feb4dbb8460c602a5aa3ef8f4ef14"]
+  is: 365481160000000000000000
+  says: "and it holds 365,481 USD1"
+  for: [what, notes]
+- id: vest-admin
+  storage: "0x74b4f6a2e579d730aacb9dd23cfbbaeb95029583"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x9340cf5e3712a2e697bd4501c28ca05a31e954bf"
+  says: "the vesting contract's code is changed by this ProxyAdmin"
+  for: [what, notes]
+- id: vest-admin-owner
+  call: "0x9340cf5e3712a2e697bd4501c28ca05a31e954bf"
+  fn: "owner()(address)"
+  is: "0x5be9a4959308a0d0c7bc0870e319314d8d957dbb"
+  says: "which this Safe owns"
+  for: [what, notes]
+- id: vest-holds
+  call: "0xda5e1988097297dcdc1f90d4dfe7909e847cbef6"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x74b4f6a2e579d730aacb9dd23cfbbaeb95029583"]
+  is: 46114208802289975643983224649
+  says: "the vesting contract holds 46.1 billion WLFI"
+  for: [what, whose, notes]
+- id: vest-owed
+  call: "0x74b4f6a2e579d730aacb9dd23cfbbaeb95029583"
+  fn: "totalUnclaimed()(uint256)"
+  is: 46114208692807197540572203798
+  says: "what it still owes the people whose WLFI is vesting"
+  for: [whose, notes]
+- id: stake-admin
+  storage: "0x196fee96efeaad585483a6d950e70286b6851923"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x638820b90a9352295d75efbf80001bfdd2d6c504"
+  says: "the staking contract's code is changed by this ProxyAdmin"
+  for: [what, notes]
+- id: stake-admin-owner
+  call: "0x638820b90a9352295d75efbf80001bfdd2d6c504"
+  fn: "owner()(address)"
+  is: "0x5be9a4959308a0d0c7bc0870e319314d8d957dbb"
+  says: "which this Safe owns"
+  for: [what, notes]
+- id: stake-holds
+  call: "0xda5e1988097297dcdc1f90d4dfe7909e847cbef6"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x196fee96efeaad585483a6d950e70286b6851923"]
+  is: 498186276578049166835708695
+  says: "the staking contract holds 498 million WLFI"
+  for: [what, whose, notes]
+- id: stake-usd1
+  call: "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x196fee96efeaad585483a6d950e70286b6851923"]
+  is: 1425000000000000000000000
+  says: "and 1.425 million USD1"
+  for: [what, notes]
+- id: pool-owner
+  call: "0xc785d05961b3c537cac11f1d496876a255f6d650"
+  fn: "owner()(address)"
+  is: "0x5be9a4959308a0d0c7bc0870e319314d8d957dbb"
+  says: "this Safe owns the bridge's WLFI pool, and can name who withdraws from it"
+  for: [what, notes]
+- id: pool-holds
+  call: "0xda5e1988097297dcdc1f90d4dfe7909e847cbef6"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc785d05961b3c537cac11f1d496876a255f6d650"]
+  is: 1269060342827915599246099871
+  says: "the pool holds 1.27 billion WLFI"
+  for: [what, whose, notes]
+- id: wlfi-price
+  call: "0x14e5fc91ddb3f97c33013cc9fa74f54062ad1aa1"
+  fn: "latestAnswer()(int256)"
+  is: 619979
+  says: "the price feed gives WLFI as $0.0062"
+  for: [notes]
+- id: vest-largest
+  call: "0x74b4f6a2e579d730aacb9dd23cfbbaeb95029583"
+  fn: "unclaimed(address)(uint256)"
+  args: ["0x1246e490308db61dca45ead613f47430de3830ad"]
+  is: 14175000000000000000000000000
+  says: "one account alone is owed 14.2 billion of it"
+  for: [whose, notes]
+- id: vest-holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/ffed5cbf02b07d4c36879161cf98a0099a64adaf/multisig-power/three-wallets/wlfi-vesting.md"
+  says: "who the vesting contract owes: 15 accounts 31.4 billion, about 64,600 others the rest"
+  for: [whose, notes]
+- id: staked
+  call: "0x196fee96efeaad585483a6d950e70286b6851923"
+  fn: "totalActiveWlfi()(uint256)"
+  is: 498185949999477846835708695
+  says: "people have locked 498 million WLFI in the staking contract"
+  for: [whose, notes]
+- id: wlfi-price-then
+  call: "0x14e5fc91ddb3f97c33013cc9fa74f54062ad1aa1"
+  fn: "latestAnswer()(int256)"
+  is: 4606874
+  at: 26438999
+  says: "at the earlier block the same feed gave WLFI as $0.0461"
+  for: [notes]
+- id: run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1aa3c751dd68a6376343c2f80b0e8760c3eb3973/multisig-power/three-wallets/world-liberty.txt"
+  says: "the run on a fork: three test keys, one transaction, and what it takes"
+  for: [what, evidence-3, justification, notes]
+- id: run-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1aa3c751dd68a6376343c2f80b0e8760c3eb3973/multisig-power/three-wallets/Wlfi.t.sol"
+  says: "the test that made it"
+  for: [evidence-3, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -378,37 +552,53 @@ reviews:
     so three forged keys can also upgrade WLFI and reach every holder (whose: mixed). Fix: swapOwner to post-quantum
     signer contracts answering Safe 1.3.0''s legacy isValidSignature(bytes,bytes). Second version after a return;
     two refuters agree; Claude read the sheet.'
+- who: "skylenet:T-01a2d5ac-5df6-745c-addc-55cae3f229e9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getThreshold 3, five code-less owners with nonces, no guard or module, the ProxyAdmin and pool owner reads and the fork run whose take equals the nine balances settle it"
+  claims: "d7034e41b6b7346bb5e7b1745c9c0e7bfcc89b0972bb59fc583fe2cd0749d1e4"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any call that 3 of its 5 owners sign, and it controls upgrades of the WLFI token. All five owners are plain ECDSA accounts whose public keys are on-chain. A quantum computer that derives three keys can empty the Safe and upgrade WLFI to take any holder's tokens.
+This Safe obeys three of its five owners, all ECDSA keys. In one transaction, a quantum attacker who derives three empties it and the Safes and contracts it controls: 74 billion WLFI, the project's own token, and 11.8 million USD1. They can also upgrade WLFI and take any holder's tokens.
 
 ## Evidence
 
 - [The Safe's code](https://etherscan.io/address/0xd9db270c1b5e3bd161e8c8503c55ceabee709552#code) counts owners' ECDSA signatures, legacy ERC-1271 answers or approved hashes, then runs the signed call.
 - [This Safe](https://etherscan.io/address/0x5be9a4959308a0d0c7bc0870e319314d8d957dbb#readProxyContract) needs 3 of 5 owners; all five are accounts without code that have sent transactions.
-- [WLFI's ProxyAdmin](https://etherscan.io/address/0x7f533afa9e994b7e44673188034f9ce52886a0c0#readContract) is owned by this Safe and upgrades the token; the Safe is also the token's owner().
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1aa3c751dd68a6376343c2f80b0e8760c3eb3973/multisig-power/three-wallets/world-liberty.txt), three test keys in the owners' places take it all; two are refused. The Safe also owns [WLFI's ProxyAdmin](https://etherscan.io/address/0x7f533afa9e994b7e44673188034f9ce52886a0c0#readContract).
 
 ## Reviewer notes
 
 ### Mechanism
 
-The 171-byte GnosisSafeProxy delegates every call to the Safe 1.3.0 singleton 0xd9db270c in slot 0. execTransaction (GnosisSafe.sol 111-176) calls checkSignatures: threshold (3) slots in ascending owner order (240-303). v == 0 asks a contract owner through the legacy isValidSignature(bytes,bytes), magic 0x20c13b0b (line 285, ISignatureValidator.sol 6), so a signer that answers only the final ERC-1271 isValidSignature(bytes32,bytes) fails with GS024; v == 1 accepts the sender or an approveHash; other v recover with ecrecover. Each address must be an owner (GS026, line 301). execute then runs any call or delegatecall; a delegatecall can rewrite slot 0. No guard and no module are set. The five owners have no code and nonces 42, 67, 3, 416, 525, so their public keys are exposed; a CRQC derives three and signs anything. swapOwner (OwnerManager.sol 94-111) is self-authorized, so 3 of 5 must sign each swap. The Safe holds 12.62B WLFI and 0.097 ETH, is owner() of the WLFI token 0xda5e1988, and owns the OZ 5.0.0 ProxyAdmin 0x7f533afa held in the token's EIP-1967 admin slot. An eth_call of upgradeAndCall(WLFI, current impl, '') from the Safe succeeds and from any other address reverts with OwnableUnauthorizedAccount, so signed Safe transactions can replace WLFI's code and with it every holder's balance. In use: tx 0x8cf0a7fc (block 26,437,049) executed with three owners recovered.
+execTransaction asks checkSignatures for three distinct owners, then runs any call or delegatecall. A slot with v of 27 or more is recovered with ecrecover. With v of 0 a contract owner is asked through the legacy isValidSignature(bytes,bytes). With v of 1 the sender or an approved hash counts. swapOwner runs only as a call of the Safe itself.
+
+What three keys reach (the run, in one Safe transaction):
+- the Safe's own 17.64 billion WLFI and 10.04 million USD1;
+- five Safes whose one owner it is (sub-1 to sub-5): 8.44 billion WLFI and 365,481 USD1;
+- the vesting contract, by an upgrade: 46.11 billion WLFI;
+- the staking contract, by an upgrade: 498 million WLFI and 1.425 million USD1;
+- the WLFI pool of Chainlink's bridge, by naming itself as the one who withdraws: 1.27 billion WLFI.
+
+Nothing stands in the way: no timelock, no guard, no module. It is one transaction, so nobody has time to react.
+
+Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: unused implementation (dossier note: 13 proxies point here): 0x333ec6cd's slot 0 does hold this address, so some proxies delegate to this Safe proxy, but this address is itself an initialized Safe in use (5 owners, threshold 3, nonce 518, a successful execTransaction at block 26,437,049); the card is about this address alone.
-- Ruled out: an ERC-1271 or approved-hash path that would shield these owners: it exists (v == 0, v == 1), but all five owners are accounts without code, so their ECDSA signatures still count.
-- Ruled out: an unset or unexposed key: all five owners have nonce 3 or more.
-- Ruled out: a module or guard that limits or bypasses owners: getModulesPaginated returns none and the guard slot is zero.
-- Ruled out: an EIP-8151 effect on this address: not this card's subject. The family's replays (0xd34b6a89, 0x16a1d468, 0x5b42f691) are other Safes' transactions, not cited here; any gas-limit notice for the singleton family is a separate finding.
-- Ruled out: that the Safe's keys reach only its own funds: it owns WLFI's ProxyAdmin, which alone can upgrade the token (a call from another address reverts), so holders' WLFI is exposed too; whose is mixed.
-- Ruled out: a fix through the final ERC-1271 interface: Safe 1.3.0 only asks the legacy isValidSignature(bytes,bytes) for 0x20c13b0b; otherwise upgrade the singleton first.
+- `value.usd` is all that the run takes, at the price feeds: 73,954,858,034 WLFI at $0.0062 (wlfi-price) is $458.5 million, and 11,830,396 USD1 is $11.8 million. The Safe's own part is $119.4 million.
+- `value.usd` was $581.6 million before. It is lower now because WLFI's price fell from $0.0461 at block 26,438,999 to $0.0062 at block 26,740,000 (wlfi-price-then, wlfi-price), although the count is wider. 97% of the value is WLFI.
+- The count leaves out the WLFI that holders keep in their own wallets, which an upgrade of the token would also reach.
+- Two other cards count part of this money: lockreleasetokenpool-c785d059-ccip-commit-signers (the pool) and wlfistaking-196fee96-rotate-signer-before-migrating (the staking contract).
+- Whose money, in WLFI: 46.11 billion in the vesting contract belong to the accounts whose WLFI is vesting. Fifteen of them have 31.41 billion, and who they are isn't established (vest-holders, vest-largest); about 64,600 others have 14.70 billion. 498 million are stakers' (staked), 1.27 billion are owed to holders on other chains (pool-holds), and 26.07 billion, with 10.41 million USD1, are in the six Safes, not traced to who paid them in. The staking contract's 1.425 million USD1 are rewards. So the value is mixed.
+- The owners' keys are exposed: all five accounts have sent transactions.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2027-01-02: read again at a later block. The value now counts what the Safe controls, from a run on a fork; before, $581.6 million was what the Safe itself held (#7194).
