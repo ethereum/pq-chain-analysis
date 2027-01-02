@@ -362,6 +362,40 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1aa3c751dd68a6376343c2f80b0e8760c3eb3973/multisig-power/three-wallets/usual-euler-busd0.txt"
   says: "the run on the second vault: six test keys, and what leaves it"
   for: [what, evidence-3, justification, notes]
+- id: reserve-share
+  call: "0xd001f0a15d272542687b2677ba627f48a4333b5d"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xdd82875f0840aad58a455a70b88eed9f59cec7c7"]
+  is: 14867266666424154616700613
+  says: "USD0's reserve Safe has 14,867,267 shares of the USD0 vault"
+  for: [whose, notes]
+- id: own-share
+  call: "0xd001f0a15d272542687b2677ba627f48a4333b5d"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x81ad394c0fa87e99ca46e1aca093bee020f203f4"]
+  is: 1761610563586661409770497
+  says: "this Safe has 1,761,611"
+  for: [whose, notes]
+- id: all-shares
+  call: "0xd001f0a15d272542687b2677ba627f48a4333b5d"
+  fn: "totalSupply()(uint256)"
+  is: 16629411563302441346971182
+  says: "of 16,629,412 in all"
+  for: [whose, notes]
+- id: reserve-share-2
+  call: "0xf037eeeba7729c39114b9711c75fbccca4a343c8"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xdd82875f0840aad58a455a70b88eed9f59cec7c7"]
+  is: 0
+  says: "the reserve Safe has none of the bUSD0 vault"
+  for: [notes]
+- id: own-share-2
+  call: "0xf037eeeba7729c39114b9711c75fbccca4a343c8"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x81ad394c0fa87e99ca46e1aca093bee020f203f4"]
+  is: 0
+  says: "and neither has this Safe"
+  for: [notes]
 - id: run-test
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/dadbb052c327e3fd33870e5dd0a1e9002201675e/vault-owners/EulerV.t.sol"
   says: "the test that made it"
@@ -425,6 +459,7 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $759,927
 - `value.usd` is what the run took: 13,353,548 USD0 at the feed's price (check usd0-price). The vault counts 17.4 million; the rest is lent out.
 - `value.usd` leaves out the bUSD0, because our tool has no price for it. DefiLlama gave it as $0.977 at the block's time, so the 4,709,902 bUSD0 were worth about $4.6 million. None of it was lent out (not-lent-2).
+- Whose money, and where else it is counted: USD0's reserve Safe has 89.4% of the USD0 vault and this Safe the other 10.6% (reserve-share, own-share, all-shares). The reserve's card, gnosissafe-dd82875f-owner-ecdsa-keys, describes the same USD0 in its text, outside its `value.usd`. The reserve backs USD0, so that part is its holders' money. Nothing shows whose this Safe's own part is. The bUSD0 belongs to other depositors, and no other card counts that vault; the card of bUSD0 itself, usd0pp-35d89493-permit-ecdsa-only, counts the whole supply.
 - No wait: every step ran in the same block. Nobody can cancel.
 - The USD0 vault had switched some of its operations off. The run switches them on again first, which the governor can do at once.
 - What this Safe holds itself is on the card safe-81ad394c-owner-ecdsa-keys.
