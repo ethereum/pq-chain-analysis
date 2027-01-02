@@ -21,6 +21,14 @@ To read it again: `https://scan.layerzero-api.com/v1/messages/tx/0xd2446af090144
 **`gnosissafe-5ef87dec`.** Owner `0x6724ee57a4084e0539355278385be20848bdaa59` brought 1,299.99 ETH ($2.0M) from Arbitrum on 12 May 2024. He had received it there on 5 May from `0x1201a4e62ec4a6154390daa484894cb0c39f755c`, which had it seven minutes before from `0x2312a4e62ec4a6154390daa484894cb0c39f866d`. Each of the two accounts sent one or two transactions in its life. Owners' share without it: 64%, 67% and 64%.
 To read it again: both accounts' transactions on chain 42161.
 
+**`gnosissafe-a6e77a92`.** Relay paid its owner `0xa465900f5eb9aacdbac1b956fd7045d02b4370d4` $2.2M on 28 May 2026 (Ethereum blocks 25,195,851 to 25,195,911), and the plain account `0xe930f0a5f0d8faeef659c2617b718ff701a1f4db` sent him 402.8 ETH on 23 May. He paid the Safe within days. Who sent the Relay payments was not found: Relay's API now needs a key. Owners' share without both: 5%, 0% and 5%.
+
+**`gnosissafe-c730fed6`.** Owner `0x25c60ea249854043410cf1ba40c69f6ccb813291` got 7,992 wstETH ($15.3M) in block 26,643,864 from `0x4004c7241c0b8d3a840a384b818288a7d61b8101` and passed it on. That plain account never sent an owner ETH, and had itself just bought the wstETH with 10,000 ETH. Most of the rest came from `0x7d6149ad9a573a6e2ca6ebf7d4897c1b766841b4`, which funded the owner. The two accounts share a counterpart, `0x1c11ba15939e1c16ec7ca1678df6160ea2063bc5`, and nothing nearer. Owners' share without it: 94% by each count.
+
+**`gnosissafe-75c97a4b`.** Its owner `0xc58f53df7411f58afe5b2965bd2c67a7b5632368` took 1,259 ETH ($1.9M) out of the privacy pool Railgun in block 24,394,536 and paid it in. The pool hides who put it there, and the owner's account never paid into the pool. Owners' share without it: 60%, 55% and 60%.
+
+**`gnosissafe-27b06e8d`.** Its owner `0x98948d87362b4baee7c0431a3ebaf53b1955b05e` took $682,000 out of Railgun within a week of paying the Safe (blocks 25,590,697 and 25,790,022), and never paid into the pool from that account. Owners' share without it: 56%, 58% and 56%.
+
 ## Senders that are the owner, or payouts that are his
 
 - `safe-10ce7e33`: the owner sent his own ETH through an exchange and brought the USDC back from Arbitrum.
@@ -30,6 +38,12 @@ To read it again: both accounts' transactions on chain 42161.
 - `gnosissafe-ddf6b569`: LayerZero and Mayan name the owner as the sender. The largest sum was his own lending deposit on Linea.
 - `gnosissafe-e1f3f93a`: an exchange's payouts, and a smart account whose owner is the owner.
 - `safe-86b66a4a`: of $143,000, $122,000 was ETH the owner had held on BNB Chain for the week before. The last $20,731 was not read, because BNB Chain's public node stopped answering.
+- `safe-9f0f855a` and `safe-dd84a24e` stay `mixed`. LayerZero and Chainlink's CCIP name the owner as the sender of most of it. Without the payouts whose sender is another account or unknown, the owners' share is 12%, 7% and 12% for the first, and 31%, 30% and 31% for the second.
+
+## Not settled
+
+- **Exchanges run by contracts.** The owners of `safe-adb2e162` ($1.41M) and `safe-ed795311` ($1.13M) were paid by Lighter, and neither had paid into it from that address on Ethereum. If such a payout counts only up to what the owner put in there, both go open.
+- **Six wallets of one operator:** `safe-e83f5962`, `safe-bc9d1be2`, `safeproxy-b3c4f7d6`, `safe-99a8af20`, `safe-4b2877a9`, `safe-47f6604c`. Their two owners, `0x20811867707eb9f2c8a1b2bb8bae6ce3f9befbdd` and `0xc98b5ef1ab3587e2c53013c822252578b9a056e2`, trade wstETH between Monad and Ethereum with at least four more plain accounts (`0x044808e42653140d3574b86a570c2757655eb656`, `0x713ab45c66256a6ae725de83f6dddf840ca31983`, `0xeeaee01cdfcae33c4accbfe240e43f23cd05551a`, `0x0fb06bdfdd8bae9eca1b647e657a9522c8c0e906`). The owners sent three of these money on Monad and got wstETH back on Ethereum. Counted as outsiders, those accounts bring the owners' share to 88%, 47%, 0%, 75%, 54% and 82% at the lowest count.
 
 ## Limits
 
