@@ -5,3 +5,5 @@
 - `maxw.py` shows how much collateral one Safe can take out while its loan is open.
 
 The events only name candidates. Shares in vaults built on Morpho are not positions of the wallet and are not read here.
+
+`morpho.py` and `morphoadd.py` (parithosh:01a25a43-beea) do the same for a group of Safes and write it onto the cards: what each position holds, the market's totals, and a call made as the Safe that pays a stranger what the market has free. They use helper files of that session and don't run alone.
