@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 7702404
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -302,6 +302,34 @@ checks:
   has: "0a968163f0a57b400000"
   says: "the announced payment: 50,000 ETH came from this wallet"
   for: [project, whose, notes]
+- id: weth-in
+  logs: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000009008d19f58aabd9ed0d60971565aa8510560ab41", "0x000000000000000000000000de0b295669a9fd93d5f28d9ec85e40f4cb697bae"]
+  from: 16773648
+  to: 16773648
+  count: 1
+  has: "b9bcd8af04d1b28a0"
+  says: "the wallet received 214.14 WETH from the CoW settlement at block 16,773,648"
+  for: [whose, notes]
+- id: weth-trade
+  logs: "0x9008d19f58aabd9ed0d60971565aa8510560ab41"
+  topic: "0xa07a543ab8a018198e99ca0184c93fe9050a79400a0a723441f84de1d972cc17"
+  topics: ["0x000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9b"]
+  from: 16773648
+  to: 16773648
+  count: 1
+  has: "24da31e7bb182cb2cabfef1d88db19c2ae1f5572"
+  says: "the CoW order that paid it was 0xab5801a7's, selling SHIKOKU INU (0x24da31e7)"
+  for: [whose, notes]
+- id: weth-payer
+  call: "0xde0b295669a9fd93d5f28d9ec85e40f4cb697bae"
+  fn: "isOwner(address)(bool)"
+  args: ["0xab5801a7d398351b8be11c439e05c5b3259aec9b"]
+  at: 16773648
+  is: false
+  says: "0xab5801a7 was not an owner when it paid the wallet"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -343,8 +371,9 @@ Rating: changeOwner puts another account in an owner's place once four owners ag
 - The simulation gives owner accounts a few bytes of code that pass on a call. That stands for a transaction each forged key would send. Nothing in the wallet is changed.
 - What one key can take in a day was read from the limit; the first 1,000 ETH was run. 4,775 ETH takes five days.
 - It also holds 214 WETH.
-- Whose money: the Ethereum Foundation's own. In January 2025 it announced a payment of 50,000 ETH to a new Safe of its own, and that payment came from this wallet, one of whose owners also owns that Safe (named, paid-from-here).
+- Whose money: read from Etherscan's full lists to block 26,740,000, by full address. The creation money, 11,901,464 ETH from 0x5abfec25, is the Foundation's own; other inflows are 16,816 ETH, of which owners paid in 0.06 ETH. Untied: 214.14 WETH (4.28% of value), the proceeds of 0xab5801a7's CoW sale of airdropped SHIK at block 16,773,648 (not an owner then; owner 0x5ed8cee6 had funded that address 500,000 ETH in 2015, which by the census's #6921 ruling does not tie its payments into this wallet); 42.1 BNB (0.25%) from 0x3f5ce5fb (7.7 million transactions) and 0x1fb9f75e; 1,083.64 USDT, 1,136.60 USDC and dust (0.03%) from exchange-like and small accounts. The untied share of today's holdings is about 4.56% under proportional, newest-first and owners'-withdrawals-first (ETH under 0.06%); the rest is the Foundation's own. So mixed, not operator.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of holders of 889 tokens.
+- 2027-01-02: whose: operator to mixed: the 214 WETH from 0xab5801a7 and the small tokens are untied, about 4.56% of today's value under every accounting; left in triage as a candidate (#6677).
