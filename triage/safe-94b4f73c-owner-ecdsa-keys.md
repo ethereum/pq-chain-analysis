@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 3183087
   whose:
   basis: held
 activity:
@@ -320,10 +320,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x94b4f73c243dd07de627ad22c279cb6cad1f722b: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $3,183,087, of it $3,183,087 on deposit, net of debt
 - Delay module 0x3d5d734f: one more key can queue any transaction. It waits 2 days, in which the Safe can skip it.
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,593,469 gtusdcp ($1.7M), 1,450,606 steakUSDC ($1.5M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,593,469 gtusdcp ($1.7M), 1,450,606 steakUSDC ($1.5M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -334,3 +334,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
