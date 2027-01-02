@@ -25,12 +25,12 @@ contract:
 value:
   usd: 0
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Require a verifier that checks post-quantum signatures on every route, once one exists."
+action: "Close all six of its routes before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: mint
@@ -149,6 +149,80 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/Minters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: home-lock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b6a6c92faf061e5c8959f110eb22309222d81196/minter-homes-lock/README.md"
+  says: "the contract on Flare locks 38.7 million FXRP and pays out 20 million of it a window on a genuine message from here"
+  for: [what, action, notes]
+- id: route-owner
+  call: "0xce6170ea245dc8d1f275a710a062b70f125f0110"
+  fn: "owner()(address)"
+  is: "0x42d660c6c871a9176ceb102e9ad9722459aa67d3"
+  says: "this account sets which contract on each chain counts"
+  for: [action, notes]
+- id: route-close
+  call: "0xce6170ea245dc8d1f275a710a062b70f125f0110"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000076570000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x42d660c6c871a9176ceb102e9ad9722459aa67d3"
+  is: "0x"
+  says: "called by that account, it clears the route to Flare"
+  for: [action, notes]
+- id: route-close-other
+  call: "0xce6170ea245dc8d1f275a710a062b70f125f0110"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000076570000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it refuses"
+  for: [notes]
+- id: route-closed
+  source: "0x6fbb5888b05b6624f6c4c00d34e2ec0373adfdc3"
+  file: "@layerzerolabs/oapp-evm/contracts/oapp/OAppCore.sol"
+  line: 69
+  has: 'if (peer == bytes32(0)) revert NoPeer(_eid);'
+  says: "with no contract set for a chain, nothing is sent there or accepted from there"
+  for: [action, notes]
+- id: route-close-30102
+  call: "0xce6170ea245dc8d1f275a710a062b70f125f0110"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x42d660c6c871a9176ceb102e9ad9722459aa67d3"
+  is: "0x"
+  says: "called by that account, it clears the route to BNB Chain too"
+  for: [action, notes]
+- id: route-close-30184
+  call: "0xce6170ea245dc8d1f275a710a062b70f125f0110"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075e80000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x42d660c6c871a9176ceb102e9ad9722459aa67d3"
+  is: "0x"
+  says: "called by that account, it clears the route to Base too"
+  for: [action, notes]
+- id: route-close-30367
+  call: "0xce6170ea245dc8d1f275a710a062b70f125f0110"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000769f0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x42d660c6c871a9176ceb102e9ad9722459aa67d3"
+  is: "0x"
+  says: "called by that account, it clears the route to HyperEVM too"
+  for: [action, notes]
+- id: route-close-30375
+  call: "0xce6170ea245dc8d1f275a710a062b70f125f0110"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000076a70000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x42d660c6c871a9176ceb102e9ad9722459aa67d3"
+  is: "0x"
+  says: "called by that account, it clears the route to Katana too"
+  for: [action, notes]
+- id: route-close-30390
+  call: "0xce6170ea245dc8d1f275a710a062b70f125f0110"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000076b60000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x42d660c6c871a9176ceb102e9ad9722459aa67d3"
+  is: "0x"
+  says: "called by that account, it clears the route to Monad too"
+  for: [action, notes]
+- id: ways-home
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6691c4e08d5f8548d20677891d322aede4accea/minter-homes-lock/ways-home.txt"
+  says: "the other chains it sends to, and whether each has a route on to Flare"
+  for: [action, notes]
+- id: close-all
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6691c4e08d5f8548d20677891d322aede4accea/minter-homes-lock/close-all.txt"
+  says: "the run on a fork: with every route cleared by the owner, every send and every delivery is refused"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -162,12 +236,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint line, the route's required verifiers and quorums, the setter that switches them (and refuses others), and the pinned fork run, which mints and refuses one verifier short, all re-read"
   claims: "4a3995d5ccd89a1df1bbc7858e612c5cc72fdff0d815bfe1a709482550acfaaf"
+- who: "skylenet:T-01a2d512-8a78-7778-81d7-e575aa0addb4, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks pass: four Flare verifiers (six keys) and the 6-of-11 Safe switch (refused from another); all six routes clear in the fork run; Flare's 38.7M FXRP lock pays 20M a window, two rounds."
+  claims: "d3d2d8c4940c3f63e86ec9bdb59588b61aaa2c627ff98b007f9c70f3f474b826"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-FXRP is a LayerZero token: it mints FXRP when a message from Flare says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys mints 20,000,000 FXRP with one message, at every holder's expense.
+FXRP is a LayerZero token: it mints FXRP when a message from Flare says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys mints FXRP, sends it home to Flare, and takes the 38.7 million locked there in two rounds.
 
 ## Evidence
 
@@ -196,9 +276,15 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 20,000,000 FXRP; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing, and one above the limit.
 - Not run: the other routes, and a pause by the team.
+- Where forged FXRP can go: the contract on Flare locks 38.7 million FXRP and pays them out when FXRP is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
+- Limits: FXRP moves at most 20 million in one window, here and on Flare. Taking all of it needs two rounds.
+- What it is worth: about $27.9 million at a market price that no feed here checks, and nobody could sell it at that price: the liquidity found on that chain was about $3.3 million. `value.usd` leaves it out, because our price list has no feed for it.
+- Closing the routes: forged FXRP can also reach Flare through BNB Chain, Base, HyperEVM, Katana or Monad (ways-home), so all six have to be cleared. 0x42d660c6 can do it (route-owner, route-close). Then nothing can be sent or minted (close-all), honest FXRP included.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
 - 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. The sentence on the other routes was dropped: no check reads them.
+- 2027-01-02: names the FXRP locked on Flare that forged FXRP takes, and the route its team can close (#7391).
+- 2027-01-02: the action closes every route (skylenet, #7452).
