@@ -1,0 +1,31 @@
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 3.69s
+Compiler run successful!
+
+Ran 2 tests for test/PlumeTellers.t.sol:PlumeTellers
+[PASS] test_3f73b03e_one_key() (gas: 382422)
+Logs:
+  a stranger may not switch the verifiers
+  the one key: 0xc28e1cDfB582953fEf53f76C64426c2aC79C716e
+  shares it got, raw: 1000000
+  supply before, raw: 1000000
+
+[PASS] test_e498f5c6_first_chain() (gas: 945082)
+Logs:
+  vault shares, whole: 5
+  required: 1
+  optional needed: 0
+  one verifier short: refused
+  required: 1
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 5
+  RAW GOT: 5966712
+  supply grew, raw: 5966712
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 39.99s (78.10s CPU time)
+
+Ran 1 test suite in 40.03s (39.99s CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)

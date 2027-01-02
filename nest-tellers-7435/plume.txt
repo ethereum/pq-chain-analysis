@@ -1,0 +1,13 @@
+Plume (chain 98866), block 116327528, read 2 January 2027
+nACRDX supply 100124164521 [1.001e11]
+  nACRDX vault holds pUSD 124471635 [1.244e8]
+  nACRDX vault holds USDC 2391260 [2.391e6]
+inELIXIR supply 8676671 [8.676e6]
+  inELIXIR vault holds pUSD 8676669 [8.676e6]
+  inELIXIR vault holds USDC 0
+nMNRL supply 4519546 [4.519e6]
+  nMNRL vault holds pUSD 3672423 [3.672e6]
+  nMNRL vault holds USDC 2000000 [2e6]
+old nACRDX teller 0xa1d572b6 paused: true
+new nACRDX adapter 0xf991a58e: peer for Ethereum 0x000000000000000000000000f991a58e1cfd4ac26843c33e0eb2adf47d341f2b
+  may mint: true, may burn: true
