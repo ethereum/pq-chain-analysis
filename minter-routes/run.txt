@@ -1,0 +1,94 @@
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 11.61s
+Compiler run successful!
+
+Ran 5 tests for test/WeakRoutes.t.sol:WeakRoutes
+[PASS] test_aeth_blast_30243() (gas: 982046)
+Logs:
+  required: 1
+  optional needed: 0
+  one verifier short: refused
+  required: 1
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 100
+  RAW GOT: 100000000000000000000
+  supply grew, raw: 100000000000000000000
+
+[PASS] test_degen_solana_30168() (gas: 1323522)
+Logs:
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1000000
+  RAW GOT: 1000000000000000000000000
+  supply grew, raw: 1000000000000000000000000
+
+[PASS] test_edel_robinhood_30416() (gas: 1239685)
+Logs:
+  required: 2
+  optional needed: 0
+    DVN forged: 0x58249a2Ec05c1978bF21DF1f5eC1847e42455CF4
+      quorum: 1
+  one verifier short: refused
+  required: 2
+  optional needed: 0
+    DVN forged: 0x58249a2Ec05c1978bF21DF1f5eC1847e42455CF4
+      quorum: 1
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1000000
+  RAW GOT: 1000000000000000000000000
+  supply grew, raw: 1000000000000000000000000
+
+[PASS] test_nelixir_first_chain_30318() (gas: 971201)
+Logs:
+  required: 1
+  optional needed: 0
+  one verifier short: refused
+  required: 1
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1
+
+[PASS] test_wxtz_etherlink_30292() (gas: 1324373)
+Logs:
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1000000
+  RAW GOT: 1000000000000000000000000
+  supply grew, raw: 1000000000000000000000000
+
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 83.27s (160.47s CPU time)
+
+Ran 1 test suite in 83.41s (83.27s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
+DONE

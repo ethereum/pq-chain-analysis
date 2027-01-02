@@ -1,0 +1,200 @@
+## 7321 hyperc20pausable-c210b2cb-validator-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0x1f6327208f6b682deb1de14b2faf52804ed69692', 'contract')
+## 7321 hypfiattoken-94a766eb-validator-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0xa365bf3da1f1b01e2a80f9261ec717b305b2eb8f', 'plain key')
+## 7321 mpendleoft-83e817e1-dvn-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0xf433c2a2d6facecdd9edd7b8ce9ceaab96f41866', 'Safe 3')
+    102  req 4 opt 0/0 6 4 [] 
+    110  req 4 opt 0/0 6 4 [] 
+    111  req 4 opt 0/0 6 4 [] 
+## 7321 nttmanager-6be6cc38-guardian-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0x4f4793788bd76bbbdcfa6abdd7cad2be273f6da7', 'plain key')
+## 7321 oft-0b6f3ea2-dvn-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0xab1cef7f6cb9ba03d8027ad1ca3597fe374b1329', 'timelock')
+    102  req 4 opt 0/0 6 4 [] 
+    109  req 4 opt 0/0 6 4 [] 
+    184  req 4 opt 0/0 6 4 [] 
+## 7321 oftv2-0b7f0e51-dvn-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0x17d10bcbac2a5b9c4c857302e3a82ae0ebdeccf9', 'Safe 3')
+    110  req 4 opt 0/0 4 4 [] 
+## 7321 telosoft-193f4a4a-dvn-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0x29d8e932985dc01695b9dd95237032c4fd4e00bd', 'Safe 2')
+    102  req 4 opt 0/0 6 4 [] 
+    106  req 4 opt 0/0 6 4 [] 
+    109  req 4 opt 0/0 6 4 [] 
+    110  req 4 opt 0/0 6 4 [] 
+    184  req 4 opt 0/0 6 4 [] 
+    199  req 4 opt 0/0 6 4 [] 
+## 7321 xvsproxyoftdest-888e3176-dvn-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0x9c6c95632a8fb3a74f2fb4b7ffc50b003c992b96', 'contract')
+    102  req 4 opt 0/0 6 4 [] 
+    110  req 4 opt 0/0 6 4 [] 
+    111  req 4 opt 0/0 6 4 [] 
+    165  req 4 opt 0/0 6 4 [] 
+    184  req 4 opt 0/0 6 4 [] 
+    202  req 4 opt 0/0 6 4 [] 
+    320  req 4 opt 0/0 6 4 [] 
+## 7387 abr0migration-d450db31-dvn-mint delegate ('0x646c7089bfeca23c2278b3848dae78d7b5d8b74d', 'plain key') owner ('0x646c7089bfeca23c2278b3848dae78d7b5d8b74d', 'plain key')
+    30102 BNB Chain req 2 opt 0/0 4 2 [] 
+    30106 Avalanche req 2 opt 0/0 4 2 [] 
+    30109 Polygon req 2 opt 0/0 4 2 [] 
+    30110 Arbitrum req 2 opt 0/0 4 2 [] 
+    30111 Optimism req 2 opt 0/0 4 2 [] 
+    30125  req 2 opt 0/0 4 2 [] 
+    30168 Solana req 2 opt 0/0 4 2 [] 
+    30184 Base req 2 opt 0/0 4 2 [] 
+    30320  req 2 opt 0/0 4 2 [] 
+    30332  req 2 opt 0/0 4 2 [] 
+## 7387 aixbtoft-0d37af9d-dvn-mint delegate ('0xb8d39dd8aba3cc66eda686ea6a773dc08f257c1e', 'Safe 3') owner ('0xb8d39dd8aba3cc66eda686ea6a773dc08f257c1e', 'Safe 3')
+    30184 Base req 4 opt 0/0 4 4 [] 
+## 7387 contract-250c2d14-dvn-mint delegate ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3') owner ('0x8faacdc65de5d78975df4f9dc4b6548979ceb23a', 'timelock')
+    30168 Solana req 3 opt 0/0 5 3 [] 
+    30370 Plume req 3 opt 0/0 5 3 [] 
+## 7387 fiattokenmintburnoftadapter-eb53dcd0-dvn-mint delegate ('0xcf3783abaf4a11da1382f0c49748fa87a1b6b739', 'plain key') owner ('0xcf3783abaf4a11da1382f0c49748fa87a1b6b739', 'plain key')
+    30106 Avalanche req 4 opt 0/0 6 4 [] 
+    30109 Polygon req 4 opt 0/0 6 4 [] 
+    30110 Arbitrum req 4 opt 0/0 6 4 [] 
+    30184 Base req 4 opt 0/0 6 4 [] 
+    30417  req 4 opt 0/0 6 4 [] 
+## 7387 moroft-cbb8f1bd-dvn-mint delegate ('0x1fe04bc15cf2c5a2d41a0b3a96725596676eba1e', 'Safe 5') owner ('0x1fe04bc15cf2c5a2d41a0b3a96725596676eba1e', 'Safe 5')
+    30110 Arbitrum req 4 opt 0/0 6 4 [] 
+    30184 Base req 4 opt 0/0 6 4 [] 
+## 7387 myoft-bf59dbc1-dvn-mint delegate ('0x9a1f4408252d524419c2d8ccb4845e47799c1376', 'plain key') owner ('0x9a1f4408252d524419c2d8ccb4845e47799c1376', 'plain key')
+    30102 BNB Chain req 3 opt 0/0 3 3 [] 
+    30168 Solana req 3 opt 0/0 3 3 [] 
+    30184 Base req 3 opt 0/0 3 3 [] 
+    30416  req 2 opt 0/0 2 2 [] 
+## 7387 ofttoken-84eaac1b-dvn-mint delegate ('0xcc3eb2fff2e1ac23c1bcb253e18e2df2773e284a', 'Safe 2') owner ('0xcc3eb2fff2e1ac23c1bcb253e18e2df2773e284a', 'Safe 2')
+    30381  req 2 opt 0/0 3 2 [] 
+## 7387 remotecatoft-d3e53499-dvn-mint delegate ('0xb21fd2a619c1c94c00b07f5214d6a30d6d313724', 'plain key') owner ('0xb21fd2a619c1c94c00b07f5214d6a30d6d313724', 'plain key')
+    30339  req 2 opt 0/0 3 2 [] 
+## 7387 sensay-82a605d6-dvn-mint delegate ('0xf80aa0272dab45e54b1dc2b4473c589a0aade92a', 'plain key') owner ('0xf80aa0272dab45e54b1dc2b4473c589a0aade92a', 'plain key')
+    30110 Arbitrum req 4 opt 0/0 6 4 [] 
+    30184 Base req 4 opt 0/0 6 4 [] 
+## 7387 silenciooft-7fa16ced-dvn-mint delegate ('0x809e9fa94c4b39a2cb24691c9a69853fee4146bb', 'Safe 3') owner ('0x809e9fa94c4b39a2cb24691c9a69853fee4146bb', 'Safe 3')
+    30168 Solana library 0x1ccbf0db9c192d969de57e25b3ff09a25bb1d862 None None [] 
+    30184 Base req 3 opt 0/0 4 3 [] 
+    30302  req 3 opt 0/0 4 3 [] 
+## 7387 somniaoft-1b0f6590-dvn-mint delegate ('0x4da3f7bcb159480c9ce6357a35cc220459c2ca69', 'Safe 3') owner ('0x4da3f7bcb159480c9ce6357a35cc220459c2ca69', 'Safe 3')
+    30102 BNB Chain req 3 opt 0/0 4 3 [] 
+    30184 Base req 3 opt 0/0 4 3 [] 
+    30380  req 3 opt 0/0 4 3 [] 
+## 7387 vana-7ff7fa94-dvn-mint delegate ('0xddf71a6ddf3fcabbba4d607b57f0f6fc0265bb84', 'Safe 3') owner ('0xddf71a6ddf3fcabbba4d607b57f0f6fc0265bb84', 'Safe 3')
+    30102 BNB Chain req 4 opt 0/0 6 4 [] 
+    30106 Avalanche req 4 opt 0/0 6 4 [] 
+    30109 Polygon req 4 opt 0/0 6 4 [] 
+    30110 Arbitrum req 4 opt 0/0 6 4 [] 
+    30111 Optimism req 4 opt 0/0 6 4 [] 
+    30184 Base req 4 opt 0/0 6 4 [] 
+    30330  req 4 opt 0/0 6 4 [] 
+## 7387 zerogravityoft-4b948d64-dvn-mint delegate ('0x7a0cceb3b172ec11eaff88715ef7246a1abbb4d2', 'plain key') owner ('0x7a0cceb3b172ec11eaff88715ef7246a1abbb4d2', 'plain key')
+    30102 BNB Chain req 2 opt 0/0 3 2 [] 
+    30388  req 2 opt 0/0 3 2 [] 
+## 7400 aspidalimiteroftadapterupgradeable-012eade4-dvn-mint delegate ('0xec852538b5b6a62390fee1432756a61834b7d79a', 'Safe 3') owner ('0xec852538b5b6a62390fee1432756a61834b7d79a', 'Safe 3')
+    30102 BNB Chain req 4 opt 0/0 6 4 [] 
+    30110 Arbitrum req 4 opt 0/0 6 4 [] 
+    30111 Optimism req 4 opt 0/0 6 4 [] 
+    30184 Base req 4 opt 0/0 6 4 [] 
+    30243  req 1 opt 0/0 2 1 [] 
+## 7400 bboft-d459eced-dvn-mint delegate ('0x681a12a2e496fbe469092d7ad029ff3b8cefaafb', 'plain key') owner ('0x681a12a2e496fbe469092d7ad029ff3b8cefaafb', 'plain key')
+    30293  req 2 opt 0/0 4 2 [] 
+## 7400 contract-6330a14f-dvn-mint delegate ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3') owner ('0x8faacdc65de5d78975df4f9dc4b6548979ceb23a', 'timelock')
+    30168 Solana req 3 opt 0/0 5 3 [] 
+    30370 Plume req 3 opt 0/0 5 3 [] 
+## 7400 kolz-288741b4-dvn-mint delegate ('0xb45b6024d8e40d47d5da103f4c900c0ad17484de', 'plain key') owner ('0xb45b6024d8e40d47d5da103f4c900c0ad17484de', 'plain key')
+    30184 Base req 4 opt 0/0 6 4 [] 
+## 7400 layerzerocustomoft-2da17faf-dvn-mint delegate ('0x4e88e72bd81c7ea394cb410296d99987c3a242fe', 'Safe 2') owner ('0x4e88e72bd81c7ea394cb410296d99987c3a242fe', 'Safe 2')
+    30102 BNB Chain req 1 opt 2/5 4 3 [] 
+    30110 Arbitrum req 1 opt 2/5 4 3 [] 
+    30183  req 1 opt 2/5 4 3 ['0x8ddf05f9a5c488b4973897e278b58895bf87cb24'] 
+    30184 Base req 1 opt 2/5 4 3 ['0x8ddf05f9a5c488b4973897e278b58895bf87cb24'] 
+    30217  req 1 opt 2/5 4 3 ['0x8ddf05f9a5c488b4973897e278b58895bf87cb24'] 
+    30243  req 1 opt 2/5 4 3 ['0x8ddf05f9a5c488b4973897e278b58895bf87cb24', '0xce5b47fa5139fc5f3c8c5f4c278ad5f56a7b2016'] 
+    30274  req 1 opt 2/3 4 3 ['0x8ddf05f9a5c488b4973897e278b58895bf87cb24'] 
+    30303  req 1 opt 1/1 4 2 [] 
+## 7400 mpro-d88611a6-dvn-mint delegate ('0x03a1b656565e7c20aa4fadd4338f5fa73585a62b', 'plain key') owner ('0x03a1b656565e7c20aa4fadd4338f5fa73585a62b', 'plain key')
+    30184 Base req 4 opt 0/0 6 4 [] 
+## 7400 myoft-c20d9413-dvn-mint delegate ('0x592e0d5f382e83406eadc6532a559a457aae7d3b', 'Safe 4') owner ('0x592e0d5f382e83406eadc6532a559a457aae7d3b', 'Safe 4')
+    30102 BNB Chain req 3 opt 0/0 3 3 [] 
+## 7400 nestshareoft-3aca44e0-dvn-mint delegate ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3') owner ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3')
+    30168 Solana req 3 opt 0/0 5 3 [] 
+    30370 Plume req 3 opt 0/0 5 3 [] 
+## 7400 nestshareoft-a6734a73-dvn-mint delegate ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3') owner ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3')
+    30168 Solana req 3 opt 0/0 5 3 [] 
+    30370 Plume req 3 opt 0/0 5 3 [] 
+## 7400 oadapter-ffa10065-dvn-mint delegate ('0x5f0bc72fb5952b2f3f2e11404398ed507b25841f', 'Safe 3') owner ('0x5f0bc72fb5952b2f3f2e11404398ed507b25841f', 'Safe 3')
+    30110 Arbitrum req 3 opt 0/0 4 3 [] 
+## 7400 shareoft-9b74d3bd-dvn-mint delegate ('0xa74a3589072a3031bf1bfe0d14619a72328f0aef', 'timelock') owner ('0xa74a3589072a3031bf1bfe0d14619a72328f0aef', 'timelock')
+    30110 Arbitrum req 3 opt 1/2 5 4 [] 
+    30367  req 3 opt 1/2 5 4 [] 
+## 7400 wxtz-c9b53ab2-dvn-mint delegate ('0xc22d21612462d01e4a855973609ee9ac6183b195', 'Safe 2') owner ('0xc22d21612462d01e4a855973609ee9ac6183b195', 'Safe 2')
+    30102 BNB Chain req 2 opt 0/0 4 2 [] 
+    30110 Arbitrum req 2 opt 0/0 4 2 [] 
+    30184 Base req 2 opt 0/0 4 2 [] 
+    30292  req 2 opt 0/0 3 2 [] 
+## 7400 xusdoftupgradeable-ec2af1c8-dvn-mint delegate ('0xbcfc599bcf30063b5d371a95af7b17c07b95c178', 'timelock') owner ('0xbcfc599bcf30063b5d371a95af7b17c07b95c178', 'timelock')
+    30398  req 2 opt 2/3 5 4 [] 
+## 7400 y2k-06903ae1-dvn-mint delegate ('0x6a0511a260535f97dee4058eba66ed1268066a2b', 'plain key') owner ('0x6a0511a260535f97dee4058eba66ed1268066a2b', 'plain key')
+    30168 Solana req 1 opt 0/0 2 1 [] 
+## 7407 multichainlayerzerotellerwithmultiassetsupport-16424edf-dvn-mint delegate ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3') owner ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3')
+    30318 Plume first chain req 1 opt 0/0 2 1 [] on
+    30370 Plume req 3 opt 0/0 4 3 [] on
+## 7407 oftburnmint-d0c3a7d0-dvn-mint delegate ('0xd93826bb299765c87d13aeba2a7e5d9b27a03956', 'plain key') owner ('0x0000000000000000000000000000000000000000', 'none')
+    30168 Solana req 2 opt 0/0 3 2 [] 
+    30322  req 2 opt 0/0 3 2 [] 
+## 7407 oftburnselfmint-e0f9483d-dvn-mint delegate ('0x3f09aa24004082a1fa799517a6cb32233cb387fe', 'plain key') owner ('0x0000000000000000000000000000000000000000', 'none')
+    30109 Polygon req 2 opt 1/3 4 3 [] 
+    30110 Arbitrum req 2 opt 1/3 4 3 [] 
+    30168 Solana req 2 opt 1/3 4 3 [] 
+    30184 Base req 2 opt 1/3 4 3 [] 
+## 7420 evavault-dbecd077-dvn-mint delegate ('0xc672cb223c11c7db2c99ce739629a4366ecab8ff', 'Safe 2') owner ('0xc672cb223c11c7db2c99ce739629a4366ecab8ff', 'Safe 2')
+    30106 Avalanche req 2 opt 0/0 3 2 [] 
+    30110 Arbitrum req 2 opt 0/0 3 2 [] 
+    30183  req 2 opt 0/0 3 2 [] 
+    30184 Base req 2 opt 0/0 3 2 [] 
+    30332  req 4 opt 0/0 6 4 [] 
+    30367  req 2 opt 0/0 3 2 [] 
+## 7420 goatoft-5d7909f9-dvn-mint delegate ('0x01663c7f4bd52da2c00ea6fbb55a004b2aa3a43d', 'Safe 3') owner ('0x01663c7f4bd52da2c00ea6fbb55a004b2aa3a43d', 'Safe 3')
+    30361  req 2 opt 0/0 2 2 ['0x2c4679e3c6aa4fa64b07b50aab635508f9298e2d', '0x812ed64482f9080a6174b86042214c211cfc7c41'] 
+## 7420 multichainlayerzerotellerwithmultiassetsupport-d65d39c8-dvn-mint delegate ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3') owner ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3')
+    30318 Plume first chain req 1 opt 0/0 2 1 [] on
+    30370 Plume req 3 opt 0/0 4 3 [] on
+## 7420 winterstelth-ea9a89b0-dvn-mint delegate ('0xd73e844755b3d09db80a277adca00f9b4b2833e5', 'plain key') owner ('0xd73e844755b3d09db80a277adca00f9b4b2833e5', 'plain key')
+    30106 Avalanche req 2 opt 0/0 3 2 [] 
+    30183  req 2 opt 0/0 3 2 [] 
+    30184 Base req 2 opt 0/0 3 2 [] 
+    30332  req 2 opt 0/0 3 2 [] 
+    30367  req 2 opt 0/0 3 2 [] 
+## 7421 beldex-6ad12e76-dvn-mint delegate ('0x5be316030e6d1fae8e364c49256720bf69059d30', 'Safe 2') owner ('0x5be316030e6d1fae8e364c49256720bf69059d30', 'Safe 2')
+    30102 BNB Chain req 3 opt 0/0 3 3 [] 
+## 7421 degenoft-fee29384-dvn-mint delegate ('0x2448e6487c3603860cf48f0a82f8ab944b761e9b', 'plain key') owner ('0x2448e6487c3603860cf48f0a82f8ab944b761e9b', 'plain key')
+    30110 Arbitrum req 3 opt 0/0 4 3 [] 
+    30168 Solana req 2 opt 0/0 3 2 [] 
+    30184 Base req 3 opt 0/0 4 3 [] 
+    30267  req 3 opt 0/0 4 3 [] 
+    30416  req 3 opt 0/0 4 3 [] 
+## 7421 fartokenoft-f9fa60ef-dvn-mint delegate ('0x59d8e70a74ebed2247814c648b79dac507ae7ba8', 'plain key') owner ('0x59d8e70a74ebed2247814c648b79dac507ae7ba8', 'plain key')
+    30102 BNB Chain req 4 opt 0/0 6 4 [] 
+    30109 Polygon req 4 opt 0/0 6 4 [] 
+    30168 Solana req 4 opt 0/0 6 4 [] 
+## 7421 flowmintburnoftadapter-c1b45896-dvn-mint delegate ('0xe975e6acd49c1870c4c4e9dff07c75f3b0cfbf8a', 'Safe 2') owner ('0xe975e6acd49c1870c4c4e9dff07c75f3b0cfbf8a', 'Safe 2')
+    30336  req 3 opt 0/0 4 3 [] 
+## 7421 katoftupgradeable-8f051ca7-dvn-mint delegate ('0xd0673f989bc3ba9314d0aaf28bfc84e99b7898cc', 'Safe 3') owner ('0xd0673f989bc3ba9314d0aaf28bfc84e99b7898cc', 'Safe 3')
+    30184 Base req 2 opt 3/4 7 5 [] 
+    30375  req 2 opt 3/4 7 5 [] 
+## 7421 kyotoken-b8f28c60-dvn-mint delegate ('0x0ab8fd29aad54e70c38e9ed916e8bc2815671f87', 'plain key') owner ('0x977c9dbf3f0af5ebbe00e2cf64a9f483fecde737', 'timelock')
+    30102 BNB Chain req 4 opt 0/0 5 4 [] 
+    30340  req 4 opt 0/0 5 4 [] 
+## 7421 myoft-0a9e3dde-dvn-mint delegate ('0xfb1fd7048522299d64db0c88c59412e54ccd60c2', 'Safe 1') owner ('0xfb1fd7048522299d64db0c88c59412e54ccd60c2', 'Safe 1')
+    30168 Solana req 3 opt 0/0 5 3 [] 
+## 7421 myoft-911eb8e7-dvn-mint delegate ('0x1d28456f4b846dc625f30c820a58da60e08b7760', 'plain key') owner ('0x0d3ef4e46ee6223ad7d97d95cb89d7fda8804f03', 'plain key')
+    30359  req 3 opt 0/0 5 3 [] 
+## 7421 nestvaultoft-ec593cf6-dvn-mint delegate ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3') owner ('0x8faacdc65de5d78975df4f9dc4b6548979ceb23a', 'timelock')
+    30370 Plume req 3 opt 0/0 5 3 [] 
+## 7421 stonebtclayerzeroadapter-3f690f43-dvn-mint delegate ('0xc1364ad857462e1b60609d9e56b5e24c5c21a312', 'plain key') owner ('0xc1364ad857462e1b60609d9e56b5e24c5c21a312', 'plain key')
+    30102 BNB Chain req 1 opt 0/0 2 1 [] 
+    30214  req 1 opt 0/0 2 1 [] 
+    30279  req 1 opt 0/0 2 1 [] 
+    30280  req 2 opt 0/0 4 2 [] 
+    30303  req 1 opt 0/0 2 1 [] 
+    30318 Plume first chain req 1 opt 0/0 2 1 [] 
+    30329  req 2 opt 0/0 4 2 [] 
+    30362  req 2 opt 0/0 4 2 [] 
+    30367  req 2 opt 0/0 3 2 [] 
+## 7421 usduc-ecedb6f8-dvn-mint delegate ('0x059ff336130bf4160301ed1275189bdca5581733', 'Safe 2') owner ('0x059ff336130bf4160301ed1275189bdca5581733', 'Safe 2')
+    30168 Solana req 1 opt 1/2 3 2 [] 
+    30184 Base req 1 opt 1/2 3 2 [] 
+## 7421 xavier-69b1ac63-dvn-mint delegate ('0xab315111f5cc2d069ff3421a1d632317b962d600', 'Safe 1') owner ('0x8f7e5f0d9d6376575e4ef32cfad93da0a98b698c', 'plain key')
+    30168 Solana req 1 opt 1/2 3 2 [] 
