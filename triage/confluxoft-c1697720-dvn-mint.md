@@ -1,7 +1,7 @@
 ---
 id: confluxoft-c1697720-dvn-mint
 format: 2
-title: "Forged bridge messages mint $CFX without backing"
+title: "Forged bridge messages mint Conflux's CFX token without backing"
 status: candidate
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
