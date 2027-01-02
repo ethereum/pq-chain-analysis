@@ -2,7 +2,7 @@
 id: beldex-6ad12e76-dvn-mint
 format: 2
 title: "Forged bridge messages mint BDX without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -136,12 +136,38 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/77ba8c6f7805cfb1ff14780de4eaeb6c58e1b206/message-minters-below-7/MintersBelow3.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0x5be316030e6d1fae8e364c49256720bf69059d30"
+  fn: "getOwners()(address[])"
+  is: ["0xcee603b0b3d4d092f957f3703d2387e36c9ab31d", "0x8e14558cdcdaf457d4961409f0b3f13ed69ed2c6"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0xcee603b0b3d4d092f957f3703d2387e36c9ab31d"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0x8e14558cdcdaf457d4961409f0b3f13ed69ed2c6"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8853f2d842c7bbb8f53feb86e68f061dbede18a2/minter-homes-3/README.md"
+  says: "the other chains that were read mint BDX too; none locks it"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BDX: three verifiers, three keys; a 2-of-2 Safe of keys can switch them; the run mints the supply again; the other end mints, nothing locked"
+  claims: "e7b5cfdaf85f857d7dcdd3f98ff59e718a791d05e70e96409f6689859a168ed4"
 related: []
 ---
 
@@ -176,8 +202,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: two keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the three keys the verifiers need.
+- Where forged BDX can go: nowhere found that pays out something else. On BNB Chain the other end is the token itself and mints (home). Every burn of it on Ethereum was a bridge send.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added where the forged tokens can go and another way in (#7391).

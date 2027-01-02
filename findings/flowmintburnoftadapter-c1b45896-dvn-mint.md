@@ -2,7 +2,7 @@
 id: flowmintburnoftadapter-c1b45896-dvn-mint
 format: 2
 title: "Forged bridge messages mint WFLOW without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -142,18 +142,56 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/77ba8c6f7805cfb1ff14780de4eaeb6c58e1b206/message-minters-below-7/MintersBelow3.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0xe975e6acd49c1870c4c4e9dff07c75f3b0cfbf8a"
+  fn: "getOwners()(address[])"
+  is: ["0xc5c08a8bda188e3bb76f94fa0f6b9836232e1140", "0xcba72f6742c610576d2a40f1d2795e44057ad713", "0xdafe8210b136d48d3e6828b6602a2fb63e4eba3c"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0xc5c08a8bda188e3bb76f94fa0f6b9836232e1140"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0xcba72f6742c610576d2a40f1d2795e44057ad713"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0xdafe8210b136d48d3e6828b6602a2fb63e4eba3c"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home-peer"
+  call: "0xc1b45896b5fc9422a8f779653808297bb4f546f9"
+  fn: "peers(uint32)(bytes32)"
+  args: [30336]
+  is: "0x000000000000000000000000d296588850bee2770136464ffdddd78c32f2a07c"
+  says: "the contract on Flow that this one sends to"
+  for: [what, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8853f2d842c7bbb8f53feb86e68f061dbede18a2/minter-homes-3/README.md"
+  says: "the contract on Flow locks 2.9 million FLOW and pays all of it out on a genuine message from here"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: WFLOW: three verifiers, four keys; a 2-of-3 Safe of keys can switch them; the run mints the supply again; Flow's contract pays out its locked coins"
+  claims: "f6312838b08df51c9595504ff13a7610135d6592f58ea89fbecbea49c08f9bd1"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of WFLOW: it mints WFLOW when a message from Flow says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints WFLOW at will.
+This contract is the LayerZero bridge of WFLOW: it mints WFLOW when a message from Flow says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints WFLOW at will. Sent home to Flow, they release the 2.9 million FLOW locked there.
 
 ## Evidence
 
@@ -182,8 +220,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: two keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the four keys the verifiers need.
+- Where forged WFLOW can go: its home contract on Flow locks 2.9 million FLOW and pays out to whoever sends WFLOW home. That message is genuine, so no further key is needed (home, read on that chain on 2 January 2027). So a forger takes the originals too, not only new tokens.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added where the forged tokens can go and another way in (#7391).

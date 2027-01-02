@@ -2,7 +2,7 @@
 id: myoft-0a9e3dde-dvn-mint
 format: 2
 title: "Forged bridge messages mint MD without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -136,18 +136,51 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/77ba8c6f7805cfb1ff14780de4eaeb6c58e1b206/message-minters-below-7/MintersBelow3.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0xfb1fd7048522299d64db0c88c59412e54ccd60c2"
+  fn: "getOwners()(address[])"
+  is: ["0xfc23ef5dc2ebdde9b9f138bc4c4c5e972b088163", "0x532be72b9a40583714174bedd23365e1d26f807a"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0xfc23ef5dc2ebdde9b9f138bc4c4c5e972b088163"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0x532be72b9a40583714174bedd23365e1d26f807a"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home-peer"
+  call: "0x0a9e3dde12e4519c9d89df69bd738490c9466bf4"
+  fn: "peers(uint32)(bytes32)"
+  args: [30168]
+  is: "0x106b8e3e89891b1eb0b54570331fac1cb95e4f73ecdad37314ab9bfa7718f81a"
+  says: "the account on Solana that this one sends to"
+  for: [what, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8853f2d842c7bbb8f53feb86e68f061dbede18a2/minter-homes-3/README.md"
+  says: "the bridge on Solana locks 12.3 million MD for what is minted here; sending home from here passes"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MD: three verifiers, five keys; a 1-of-2 Safe can switch them; the run mints the supply again; the Solana end locks originals for what is minted here"
+  claims: "2a477da189283c5caa5d23b3d27edf7b05553d4c441247f1af7ef65f0c6369dc"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of MD: it mints MD when a message from Solana says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints MD at will.
+This contract is the LayerZero bridge of MD: it mints MD when a message from Solana says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints MD at will. Sent home to Solana, they release the 12.3 million MD locked there.
 
 ## Evidence
 
@@ -176,8 +209,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: the one key of that Safe can name other verifiers at once (switch), and is ECDSA too. That is fewer than the five keys the verifiers need.
+- Where forged MD can go: its bridge on Solana locks 12.3 million MD for whoever sends MD home. That message is genuine, so no further key is needed (home, read on 1 January 2027; the payout was not run there). So a forger takes the originals too, not only new tokens.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added where the forged tokens can go and another way in (#7391).

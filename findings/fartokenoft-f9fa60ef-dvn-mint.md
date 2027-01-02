@@ -2,7 +2,7 @@
 id: fartokenoft-f9fa60ef-dvn-mint
 format: 2
 title: "Forged bridge messages mint FAR without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -154,18 +154,35 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/77ba8c6f7805cfb1ff14780de4eaeb6c58e1b206/message-minters-below-7/MintersBelow3.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "home-peer"
+  call: "0xf9fa60ef4f23f00cce403cc4d2c11baf4880a0d6"
+  fn: "peers(uint32)(bytes32)"
+  args: [30109]
+  is: "0x0000000000000000000000001a53f62a8eeee5cea2aa822dd0c8b5ed1ff20159"
+  says: "the contract on Polygon that this one sends to"
+  for: [what, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8853f2d842c7bbb8f53feb86e68f061dbede18a2/minter-homes-3/README.md"
+  says: "the contract on Polygon locks 3.76 billion FAR and pays all of it out on a genuine message from here"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: FAR: four verifiers, six keys, within a fixed cap; the key 0x59d8e70a can switch them; the run mints the supply again; Polygon's contract pays out its locked tokens"
+  claims: "c6d043791e4ba5cec1e7d807b8b56c38636239d14423de70b79ac1da3024bd5a"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of FAR: it mints FAR when a message from BNB Chain says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys mints FAR up to its cap, about eleven times the supply here.
+This LayerZero bridge mints FAR when a message from BNB Chain says so. It counts once four verifiers have signed it with ECDSA keys. Whoever recovers six keys mints FAR up to its cap, about eleven times the supply here. Sent home to Polygon, they release the 3.76 billion FAR locked there.
 
 ## Evidence
 
@@ -194,8 +211,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the six keys the verifiers need.
+- Where forged FAR can go: its home contract on Polygon locks 3.76 billion FAR and pays out to whoever sends FAR home. That message is genuine, so no further key is needed (home, read on that chain on 2 January 2027). So a forger takes the originals too, not only new tokens.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added where the forged tokens can go and another way in (#7391).

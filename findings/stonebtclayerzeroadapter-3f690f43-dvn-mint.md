@@ -2,7 +2,7 @@
 id: stonebtclayerzeroadapter-3f690f43-dvn-mint
 format: 2
 title: "Forged bridge messages mint SBTC without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -129,18 +129,46 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/77ba8c6f7805cfb1ff14780de4eaeb6c58e1b206/message-minters-below-7/MintersBelow3.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "redeem"
+  call: "0x7dbac0aa440a25d7fb43951f7b178ff7a809108d"
+  data: "0xf3fef3a3000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf00000000000000000000000000000000000000000000000003bbd717ce0f3800"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x094c0e36210634c3cfa25dc11b96b562e0b07624":
+      stateDiff:
+        "0x89ba97a3b851030a81c4397de9305fa42f2f80bfa6472ff362be1037ebb85716": "0x0000000000000000000000000000000000000000000000000de0b6b3a7640000"
+  is: "0x"
+  says: "a stranger with 0.269 SBTC takes all the cbBTC in the token's vault, one for one"
+  for: [what, notes]
+- id: "redeem-pot"
+  call: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x7dbac0aa440a25d7fb43951f7b178ff7a809108d"]
+  is: 26904510
+  says: "the vault had 0.269 cbBTC to pay with at the block"
+  for: [what, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8853f2d842c7bbb8f53feb86e68f061dbede18a2/minter-homes-3/README.md"
+  says: "no contract on the other chains that were read locks SBTC; the vault is open to anyone for cbBTC"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SBTC: one verifier, two keys; the key 0xc1364ad8 can switch it; the run mints the supply again; the daily cap limits only sends; the vault pays cbBTC to anyone"
+  claims: "8caee7272559ef290e4c696fa275c37773b81de37d89d5e717e541a4d752fce9"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of SBTC: it mints SBTC when a message from BNB Chain says so. The message counts once one verifier has signed it with ECDSA keys, two of its signers. A quantum attacker who recovers two keys mints SBTC at will.
+This LayerZero bridge mints SBTC when a message from BNB Chain says so. It counts once one verifier has signed it with ECDSA keys, two of its signers. Whoever recovers two keys mints SBTC at will. Anyone who holds it gets cbBTC for it from its vault here, while that has some.
 
 ## Evidence
 
@@ -169,8 +197,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the two keys the verifiers need.
+- Where forged SBTC can go: its vault 0x7dbac0aa pays cbBTC for it to anyone, one for one, as far as it has any: 0.269 at the block (redeem, redeem-pot). WBTC and FBTC are for listed accounts. The other ends mint and hold none locked; two of the nine could not be read (home).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added where the forged tokens can go and another way in (#7391).

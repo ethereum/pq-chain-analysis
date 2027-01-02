@@ -2,7 +2,7 @@
 id: katoftupgradeable-8f051ca7-dvn-mint
 format: 2
 title: "Forged bridge messages mint KAT without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -154,18 +154,71 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/77ba8c6f7805cfb1ff14780de4eaeb6c58e1b206/message-minters-below-7/MintersBelow3.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0xd0673f989bc3ba9314d0aaf28bfc84e99b7898cc"
+  fn: "getOwners()(address[])"
+  is: ["0x21a2db679b4e9f6183e3143cc7dcfef955b400a6", "0x6f8cc67a7f6c61e4047ac4870583899cc1fbd08a", "0x4a658d678804dd0a4ad0a2c26ad4f4eb2517154b", "0xa697656ac37ee1f59a8a5318f61601b4c208960d", "0x73d8846324b30477ea3ac055589e40f39de497f8", "0xa43901c63f7702c407378e55e0d0eb4064a2ae31"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0x21a2db679b4e9f6183e3143cc7dcfef955b400a6"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0x6f8cc67a7f6c61e4047ac4870583899cc1fbd08a"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0x4a658d678804dd0a4ad0a2c26ad4f4eb2517154b"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-4"
+  code: "0xa697656ac37ee1f59a8a5318f61601b4c208960d"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-5"
+  code: "0x73d8846324b30477ea3ac055589e40f39de497f8"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-6"
+  code: "0xa43901c63f7702c407378e55e0d0eb4064a2ae31"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home-peer"
+  call: "0x8f051ca72a3440d83b18e71c3e59676203ab8f91"
+  fn: "peers(uint32)(bytes32)"
+  args: [30375]
+  is: "0x0000000000000000000000008f051ca72a3440d83b18e71c3e59676203ab8f91"
+  says: "the contract on Katana that this one sends to"
+  for: [what, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8853f2d842c7bbb8f53feb86e68f061dbede18a2/minter-homes-3/README.md"
+  says: "the contract on Katana locks 134.6 million KAT and pays all of it out on a genuine message from here"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: KAT: two required and three of four optional verifiers, seven keys; a 3-of-6 Safe can switch them; the run mints the supply again; Katana's contract pays out its lock"
+  claims: "46a907b817d517a4b6aa8676efb48301ed0f6f7fd661a68d6a2f718ad72062cf"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of KAT: it mints KAT when a message from Base says so. The message counts once five verifiers have signed it with ECDSA keys. A quantum attacker who recovers seven keys mints KAT at will.
+This contract is the LayerZero bridge of KAT: it mints KAT when a message from Base says so. The message counts once five verifiers have signed it with ECDSA keys. A quantum attacker who recovers seven keys mints KAT at will. Sent home to Katana, they release the 134.6 million KAT locked there.
 
 ## Evidence
 
@@ -194,8 +247,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: three keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the seven keys the verifiers need.
+- Where forged KAT can go: its home contract on Katana locks 134.6 million KAT and pays out to whoever sends KAT home. That message is genuine, so no further key is needed (home, read on that chain on 2 January 2027). So a forger takes the originals too, not only new tokens.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added where the forged tokens can go and another way in (#7391).

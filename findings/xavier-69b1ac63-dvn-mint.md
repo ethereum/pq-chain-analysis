@@ -2,7 +2,7 @@
 id: xavier-69b1ac63-dvn-mint
 format: 2
 title: "Forged bridge messages mint xavier without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -136,18 +136,46 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/77ba8c6f7805cfb1ff14780de4eaeb6c58e1b206/message-minters-below-7/MintersBelow3.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0xab315111f5cc2d069ff3421a1d632317b962d600"
+  fn: "getOwners()(address[])"
+  is: ["0x8f7e5f0d9d6376575e4ef32cfad93da0a98b698c"]
+  says: "the one owner of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0x8f7e5f0d9d6376575e4ef32cfad93da0a98b698c"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home-peer"
+  call: "0x69b1ac639c0153b8eae75e4c19a176d07071683c"
+  fn: "peers(uint32)(bytes32)"
+  args: [30168]
+  is: "0x9db1a4043553a20942f81b4d3fa47b81ec50efeb5d683167169a0adb72017247"
+  says: "the account on Solana that this one sends to"
+  for: [what, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8853f2d842c7bbb8f53feb86e68f061dbede18a2/minter-homes-3/README.md"
+  says: "the bridge on Solana locks 19.0 million xavier for what is minted here; sending home from here passes"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: xavier: two verifiers, three keys; a 1-of-1 Safe can switch them; the run mints the supply again; the Solana end locks originals"
+  claims: "c70055717aacac3c1bc1b86a76b72014c32b91be87aade111c6f0486f1d60b4e"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of xavier: it mints xavier when a message from Solana says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints xavier at will.
+This contract is the LayerZero bridge of xavier: it mints xavier when a message from Solana says so. It counts once two verifiers have signed it with ECDSA keys. Whoever recovers three keys mints xavier at will. Sent home to Solana, they release the 19.0 million xavier locked there.
 
 ## Evidence
 
@@ -176,8 +204,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: the one key of that Safe can name other verifiers at once (switch), and is ECDSA too. That is fewer than the three keys the verifiers need.
+- Where forged xavier can go: its bridge on Solana locks 19.0 million xavier for whoever sends xavier home. That message is genuine, so no further key is needed (home, read on 1 January 2027; the payout was not run there). So a forger takes the originals too, not only new tokens.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added where the forged tokens can go and another way in (#7391).
