@@ -1,0 +1,61 @@
+Ran 1 test for test/Guard.t.sol:Guard
+[PASS] test_guard() (gas: 12523947)
+Logs:
+  ----
+  vault: 0x1265a81d42d513Df40d0031f8f2e1346954d665a
+  wait, seconds: 86400
+  it has no guardian: with the owner's keys forged and the curator replaced, no other account can cancel
+  ----
+  vault: 0x28d24D4380B26A1Ef305Ad8D8DB258159E472F33
+  wait, seconds: 259200
+  its guardian: 0x6e9d65eC80D69b1f508560Bc7aeA5003db1f7FB7
+  the forged keys name another guardian and a shorter wait: neither counts at once
+  one second before the wait ends: the guardian is still the same, and the market still closed
+  the guardian cancels all three: a month later none of them can be accepted
+  ----
+  vault: 0x34eCe536d2ae03192B06c0A67030D1Faf4c0Ba43
+  wait, seconds: 259200
+  it has no guardian: with the owner's keys forged and the curator replaced, no other account can cancel
+  ----
+  vault: 0x5593bf07cB1aDa24462EF23240c530441BBAd3e8
+  wait, seconds: 259200
+  it has no guardian: with the owner's keys forged and the curator replaced, no other account can cancel
+  ----
+  vault: 0x749794E985Af5a9A384B9cEe6D88DaB4CE1576A1
+  wait, seconds: 259200
+  its guardian: 0x66Ed8855B47E0D6E6aDa3ADc9B14900e81dE4da1
+  the forged keys name another guardian and a shorter wait: neither counts at once
+  one second before the wait ends: the guardian is still the same, and the market still closed
+  the guardian cancels all three: a month later none of them can be accepted
+  ----
+  vault: 0x9a8bC3B04b7f3D87cfC09ba407dCED575f2d61D8
+  wait, seconds: 259200
+  its guardian: 0x777498D046d593F747Fd5884A73B3b9964479711
+  the forged keys name another guardian and a shorter wait: neither counts at once
+  one second before the wait ends: the guardian is still the same, and the market still closed
+  the guardian cancels all three: a month later none of them can be accepted
+  ----
+  vault: 0xd41830d88dfD08678b0B886E0122193d54b02Acc
+  wait, seconds: 259200
+  its guardian: 0x6e9d65eC80D69b1f508560Bc7aeA5003db1f7FB7
+  the forged keys name another guardian and a shorter wait: neither counts at once
+  one second before the wait ends: the guardian is still the same, and the market still closed
+  the guardian cancels all three: a month later none of them can be accepted
+  ----
+  vault: 0xD50DA5F859811A91fD1876C9461fD39c23C747Ad
+  wait, seconds: 259200
+  its guardian: 0x6e9d65eC80D69b1f508560Bc7aeA5003db1f7FB7
+  the forged keys name another guardian and a shorter wait: neither counts at once
+  one second before the wait ends: the guardian is still the same, and the market still closed
+  the guardian cancels all three: a month later none of them can be accepted
+  ----
+  vault: 0xd63070114470f685b75B74D60EEc7c1113d33a3D
+  wait, seconds: 259200
+  its guardian: 0x6e9d65eC80D69b1f508560Bc7aeA5003db1f7FB7
+  the forged keys name another guardian and a shorter wait: neither counts at once
+  one second before the wait ends: the guardian is still the same, and the market still closed
+  the guardian cancels all three: a month later none of them can be accepted
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 6.24s (6.13s CPU time)
+
+Ran 1 test suite in 6.25s (6.24s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
