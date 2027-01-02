@@ -2,7 +2,7 @@
 id: gnosissafe-a6e77a92-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-1 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -23,8 +23,8 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
-  whose: operator
+  usd: 1219816
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -212,19 +212,17 @@ checks:
   is: [142750521989492, 20980126839978, 94647795971510, 8500, 8100, 5783470453565448336]
   says: "Aave counts $1.4M of this Safe's deposits and $0.2M of its debt"
   for: [what, justification, notes]
+- id: bridge-senders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b5384d05d3e6ac89e169eeed7aaef2f1ce9d591e/safe-owner-payments/bridge-senders/README.md"
+  says: "the payers behind the owner's money that aren't known, and the owner's share without them"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "skylenet:T-01a2c8e7-026d-729e-9161-e7b375f65507, DeepSeek"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: one forged owner key meets the 1-of-1 threshold, the owners can swap in signer contracts, and whose is operator from the corrected whole-life reading."
-  claims: "ec9dd223aa780c9d4295e0e610288918e69588f2516168c62d587f031b457fc8"
+reviews: []
 related: []
 ---
 
@@ -254,15 +252,20 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xa6e77a924493d1380992cc96a56df6f5856ccd7c: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $0
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $1,219,816, all of it on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,427,505 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the Safe's deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $1.4M of deposits against $0.2M of debt, so $1.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $7.5M and took out $6.2M. No other account paid in. So the money is read as the owners' own.
+- Whose money: open. Read from an index of the chain up to block 26,738,500, by full address, not re-run here. The owner paid in $7.5M and took out $6.2M, and no other account paid in. But of what still counts, $2.2M had just reached him from Relay, whose sender isn't known, and 402.8 ETH from the plain account 0xe930f0a5 (bridge-senders). Without those, the owner's share of what the Safe holds is 5%, 0% and 5% by three counts.
+
+### Questions
+
+- Whose money is it? Who sent the $2.2M that Relay paid out to the owner, and whose is 0xe930f0a5? If both are the owner, the money is the owner's own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from mixed to operator: payers read again by full address, equal payments each counted (#6709).
+- 2027-01-02: `whose` open again and the card back to a candidate: the senders behind the owners' payments were read on the other chains (#6677). `value.usd` now counts deposits.
