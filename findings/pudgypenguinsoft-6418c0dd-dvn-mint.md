@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Require a verifier that checks post-quantum signatures on every route, once one exists."
+action: "Close the route to Solana before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: mint
@@ -143,6 +143,44 @@ checks:
   ref: "https://github.com/skylenet/pq-chain-analysis/blob/0b3be3cb92845775960c70f1c64d530fbc17450b/message-minters-below/MintersBelow.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: home-peer
+  call: "0x6418c0dd099a9fda397c766304cdd918233e8847"
+  fn: "peers(uint32)(bytes32)"
+  args: [30168]
+  is: "0x0c62eaf29960f1d81079779ba4280619ae57e5e848b442d9ac9591e06dec0d6d"
+  says: "the contract on Solana that this one sends PENGU to"
+  for: [what, notes]
+- id: home-lock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b6a6c92faf061e5c8959f110eb22309222d81196/minter-homes-lock/README.md"
+  says: "the program on Solana locks 665.7 million PENGU; the payout was read, not run"
+  for: [what, action, notes]
+- id: route-owner
+  call: "0x6418c0dd099a9fda397c766304cdd918233e8847"
+  fn: "owner()(address)"
+  is: "0x0dbffc8a04fa09c181d2412daf36008b4f30cf33"
+  says: "this account sets which contract on each chain counts"
+  for: [action, notes]
+- id: route-close
+  call: "0x6418c0dd099a9fda397c766304cdd918233e8847"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075d80000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0dbffc8a04fa09c181d2412daf36008b4f30cf33"
+  is: "0x"
+  says: "called by that account, it clears the route to Solana"
+  for: [action, notes]
+- id: route-close-other
+  call: "0x6418c0dd099a9fda397c766304cdd918233e8847"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075d80000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it refuses"
+  for: [notes]
+- id: route-closed
+  source: "0x6418c0dd099a9fda397c766304cdd918233e8847"
+  file: "@layerzerolabs/oapp-evm/contracts/oapp/OAppCore.sol"
+  line: 69
+  has: 'if (peer == bytes32(0)) revert NoPeer(_eid);'
+  says: "with no contract set for a chain, nothing is sent there or accepted from there"
+  for: [action, notes]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -160,7 +198,7 @@ related: [dvn-06559ee3-dvn-ecdsa-signers, dvn-06559ee3-rotate-signer-before-migr
 
 ## What happens
 
-PENGU is a LayerZero token: it mints PENGU when a message from Abstract says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys can double the supply with one message, at every holder's expense.
+PENGU is a LayerZero token: it mints PENGU when a message from Abstract says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints PENGU at will, sends it home to Solana, and takes the 665.7 million locked there.
 
 ## Evidence
 
@@ -189,9 +227,13 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 190,488,995 PENGU; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- Where forged PENGU can go: LayerZero's program on Solana locks 665.7 million PENGU in an account it owns (home-lock). A transfer home is a genuine message, so it needs no further key. The lock was read on 2 January 2027. The payout was not run.
+- What it is worth: about $2.2 million at a market price that no feed here checks, and nobody could sell it at that price: the liquidity found on that chain was about $4.0 million. `value.usd` leaves it out, because our price list has no feed for it.
+- Closing the route: 0x0dbffc8a can clear it in one call (route-owner, route-close). Honest PENGU can't go home either until it is reopened.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2026-12-30: confirmed for #6671 by a second reader, who reran the test on another node session: the supply minted again, one verifier short refused.
+- 2027-01-02: names the PENGU locked on Solana that forged PENGU takes, and the route its team can close (#7391).

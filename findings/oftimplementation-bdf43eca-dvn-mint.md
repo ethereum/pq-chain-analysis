@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Require a verifier that checks post-quantum signatures on every route, once one exists."
+action: "Close the route to Sei before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: mint
@@ -137,6 +137,37 @@ checks:
   ref: "https://github.com/skylenet/pq-chain-analysis/blob/0b3be3cb92845775960c70f1c64d530fbc17450b/message-minters-below/MintersBelow.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: home-lock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b6a6c92faf061e5c8959f110eb22309222d81196/minter-homes-lock/README.md"
+  says: "the contract on Sei locks 41.8 million SEI and pays it out on a genuine message from here"
+  for: [what, action, notes]
+- id: route-owner
+  call: "0xbdf43ecadc5cef51b7d1772f722e40596bc1788b"
+  fn: "owner()(address)"
+  is: "0x54f565c70322708540b48e427c43973e25419d70"
+  says: "this account sets which contract on each chain counts"
+  for: [action, notes]
+- id: route-close
+  call: "0xbdf43ecadc5cef51b7d1772f722e40596bc1788b"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000076480000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x54f565c70322708540b48e427c43973e25419d70"
+  is: "0x"
+  says: "called by that account, it clears the route to Sei"
+  for: [action, notes]
+- id: route-close-other
+  call: "0xbdf43ecadc5cef51b7d1772f722e40596bc1788b"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000076480000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it refuses"
+  for: [notes]
+- id: route-closed
+  source: "0xbdf43ecadc5cef51b7d1772f722e40596bc1788b"
+  file: "OFTImplementation.sol"
+  line: 2020
+  has: 'if (peer == bytes32(0)) revert NoPeer(_eid);'
+  says: "with no contract set for a chain, nothing is sent there or accepted from there"
+  for: [action, notes]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -154,7 +185,7 @@ related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-mi
 
 ## What happens
 
-SEI is a LayerZero token: it mints SEI when a message from Sei says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys can double the supply with one message, at every holder's expense.
+SEI is a LayerZero token: it mints SEI when a message from Sei says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints SEI at will, sends it home to Sei, and takes the 41.8 million locked there.
 
 ## Evidence
 
@@ -183,9 +214,13 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 32,530,594 SEI; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- Where forged SEI can go: the contract on Sei locks 41.8 million SEI and pays them out when SEI is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
+- What it is worth: about $1.2 million at a market price that no feed here checks, and nobody could sell it at that price: the liquidity found on that chain was about $4 million. `value.usd` leaves it out, because our price list has no feed for it.
+- Closing the route: 0x54f565c7 can clear it in one call (route-owner, route-close). Honest SEI can't go home either until it is reopened.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2026-12-30: confirmed for #6671 by a second reader, who reran the test on another node session: the supply minted again, one verifier short refused.
+- 2027-01-02: names the SEI locked on Sei that forged SEI takes, and the route its team can close (#7391).

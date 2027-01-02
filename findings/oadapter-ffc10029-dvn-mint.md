@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Require a verifier that checks post-quantum signatures on every route, once one exists."
+action: "Close the route to Arbitrum before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: mint
@@ -176,6 +176,44 @@ checks:
   reverts_with: "Not authorized"
   says: "and refuses another account"
   for: [notes]
+- id: home-lock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b6a6c92faf061e5c8959f110eb22309222d81196/minter-homes-lock/README.md"
+  says: "the contract on Arbitrum locks 117.4 million CHIP and pays it out on a genuine message from here"
+  for: [what, action, notes]
+- id: route-owner
+  call: "0xffc1002994b1e9a744036d0abdaefe8356b7cf4e"
+  fn: "owner()(address)"
+  is: "0x5f0bc72fb5952b2f3f2e11404398ed507b25841f"
+  says: "this account sets which contract on each chain counts"
+  for: [action, notes]
+- id: route-close
+  call: "0xffc1002994b1e9a744036d0abdaefe8356b7cf4e"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x5f0bc72fb5952b2f3f2e11404398ed507b25841f"
+  is: "0x"
+  says: "called by that account, it clears the route to Arbitrum"
+  for: [action, notes]
+- id: route-close-other
+  call: "0xffc1002994b1e9a744036d0abdaefe8356b7cf4e"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it refuses"
+  for: [notes]
+- id: route-closed
+  source: "0xffc1002994b1e9a744036d0abdaefe8356b7cf4e"
+  file: "lib/LayerZero-v2/packages/layerzero-v2/evm/oapp/contracts/oapp/OAppCore.sol"
+  line: 69
+  has: 'if (peer == bytes32(0)) revert NoPeer(_eid);'
+  says: "with no contract set for a chain, nothing is sent there or accepted from there"
+  for: [action, notes]
+- id: send-limit
+  call: "0xffc1002994b1e9a744036d0abdaefe8356b7cf4e"
+  fn: "rateLimits(uint32)(uint256,uint256,uint256,uint256)"
+  args: [30110]
+  is: [19659327587000000000000, 1797371483, 50000000000000000000000000, 3600]
+  says: "at most 50 million CHIP an hour leave for Arbitrum"
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -193,7 +231,7 @@ related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-mi
 
 ## What happens
 
-This contract is the LayerZero bridge of CHIP: it mints CHIP when a message from Arbitrum says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys can double the supply with one message, at every holder's expense.
+This LayerZero bridge mints CHIP when a message from Arbitrum says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints CHIP at will, sends it home to Arbitrum, and takes the 117.4 million locked there.
 
 ## Evidence
 
@@ -223,9 +261,14 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
 - CHIP's `mint` runs only while the token is not paused and only for its adapter, an immutable in implementation 0xc233a565 that names this adapter; CHIP is not paused at the block.
+- Where forged CHIP can go: the contract on Arbitrum locks 117.4 million CHIP and pays them out when CHIP is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
+- Limit: at most 50 million CHIP an hour can leave for Arbitrum (send-limit). Taking all of it needs three rounds.
+- What it is worth: about $2.4 million at a market price that no feed here checks, and nobody could sell it at that price: the liquidity found on that chain was about $1.2 million. `value.usd` leaves it out, because our price list has no feed for it.
+- Closing the route: 0x5f0bc72f can clear it in one call (route-owner, route-close). Honest CHIP can't go home either until it is reopened.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2026-12-30: pause guard and the census reader's points of #6707 checked and added (#6695).
+- 2027-01-02: names the CHIP locked on Arbitrum that forged CHIP takes, and the route its team can close (#7391).

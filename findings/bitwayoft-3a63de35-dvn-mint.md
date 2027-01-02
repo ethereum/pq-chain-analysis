@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Require a verifier that checks post-quantum signatures on every route, once one exists."
+action: "Close the route to BNB Chain before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: mint
@@ -149,6 +149,37 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/Minters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: home-lock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b6a6c92faf061e5c8959f110eb22309222d81196/minter-homes-lock/README.md"
+  says: "the contract on BNB Chain locks 7.29 billion BTW and pays it out on a genuine message from here"
+  for: [what, action, notes]
+- id: route-owner
+  call: "0x3a63de3572c69a1307ff08394f3ee7702c16d25d"
+  fn: "owner()(address)"
+  is: "0x89ab9241aab22a86b4b5fd05628f3e3c34f9777f"
+  says: "this account sets which contract on each chain counts"
+  for: [action, notes]
+- id: route-close
+  call: "0x3a63de3572c69a1307ff08394f3ee7702c16d25d"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x89ab9241aab22a86b4b5fd05628f3e3c34f9777f"
+  is: "0x"
+  says: "called by that account, it clears the route to BNB Chain"
+  for: [action, notes]
+- id: route-close-other
+  call: "0x3a63de3572c69a1307ff08394f3ee7702c16d25d"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it refuses"
+  for: [notes]
+- id: route-closed
+  source: "0x3a63de3572c69a1307ff08394f3ee7702c16d25d"
+  file: "@layerzerolabs/oapp-evm/contracts/oapp/OAppCore.sol"
+  line: 69
+  has: 'if (peer == bytes32(0)) revert NoPeer(_eid);'
+  says: "with no contract set for a chain, nothing is sent there or accepted from there"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -167,7 +198,7 @@ related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migr
 
 ## What happens
 
-BTW is a LayerZero token: it mints BTW when a message from BNB Chain says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys can double the supply with one message, at every holder's expense.
+BTW is a LayerZero token: it mints BTW when a message from BNB Chain says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys mints BTW at will, sends it home to BNB Chain, and takes the 7.29 billion locked there.
 
 ## Evidence
 
@@ -196,9 +227,13 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 7,291,863,942 BTW; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- Where forged BTW can go: the contract on BNB Chain locks 7.29 billion BTW and pays them out when BTW is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
+- What it is worth: about $2.0 billion at a market price that no feed here checks, and nobody could sell it at that price: the liquidity found on that chain was about $89,000. `value.usd` leaves it out, because our price list has no feed for it.
+- Closing the route: 0x89ab9241 can clear it in one call (route-owner, route-close). Honest BTW can't go home either until it is reopened.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
 - 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. The sentence on the other routes was dropped: no check reads them.
+- 2027-01-02: names the BTW locked on BNB Chain that forged BTW takes, and the route its team can close (#7391).

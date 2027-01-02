@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Set verifiers that check post-quantum signatures for messages from Fraxtal, once such verifiers exist."
+action: "Close the route to Fraxtal before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: source
 checks:
 - id: credit
@@ -175,6 +175,37 @@ checks:
   says: "a Safe owner with no code, so one ECDSA key"
   for:
   - notes
+- id: home-lock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b6a6c92faf061e5c8959f110eb22309222d81196/minter-homes-lock/README.md"
+  says: "the contract on Fraxtal locks 19.1 million WFRAX and pays it out on a genuine message from here"
+  for: [what, action, notes]
+- id: route-owner
+  call: "0x04acaf8d2865c0714f79da09645c13fd2888977f"
+  fn: "owner()(address)"
+  is: "0xb1748c79709f4ba2dd82834b8c82d4a505003f27"
+  says: "this account sets which contract on each chain counts"
+  for: [action, notes]
+- id: route-close
+  call: "0x04acaf8d2865c0714f79da09645c13fd2888977f"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000762f0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xb1748c79709f4ba2dd82834b8c82d4a505003f27"
+  is: "0x"
+  says: "called by that account, it clears the route to Fraxtal"
+  for: [action, notes]
+- id: route-close-other
+  call: "0x04acaf8d2865c0714f79da09645c13fd2888977f"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000762f0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it refuses"
+  for: [notes]
+- id: route-closed
+  source: "0x7d412dfc7eef6b04d0af258830b203f05598a5a8"
+  file: "node_modules/@fraxfinance/layerzero-v2-upgradeable/oapp/contracts/oapp/OAppCoreUpgradeable.sol"
+  line: 90
+  has: 'if (peer == bytes32(0)) revert NoPeer(_eid);'
+  says: "with no contract set for a chain, nothing is sent there or accepted from there"
+  for: [action, notes]
 sources:
 - who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
   date: 2026-12-29
@@ -192,7 +223,7 @@ related: []
 
 ## What happens
 
-Wrapped Frax is a LayerZero token that mints WFRAX when a transfer from Fraxtal is delivered. A delivery counts once five verifiers sign it with ECDSA keys, and no inbound limit is set. A quantum attacker who forges those signatures could mint any amount.
+Wrapped Frax is a LayerZero token that mints WFRAX when a transfer from Fraxtal is delivered. A delivery counts once five verifiers sign it with ECDSA keys, and no inbound limit is set. A quantum attacker who forges them mints at will, sends WFRAX home, and takes the 19.1 million locked there.
 
 ## Evidence
 
@@ -218,8 +249,12 @@ The proxy delegates to WFRAXTokenOFTUpgradeable 0x7d412dfc. _credit (lines 123-1
 - OFTReceived events from Fraxtal in blocks 26,088,000 to the block: 624. The Solana peer (eid 30168) was set and cleared at block 26,142,317; only Fraxtal is a live route seen in PeerSet events.
 - deployer 0x0990be6db8c785fbbf9ded8baec612a10cae814b; found among the creations of a bridge card's deployer (#6288). An earlier review of this address under the signed-shortcut pattern removed it; it did not judge the LayerZero route.
 - Ruled out: a delivery that passes without every required verifier.
+- Where forged WFRAX can go: the contract on Fraxtal locks 19.1 million WFRAX and pays them out when WFRAX is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
+- What it is worth: about $5.0 million at a market price that no feed here checks, and nobody could sell it at that price: the liquidity found on that chain was about $0.9 million. `value.usd` leaves it out, because our price list has no feed for it.
+- Closing the route: 0xb1748c79 can clear it in one call (route-owner, route-close). Honest WFRAX can't go home either until it is reopened.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26733000.
 - 2026-12-29: judgment written for #6288; proposed MEDIUM.
+- 2027-01-02: names the WFRAX locked on Fraxtal that forged WFRAX takes, and the route its team can close (#7391).

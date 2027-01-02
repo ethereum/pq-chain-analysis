@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Require a verifier that checks post-quantum signatures on every route, once one exists."
+action: "Close the route to Arbitrum before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: mint
@@ -123,6 +123,44 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/Minters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: home-peer
+  call: "0x044fe33895cb7c6e4566da8e24420c1110933a63"
+  fn: "peers(uint32)(bytes32)"
+  args: [30110]
+  is: "0x0000000000000000000000000829b87d4f8b4c347a0643248d3017d7bc7fa0b0"
+  says: "the contract on Arbitrum that this one sends WOLF to"
+  for: [what, notes]
+- id: home-lock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b6a6c92faf061e5c8959f110eb22309222d81196/minter-homes-lock/README.md"
+  says: "the contract on Arbitrum locks 100.0 billion WOLF and pays it out on a genuine message from here"
+  for: [what, action, notes]
+- id: route-owner
+  call: "0x044fe33895cb7c6e4566da8e24420c1110933a63"
+  fn: "owner()(address)"
+  is: "0x9e6bbd2204ef8df16b5e6db01d13f8a339f82d55"
+  says: "this account sets which contract on each chain counts"
+  for: [action, notes]
+- id: route-close
+  call: "0x044fe33895cb7c6e4566da8e24420c1110933a63"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9e6bbd2204ef8df16b5e6db01d13f8a339f82d55"
+  is: "0x"
+  says: "called by that account, it clears the route to Arbitrum"
+  for: [action, notes]
+- id: route-close-other
+  call: "0x044fe33895cb7c6e4566da8e24420c1110933a63"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it refuses"
+  for: [notes]
+- id: route-closed
+  source: "0x044fe33895cb7c6e4566da8e24420c1110933a63"
+  file: "@layerzerolabs/oapp-evm/contracts/oapp/OAppCore.sol"
+  line: 69
+  has: 'if (peer == bytes32(0)) revert NoPeer(_eid);'
+  says: "with no contract set for a chain, nothing is sent there or accepted from there"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -141,7 +179,7 @@ related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-mi
 
 ## What happens
 
-WOLF is a LayerZero token: it mints WOLF when a message from Solana says so. The message counts once one verifier has signed it with ECDSA keys. A quantum attacker who recovers two keys can double the supply with one message, at every holder's expense.
+WOLF is a LayerZero token: it mints WOLF when a message from Solana says so. The message counts once one verifier has signed it with ECDSA keys. A quantum attacker who recovers two keys mints WOLF at will, sends it home to Arbitrum, and takes the 100.0 billion locked there.
 
 ## Evidence
 
@@ -170,9 +208,13 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 73,187,083,261 WOLF; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- Where forged WOLF can go: the contract on Arbitrum locks 100.0 billion WOLF and pays them out when WOLF is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
+- What it is worth: about $387 million at a market price that no feed here checks, and nobody could sell it at that price: no market was found on that chain. `value.usd` leaves it out, because our price list has no feed for it.
+- Closing the route: 0x9e6bbd22 can clear it in one call (route-owner, route-close). Honest WOLF can't go home either until it is reopened.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
 - 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. The sentence on the other routes was dropped: no check reads them.
+- 2027-01-02: names the WOLF locked on Arbitrum that forged WOLF takes, and the route its team can close (#7391).
