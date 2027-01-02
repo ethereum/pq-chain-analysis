@@ -1,7 +1,7 @@
 ---
 id: gnosissafe-f726311f-owner-ecdsa-keys
 format: 2
-title: "Two forged owner keys can empty this 2-of-3 Safe"
+title: "Two forged owner keys can empty this 2-of-3 Safe and steer its vaults"
 status: candidate
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
@@ -23,9 +23,9 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 1383
-  whose: operator
-  basis: held
+  usd: 13540
+  whose: mixed
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -182,7 +182,7 @@ checks:
   args: ["0xf726311f85d45a7fecffbc94bd8508a0a39958c6"]
   is: 7497858587808227353179
   says: "the Safe holds 7,498 aprUSDC"
-  for: [what, evidence-3]
+  for: [what, whose, notes]
 - id: taken
   call: "0xf726311f85d45a7fecffbc94bd8508a0a39958c6"
   data: "0x6a761202000000000000000000000000214b47c50057efaa7adc1b1c2608c3751cd77d780000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000019675b0c4411563625b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008289d45005212a591dc92fd8e54c68d9e1acf0228e26d8cb37cd951916ae1011bb5cc4575d8788d5cd05f75cb8c2f9c5a27a5fa0bcea69dc32621e9d9a78cef2f01bd47e1ca61a068b55496fbacd93a4798e81708716bcc541458199db01e365cad12aa7bac873d78bd74462e2ca161bd9cd35bb44140600c42761aed8ad9d0a29b41c000000000000000000000000000000000000000000000000000000000000"
@@ -194,14 +194,14 @@ checks:
         "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with two test keys set as owners, their signatures send all of the aprUSDC to a stranger"
-  for: [what, evidence-3, justification]
+  for: [what, justification, notes]
 - id: refused
   call: "0xf726311f85d45a7fecffbc94bd8508a0a39958c6"
   data: "0x6a761202000000000000000000000000214b47c50057efaa7adc1b1c2608c3751cd77d780000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000019675b0c4411563625b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008289d45005212a591dc92fd8e54c68d9e1acf0228e26d8cb37cd951916ae1011bb5cc4575d8788d5cd05f75cb8c2f9c5a27a5fa0bcea69dc32621e9d9a78cef2f01bd47e1ca61a068b55496fbacd93a4798e81708716bcc541458199db01e365cad12aa7bac873d78bd74462e2ca161bd9cd35bb44140600c42761aed8ad9d0a29b41c000000000000000000000000000000000000000000000000000000000000"
   from: "0x9999999999999999999999999999999999999999"
   reverts: true
   says: "with the real owners the same call is refused"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: one-short
   call: "0xf726311f85d45a7fecffbc94bd8508a0a39958c6"
   data: "0x6a761202000000000000000000000000214b47c50057efaa7adc1b1c2608c3751cd77d780000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000019675b0c4411563625b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008289d45005212a591dc92fd8e54c68d9e1acf0228e26d8cb37cd951916ae1011bb5cc4575d8788d5cd05f75cb8c2f9c5a27a5fa0bcea69dc32621e9d9a78cef2f01bd47e1ca61a068b55496fbacd93a4798e81708716bcc541458199db01e365cad12aa7bac873d78bd74462e2ca161bd9cd35bb44140600c42761aed8ad9d0a29b41c000000000000000000000000000000000000000000000000000000000000"
@@ -272,6 +272,114 @@ checks:
   is: 45338317
   says: "of its 3.96 billion shares there, 45 could be redeemed at the block"
   for: [notes]
+- id: vault-2-owner
+  call: "0x4edfab296f8eb15ac0907cf9ecb7079b1679da57"
+  fn: "owner()(address)"
+  is: "0xf726311f85d45a7fecffbc94bd8508a0a39958c6"
+  says: "the Safe owns the vault Apostro Ethena USDe"
+  for: [what, evidence-2, whose, notes]
+- id: vault-2-wait
+  call: "0x4edfab296f8eb15ac0907cf9ecb7079b1679da57"
+  fn: "timelock()(uint256)"
+  is: 259200
+  says: "a new market waits three days there"
+  for: [what, notes]
+- id: vault-2-guardian
+  call: "0x4edfab296f8eb15ac0907cf9ecb7079b1679da57"
+  fn: "guardian()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "and no guardian can stop it"
+  for: [notes]
+- id: vault-3-owner
+  call: "0x0d2bba9593b9477aa7171de303fb48b2bcd36d29"
+  fn: "owner()(address)"
+  is: "0xf726311f85d45a7fecffbc94bd8508a0a39958c6"
+  says: "the Safe owns the vault Apostro ETH Core"
+  for: [what, evidence-2, whose, notes]
+- id: vault-3-wait
+  call: "0x0d2bba9593b9477aa7171de303fb48b2bcd36d29"
+  fn: "timelock()(uint256)"
+  is: 172800
+  says: "a new market waits two days there"
+  for: [what, notes]
+- id: vault-3-guardian
+  call: "0x0d2bba9593b9477aa7171de303fb48b2bcd36d29"
+  fn: "guardian()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "and no guardian can stop it"
+  for: [notes]
+- id: vault-4-owner
+  call: "0x214b47c50057efaa7adc1b1c2608c3751cd77d78"
+  fn: "owner()(address)"
+  is: "0xf726311f85d45a7fecffbc94bd8508a0a39958c6"
+  says: "the Safe owns the vault Apostro Resolv USDC"
+  for: [what, evidence-2, whose, notes]
+- id: vault-4-wait
+  call: "0x214b47c50057efaa7adc1b1c2608c3751cd77d78"
+  fn: "timelock()(uint256)"
+  is: 259200
+  says: "a new market waits three days there"
+  for: [what, notes]
+- id: vault-4-guardian
+  call: "0x214b47c50057efaa7adc1b1c2608c3751cd77d78"
+  fn: "guardian()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "and no guardian can stop it"
+  for: [notes]
+- id: vault-5-owner
+  call: "0xff5b00730ba463994fe0dbf574c538da258bc2ca"
+  fn: "owner()(address)"
+  is: "0xf726311f85d45a7fecffbc94bd8508a0a39958c6"
+  says: "the Safe owns the vault Apostro USDC Core"
+  for: [what, evidence-2, whose, notes]
+- id: vault-5-wait
+  call: "0xff5b00730ba463994fe0dbf574c538da258bc2ca"
+  fn: "timelock()(uint256)"
+  is: 172800
+  says: "a new market waits two days there"
+  for: [what, notes]
+- id: vault-5-guardian
+  call: "0xff5b00730ba463994fe0dbf574c538da258bc2ca"
+  fn: "guardian()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "and no guardian can stop it"
+  for: [notes]
+- id: reports-frontier
+  call: "0xed9278c5188f37670b33ef3b00729e38260cd5d5"
+  fn: "totalAssets()(uint256)"
+  is: 9240167453805
+  says: "the vault Frontier reports 9,240,167 USDC"
+  for: [notes]
+- id: reports-resolv
+  call: "0x214b47c50057efaa7adc1b1c2608c3751cd77d78"
+  fn: "totalAssets()(uint256)"
+  is: 6072056922368
+  says: "the vault Resolv USDC reports 6,072,056 USDC"
+  for: [notes]
+- id: vault-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/33669b84c37c04853bae4591e7055b0c4049c65b/multisig-power/apostro/run.txt"
+  says: "the run on a fork, vault by vault: what two keys take, and who is refused"
+  for: [what, evidence-3, justification, whose, notes]
+- id: vault-run-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/33669b84c37c04853bae4591e7055b0c4049c65b/multisig-power/apostro/Apostro.t.sol"
+  says: "the test that made it"
+  for: [evidence-3, notes]
+- id: curator
+  call: "0x4edfab296f8eb15ac0907cf9ecb7079b1679da57"
+  fn: "curator()(address)"
+  is: "0xc91578e51bce35844e345cc7f733b4bbf6721734"
+  says: "the curator, who could also name a market or cancel one"
+  for: [notes]
+- id: curator-owners
+  call: "0xc91578e51bce35844e345cc7f733b4bbf6721734"
+  fn: "getOwners()(address[])"
+  is: ["0x7063d2bb154c640c5fdc81767c2ccd1b96132865", "0x182a1ecc5df72054ef075227dbfddc282eba58c2", "0x0f01e9688b181b424fdfa0c18301c9aedc6ea454"]
+  says: "is a Safe with the same three owners"
+  for: [notes]
+- id: own-share
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/33669b84c37c04853bae4591e7055b0c4049c65b/multisig-power/apostro/owners-share.txt"
+  says: "the three counts of what the Safe holds itself, with the fee shares as the team's"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-02
@@ -284,13 +392,13 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that two of its three owners sign. All three owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 7,498 aprUSDC.
+This Safe obeys two of its three owners, all ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 7,498 aprUSDC. After two or three days it can also take what the vaults the Safe owns haven't lent out: 11,144 USDe and 0.66 ETH at the block.
 
 ## Evidence
 
 - [checkNSignatures](https://etherscan.io/address/0xd9db270c1b5e3bd161e8c8503c55ceabee709552#code) recovers each owner's signature with ECDSA and then asks only whether that address is an owner.
-- [This Safe](https://etherscan.io/address/0xf726311f85d45a7fecffbc94bd8508a0a39958c6#readProxyContract) needs two of its three owners, none with code.
-- In a simulation, two test keys in the owners' places make the Safe send all its [aprUSDC](https://etherscan.io/address/0x214b47c50057efaa7adc1b1c2608c3751cd77d78?a=0xf726311f85d45a7fecffbc94bd8508a0a39958c6) to a stranger; with its real owners it refuses the same call.
+- [This Safe](https://etherscan.io/address/0xf726311f85d45a7fecffbc94bd8508a0a39958c6#readProxyContract) needs two of its three owners, none with code. It owns Apostro's vaults, such as [the one for USDe](https://etherscan.io/address/0x4edfab296f8eb15ac0907cf9ecb7079b1679da57#readContract).
+- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/33669b84c37c04853bae4591e7055b0c4049c65b/multisig-power/apostro/run.txt), two test keys in the owners' places move the vaults' free money into a market of the attacker's, who takes it. With the real owners, or with one key, the Safe refuses.
 
 ## Reviewer notes
 
@@ -312,8 +420,12 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDC $1k. `value.usd` doesn't count apfUSDC $3.21M, aprUSDC $1.74M, apcUSDC $76k. Those prices are the vault's own rate, times the price of what it takes in. Of the largest, almost nothing could be redeemed at the block (redeemable).
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: three vaults of Apostro pay this Safe their fees in new shares (fees-1 to fees-3), and nobody ever deposited there for it (fees-only). Those shares are nearly all it holds, so it is the operator's. It also owns the vaults; what that lets it do with their money was not read here. Who paid in is in the table (who-paid).
+- `value.usd` is $13,540: $1,383 that the Safe holds, and $12,157 that the run takes from the vaults it owns (11,144 USDe, 0.66 ETH and $1.70), by the tool's prices.
+- The vaults: it owns eight. The largest report $9.2M (Frontier), $6.1M (Resolv USDC) and $351k (USDC Core), but at the block almost all of that is lent out in markets with nothing left to withdraw. What borrowers pay back later could be taken the same way.
+- Depositors see a new market on chain two or three days before it opens. They can withdraw in that time, but only what isn't lent out. No guardian can stop the market; the curator could, and it is a Safe of the same three owners (curator-owners).
+- Whose money: what the Safe holds is the team's. Its shares are fees (fees-1 to fees-3, fees-only), and of the rest, money from accounts nothing ties to the owners is 0.09%, 0.06% and 0.42% of its holdings by three ways of counting (own-share). What the vaults hold is their depositors'. So the value is mixed.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: what the owner keys can take from the vaults was run and counted; `whose` is mixed for it (#7481).

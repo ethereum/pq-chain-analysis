@@ -427,6 +427,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: value.usd $2,071,929 equals the tool's figure (verify --value, deposits net of debt); $2.06M on deposit plus $9k in priced tokens; changed text matches; nothing else changed."
   claims: "88b8b3f9025e7495f054d04322dbe4a7eebdc7f35e513477e0edefaa0b23e610"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value $2,071,929 equals the file; the five named deposits sum to $2,062,731 (1.47M+0.45M+0.14M) plus $9,197 bare; fund depositors' money fits users; only value text and History changed."
+  claims: "8989e71ba123a29749bf5bc5cb28e409c824c5126fe47d0af1f04d9aad25a912"
 related: []
 ---
 
@@ -457,7 +463,7 @@ Rating: the eight owners can swap their keys for contracts in place. MEDIUM. The
 - Sourcify and Etherscan (a Similar Match only) for 0x38f6a1b46144faee6a6d9f79d8de264c18e23848: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 3 priced tokens = $2,071,929, of it $2,062,731 on deposit, net of debt
-- `value.usd` counts only the tokens and deposits our tool prices. The ten tokens were worth about $3,529,700 at the block, by the vaults', Aave's and Compound's own counts. That fits the fund's 3,413,670 shares.
+- `value.usd` counts only the tokens and deposits our tool prices: 736,025 yoEcoVault ($1.47M), 424,010 KPK_USDC_Yield ($0.45M), and 57,531 aEthUSDC, 47,906 KPK_USDC_Prime and 27,793 aEthUSDT ($0.14M together). The ten tokens were worth about $3,529,700 at the block, by the vaults', Aave's and Compound's own counts. That fits the fund's 3,413,670 shares.
 - The two runs are separate: the order is signed by test keys, and the taking is a call with the timelock's address and a stand-in code that batches calls. The wait between them can't be simulated in one call.
 - Safe 0x7bb5e307 (two of six) and three more accounts act through the module within limits. Read from every event of the module to the block: 129 permissions, none of which transfers a token. Payouts must name this Safe, and approvals name fixed contracts. A trade at a bad price isn't ruled out.
 - Whose money: the fund's contract names this Safe as its portfolio and sends deposits there (checks fund-safe, fund-moves, deposit, to-safe).
@@ -468,3 +474,4 @@ Rating: the eight owners can swap their keys for contracts in place. MEDIUM. The
 - 2026-12-31: the action names the signer form the Safe asks for; the module's limits read; the run takes ten tokens, not five: four worth $1.46 million were missing (#6753).
 - 2027-01-01: the card said the three days help if the real owners cancel. The same forged keys replace them first (#6869).
 - 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
+- 2027-01-02: the notes name the deposits that `value.usd` counts (the census on #7439).
