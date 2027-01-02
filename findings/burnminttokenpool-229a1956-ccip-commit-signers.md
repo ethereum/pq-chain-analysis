@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: both guards (no mint right, limit of 2 units) are shut, but the pool is the only one CCIP names, so condition 3 fails. Setters: two plain keys, each run, strangers refused."
   claims: "ab4927300f38d362097aa12b1368502bccd1fc8b57ad78d0f2b19cabbc66e72b"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The action now names giving the mint right to a PQ bridge; the admin 0xf4e55757 is a plain key (no code) and the grant passes from it, reverts from a stranger; other chains match the record."
+  claims: "16f81fd64ccf0063819edc5033ee2e66c98cf1b2057ba17d74ee733e2065d461"
 related:
 - offramp-26d3681d-commit-signer-quorum
 checks:

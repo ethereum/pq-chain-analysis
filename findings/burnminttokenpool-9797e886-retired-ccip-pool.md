@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: the token took this pool's mint right away (guard), but the newer pool can't mint either, so WMTX can't return and condition 3 fails. One plain key can give it back."
   claims: "073408bf2ee9b476d3d6b0da98656f0eefd1510734e43d5c7d4d24b00a2f8107"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card names the admin 0xf4e55757, a plain key, as able to give the mint right to a PQ bridge; the grant passes from it and reverts from a stranger; other chains match the record."
+  claims: "d5dc80d805608e3ea566745febd109489c9cbcbfb106cce5915e52c9bc84ac08"
 related:
 - commitstore-9b2eed6a-ocr-don-ecdsa-signers
 checks:
