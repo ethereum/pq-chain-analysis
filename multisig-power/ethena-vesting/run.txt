@@ -1,0 +1,48 @@
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 18.35s
+Compiler run successful!
+
+Ran 3 tests for test/EthenaVest.t.sol:EthenaVest
+[PASS] test_claim() (gas: 587566)
+Logs:
+  the recipient's claim passes
+  ENA paid, as it was: 2500000
+  the recipient's claim passes
+  ENA paid, once frozen: 2500000
+
+[PASS] test_empty_all() (gas: 2345649)
+Logs:
+  owners: 10
+  keys needed: 4
+  contract: 0x2146AA5807D96E6B2922a149CeE870F17347F1d0
+  ENA
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  the attacker holds from it, whole tokens: 1157784934
+  contract: 0x54B8c65f0635fD91C8729Dd3269C630d9AED54e5
+  ENA
+  the attacker holds from it, whole tokens: 81634934
+  contract: 0x00d851badd3432AdeEAf65DedC309c9F078f4C5A
+  sENA
+  the attacker holds from it, whole tokens: 18905411
+  contract: 0x42b6D0829F83d3e064ce4c8A1Ec044b22Ffa05D7
+  sENA
+  the attacker holds from it, whole tokens: 13490885
+  contract: 0xA4D47A2ca5F11175323155E1258bB15932f0534C
+  sENA
+  the attacker holds from it, whole tokens: 11243968
+
+[PASS] test_freeze() (gas: 855582)
+Logs:
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  four keys withdraw
+  four keys replace the claim list
+  a stranger can't freeze it
+  once frozen, the Safe itself can't withdraw, replace the claim list or the module
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 61.55s (61.53s CPU time)
+
+Ran 1 test suite in 61.55s (61.55s CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
