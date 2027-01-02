@@ -83,19 +83,19 @@ checks:
   fn: "quorum()(uint64)"
   is: 2
   says: "signatures this verifier needs of its own ECDSA signers"
-  for: [what, notes]
+  for: [what, evidence-2, notes]
 - id: "quorum-c9ca319f"
   call: "0xc9ca319f6da263910fd9b037ec3d817a814ef3d8"
   fn: "quorum()(uint64)"
   is: 3
   says: "signatures this verifier needs of its own ECDSA signers"
-  for: [what, notes]
+  for: [what, evidence-2, notes]
 - id: "quorum-d56e4eab"
   call: "0xd56e4eab23cb81f43168f9f45211eb027b9ac7cc"
   fn: "quorum()(uint64)"
   is: 2
   says: "signatures this verifier needs of its own ECDSA signers"
-  for: [what, notes]
+  for: [what, evidence-2, notes]
 - id: "delegate"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   fn: "delegates(address)(address)"
@@ -148,21 +148,21 @@ checks:
   line: 91
   has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
   says: "this verifier recovers each signature with ECDSA"
-  for: [what, justification, notes]
+  for: [what, evidence-2, justification, notes]
 - id: "ecdsa-c9ca319f"
   source: "0xc9ca319f6da263910fd9b037ec3d817a814ef3d8"
   file: "contracts/uln/dvn/MultiSig.sol"
   line: 104
   has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
   says: "this verifier recovers each signature with ECDSA"
-  for: [what, justification, notes]
+  for: [what, evidence-2, justification, notes]
 - id: "ecdsa-d56e4eab"
   source: "0xd56e4eab23cb81f43168f9f45211eb027b9ac7cc"
   file: "contracts/uln/MultiSig.sol"
   line: 65
   has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
   says: "this verifier recovers each signature with ECDSA"
-  for: [what, justification, notes]
+  for: [what, evidence-2, justification, notes]
 - id: "owner-setpeer"
   source: "0x932e9a0c0a1e8356cc96e01084245bfa348293f1"
   file: "lib/lz-address-book/lib/devtools/packages/oapp-evm/contracts/oapp/OAppCore.sol"
@@ -318,6 +318,46 @@ checks:
   is: "0x0"
   says: "no transaction guard is set"
   for: [notes]
+- id: "peer-30110"
+  call: "0x932e9a0c0a1e8356cc96e01084245bfa348293f1"
+  fn: "peers(uint32)(bytes32)"
+  args: [30110]
+  is: "0x000000000000000000000000e9c1ed112c6eb25020996ccc0b8bef1102dd9221"
+  says: "a sender is set for Arbitrum, so its messages are accepted"
+  for: [what, notes]
+- id: "peer-30184"
+  call: "0x932e9a0c0a1e8356cc96e01084245bfa348293f1"
+  fn: "peers(uint32)(bytes32)"
+  args: [30184]
+  is: "0x000000000000000000000000b560fc4f5b550f798f29f74d47484af8cf9947b4"
+  says: "a sender is set for Base, so its messages are accepted"
+  for: [what, notes]
+- id: "library-30110"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0x932e9a0c0a1e8356cc96e01084245bfa348293f1", 30110]
+  is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
+  says: "the library that decides whether a message from Arbitrum counts"
+  for: [evidence-2, notes]
+- id: "library-30184"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0x932e9a0c0a1e8356cc96e01084245bfa348293f1", 30184]
+  is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
+  says: "the library that decides whether a message from Base counts"
+  for: [evidence-2, notes]
+- id: "verifiers-30110"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000932e9a0c0a1e8356cc96e01084245bfa348293f1000000000000000000000000000000000000000000000000000000000000759e"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000c9ca319f6da263910fd9b037ec3d817a814ef3d8000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000000"
+  says: "a message from Arbitrum counts with three required verifiers, no optional one"
+  for: [what, evidence-2, justification, notes]
+- id: "verifiers-30184"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000932e9a0c0a1e8356cc96e01084245bfa348293f100000000000000000000000000000000000000000000000000000000000075e8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000c9ca319f6da263910fd9b037ec3d817a814ef3d8000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000000"
+  says: "a message from Base counts with three required verifiers, no optional one"
+  for: [what, evidence-2, justification, notes]
 - id: "home"
   ref: "https://github.com/skylenet/pq-chain-analysis/blob/9cbe75635c14b849ebda894cedadea66d479d577/minter-homes-7429/README.md"
   says: "the other ends on Polygon, Arbitrum and Base are the same adapter, mint too and hold no COLt"
@@ -334,17 +374,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every re-runnable check holds at block 26,740,000: three ECDSA verifiers (seven keys), the 2-of-5 Safe switches them and holds the minter role and token beacon; the token is unpaused, has no cap, and no other end locks COLt."
   claims: "382ce3927429af89bec9c534b41a5b44260558b17016b83b199bd6f90305e7b4"
+- who: "skylenet:T-01a2d444-d270-7737-bae0-7555104d50ad, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,740,000: all three routes need three ECDSA verifiers (seven keys); two keys of the 2-of-5 Safe switch them and mint, fewer than the seven the front names; token unpaused, nothing locked."
+  claims: "76513a9d5e582ecb7544c49605847493573fbfb5148cd48e3e4c72ce5b5899a6"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of COLt: it mints COLt when a message from Polygon says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers seven keys mints COLt at will; two keys of the Safe that sets the verifiers can also mint COLt.
+This contract is the LayerZero bridge of COLt: it mints COLt on a message from Polygon, Arbitrum or Base. All three routes need the same three verifiers, seven ECDSA keys. A quantum attacker who recovers seven keys mints COLt at will; two keys of the Safe that sets the verifiers can also mint COLt.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x932e9a0c0a1e8356cc96e01084245bfa348293f1#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Polygon through once three verifiers have signed it.
+- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Polygon, Arbitrum or Base through once three verifiers have signed it: seven ECDSA keys on every route.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt), test keys in the verifiers' place mint 3,153 COLt, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -353,7 +399,7 @@ This contract is the LayerZero bridge of COLt: it mints COLt when a message from
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The adapter checks the sender set for Polygon and calls its `_credit` (TwinBridgeAdapter.sol line 115), which calls the token's `mint` (line 121). The token's `mint` needs MINTER_BURNER_ROLE (TwinToken.sol line 103), which the adapter holds; it is not paused, and its pause stops transfers only. The Safe that sets the verifiers holds the minter, circuit-breaker and default-admin roles and owns the token's beacon, so it can mint COLt or replace the token code. The adapter has no pause, cap or rate-limit function and no message inspector is set; the owner sets the peer and the delegate.
 
-Peers are set for 3 chains; the run uses Polygon. Who can change it: 0x1c1f3cd3, a Safe that needs 2 of 5 owners (plain keys, no module, no guard), sets the verifiers.
+Peers are set for 3 chains: Polygon, Arbitrum and Base. All three routes require the same three verifiers (589dedbd, c9ca319f and d56e4eab; quorums 2, 3, 2: seven keys). The run uses Polygon. Who can change it: 0x1c1f3cd3, a Safe that needs 2 of 5 owners (plain keys, no module, no guard), sets the verifiers.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -368,7 +414,6 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - No pause function, rate limit or supply cap exists on the adapter, and the token has no cap; no message inspector is set. The owner sets the peer, the delegate and a message inspector.
-- The token mints through MINTER_BURNER_ROLE, held by the adapter and the Safe; it is not paused, and its pause stops transfers only. The Safe is the token's default admin and circuit-breaker, and owns its beacon, which can replace the token code.
 - The Safe that sets the verifiers needs 2 of its 5 plain ECDSA keys, with no module or guard.
 - A shorter way in: two keys of that Safe can switch verifiers, mint COLt directly and replace the token code; they are ECDSA too. That is fewer than the seven keys the verifiers need.
 - Where forged COLt can go: nowhere that pays out something else; the other ends on Polygon, Arbitrum and Base are the same adapter, mint too and hold none locked. Sending COLt home is accepted (home, read on 2 January 2027).

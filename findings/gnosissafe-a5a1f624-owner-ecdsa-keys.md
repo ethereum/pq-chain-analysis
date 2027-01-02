@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 1999870
   whose: operator
   basis: held
 activity:
@@ -231,6 +231,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: One plain ECDSA owner, threshold 1, no module or guard; a test key moves aEthWETH. The owner paid 1,735 ETH in, more than the $2.0M held net of debt. MEDIUM."
   claims: "9a2a7c2d28e21fe46a336847de5799868e1c09d2dc49616c151927533fc76867"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,999,870 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "113ffd1366b2b6d98a22d819a7a78d5f901aa198b993755aef5d7494b3391e4f"
 related: []
 ---
 
@@ -260,9 +266,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xa5a1f624e58269f4e0891ad3202c10bd307c3b5d: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $1,999,870, of it $1,999,870 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $9,516,001 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $9.5M of deposits against $7.5M of debt, so $2.0M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: owner 0x5610e988 paid in 1,735 ETH (check paid-by-owner). At the block's prices that is worth about $2.7M, more than the $2.0M the Safe holds, net of its debt. So the balance is read as the owners' own.
@@ -271,3 +277,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
