@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SEI mints at line 3376; our rerun minted the 32.5M supply again on four test keys and refused one verifier short; the delegate Safe is 2 of 3 plain keys, no module or guard."
   claims: "f3a6a13878a20046c18e61294e72cf05485b53cd96daafaf87a11b92f7dca068"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All three routes (Solana, Sei, HyperEVM) need 4 keys; run mints with them, one short refused; delegate = owner Safe 2-of-3 (plain keys), switch works, stranger refused; closing all matches close-all."
+  claims: "96119f7b68f1805f16bbeca52243e7c8402abc99182ba8a2a47fb67027cf6e45"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
