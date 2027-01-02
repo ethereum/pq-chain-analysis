@@ -2,9 +2,9 @@
 id: contract-f60f689e-dvn-mint
 format: 2
 title: "Forged bridge messages mint Dinari's tokenized stocks without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Forged verifier keys mint dShares at will; one key can switch verifiers, but none resists a quantum computer."
+justification: "One forged admin key mints dShares at will, and so do three verifier keys; no verifier resists a quantum computer."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -13,24 +13,24 @@ block: 26740000
 contract:
   address: "0xf60f689ec22fc2d485b3c734efe58538ccc28766"
   name:
-  project:
+  project: dinari
   label:
   code: bytecode
   code_url: https://etherscan.io/address/0xf60f689ec22fc2d485b3c734efe58538ccc28766#code
   proxy_of:
   copies: 1
   family:
-  upgradeable: yes
+  upgradeable: "yes"
   admin:
 value:
   usd: 4716
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Require a verifier that checks post-quantum signatures on every route, once one exists."
+action: "Move the admin role to a post-quantum account; require a post-quantum verifier on every route once one exists."
 evidence_level: executed
 checks:
 - id: "mint"
@@ -108,7 +108,7 @@ checks:
   args: ["0x06b09f6008780771980bfe7d4bb821f5f1aa60a3", 0]
   is: true
   says: "the key 0x06b09f60 is the default admin of the dShares' roles"
-  for: [notes]
+  for: [what, evidence-1, justification, action, notes]
 - id: "beacon-owner"
   call: "0x4062d9cbf85da2913880a3a5641cf05e85774f27"
   fn: "owner()(address)"
@@ -191,7 +191,7 @@ checks:
   code: "0x06b09f6008780771980bfe7d4bb821f5f1aa60a3"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, evidence-1, justification, action, notes]
 - id: "delegate-sent"
   nonce: "0x06b09f6008780771980bfe7d4bb821f5f1aa60a3"
   min: 1217
@@ -205,24 +205,83 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/82daada9280b65ed080c83519476fd6d9b8970fb/message-minters-below-17/MintersBelow15.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "admin-grants"
+  call: "0xf60f689ec22fc2d485b3c734efe58538ccc28766"
+  data: "0x67aff484000000000000000000000000999999999999999999999999999999999999999900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x06b09f6008780771980bfe7d4bb821f5f1aa60a3"
+  is: "0x"
+  says: "that key can give the minting role to anyone"
+  for: [what, evidence-1, justification, action, notes]
+- id: "admin-grants-other"
+  call: "0xf60f689ec22fc2d485b3c734efe58538ccc28766"
+  data: "0x67aff484000000000000000000000000999999999999999999999999999999999999999900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account cannot"
+  for: [notes]
+- id: "run-key"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2f556e100a2098e9d4fd0592ae387ed4fb6b40b9/dinari-7449/run.txt"
+  says: "the run on a fork: with the role from that key a stranger mints, without it not; the key also takes the USDC"
+  for: [what, evidence-3, justification, notes]
+- id: "run-key-test"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2f556e100a2098e9d4fd0592ae387ed4fb6b40b9/dinari-7449/Dinari.t.sol"
+  says: "the test that made it"
+  for: [evidence-3, notes]
+- id: "team"
+  source: "0x7f026dbf0613014b36c7b0780e0fc923d9226fa2"
+  file: "src/tokens/shares/IDShare.sol"
+  line: 9
+  has: "/// @author Dinari (https://github.com/dinaricrypto/sbt-contracts"
+  says: "the dShares' own source names Dinari as its author"
+  for: [project, what]
+- id: "sale-paid"
+  tx: "0xaa15608e68d6c8b94c3f66cd039252d71d400f7b0d4106dfb08452e980f4baa2"
+  to: "0xf60f689ec22fc2d485b3c734efe58538ccc28766"
+  ok: true
+  says: "a customer paid 3,000 USDC for an order of NVDA"
+  for: [whose, notes]
+- id: "sale-filled"
+  tx: "0x1e8ebca1946d4f81ea35cd34572c74fb981728273a99ea866cfba8182b12a3b8"
+  ok: true
+  says: "and received 17 NVDA"
+  for: [whose, notes]
+- id: "sale-closed"
+  call: "0xf60f689ec22fc2d485b3c734efe58538ccc28766"
+  fn: "canCall(address,bytes4)(bool)"
+  args: ["0x9999999999999999999999999999999999999999", "0xc3b9e995"]
+  is: false
+  says: "a stranger may not call the function that pays customers USDC"
+  for: [notes]
+- id: "no-credit"
+  call: "0xc423a0319fa35c688fc54d482659762151128aba"
+  fn: "totalSupply()(uint256)"
+  is: 0
+  says: "no VUSD, the diamond's credit to customers, existed"
+  for: [whose, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The role reads and the grant call show one plain key gives out the minting role, and the recorded fork run mints NVDA and AAPL with it. The library read shows two required verifiers with quorums two and one. The source line names Dinari. The two order transactions and the empty VUSD supply back whose money the USDC is."
+  claims: "57424e04e24d076387597c38a2788688092cf6ff34ff16cf3cf7d64e4c0e3523"
 related: []
 ---
 
 ## What happens
 
-This Dinari diamond is the LayerZero bridge of its dShares, tokenized stocks such as NVDA, AAPL, SPCX, AMC and NVD: it mints them when a message from Dinari's chain says so. The message counts once two verifiers sign it with ECDSA keys. A quantum attacker who recovers three keys mints them at will.
+This Dinari diamond mints dShares, tokenized stocks such as NVDA and AAPL, when a message from another chain says so. One plain key gives out the right to mint. A quantum attacker who recovers it mints them at will. So do three forged keys of the two verifiers that sign the messages.
 
 ## Evidence
 
-- The diamond's code is unverified, but it holds the role that [mints dShares](https://etherscan.io/address/0x7f026dbf0613014b36c7b0780e0fc923d9226fa2#code), and the simulation below shows a delivered message minting.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Dinari through once two verifiers have signed it.
-- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/82daada9280b65ed080c83519476fd6d9b8970fb/message-minters-below-17/run-1.txt), test keys in the verifiers' place mint 21.86 NVDA, the whole supply here again; one verifier short, the message is refused.
+- [One plain key](https://etherscan.io/address/0x06b09f6008780771980bfe7d4bb821f5f1aa60a3) is the admin of the roles that the diamond keeps, and the role for minting lets its holder [mint dShares](https://etherscan.io/address/0x7f026dbf0613014b36c7b0780e0fc923d9226fa2#code).
+- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Dinari's chain through once two verifiers have signed it.
+- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/2f556e100a2098e9d4fd0592ae387ed4fb6b40b9/dinari-7449/run.txt), that key gives a stranger the role, and he mints the whole supply of NVDA and AAPL again. Forging the two verifiers [does so for NVDA](https://github.com/ethereum/pq-chain-analysis/blob/82daada9280b65ed080c83519476fd6d9b8970fb/message-minters-below-17/run-1.txt).
 
 ## Reviewer notes
 
@@ -232,7 +291,9 @@ The LayerZero endpoint delivers a message once the receive library has the appro
 
 This is the queue's review/ row 115, filed under #6611 on the census's ruling; that row's PQ-17 reading stays in the pool. The five tokens' own rows are not affected: their code has had no lzReceive since block 25,576,772, and their LayerZero mints run here.
 
-Peers are set for 11 chains; the run uses Dinari. Who can change it: 0x06b09f60, a plain account that has sent 1,217 transactions, sets the verifiers.
+Peers are set for 11 chains, and each asks for the same number: two verifiers, three keys. The run uses Dinari's.
+
+A shorter way in: 0x06b09f60, a plain account that has sent 1,217 transactions. It is the roles' admin, so it gives the minting role to anyone (admin-grants), and no message is needed. It may also set the verifiers and replace the dShares' code through the beacon.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -244,16 +305,15 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - owner() and admin() at block 26,740,000: no answer
 - Sourcify and Etherscan for 0xf60f689ec22fc2d485b3c734efe58538ccc28766: not verified
 - value at block 26,740,000: 0.00 ETH + 1 priced token = $4,716
-- `value.usd` is what the contract itself holds. The run minted NVDA's supply again; what dShares redeem for was not measured, and no pool they redeem from was read.
+- `value.usd` is what the contract itself holds. The admin key can take it (run-key).
+- Forged shares can't be cashed in here by their holder alone: only role holders may have it pay out USDC (sale-closed). What they fetch in outside pools was not read.
+- Whose money: customers paid the USDC for shares, so it is sale proceeds. Example: 3,000 USDC in (sale-paid), 17 NVDA out four blocks later (sale-filled). The diamond credits customers in its own token VUSD, and none existed at the block (no-credit).
 - The default admin of the dShares' roles, and the beacon's owner, is the plain key 0x06b09f60, also the endpoint delegate.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, the other dShares, and a pause by the team.
-
-### Questions
-
-- Whose is the priced token the diamond holds ($4,716): the operator's or users'?
+- Not run: the other routes, the other dShares but AAPL, and a pause by the team.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who ran the shorter way in, and read all routes and whose the USDC is (#7449).

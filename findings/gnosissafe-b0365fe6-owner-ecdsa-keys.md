@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 484538
+  usd: 1711432
   whose: mixed
   basis: held
 activity:
@@ -229,6 +229,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: one forged owner key meets the 1-of-2 threshold, the owners can swap in signer contracts, and whose is mixed from the corrected whole-life reading."
   claims: "5570ca60cf9b28ede28e7e8a8d655275ad98f36b11d9fe452f68dfd8ba96b4ef"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,711,432 equals the value tool's figure at the block (was $484,538 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "5eae27f0b8ab80de954aeb6df96d4ea80969cf1361e9c9b4a7b74fb55d3ba760"
 related: []
 ---
 
@@ -258,10 +264,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xb0365fe6011ac1dd9e5ef031f94c9a125c091498: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 261.87 ETH + 1 priced token = $484,538
+- value at block 26,738,500: 261.87 ETH + 1 priced token = $1,711,432, of it $1,226,894 on deposit, net of debt
 - An owner that is itself a Safe is not needed for the attack: the plain keys are enough. Its own owners have to swap their keys too, or the owners replace it.
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,227,377 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $11.7M and took out $8.2M. Other accounts left $1.0M, the largest 0x2744dfd9 with $1.0M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
@@ -270,3 +276,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from operator to mixed: payers read again by full address, equal payments each counted (#6709).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

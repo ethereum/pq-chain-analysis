@@ -211,7 +211,7 @@ Rating: replaceOwner puts another account in an owner's place by an order of the
 - Sourcify for 0xd69d7a1031e6e63a162414f9a77278757690c30e: verified, name MultiSigWalletWithDailyLimit
 - value at block 26,740,000: 449.55 ETH + 9 priced tokens = $1,111,494
 - The simulation gives two owner accounts a few bytes of code that pass on a call. That stands for a transaction each forged key would send. Nothing in the wallet is changed.
-- What it holds, of the 889 tokens searched, at the block's prices: ETH worth $692,076, KNC worth $438,959, USDT worth $273,516, USDC worth $142,107. `value.usd` doesn't count its KNC, which our price list lacks.
+- What it holds, of the 889 tokens searched: ETH worth $692,076, KNC worth $427,216, USDT worth $273,516, USDC worth $142,107. `value.usd` doesn't count its KNC, which our price list lacks. The price of KNC is DefiLlama's for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - Who paid in was not read.
 
 ### Questions
@@ -221,3 +221,4 @@ Rating: replaceOwner puts another account in an owner's place by an order of the
 ### History
 
 - 2027-01-01: filed for #6610, from the search of holders of 889 tokens.
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).
