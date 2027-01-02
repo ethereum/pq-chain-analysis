@@ -301,6 +301,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, no module and no guard, the forged-owner run and the swap runs, all re-read; whose: operator, read under the census's ruling of 17:10 on #6709: the owner's payments came from accounts that also gave the owner ETH before it ran the Safe (limb 2), private accounts and not an exchange's, and nothing on the card or on chain contradicts it; MEDIUM: the owners can swap in post-quantum contract owners"
   claims: "ce3b6c72b99ad648bcf90156636771b200389cabb854fc7fb343d0daa781295a"
+- who: "skylenet:T-01a2d429-d68c-7129-a179-f179f9a76da9, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 34 checks re-ran ok, the record link opened: 1-of-1 Safe, one plain key, no module; whose mixed at 94% without the untied $15.3M; value $157,913,893 with deposits."
+  claims: "676173ac60b56416c406c0c472604e8463969ea8f91e92cce861f9850cfff746"
 related: []
 ---
 
