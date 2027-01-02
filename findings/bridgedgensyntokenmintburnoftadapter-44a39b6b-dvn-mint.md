@@ -25,12 +25,12 @@ contract:
 value:
   usd: 0
   whose: users
-  basis: held
+  basis: escrow
 activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Set verifiers that check post-quantum signatures for every route, once such verifiers exist.
+action: "Close both of its routes before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: token
@@ -266,6 +266,7 @@ checks:
   is: '0x8488dd29cfada0048214e87f1dcd4805e151b3f1'
   says: the account that can change the verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -277,6 +278,7 @@ checks:
   is: 0x
   says: that account can set other verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -295,6 +297,7 @@ checks:
   is: 604800
   says: that account is a timelock that waits at least seven days
   for:
+  - what
   - evidence-3
   - notes
 - id: token-supply
@@ -311,7 +314,7 @@ checks:
   is: "0x"
   at: 26738500
   says: "0x732008c7 can schedule a call in the timelock"
-  for: [evidence-3, notes]
+  for: [what, evidence-3, notes]
 - id: tl-run
   call: "0x8488dd29cfada0048214e87f1dcd4805e151b3f1"
   fn: "hasRole(bytes32,address)(bool)"
@@ -319,13 +322,66 @@ checks:
   is: true
   at: 26738500
   says: "anyone may run a scheduled call once the wait is over"
-  for: [evidence-3, notes]
+  for: [what, evidence-3, notes]
 - id: tl-key
   code: "0x732008c70ad45894182df3ac7eb3a3dc6cb7bcc0"
   is: empty
   at: 26738500
   says: "that account is a plain key"
-  for: [evidence-3, notes]
+  for: [what, evidence-3, notes]
+- id: home-peer
+  call: "0x44a39b6b0f544f7f1b0624d312eccd995433a3e4"
+  fn: "peers(uint32)(bytes32)"
+  args: [30412]
+  is: "0x0000000000000000000000005b90bcb2630ada13836fb6ebfc9e7c8b4b2cf509"
+  says: "the contract on Gensyn that this one sends AI to"
+  for: [what, notes]
+- id: home-lock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b6a6c92faf061e5c8959f110eb22309222d81196/minter-homes-lock/README.md"
+  says: "the contract on Gensyn locks 418.0 million AI and pays it out on a genuine message from here"
+  for: [what, action, notes]
+- id: route-owner
+  call: "0x44a39b6b0f544f7f1b0624d312eccd995433a3e4"
+  fn: "owner()(address)"
+  is: "0x8488dd29cfada0048214e87f1dcd4805e151b3f1"
+  says: "this account sets which contract on each chain counts"
+  for: [action, notes]
+- id: route-close
+  call: "0x44a39b6b0f544f7f1b0624d312eccd995433a3e4"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000076cc0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x8488dd29cfada0048214e87f1dcd4805e151b3f1"
+  is: "0x"
+  says: "called by that account, it clears the route to Gensyn"
+  for: [action, notes]
+- id: route-close-other
+  call: "0x44a39b6b0f544f7f1b0624d312eccd995433a3e4"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000076cc0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it refuses"
+  for: [notes]
+- id: route-closed
+  source: "0x44a39b6b0f544f7f1b0624d312eccd995433a3e4"
+  file: "@layerzerolabs/oapp-evm/contracts/oapp/OAppCore.sol"
+  line: 69
+  has: 'if (peer == bytes32(0)) revert NoPeer(_eid);'
+  says: "with no contract set for a chain, nothing is sent there or accepted from there"
+  for: [action, notes]
+- id: route-close-30184
+  call: "0x44a39b6b0f544f7f1b0624d312eccd995433a3e4"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075e80000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x8488dd29cfada0048214e87f1dcd4805e151b3f1"
+  is: "0x"
+  says: "called by that account, it clears the route to Base too"
+  for: [action, notes]
+- id: ways-home
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6691c4e08d5f8548d20677891d322aede4accea/minter-homes-lock/ways-home.txt"
+  says: "the other chains it sends to, and whether each has a route on to Gensyn"
+  for: [action, notes]
+- id: close-all
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6691c4e08d5f8548d20677891d322aede4accea/minter-homes-lock/close-all.txt"
+  says: "the run on a fork: with every route cleared by the owner, every send and every delivery is refused"
+  for: [action, notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -344,6 +400,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: five forged verifier keys mint 417,547,794 AI; timelock 0x8488dd29 has one proposer key, a seven-day delay and open execution."
   claims: "48662937ab669975d3a99197b3a43397e0142215f9b521c7b78de40b4a6d8c41"
+- who: "skylenet:T-01a2d512-8a78-7778-81d7-e575aa0addb4, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks pass: four Base verifiers (five keys), the timelock proposer key switching after 7 days (refused from another); both routes clear in the fork run; 418.0M AI lock on Gensyn pays on a genuine message."
+  claims: "91efd73a4721c4b892882807302624d25ac5e3d0469b269f4ba81be2fda8154d"
 related:
 - dvn-3a4636e9-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -353,7 +415,7 @@ related:
 
 ## What happens
 
-This LayerZero application mints AI on messages from other chains. A message from Base counts once four fixed verifiers sign it with ECDSA keys. A quantum attacker who derives five of those keys can fake a message and mint at least 417,547,794 at once.
+This LayerZero bridge mints AI on messages from Base. One counts once four verifiers sign it with ECDSA keys. With five of them, or one key that can switch the verifiers after seven days, a quantum attacker mints AI, sends it home to the Gensyn chain, and takes the 418.0 million locked there.
 
 ## Evidence
 
@@ -381,9 +443,15 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30412.
 - Who can use the timelock 0x8488dd29, at block 26,738,500: one key, 0x732008c7 orders any call, and seven days later anyone runs the call.
+- Where forged AI can go: the contract on Gensyn locks 418.0 million AI and pays them out when AI is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
+- What it is worth: about $4.5 million at a market price that no feed here checks, and nobody could sell it at that price: the liquidity found on that chain was none there, and about $0.3 million on Ethereum and Base. `value.usd` leaves it out, because our price list has no feed for it.
+- Closing the routes: forged AI can also reach Gensyn through Base (ways-home), so both have to be cleared. 0x8488dd29 can do it (route-owner, route-close). Then nothing can be sent or minted (close-all), honest AI included.
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the forged message run through the full route.
 - 2026-12-31: who can start the timelock, with checks (#209).
+- 2027-01-02: names the AI locked on Gensyn that forged AI takes, and the route its team can close (#7391).
+- 2027-01-02: the front counts the fewest forged keys by either path, the verifiers' or those that can switch them (#7194).
+- 2027-01-02: the action closes every route (skylenet, #7452).
