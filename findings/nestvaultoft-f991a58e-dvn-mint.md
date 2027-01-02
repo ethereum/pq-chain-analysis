@@ -229,7 +229,7 @@ checks:
   fn: "canCall(address,address,bytes4)(bool)"
   args: ["0x9999999999999999999999999999999999999999", "0xf991a58e1cfd4ac26843c33e0eb2adf47d341f2b", "0x77a84317"]
   is: true
-  says: "the authority allows any caller to call instantRedeem"
+  says: "the authority lets a caller with no role call instantRedeem"
   for: [what, notes]
 - id: "redeem-test"
   call: "0xf991a58e1cfd4ac26843c33e0eb2adf47d341f2b"
@@ -265,7 +265,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Plume needs five verifier keys (three verifiers), or three keys of the delegate Safe 0xa08a0dc4, which can switch the verifiers first; forged nACRDX redeems at once for the vault's USDC."
-  claims: "9c0ecb0956d03debddbd435e78b9d552ce157539860fc9c7aab49c2b3f1789fd"
+  claims: "9537091f231a3c7dc0461560deb12610fc63f02144d6050b56ae2744bb02c22b"
 related: []
 ---
 
@@ -289,7 +289,7 @@ A sender is set for one chain, Plume. Who can change it: 0xa08a0dc4, a Safe that
 
 A shorter way in: three keys of that Safe can name other verifiers at once (switch). That is fewer than the five keys the verifiers need.
 
-No cap, pause or rate limit. The vault's `instantRedeem` is open to any caller the authority allows (authority-open), and one share redeems at once for 0.998152 USDC (redeem-test); the vault counts 9.92 USDC of assets (total-assets).
+No cap, pause or rate limit. The vault's authority lets a holder of forged shares call `instantRedeem` (authority-open), and one share redeems at once for 0.998152 USDC (redeem-test); the vault counts 9.92 USDC of assets (total-assets).
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -304,7 +304,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract holds; the run minted the supply again, not measured.
 - Refused in the run: the same message with one verifier missing.
 - Fewest keys: five, through Plume (verifiers, quorum-38027580, quorum-589dedbd, quorum-a59ba433); the delegate Safe 0xa08a0dc4 needs three keys, fewer than that (delegate, switch).
-- Guards: no cap, pause or rate limit on the bridge mint; the vault's instant redemption is open to any caller the authority allows (authority-open).
+- Guards: no cap, pause or rate limit on the bridge mint; the vault's authority lets a holder of forged shares call `instantRedeem` (authority-open).
 - Where forged nACRDX can go: redeemed at once in its own vault for the USDC it holds (redeem-test, total-assets); on Plume the other end mints (home).
 
 ### History
