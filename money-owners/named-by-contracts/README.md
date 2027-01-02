@@ -24,3 +24,7 @@ For #6610 and #6677, 1 January 2027. Usual's own registry names `gnosissafe-dd82
 | `0xc912b568` | the contract that mints Usual's ETH0, `0xaad0a80f` | `TREASURY_MAINNET` in its source | ETH0's reserve, 775.3 wstETH |
 
 Not settled: `0x14bcd9da` owns Stream Finance's four vaults and their wrappers, and may take out what depositors paid in. It holds 35.3M USDC. No contract names it as their reserve.
+
+## Raw files
+
+`searched.txt` is the list of the 1,179 Safes searched. `storage.tsv` has every pair found in storage: the Safe (`v`, without `0x`), the contract, the number of writes, the first block and the slots. `code.tsv` has the pairs found in code. `hits.tsv` is both together, with names and functions, before any cut.
