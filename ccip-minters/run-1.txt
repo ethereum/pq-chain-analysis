@@ -1,0 +1,22 @@
+No files changed, compilation skipped
+
+Ran 2 tests for test/CrowMinter.t.sol:CrowMinter
+[PASS] test_f0a5cebd() (gas: 474565)
+Logs:
+  CROW supply, whole: 530
+  not from the router: refused
+  stranger got, whole: 1000000
+  receiver contract got, whole: 0
+  supply grew, whole: 1000000
+  same id again, stranger got, whole: 1000000
+
+[PASS] test_other_sender_and_chain() (gas: 96269)
+Logs:
+  another sender accepted (1 yes): 0
+  another sender refused: 0xf039f5720000000000000000000000000000000000000000000000000000000000000bad
+  another chain accepted (1 yes): 0
+  another chain refused: 0xafe7f4e0
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 51.79ms (51.91ms CPU time)
+
+Ran 1 test suite in 55.18ms (51.79ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
