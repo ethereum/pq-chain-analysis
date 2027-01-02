@@ -2,7 +2,7 @@
 id: safe-16f3b75b-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -286,7 +286,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d52f-eadc-74e7-8487-8ae3bde8a32b, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2 of 5 plain-key owners read; owner-key run moves the stETH; each shared Safe needs 2 and has 2+ of these plain keys; whose: owners 95.2-95.4%"
+  claims: "fe2005c8e99a5c7a3d0c7b7127ef4af6186595ed50ff0472eafae6487a2dcb30"
 related: [safe-6da86bf8-owner-ecdsa-keys, gnosissafe-78e99ed4-owner-ecdsa-keys, safe-67959227-owner-ecdsa-keys, safe-4523d43c-owner-ecdsa-keys]
 ---
 

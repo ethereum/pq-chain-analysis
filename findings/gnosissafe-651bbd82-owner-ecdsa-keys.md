@@ -2,7 +2,7 @@
 id: gnosissafe-651bbd82-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -318,7 +318,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d52f-eadc-74e7-8487-8ae3bde8a32b, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2 of 3 plain-key owners (getOwners, code) and the delay module's key, wait and owner read; owner-key run moves the sfrxETH; whose: owners 92.5-100%"
+  claims: "86f438ab8f2ff600c600bd5441046d29b374600723d78354885b1eb4745bd34f"
 related: []
 ---
 
