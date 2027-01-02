@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 16931632
+  usd: 23094839
   whose: mixed
   basis: held
 activity:
@@ -327,9 +327,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x2291f52bddc937b5b840d15e551e1da8c80c2b3c: verified, name GnosisSafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 2,724.72 ETH + 9 priced tokens = $16,931,632
+- value at block 26,738,500: 2,724.72 ETH + 9 priced tokens = $23,094,839, of it $6,163,207 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,178 ETH in Liquity ($6.4M), 2,945 stETH ($4.5M), 2,725 ETH ($4.2M), 85.68 WBTC ($4.1M), 2,552 WETH ($3.9M), 2,197,451 skyMoneyUsdsFlagship ($2.2M). It owes $0.3M to Liquity. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,178 ETH in Liquity ($6.4M), 2,945 stETH ($4.5M), 2,725 ETH ($4.2M), 85.68 WBTC ($4.1M), 2,552 WETH ($3.9M), 2,197,451 skyMoneyUsdsFlagship ($2.2M). It owes $0.3M to Liquity. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owner paid in $8.0M and took out nothing. Others left $160.0M: 0x711cd20b $75.5M and 0xf403c135 $24.1M the most. So part is the owner's own and part isn't shown to be.
 
@@ -342,3 +342,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: `whose` changed from users to mixed, now with a reading of who paid in (#6921).
 - 2026-12-31: `project` emptied: Safe wrote the code and doesn't hold these keys (#6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

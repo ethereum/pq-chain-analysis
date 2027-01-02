@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 82911855
   whose: mixed
   basis: held
 activity:
@@ -355,9 +355,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xf20b338752976878754518183873602902360704: verified, name Proxy
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $82,911,855, of it $82,911,855 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 39,885 aEthwstETH ($76.7M), 39,885 spwstETH ($76.6M). It owes $35.4M to Spark and $34.6M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 39,885 aEthwstETH ($76.7M), 39,885 spwstETH ($76.6M). It owes $35.4M to Spark and $34.6M to Aave. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $2,244.9M and took out $2,183.8M. 0x1fc75ad0 left $31.1M, and it had sent ETH to an owner who then ran the Safe. Others left $798.6M: 0xee7ae85f $193.9M and 0x46565eed $150.7M the most. So part is the owners' own and part isn't shown to be.
 
@@ -370,3 +370,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: `whose` changed from users to mixed, now with a reading of who paid in (#6921).
 - 2026-12-31: `project` emptied: Safe wrote the code and doesn't hold these keys (#6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

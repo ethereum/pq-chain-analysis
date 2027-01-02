@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 8302
+  usd: 2777448
   whose: mixed
   basis: held
 activity:
@@ -412,9 +412,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
 - Sourcify for 0x7b852ebc448b3638f971bac2c463db6578634f11: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $8,302
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $2,777,448, of it $2,769,146 on deposit, net of debt
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,457,944 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Left out of that sum: three Liquity loans, $21.7M of collateral against $7.8M of debt, and Compound, $3.2M against $0.9M (checks `liquity-*`, `compound-*`).
 - Aave counts $3.5M of deposits against $0.7M of debt, so $2.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. The amount in it is what passed, not the most that can leave.
@@ -427,3 +427,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is. `whose` stands.
 - 2026-12-31: #6709: corrected by its confirmer: it had missed the money in Liquity and Compound, the larger part of what the Safe holds. The rating stands.
 - 2027-01-01: `whose` from operator to mixed: money from three other accounts passed through the owner, traced asset by asset (#7102, #6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

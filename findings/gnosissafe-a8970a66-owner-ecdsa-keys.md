@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 1330680
+  usd: 5528531
   whose: operator
   basis: held
 activity:
@@ -392,9 +392,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xa8970a661c177d40163bac9d9828ddd5f99c4f14: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 4 priced tokens = $1,330,680
+- value at block 26,738,500: 0.00 ETH + 4 priced tokens = $5,528,531, of it $4,197,851 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 760,295 senPYUSDmain ($1.5M), 1,489,650 RLUSD/USDC-gauge ($1.5M), 1,403,705 spUSDC ($1.5M), 1,252,567 DAI ($1.3M), 1,026,989 steakUSDC ($1.2M), 74,148 RLUSD ($74k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 760,295 senPYUSDmain ($1.5M), 1,489,650 RLUSD/USDC-gauge ($1.5M), 1,403,705 spUSDC ($1.5M), 1,252,567 DAI ($1.3M), 1,026,989 steakUSDC ($1.2M), 74,148 RLUSD ($74k). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: owner 0xe629e424 paid in 5,899,500 USDC and 999,500 USDT (checks paid-by-owner). At the block's prices that is worth about $6.9M, more than the $5.5M the Safe holds. About $810k left again after the first of these payments, by a count of all its transfers; the rest covers 90% of the balance or more. So the balance is read as the owners' own.
 
@@ -404,3 +404,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 404
+  usd: 6485702
   whose: operator
   basis: held
 activity:
@@ -283,9 +283,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x7a90ff723c6ff80ddd17d2de53c60064bcd2bb77: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.26 ETH + 1 priced token = $404
+- value at block 26,738,500: 0.26 ETH + 1 priced token = $6,485,702, of it $6,485,298 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $6,485,298 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. 0x30089955 paid in all of the outside money, $2.6M. It also sent owner 0xe9fae76e 0.0123 ETH, all the ETH that owner ever received, and the owner has run the Safe with it nine times. Such a payer counts as an owner (census rulings on #6709 and #6753), so the money is read as the owners' own.
 
@@ -293,3 +293,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` set to operator: the only payer also paid for the owner's transactions (#6715).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

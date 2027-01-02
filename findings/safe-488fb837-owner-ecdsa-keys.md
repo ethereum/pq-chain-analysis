@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 121488
+  usd: 6344724
   whose: mixed
   basis: held
 activity:
@@ -317,9 +317,8 @@ What the beacon chain does with the order follows from its spec and wasn't run.
 
 - `value.usd` doesn't count the 433.69 ETH in validators (census ruling on #209, 2026-12-31).
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- Sourcify for 0x488fb8371ad8b20e39e3ce99d267e26c171b7d10: verified, name GnosisSafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 77.80 ETH + 3 priced tokens = $121,488
+- value at block 26,738,500: 77.80 ETH + 3 priced tokens = $6,344,724, of it $6,223,236 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
 - Aave counts $8.3M of deposits against $2.1M of debt, so $6.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else.
@@ -333,3 +332,4 @@ What the beacon chain does with the order follows from its spec and wasn't run.
 - 2026-12-31: `whose` kept: 0xba5012c5 and 0xa1ba2632 left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).
 - 2026-12-31: the validators' stake added (#6709).
 - 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
