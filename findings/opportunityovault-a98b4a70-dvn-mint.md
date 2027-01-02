@@ -108,14 +108,14 @@ checks:
   args: ["0xa98b4a70e17e55045cde4972b95bc2e8cec22a0f"]
   is: "0x5c2affd48b26cb604c555b158eecaa4f8ed30093"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000a98b4a70e17e55045cde4972b95bc2e8cec22a0f000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076b60000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000c9ca319f6da263910fd9b037ec3d817a814ef3d80000000000000000000000000000000000000000000000000000000000000000"
   from: "0x5c2affd48b26cb604c555b158eecaa4f8ed30093"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch-other
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000a98b4a70e17e55045cde4972b95bc2e8cec22a0f000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076b60000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000c9ca319f6da263910fd9b037ec3d817a814ef3d80000000000000000000000000000000000000000000000000000000000000000"
@@ -127,7 +127,7 @@ checks:
   code: "0x5c2affd48b26cb604c555b158eecaa4f8ed30093"
   is: empty
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, notes]
 - id: delegate-sent
   nonce: "0x5c2affd48b26cb604c555b158eecaa4f8ed30093"
   min: 0
@@ -192,6 +192,30 @@ checks:
   has: "function adminWithdraw( address token, uint256 amount, address receiver ) external onlyRole(ADMIN_ROLE) {"
   says: "an admin may move any token out of the vault"
   for: [notes]
+- id: app-owner
+  call: "0xa98b4a70e17e55045cde4972b95bc2e8cec22a0f"
+  fn: "owner()(address)"
+  is: "0x5c2affd48b26cb604c555b158eecaa4f8ed30093"
+  says: "that account owns this contract too"
+  for: [what, notes]
+- id: run-one-key
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/run-one-key.txt"
+  says: "the run on a fork: that account names itself the only verifier and a message it invented mints"
+  for: [what, justification, notes]
+- id: run-one-key-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/OneKey.t.sol"
+  says: "the test that made it"
+  for: [notes]
+- id: signed-monad
+  call: "0x0000000000000000000000000000000000000001"
+  data: "0xa0409eec9b5a6c5ffbc021d5d18c030d2aae64f35b5611d45c12622b4577c7f3000000000000000000000000000000000000000000000000000000000000001b2dd8790fcd975b9a0cd56c3c332decc53f260d72a0288f52d8ea67ac25b556c6354746dc88a445ac675a80599f568d1730029899f9130d59be22b08301ad5ca1"
+  is: "0x0000000000000000000000005c2affd48b26cb604c555b158eecaa4f8ed30093"
+  says: "the signature of this account's first Monad transaction recovers to it, so its public key is on chain"
+  for: [what, justification, notes]
+- id: signed-monad-tx
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/0261d393e9156536281398ce7dd70cc333e28a58/key-signed/README.md"
+  says: "the Monad transaction that signature is from, and how its hash is computed"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -205,12 +229,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint line, required verifiers and quorums, the delegate that switches them, the pinned fork run, and whose: transfers from non-owner accounts (deposit code for the vault), all re-read"
   claims: "9ff605cd8d046433cfade17299a8d6ecf47eed307c29d336bed3e40365a3b404"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Recomputed the Monad tx's signing hash (type 2, chain id 143): 0xa0409eec\u2026; the tx hash matches and it recovers to 0x5c2affd4, as the ecrecover check returns; 15 Monad txs; front backed."
+  claims: "b1d9c4629bb0970a3ca9ee7dbfd823af1e583d06bb989d07bd1fb6295d1d4b56"
 related: [dvn-373a6e5c-dvn-ecdsa-signers, dvn-373a6e5c-rotate-signer-before-migrating, dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-c9ca319f-dvn-ecdsa-signers, dvn-c9ca319f-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-aguaUSDCgc is a LayerZero token: it mints aguaUSDCgc when a message from Monad says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers eight keys can double the supply with one message, at every holder's expense.
+aguaUSDCgc is a LayerZero token, minted on messages from Monad. One counts once four verifiers sign it with ECDSA keys. With eight keys, or just its owner's plain key, which can first switch the verifiers, a quantum attacker doubles the supply, at every holder's expense.
 
 ## Evidence
 
@@ -224,7 +254,7 @@ aguaUSDCgc is a LayerZero token: it mints aguaUSDCgc when a message from Monad s
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85. On the route run, Monad, that takes four required verifiers, no optional one: 0x373a6e5c, 0x38027580, 0x589dedbd, 0xc9ca319f. Together they need eight keys. Each verifier is a contract that recovers its own signers with ECDSA.
 
-Who can change it: 0x5c2affd4, a plain account, sets the verifiers. It has sent 0 transactions.
+Who can change it: 0x5c2affd4, a plain account, sets the verifiers. It has sent none on Ethereum, but 15 on Monad from 26 August 2026 on, so its public key is public (signed-monad).
 
 The token is a vault share. Any holder can redeem it at once for USDC the vault holds (redeemEarly, line 410), and the vault holds 119.87 at the block. Forged shares could take that, and what arrives there later. That redemption was not run.
 
@@ -242,6 +272,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
 - It is a vault: accounts with no role deposit USDC and redeem shares for it, so what it holds is read as the depositors' (`users`). An admin may move any token out (adminWithdraw), so the USDC here now is not tied to one depositor.
+- Fewest keys: one. 0x5c2affd4 owns this contract and can switch the verifiers, name itself and have any message mint (switch, run-one-key).
 
 ### History
 
@@ -249,3 +280,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
 - 2026-12-30: whose money it holds shown from a deposit and the code; the sentence on other routes dropped (#6579).
 - 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. Added admin-withdraw, which backs the admin sentence.
+- 2027-01-02: the front names the one key that can switch the verifiers (#7194).
