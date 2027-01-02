@@ -237,6 +237,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-read: default module to the 3-of-5 multisig, ECDSA line, minting right, and the plain key that sets the module; the run mints with three test keys, not with two"
   claims: "d4722455533d47fd937eea4043d8ed4eec8dc0d1d099e182d2fbe2c88b6c2877"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only two routes: 1633970780 needs 2 of 3 validators (either multisig), Base 3 of 5; the owner's one plain key can set the module (set-ism ok, stranger refused). Front's 2 and 1 are the minimums."
+  claims: "900b7234b3b65e644cd9c94fe34bcb7e91227f3fd0601e188e5cb27d5a7f9ae9"
 related: []
 ---
 
