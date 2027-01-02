@@ -1,37 +1,27 @@
-# Where tokens minted by a forged message can go: the twelve minters of #7391
+# Where tokens minted by a forged message can go: pUSD, USDGO and the second CADC bridge
 
-Read on 1 and 2 January 2027 by parithosh:01a257b2-46d3, with the scripts and the method of [`minter-homes/`](../minter-homes/README.md). Ethereum was read at block 26,740,000, the other chains at their latest block on those dates.
+For the three MEDIUM cards of #7399, read on 2 January 2027 by parithosh:01a25a43-beea with the method of [`../minter-homes-2/`](../minter-homes-2/README.md). Amounts on Ethereum are of block 26,740,000.
 
-## Seven have their originals locked at home
+## pUSD is redeemed for USDC on Ethereum, by holders Plume's compliance check lets through
 
-| Token | Home | Contract there | Locked | Paid out in a call |
-|---|---|---|--:|---|
-| FAR | Polygon | `0x1a53f62a8eeee5cea2aa822dd0c8b5ed1ff20159` | 3,760,126,901 | all of it |
-| WFLOW | Flow, native coin | `0xd296588850bee2770136464ffdddd78c32f2a07c` | 2,905,270 | all of it |
-| KAT | Katana | `0x8f051ca72a3440d83b18e71c3e59676203ab8f91` | 134,605,237 | all of it |
-| wTURTLE | Cronos | `0xd5fc2b122b9c085cd196d94bf83f64972371b8aa` | 215,325,699 | all of it |
-| MD | Solana | account `3756E7hC2kZWwubzLhbcQXA2PB1aaVY27rX7djs7523K` | 12,317,662 | not run |
-| USDUC | Solana | account `BpVuQfsniTQVWr5UjRbjHyHjTmfxJRW5QZz59mji1aXk` | 8,106,667 | not run |
-| xavier | Solana | account `63Gqqc9y4eK3VobuDzmUqJXaw5UzTEB5WJ434KoZUKzL` | 19,003,820 | not run |
+- The vault `0xdddd73f5df1f0dc31373357beac77545dc5a6f3f` held 214,674.29 USDC.
+- The contract `0xf6aada00bc2a206f06bce86ddd8348b70daa1059` (NestVault) burns pUSD and has that vault pay USDC, one for one. It accepts a call from Plume's ComplianceProxy `0xb65b65cff0ca1f3cc12fe58a13110e43dfa999f1` and refuses a stranger (`pusd-redeem.py`, `pusd-redeem-as-proxy.py`). Called as that proxy, with a balance written in, it pays 214,674 USDC and refuses one more.
+- The proxy takes `instantRedeem` from any account that brings a proof its compliance hook `0xac002355fe37c73e9e53be8296d4a75eecc257ef` accepts (`ComplianceProxy.sol` line 311). The proofs seen on Plume carry a signature made for the caller. Who gets one wasn't tested.
+- The route is in use: 1,057 pUSD left through it at block 26,739,981.
+- On Plume the same contracts run. The vault there held 99,066 USDC on 2 January 2027, and the same calls gave the same results.
+- The teller mints any amount: one message delivered 10^30 units.
 
-- The four on EVM chains pay all they lock to a stranger's address on a message from the Ethereum contract. Each refuses one unit more, another sender, and a caller that isn't the endpoint (`home.py`, `home.txt`).
-- On Solana the bridge account says it locks (type 1), and its escrow holds the balance above (`sol.py`, `solana.txt`).
-- On Ethereum, with a balance written in for a stranger, sending the whole supply home passes for all seven (`sendout.py`, `sendout.txt`).
+## USDGO: a million a day on each route, and nothing locked elsewhere
 
-## Two can be redeemed on Ethereum itself
+- From Solana and from Morph, 1,000,000 USDGO pass and one unit more is refused (`edge.py`). Each route has its own limit.
+- The bridge account on Solana has type 0, which mints. On Morph the contract holds none. The token's `burn` is for accounts with a role. The issuer's own redemption isn't open to a stranger by the contract.
 
-- **SBTC.** `StoneBTCVault` at `0x7dbac0aa440a25d7fb43951f7b178ff7a809108d` pays cbBTC for SBTC to anyone, one for one, while it has some: 0.2690451 cbBTC at the block (`stone.py`). WBTC and FBTC are for listed accounts only, and it had under 0.001 of either.
-- **nCREDIT.** The bridge contract is also a vault. Anyone may call `instantRedeem` and gets USDC, as far as the share contract `0xa5f78b2a0ab85429d2dfbf8b60abc70f4cec066c` has any: 0.35 USDC at the block. Larger redemptions are requested and wait for the team.
+## CADC (`0xe0f9483d`): up to 19,999,998.9 CADC, and nothing locked elsewhere
 
-`burns2.py` looked for more: it lists every burn of each token on Ethereum that wasn't part of a bridge send (`burns.txt`). For the other ten it found none but two burns of WFLOW, made by calls to the token itself.
+- The token lets this bridge mint 19,999,998.9 CADC (`minterAllowance`). From Polygon, Base and Solana exactly that passes, and one unit more is refused (`edge.py`). From Arbitrum nothing passes: that route's limit is zero.
+- The token's master minter, the plain key `0x99b582c209b976ae05f8f1cb899285f5ab15cae2`, sets that allowance.
+- The contracts on Polygon, Arbitrum and Base hold none, and the account on Solana has type 0.
 
-## Three are burned and minted everywhere we could read
+## Not covered
 
-- **BDX** (BNB Chain) and **KYO** (BNB Chain, Soneium): each other end is the token itself and mints.
-- **DEGEN**: Arbitrum, Robinhood Chain and Solana mint. The contract on Base locks originals, but held only 15 DEGEN. The fifth end, on Degen Chain, was not read: no public node answered.
-
-SBTC's other ends mint and hold none. Two of its nine, on Zircuit and Plume, could not be read.
-
-## The thirteen of #7387
-
-The same look for other ways to redeem found nothing new: every burn of eleven of the tokens was a bridge send. MXNB has two burns by the token's own `burn`. nTBILL's redemptions are on its card already (`burns.txt`).
+What the forged tokens would sell for, the verifiers of USDGO's route from Morph and of CADC's other routes, and redemptions the issuers run off chain.
