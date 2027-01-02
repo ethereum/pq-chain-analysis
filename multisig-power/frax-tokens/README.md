@@ -43,7 +43,7 @@ After one day, four forged keys (`run-frxusd.txt`):
 - redeem made-up frxUSD for 477.66 USDC, 1.54 USDB and 100,000.18 AUSD, all those reserves hold;
 - replace the code of the USTB reserve, which then redeems its 788,482.40 USTB at Superstate and pays the attacker 8,936,262.92 USDC.
 
-**The other reserves couldn't be reached in the run.** BUIDL (15,968,121) and WTGXX (11,689,405), $27.7M together, move only to accounts that the issuer approves. They refuse a stranger and refuse the Safe. An attacker who replaces the code of those reserve contracts could still ask the issuer to redeem them. Whether the issuer pays is its decision, off the chain. At the block the redemption contract for BUIDL was paused and had no USDC.
+**The other reserves couldn't be reached in the run.** BUIDL (15,968,121) and WTGXX (11,689,405), $27.7M together, move only to accounts that the issuer approves. They refuse a stranger and refuse the Safe. An attacker who replaces the code of those reserve contracts could still ask the issuer to redeem them. Whether the issuer pays is its decision, off the chain. At the block the contract that pays for redeemed BUIDL, `0x57dd4e92712b0fbc8d3f3e3645eebcf2600acef0`, was paused and had no USDC to pay, so a redemption of BUIDL was refused in the run too, even for 1 BUIDL.
 
 ## Files
 

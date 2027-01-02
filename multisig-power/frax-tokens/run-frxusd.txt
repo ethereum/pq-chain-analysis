@@ -1,9 +1,7 @@
-Compiling 2 files with Solc 0.8.24
-Solc 0.8.24 finished in 8.16s
-Compiler run successful!
+No files changed, compilation skipped
 
-Ran 4 tests for test/FraxUsd.t.sol:FraxUsd
-[PASS] test_buidl_back() (gas: 786961)
+Ran 5 tests for test/FraxUsd.t.sol:FraxUsd
+[PASS] test_buidl_back() (gas: 788305)
 Logs:
   BUIDL
   in the reserve contract, whole tokens: 15968120
@@ -12,7 +10,18 @@ Logs:
   a stranger's call is refused
   the token refuses to move to the Safe
 
-[PASS] test_day() (gas: 3478289)
+[PASS] test_buidl_redeem() (gas: 10081916)
+Logs:
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  USDC the redemption can pay: 0.000000
+  refused, BUIDL: 15968120.790000
+  refused, BUIDL: 7984060.395000
+  refused, BUIDL: 1596812.079000
+  refused, BUIDL: 1.000000
+
+[PASS] test_day() (gas: 3480727)
 Logs:
   the timelock's wait, in hours: 24
   with the real owners the forged signatures are refused
@@ -39,7 +48,7 @@ Logs:
   USDC in Superstate's redemption: 9637910.798611
   with the contract's code replaced, its USTB is redeemed and pays the attacker USDC: 8936262.919780
 
-[PASS] test_ustb_back() (gas: 684259)
+[PASS] test_ustb_back() (gas: 685327)
 Logs:
   USTB
   in the reserve contract, whole tokens: 788482
@@ -48,7 +57,7 @@ Logs:
   a stranger's call is refused
   the token refuses to move to the Safe
 
-[PASS] test_wtgxx_back() (gas: 757641)
+[PASS] test_wtgxx_back() (gas: 758697)
 Logs:
   WTGXX
   in the reserve contract, whole tokens: 11689405
@@ -57,5 +66,6 @@ Logs:
   a stranger's call is refused
   the token refuses to move to the Safe
 
-Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 15.92s (20.44s CPU time)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 17.67s (17.64s CPU time)
 
+Ran 1 test suite in 17.69s (17.67s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
