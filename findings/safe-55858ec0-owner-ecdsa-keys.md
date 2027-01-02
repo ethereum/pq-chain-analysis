@@ -2,7 +2,7 @@
 id: safe-55858ec0-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -238,7 +238,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-5 Safe, five codeless owners, no module or guard; the override run sends all apyUSD with two test keys and fails one short; swapOwner gated by self-call; whose mixed per record (8-12%)"
+  claims: "8c63040fc1460e9595a89d39d744a71316fddfc79551ef0172fb3452b3466bdc"
 related: []
 ---
 
@@ -272,8 +278,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: apyUSD $1.49M, cbBTC $221k, CRV $71k, WBTC $39k, RLUSD $24k. `value.usd` doesn't count cvxCRV $12k. That price is DefiLlama's for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x19a430a9 paid in $188k; the owners took out $186k. No owner was ever removed. Of what it holds today, 8 to 12% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x699ee12a ($88k), 0x84a36d2c ($52k), 0xb96b7487 ($42k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x19a430a9 paid in $188k; the owners took out $186k. No owner was ever removed. Of what it holds today, 8 to 12% is the owners' by three ways of counting. The rest came from other accounts, the most from the contract 0xa9d1e08c ($4.9M by the first count), then 0x0b4c655b ($95k) and 0x699ee12a ($88k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: confirmed for #7481; the largest outside payers now named as the who-paid record lists them, contracts included.
