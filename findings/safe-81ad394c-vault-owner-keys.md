@@ -1,10 +1,10 @@
 ---
 id: safe-81ad394c-vault-owner-keys
 format: 2
-title: "Six forged keys can borrow away all the free money of Euler's USD0 vault"
+title: "Six forged keys can borrow away all the free money of two Euler vaults"
 status: confirmed
 severity: MEDIUM
-justification: "Six forged keys take what the vault has not lent out, at once; the owners can swap to post-quantum signers."
+justification: "Six forged keys take what the vaults have not lent out, at once; the owners can swap to post-quantum signers."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -328,6 +328,40 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/dadbb052c327e3fd33870e5dd0a1e9002201675e/vault-owners/run-euler-usd0.txt"
   says: "the run on a fork: six test keys, and what leaves the vaults"
   for: [what, evidence-3, justification, notes]
+- id: governor-2
+  call: "0xf037eeeba7729c39114b9711c75fbccca4a343c8"
+  fn: "governorAdmin()(address)"
+  is: "0x81ad394c0fa87e99ca46e1aca093bee020f203f4"
+  says: "this Safe governs the second vault too"
+  for: [what, evidence-2, justification]
+- id: oracle-2
+  call: "0xf037eeeba7729c39114b9711c75fbccca4a343c8"
+  fn: "oracle()(address)"
+  is: "0xa5a802aba1f830f4eeaba6d1d5a13d65dae8f640"
+  says: "the second vault takes its prices from the same router"
+  for: [what, notes]
+- id: asset-2
+  call: "0xf037eeeba7729c39114b9711c75fbccca4a343c8"
+  fn: "asset()(address)"
+  is: "0x35d8949372d46b7a3d5a56006ae77b215fc69bc0"
+  says: "the second vault's token is this one"
+  for: [what]
+- id: asset-2-name
+  call: "0x35d8949372d46b7a3d5a56006ae77b215fc69bc0"
+  fn: "symbol()(string)"
+  is: "bUSD0"
+  says: "whose symbol is bUSD0"
+  for: [what]
+- id: not-lent-2
+  call: "0xf037eeeba7729c39114b9711c75fbccca4a343c8"
+  fn: "cash()(uint256)"
+  is: 4709902518298180061469108
+  says: "4,709,902 bUSD0 in the second vault are not lent out"
+  for: [what, whose, notes]
+- id: run-2
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1aa3c751dd68a6376343c2f80b0e8760c3eb3973/multisig-power/three-wallets/usual-euler-busd0.txt"
+  says: "the run on the second vault: six test keys, and what leaves it"
+  for: [what, evidence-3, justification, notes]
 - id: run-test
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/dadbb052c327e3fd33870e5dd0a1e9002201675e/vault-owners/EulerV.t.sol"
   says: "the test that made it"
@@ -364,19 +398,19 @@ related: [safe-81ad394c-owner-ecdsa-keys]
 
 ## What happens
 
-This Safe governs Euler's vault for USD0 and the source of its prices. It obeys six of its 11 ECDSA keys. A quantum attacker who derives them prices a worthless token as good collateral and borrows the 13.4 million USD0 that depositors left unlent, with no wait.
+This Safe governs Euler's vaults for USD0 and bUSD0 and the source of their prices. It obeys six of its 11 ECDSA keys. A quantum attacker who derives them prices a worthless token as good collateral and borrows what is not lent out, with no wait: 13.4 million USD0 and 4.7 million bUSD0.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x81ad394c0fa87e99ca46e1aca093bee020f203f4#readProxyContract) needs six of its eleven owners, all ECDSA keys.
-- [The vault](https://etherscan.io/address/0xd001f0a15d272542687b2677ba627f48a4333b5d#readProxyContract) and [its price router](https://etherscan.io/address/0xa5a802aba1f830f4eeaba6d1d5a13d65dae8f640#readContract) both name this Safe as their governor.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/dadbb052c327e3fd33870e5dd0a1e9002201675e/vault-owners/run-euler-usd0.txt), six test keys take 13.4 million USD0 at once.
+- [The USD0 vault](https://etherscan.io/address/0xd001f0a15d272542687b2677ba627f48a4333b5d#readProxyContract), [the bUSD0 vault](https://etherscan.io/address/0xf037eeeba7729c39114b9711c75fbccca4a343c8#readProxyContract) and [their price router](https://etherscan.io/address/0xa5a802aba1f830f4eeaba6d1d5a13d65dae8f640#readContract) name this Safe as their governor.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/dadbb052c327e3fd33870e5dd0a1e9002201675e/vault-owners/run-euler-usd0.txt), six test keys take 13.4 million USD0 at once. In [another](https://github.com/ethereum/pq-chain-analysis/blob/1aa3c751dd68a6376343c2f80b0e8760c3eb3973/multisig-power/three-wallets/usual-euler-busd0.txt), 4.7 million bUSD0.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The forged owners give a worthless token a price source of their own in the router, then accept that token as collateral in the vault and lift its borrowing limit. Their account pledges the token and borrows everything the vault hasn't lent out.
+The forged owners give a worthless token a price source of their own in the router, then accept that token as collateral in the vault and lift its borrowing limit. Their account pledges the token and borrows everything the vault hasn't lent out. Both vaults work the same way.
 
 Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 
@@ -390,11 +424,13 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $759,927
 - `value.usd` is what the run took: 13,353,548 USD0 at the feed's price (check usd0-price). The vault counts 17.4 million; the rest is lent out.
+- `value.usd` leaves out the bUSD0, because our tool has no price for it. DefiLlama gave it as $0.977 at the block's time, so the 4,709,902 bUSD0 were worth about $4.6 million. None of it was lent out (not-lent-2).
 - No wait: every step ran in the same block. Nobody can cancel.
-- The vault had switched some of its operations off. The run switches them on again first, which the governor can do at once.
+- The USD0 vault had switched some of its operations off. The run switches them on again first, which the governor can do at once.
 - What this Safe holds itself is on the card safe-81ad394c-owner-ecdsa-keys.
 - Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. The owners' keys have sent transactions of their own.
 
 ### History
 
 - 2026-12-30: found by reading who owns the vaults of other systems (#209).
+- 2027-01-02: the vault for bUSD0 added, from a second run (#7194).
