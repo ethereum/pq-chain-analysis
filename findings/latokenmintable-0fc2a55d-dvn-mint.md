@@ -196,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint line, the route's required verifiers and quorums, the setter that switches them (and refuses others), and the pinned fork run, which mints and refuses one verifier short, all re-read"
   claims: "e5c7cbbc722ee44279b962145c0e8dd293149a0a413e25e7b3fff5c61cb9d26a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 6 inbound routes re-read: Solana 7 keys is the minimum (others 12); delegate = owner Safe 2-of-4, two plain keys, switch works, stranger refused. Run: 7 mint, one short refused."
+  claims: "f8eadbee208c2e941739631205c2fb68daaaf2c3a1cd3eb8da4f2067406e8a0c"
 related: [dvn-06559ee3-dvn-ecdsa-signers, dvn-06559ee3-rotate-signer-before-migrating, dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

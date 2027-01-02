@@ -208,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint line, the route's required verifiers and quorums, the setter that switches them (and refuses others), and the pinned fork run, which mints and refuses one verifier short, all re-read"
   claims: "06174d2a7cbe8ff1113109754293289fc9f26a4e237869c3cb3af43bfa223a0c"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 5 inbound routes are identical: min 5 keys (2 required + 2 of 3 optional); delegate Safe 3-of-5 has three plain keys, switch works, stranger refused. Run: 5 mint, one short refused."
+  claims: "d302c21b3dcf27d0b31f380fe9330fb2aab6ea73e4db1c44a81b35ef530596f8"
 related: [dvn-373a6e5c-dvn-ecdsa-signers, dvn-373a6e5c-rotate-signer-before-migrating, dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating]
 ---
 

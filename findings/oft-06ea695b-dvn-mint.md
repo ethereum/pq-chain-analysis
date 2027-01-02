@@ -182,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: hemiBTC mints at OFT.sol:85; our rerun minted the 19.78 supply again on five test keys and refused one verifier short; the delegate Safe is 3 of 5 plain keys, no module or guard."
   claims: "377b465a764cf8c8d00ee8b4a4193095a1aa53453d1d0150e9cd438946571b66"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 6 routes need 4 keys: 589dedbd 2 + a4fe5a5b 1 + a59ba433 1 (Monad uses 8fafae7d, also 2); the delegate Safe needs 3 of 5 plain keys; run 4 mint, 1 short refused."
+  claims: "b2210141126f178299dd1af793ed09b169b9f742adf574c1ff21add58fed6ea0"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating]
 ---
 

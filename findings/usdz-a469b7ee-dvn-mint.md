@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Closed: not-paused reads paused() = false and pause-guard cites USDz.sol 442-445 (_credit whenNotPaused), so the pause guard is read at the block; peer, quorums, 2-of-6 Safe as before; MEDIUM holds."
   claims: "fec7caf0af973b766aaf0c448c4f896e9198b436c07f81d2afb6d129a182637a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Manta route needs one verifier, 0x589dedbd, quorum 2; Blast 3, Base and Arbitrum 6. Fork run mints with 2, refused one short. Safe is 2 of 6, so switching takes 2, no fewer."
+  claims: "8f9674884589c481b1c2a756419aa64a98b85a5f132cc99f4ff76aabb710038a"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

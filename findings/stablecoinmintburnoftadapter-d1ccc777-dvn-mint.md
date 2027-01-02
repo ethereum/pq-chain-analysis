@@ -418,6 +418,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: release/one-key-short show 6 keys mint 4,296,866 AUDF, 5 mint nothing; the delegate Safe sets other verifiers (switch, switch-other): a setting naming a verifier kind, MEDIUM."
   claims: "a74ceecac4931e7d5afbf43649738c192e70fba1984295737347af43a3e90774"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Base route: 1 required + 3 of 4 optional = 5 keys; all four peers need 5. Fork run mints with 5, refused one short. Safe is 2 of 5; two owners are exposed plain keys."
+  claims: "3acb12b7ad2e5547d0b3f2e283c8004ca13264479712ca112fe5a66c6e40e2ce"
 related:
 - dvn-373a6e5c-dvn-ecdsa-signers
 - dvn-38027580-dvn-ecdsa-signers

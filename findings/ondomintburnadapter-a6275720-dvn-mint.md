@@ -367,6 +367,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: release/one-key-short show 5 keys mint 10,908 USDY, 4 mint nothing; the delegate Safe sets other verifiers: a setting naming a verifier kind, MEDIUM; value.usd $2 is a stray balance."
   claims: "58803d34ceb24be563496426bc11404d09b6ce38cd902ec80cc393b602d746ec"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Stellar needs 4 keys (241c66a9 1 + 589dedbd 2 + f9d2c091 1), the other six routes 5; the delegate Safe needs 4 of 7, no fewer; run 4 mint, 1 short refused."
+  claims: "2359b64d99be3a2d93a1f5bab1483bd2fefd1b223bd7d851d10179b3e91f307a"
 related:
 - dvn-241c66a9-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

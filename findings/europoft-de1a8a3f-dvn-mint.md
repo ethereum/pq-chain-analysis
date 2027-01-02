@@ -331,6 +331,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Solana route: 3-of-5 ECDSA verifiers (keys 1,1,2 = 4); simulation mints 87,067 EUROP, 3 keys refused; delegate Safe 2-sig can reset verifiers; value.usd 0 per mint ruling."
   claims: "48604811526da9805ddbb1f4c0436d1ecc7c12a41c3889a14795dac809ec6e19"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three routes re-read (Avalanche, Polygon, Solana): 3 optional of 5, min 3 keys; delegate = owner Safe 2-of-4, two plain keys, switch works, stranger refused. Run: 3 keys mint, one short refused."
+  claims: "6b543ce0e139e501bdae86544f389ad3617691fd79c1ef5ba824c01e9b42fcea"
 related:
 - dvn-06559ee3-dvn-ecdsa-signers
 - dvn-373a6e5c-dvn-ecdsa-signers

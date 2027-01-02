@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: satUSD mints at OFTPermitUpgradeable.sol:107 (check added); our rerun of the test minted 931,896 on five test keys and refused one verifier short; the delegate is a plain key."
   claims: "a1cce41e4f642242afe5c93160e2e2b3e5ea5baa8858b7c442efc380c04587c3"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 8 inbound routes re-read: min 4 keys (Arbitrum, 2+1 required + 1 optional); plain delegate/owner key 0xd3e87b4b, nonce 437, switches (stranger refused): 1 key. Run: 4 mint, one short refused."
+  claims: "56d4b91c2ec051ecbc9f6dde868dec2439fc16095fc00c8ea04c1ba8d70f9a66"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

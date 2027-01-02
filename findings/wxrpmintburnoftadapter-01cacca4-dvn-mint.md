@@ -382,6 +382,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: release/one-key-short show 5 keys mint 50,000,305 wXRP, 4 mint nothing; the delegate (plain key, no code) sets other verifiers: a setting naming a verifier kind, MEDIUM."
   claims: "61ead8f3ee7bb2e934d5a953147e593ca181bfb3babe888a3c547bd04fe5f8b2"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Solana route: 1 required + 3 of 5 optional = 4 keys; all three peers need 4. Fork run mints with 4, refused one short. Delegate is a plain key (nonce 42), so 1 key switches."
+  claims: "b93956e50daa8ab2bb598f95ff12ceaffc0cea55f59f1efef55de53e92354644"
 related:
 - dvn-06559ee3-dvn-ecdsa-signers
 - dvn-38027580-dvn-ecdsa-signers
