@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 21222
+  usd: 1520430
   whose:
   basis: held
 activity:
@@ -300,16 +300,15 @@ What the beacon chain does with the order follows from its spec and wasn't run.
 
 ### Checks
 
-- `value.usd` doesn't count the 576.14 ETH in validators (census ruling on #209, 2026-12-31).
+- `value.usd` counts deposits but not the 576.14 ETH in validators (census ruling on #209, 2026-12-31).
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x0621728df694a096a8fa5c7a3f5f0528df101a10: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 13.84 ETH + 2 priced tokens = $21,222
+- value at block 26,738,500: 13.84 ETH + 2 priced tokens = $1,520,430, of it $1,499,208 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,499,208 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to the block, each transfer counted once, not re-run here. It covers ETH and every token DefiLlama prices. None of today's owners paid in. 0xe516d46a, an owner before, paid in $520k and took out $520k, $267k of it in USDP. So the owners' side has nothing left. Other accounts left $5.0M, the largest 0x28c6c062 with $2.8M, and nothing shows whose that is.
 
@@ -323,3 +322,4 @@ What the beacon chain does with the order follows from its spec and wasn't run.
 - 2026-12-31: the validators' stake added (#6709).
 - 2026-12-31: `whose` left open and the card back to a candidate: the first count had missed USDP that the Safe paid back (#6921).
 - 2027-01-01: who owned the wallet at each payment read; the sentence on owners corrected (#209).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

@@ -260,7 +260,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: . `value.usd` doesn't count M-BTC $134.04M.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: 2,730 M-BTC ($131.64M). The price is DefiLlama's for the time of block 26,740,000 (2026-12-30 02:00 UTC). `value.usd` counts none of it: our tool has no price for it.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x645e162b paid in $35.8M; the owners took out $22k. Two former owners count as owners. A former owner, 0x28b70da8, paid in 2,000 M-BTC and an owner the other 730. But the former owner had drawn his 2,000 from a pool, 0x50834f6e, shortly before, 1,857 of them within the hour, and paid nothing into it on this chain. Whose money the pool gave out isn't shown, so it doesn't count as the owners'.
 
@@ -271,3 +271,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: what it holds outside our price list now has the number of tokens, and DefiLlama's price at the block's time (#7395).

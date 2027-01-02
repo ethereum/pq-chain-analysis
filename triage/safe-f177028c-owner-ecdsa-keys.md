@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 1650
+  usd: 4586792
   whose: users
   basis: held
 activity:
@@ -288,9 +288,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xf177028cb45e01e0a9113cc2b3396d930f918f1a: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $1,650
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $4,586,792, of it $4,585,142 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,652,633 gamiusdc ($3.0M), 1,562,707 gamicUSPC ($1.6M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,652,633 gamiusdc ($3.0M), 1,562,707 gamicUSPC ($1.6M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: a user's. The vault 0x22f99228 counts 4,560,925 USDC and keeps it in this Safe. All its shares belong to one plain account, 0x9c8e9423, which paid the USDC in. That account isn't the Safe's owner, 0x5dae2715, and Etherscan's lists show no payment between the two.
 
@@ -299,3 +299,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2027-01-01: a Lagoon vault names this Safe as its custody, and its only depositor isn't the owner, so `whose` is the users; the title and the front say it (#6610).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

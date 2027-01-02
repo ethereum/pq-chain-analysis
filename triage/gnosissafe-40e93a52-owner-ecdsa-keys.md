@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 7310119
   whose: mixed
   basis: held
 activity:
@@ -378,10 +378,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x40e93a52f6af9fcd3b476aedadd7feabd9f7aba8: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $7,310,119, of it $7,310,119 on deposit, net of debt
 - An owner that is itself a Safe is not needed for the attack: the plain keys are enough. Its own owners have to swap their keys too, or the owners replace it.
 - MakinaX's module is a separate key set of one operator, found from the module's OperatorAdded events (one, block 26,628,322). It can swap within limits and cannot send the money away by itself. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $66,456,930 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $66.5M of deposits against $59.1M of debt, so $7.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: Etherscan's full lists up to block 26,738,500, replayed in order, not re-run here beyond the checks. Safe 0xd164a2e9 paid in 12,077 WETH over seven payments. Two of this Safe's owners own it, and either can act for both (checks owners-then, payer-owners). At each payment at least 67% of what it held was theirs, most of it from owner 0x8c2aecce (check payer-source), and only that share counts here. 0x33566c9d paid in 15,627 ETH, and nothing shows whose that is. Of what the Safe holds now, 89% is the owners' in proportion, 90% with the newest money spent first, and 76% if the owners' withdrawals come off their own part. So `whose` is mixed.
@@ -392,3 +392,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` left open again: other accounts paid in too, or the payments cited no longer cover the balance after what left (#6709).
 - 2027-01-01: `whose` set to mixed: a Safe of the same owners paid in, counted by its own share (#6677, #6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
