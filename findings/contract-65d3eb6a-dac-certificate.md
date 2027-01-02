@@ -368,6 +368,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,740,000 and Nova block 85,299,924: the gateway, MOON and beacon have no owner, and the L2 gateway holds 23.49 million MOON a forged mint redeems."
   claims: "cc8a4a3b26982ca915269692afb0f78b3d7aba741d6a69a8299ef2219c721102"
+- who: "skylenet:T-01a2d520-71d4-76e0-8a35-948bbfd0084c, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,740,000 and Nova block 85,299,924: the gateway, MOON and beacon have no owner, and the L2 gateway holds 23.49 million MOON a forged mint redeems."
+  claims: "774d0a322472fdbeb4ce82be9680e60fa1d820d055c8ce5044e9fb2893ae837b"
 related: ["rollupadminlogic-e7e8ccc7-dac-certificate"]
 ---
 
@@ -389,9 +395,9 @@ The gateway mints MOON (bridgeMint) for a withdrawal the bridge delivers once th
 
 Step 3: the false state mints MOON on Ethereum through this gateway's bridgeMint (gateway-only); deposited through its outboundTransfer (router 0xc840838b), that genuine message makes Nova's gateway 0xa430a792 pay out the 23,494,485.53 MOON it holds of Nova's MOON 0x0057Ac2d. Nova's gateway (proxy, impl 0xbea24612): admin 0xafb1e4aa owner() 0, owner() reverts; Nova's MOON owner() 0, not a proxy, paused()/admin() revert.
 
-Guards: setValidKeyset/invalidateKeysetHash onlyRollupOwner (UpgradeExecutor 0x3fffbada); setIsBatchPoster/setIsSequencer: owner or batchPosterManager Safe 0xd0fda692 (4/6); setValidator/setValidatorWhitelistDisabled/pause: admin only; removeWhitelistAfterValidatorAfk: anyone after 201,600 blocks; fastConfirmAssertion: anyTrustFastConfirmer unset; whitelist on (10 validators, 3 unsigned); not paused. EXECUTOR_ROLE: Security Council 0xf06e95ef (9/12), DAO timelock 0xe6841d92 (3 days); ProxyAdmin 0x71d78dc7.
+Guards: setValidKeyset/invalidateKeysetHash onlyRollupOwner (UpgradeExecutor 0x3fffbada); setIsBatchPoster/setIsSequencer: owner or batchPosterManager Safe 0xd0fda692 (4/6); setValidator/setValidatorWhitelistDisabled/pause: admin only; removeWhitelistAfterValidatorAfk opens the whitelist once no assertion is confirmed for 201,600 blocks; fastConfirmAssertion: no fast confirmer is set; whitelist on (10 validators, 3 unsigned); not paused. EXECUTOR_ROLE: Security Council 0xf06e95ef (9/12), DAO timelock 0xe6841d92 (3 days).
 
-Nobody can change it: proxy admin 0x74811f8e, the gateway, MOON and beacon 0xbc0904ff have no owner; Nova's owner can unregister keysets or change the rollup, shared infrastructure. Rating: CRITICAL (lockbox ruling, 12-25 "A fix"): a forged state mints MOON and redeems the 23.49 million MOON escrowed on Nova.
+Nobody can change it: proxy admin 0x74811f8e, the gateway, MOON and beacon 0xbc0904ff have no owner; Nova's owner can unregister keysets or change the rollup, shared infrastructure. Rating: CRITICAL (lockbox ruling, 12-25 "A fix"): a forged state mints MOON and redeems the escrowed MOON on Nova.
 
 ### Checks
 

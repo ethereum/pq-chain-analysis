@@ -377,7 +377,7 @@ checks:
   file: "src/rollup/RollupUserLogic.sol"
   lines: [64, 68]
   has: 'require(_validatorIsAfk(), "VALIDATOR_NOT_AFK");'
-  says: "anyone can drop the whitelist once the last confirmed assertion is 201,600 blocks old"
+  says: "removeWhitelistAfterValidatorAfk opens the validator whitelist once no assertion has been confirmed for 201,600 blocks"
   for: [notes]
 - id: "fast-confirmer"
   source: "0x6490ba0a60cc7d3a59c9eee135d9eed24553a60d"
@@ -386,11 +386,11 @@ checks:
   has: 'require(msg.sender == anyTrustFastConfirmer, "NOT_FAST_CONFIRMER");'
   says: "only the fast confirmer may confirm at once, skipping the wait"
   for: [notes]
-- id: "fast-confirmer-unset"
+- id: "fast-confirmer-zero"
   call: "0xe7e8ccc7c381809bdc4b213ce44016300707b7bd"
   fn: "anyTrustFastConfirmer()(address)"
   is: "0x0000000000000000000000000000000000000000"
-  says: "no fast confirmer is set"
+  says: "no fast confirmer is set (anyTrustFastConfirmer is the zero address)"
   for: [notes]
 - id: "validator-afk"
   call: "0xe7e8ccc7c381809bdc4b213ce44016300707b7bd"
@@ -461,7 +461,7 @@ checks:
   fn: "hasRole(bytes32,address)(bool)"
   args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x0000000000000000000000000000000000000000"]
   is: true
-  says: "anyone may execute a queued proposal after the delay"
+  says: "EXECUTOR_ROLE is granted to the zero address, so a queued proposal executes after the delay"
   for: [notes]
 - id: "timelock-l2"
   call: "0xe6841d92b0c345144506576ec13ecf5103ac7f49"
@@ -509,6 +509,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,740,000: both BLS keysets (7/8, 5/6), poster and validator keys, whitelist, 45,818-block wait, and the UpgradeExecutor's Council and DAO timelock setters hold."
   claims: "1fe60f27119e4591c3f0da9f68ae7f62b025cf0270da0568d5062220969168a0"
+- who: "skylenet:T-01a2d520-71d4-76e0-8a35-948bbfd0084c, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,740,000: keysets 8/7 and 6/5, poster, validators, whitelist and the Security Council and DAO timelock roles hold; the reworded whitelist and fast-confirmer claims match their checks."
+  claims: "bb43e6ef7f41640a57acc2193d0894cc82258202709ac69256758fbdf2386ec4"
 related: ["contract-65d3eb6a-dac-certificate"]
 ---
 
@@ -526,11 +532,11 @@ Arbitrum Nova takes batches whose data only its committee vouches for, with BLS 
 
 ### Mechanism
 
-PQ-6: a BLS12-381 aggregate certificate checked with a pairing (Nitro blsSignatures.go); PQ-5 sends pairing-curve BLS committees to PQ-6. The inbox admits a poster's batch (line 339) pointing to committee data under a registered keyset (line 624): 8 keys, 2 assumed honest, 7 signatures; a second has 6, 5. Nitro checks the certificate, then fetches the data by hash, no fallback. With the committee keys, poster key 0x0c5911d5 and validator key 0xdfb23dfe (plain), an attacker posts a batch only it can read and a false state; a dispute's last step needs its bytes (OneStepProverHostIo 146). A listed validator confirms after 45,818 blocks (RollupUserLogic 82; not paused); the root reaches the outbox (RollupCore 297); withdrawals drain the bridge and mint on gateways like MOON's.
+PQ-6: a BLS12-381 aggregate certificate checked with a pairing (Nitro blsSignatures.go); PQ-5 sends pairing-curve committees to PQ-6. The inbox admits a poster's batch (339) with committee data under a registered keyset (624): 8 keys, 2 assumed honest, 7 signatures; a second has 6, 5. Nitro checks the certificate, then fetches the data by hash, no fallback. With the committee keys, poster key 0x0c5911d5 and validator key 0xdfb23dfe, an attacker posts a batch only it can read and a false state; a dispute's last step needs its bytes (OneStepProverHostIo 146). A listed validator confirms after 45,818 blocks (RollupUserLogic 82; not paused); the root reaches the outbox (RollupCore 297); withdrawals drain the bridge and mint on gateways like MOON's.
 
-Guards: setValidKeyset (798) and invalidateKeysetHash (817) are onlyRollupOwner (rollup.owner() = UpgradeExecutor 0x3fffbada); setIsBatchPoster and setIsSequencer allow the owner or batchPosterManager Safe 0xd0fda692 (4 of 6). The whitelist is on (10 validators: 6 contracts, 4 plain, 3 unsigned); confirmAssertion and stakeOnNewAssertion are onlyValidator; setValidator (RollupAdminLogic 200), setValidatorWhitelistDisabled (383) and pause are admin-only (AdminFallbackProxy 141). Anyone may call removeWhitelistAfterValidatorAfk (64) after 201,600 blocks. fastConfirmAssertion needs anyTrustFastConfirmer (293), unset. Only the admin upgrades the rollup; the sequencer inbox, inbox, outbox and bridge proxies share ProxyAdmin 0x71d78dc7, owned by the UpgradeExecutor. Its execute/executeCall are onlyRole(EXECUTOR_ROLE): Security Council Safe 0xf06e95ef (9 of 12 owners) and the DAO's L1 timelock 0xe6841d92 (3-day delay, from the L2 DAO timelock). No wait or veto stops it: the 45,818-block wait passes; disputes need a listed validator and the data.
+Guards: setValidKeyset (798) and invalidateKeysetHash (817) are onlyRollupOwner (UpgradeExecutor 0x3fffbada); setIsBatchPoster and setIsSequencer allow the owner or batchPosterManager Safe 0xd0fda692 (4 of 6). Whitelist on (10 validators: 6 contracts, 4 plain, 3 unsigned); confirmAssertion and stakeOnNewAssertion are onlyValidator; setValidator (RollupAdminLogic 200), setValidatorWhitelistDisabled (383) and pause are admin-only (AdminFallbackProxy 141). removeWhitelistAfterValidatorAfk (64) opens the validator whitelist once no assertion has been confirmed for 201,600 blocks. fastConfirmAssertion needs anyTrustFastConfirmer (293), the zero address: no fast confirmer is set. Only the admin upgrades the rollup; the sequencer inbox, inbox, outbox and bridge proxies share ProxyAdmin 0x71d78dc7, owned by the UpgradeExecutor. Its execute/executeCall are onlyRole(EXECUTOR_ROLE): Security Council Safe 0xf06e95ef (9 of 12) and the DAO's L1 timelock 0xe6841d92 (3-day delay). No wait or veto stops it: the 45,818-block wait passes; disputes need a listed validator and the data.
 
-Rating: fixable without a protocol change by governance vote or upgrade (Security Council at once, or DAO's 3-day timelock): MEDIUM.
+Rating: fixable without a protocol change by governance (Security Council at once, or the DAO's 3-day timelock): MEDIUM.
 
 ### Checks
 
