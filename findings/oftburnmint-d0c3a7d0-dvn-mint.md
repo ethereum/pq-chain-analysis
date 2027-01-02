@@ -2,9 +2,9 @@
 id: oftburnmint-d0c3a7d0-dvn-mint
 format: 2
 title: "Forged bridge messages mint USDGO without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
+justification: "Forged verifier keys mint unbacked tokens; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -143,12 +143,48 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e4881eb8e35f4e3c0739cc15daee63f46e6275ef/message-minters-below-9/MintersBelow6.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "limit-run"
+  call: "0xd0c3a7d0d90adffddf97ed25d0e430e9b2e0b162"
+  data: "0x13137d6500000000000000000000000000000000000000000000000000000000000075d828c6dfac1d4cf1ac4a2ee6ac885e3f1f5e880000ee1cfc51018cab6a7fd019db00000000000000000000000000000000000000000000000000000000000f4240010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000c73790010000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000c7379001000000e8d4a510000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1a44076050125825900e736c501f859c50fe728c"
+  is: "0x"
+  says: "a delivered message for 1,000,000 USDGO is accepted"
+  for: [what, notes]
+- id: "limit-over"
+  call: "0xd0c3a7d0d90adffddf97ed25d0e430e9b2e0b162"
+  data: "0x13137d6500000000000000000000000000000000000000000000000000000000000075d828c6dfac1d4cf1ac4a2ee6ac885e3f1f5e880000ee1cfc51018cab6a7fd019db00000000000000000000000000000000000000000000000000000000000f4240010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000c73790010000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000c7379001000000e8d4a510010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1a44076050125825900e736c501f859c50fe728c"
+  reverts: true
+  says: "one unit more is refused"
+  for: [what, notes]
+- id: "admin-owner"
+  call: "0x832eea34290c739cd94648d2f43196ffe7373ac5"
+  fn: "owner()(address)"
+  is: "0xd93826bb299765c87d13aeba2a7e5d9b27a03956"
+  says: "the same plain key owns the proxy admin, so it can replace the code"
+  for: [notes]
+- id: "role-admin"
+  call: "0xd0c3a7d0d90adffddf97ed25d0e430e9b2e0b162"
+  fn: "defaultAdmin()(address)"
+  is: "0xd93826bb299765c87d13aeba2a7e5d9b27a03956"
+  says: "the same plain key is the admin of every role, limits included"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/0f97c1a694d1c476e2b061293037118b04113f88/minter-homes-3/README.md"
+  says: "the limits run to the edge, and what the other ends hold"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every re-runnable check holds at the block: two verifiers of three keys in all, 1,000,000 USDGO accepted and one unit more refused, and the one key that can switch the verifiers"
+  claims: "16d715556c6d463b178297e31eb6df86e4d5d9513445fa562791a6a14b6366b7"
 related: []
 ---
 
@@ -170,6 +206,10 @@ The LayerZero endpoint delivers a message once the receive library has the appro
 
 Peers are set for 2 chains; the run uses Solana. Who can change it: 0xd93826bb, a plain account that has sent 24 transactions, sets the verifiers.
 
+- Where forged USDGO can go: nowhere that pays out something else, by the contracts. On Solana and Morph the other ends mint too, and hold none locked (home). What the issuer redeems off chain was not read.
+- A shorter way in: 0xd93826bb's own key can name other verifiers (switch), lift the limits (role-admin) and replace the code (admin-owner). It is ECDSA too, and one key is fewer than the three the verifiers need.
+- The route from Morph has its own limit of 1,000,000 a day; its verifiers were not read.
+
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
 ### Checks
@@ -188,3 +228,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: the limit run to the edge, the admin key's powers and where the token goes added; "at will" removed from the justification; confirmed for #7399.
