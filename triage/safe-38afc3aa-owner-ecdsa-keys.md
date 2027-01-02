@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1769533
-  whose:
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -337,13 +337,13 @@ checks:
   args: ["0x38afc3aa2c76b4ca1f8e1daba68e998e1f4782db"]
   is: 117062511996764746275810
   says: "the Safe's own shares of that vault"
-  for: [notes]
+  for: [whose, notes]
 - id: all-shares
   call: "0x9480034d908989b006d78bdbbd7bd509c92e8bbc"
   fn: "totalSupply()(uint256)"
   is: 125370844067375543259109
   says: "of all its shares"
-  for: [notes]
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -383,11 +383,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The vaults: a new owner names a market with a worthless token as collateral, waits three days, moves the free money there and borrows it. Elixir USDC reports 7.8 million USDC (reports-elixir) and gives nothing, because all of it is lent out; the USD0 vault gives nothing either. What borrowers pay back later could go the same way.
 - Who could stop it: on six vaults, such as Usual Boosted USDC, a guardian. The forged keys can't replace it or shorten the wait in time, and it can cancel the new market (guard-run). Four of them have Usual's Safe 0x6e9d65ec, so eight more forged keys would end that. On the other four nobody can: three have no guardian, and on the tenth this Safe removes the accounts that can cancel. Depositors can withdraw in the three days, one day at Elixir USDC.
 - Its own 1,678 shares of Elixir USDC count as $2.4 million there, but can't be withdrawn.
-- Whose money: most of what the vaults hold is their depositors'. The Safe itself has 93% of the tenth vault's shares (own-shares, all-shares). Who paid the Safe was read from an index of the chain up to the block, not re-run here: the owners' accounts paid in nothing and took out $10k, 0x39cba2e8, which had sent ETH to an owner, left $34k, and others left $7.8M. Nothing shows whose that is.
-
-### Questions
-
-- Whose is the Safe's own share of the vaults' money, above all its 93% of the tenth vault: the team's or other people's? The chain does not show it. The rating does not depend on it.
+- Whose money: about 93% of it is the vaults' other depositors'. The other 7% is this Safe's own shares, above all 93% of the tenth vault (own-shares, all-shares). A vault owner's own deposit counts as the operator's unless a check shows otherwise, and none does. Who paid the Safe was read from an index of the chain, not re-run here: today's owners paid in nothing, and $7.8M came from accounts nothing ties to anyone.
 
 ### History
 
@@ -395,3 +391,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: `whose` back to open: the owners' part is under 1% (#6715).
 - 2027-01-02: the vaults the Safe owns were run on a fork, and the value now counts what they give up (#7194).
+- 2027-01-02: `whose` from open to mixed, by the census's rule that a vault owner's own deposit is the operator's (#7563).
