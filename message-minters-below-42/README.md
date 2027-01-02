@@ -13,3 +13,9 @@ All 30 tests pass. Left out, for readings of their own:
 - USDC `0x240c56cc`: its run reverts.
 - SATURN `0x8888f7de`: its `totalSupply()` is near 2^256, so the test's mint overflows.
 - The launch tokens of these ranks: they are filed separately.
+
+`peers.md` is the output of `peerscan.py` (this folder) for HELIO `0xf08796eb` (no owner, the dead address as delegate) and PHTEST `0xed11b975` (a Pharos launch token).
+- It reads every peer on Ethereum at the block.
+- On each EVM peer, it reads `token()`, the token's balance of the peer and `localSupply()`, on public RPCs on 2027-01-02.
+
+Every EVM peer it lists burns and mints.

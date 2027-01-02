@@ -1,0 +1,8 @@
+| App on Ethereum | Peer chain (eid) | Peer | token() | Token balance of the peer | localSupply() | Reading |
+|---|---|---|---|---|---|---|
+| `0xf08796ebaae828a0131ddcc90488064c77dca749` | bsc (30102) | `0xf08796ebaae828a0131ddcc90488064c77dca749` | `0xf08796ebaae828a0131ddcc90488064c77dca749` | 0 |  | burn and mint (token() is the peer itself); read at https://bsc-rpc.publicnode.com |
+| `0xf08796ebaae828a0131ddcc90488064c77dca749` | base (30184) | `0xf08796ebaae828a0131ddcc90488064c77dca749` | `0xf08796ebaae828a0131ddcc90488064c77dca749` | 0 |  | burn and mint (token() is the peer itself); read at https://gateway.tenderly.co/public/base |
+| `0xf08796ebaae828a0131ddcc90488064c77dca749` | robinhood (30416) | `0xf08796ebaae828a0131ddcc90488064c77dca749` | `0xf08796ebaae828a0131ddcc90488064c77dca749` | 0 |  | burn and mint (token() is the peer itself); read at https://rpc.mainnet.chain.robinhood.com |
+| `0xed11b975352072379416d307ec26cb90917163b2` | bsc (30102) | `0xed11b975352072379416d307ec26cb90917163b2` | `0xed11b975352072379416d307ec26cb90917163b2` | 0 | 249999889073257735774880603 | burn and mint (token() is the peer itself); read at https://bsc-rpc.publicnode.com |
+| `0xed11b975352072379416d307ec26cb90917163b2` | base (30184) | `0xed11b975352072379416d307ec26cb90917163b2` | `0xed11b975352072379416d307ec26cb90917163b2` | 0 | 249999999999997000000000000 | burn and mint (token() is the peer itself); read at https://gateway.tenderly.co/public/base |
+| `0xed11b975352072379416d307ec26cb90917163b2` | robinhood (30416) | `0xed11b975352072379416d307ec26cb90917163b2` | `0xed11b975352072379416d307ec26cb90917163b2` | 0 | 249999651090787502544833679 | burn and mint (token() is the peer itself); read at https://rpc.mainnet.chain.robinhood.com |
