@@ -2,7 +2,7 @@
 id: hypxerc20-0720747c-hyperlane-mint
 format: 2
 title: "One relayer key can deliver Hyperlane messages that mint xSPACE"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One recovered ECDSA key mints xSPACE within its bridge limit; the owner can switch the module, but none is post-quantum."
 category: quantum-exposure
@@ -130,12 +130,28 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/d6e33ce7a8f53df4d6537e77e9d5806a0fd753aa/hyperlane-minters/HyperlaneMinters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "proxy-admin-owner"
+  call: "0x52e0b7a4402640743027c1287cbf6b3bf77f1521"
+  fn: "owner()(address)"
+  is: "0xaeaf0efbd23d02a8241d9c5e643222d2f730d6dd"
+  says: "the same key owns the proxy admin, so it can replace the code"
+  for: [notes]
+- id: "routes"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/README.md"
+  says: "the eight domains with a router, all behind this one module"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One module serves all eight routes and passes what the plain relayer key delivers; that key also owns the router and its proxy admin, so one key is the fewest. The mint limit of 5,000,000 is read. HypXERC20 is verified."
+  claims: "cec9fed9f784c6900b2e6a3f869e044c920c1d85d753c0a18515421dd7fac392"
 related: []
 ---
 
@@ -169,9 +185,11 @@ Rating: that is one setting, but no module checks post-quantum signatures today 
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the router itself holds. What the minted tokens would sell for was not measured.
 - The run delivers as the relayer key (standing in for an attacker who recovered it) with a part only for the relayer module; the same message delivered by another account is refused ("!verify").
+- Routers are set for eight domains, and one module serves all of them (routes), so no route needs fewer than this one key. The same key owns the router and its proxy admin, so no switch does either.
 - Not run: the other module's validators, and the other chains.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader: every route read by skylenet, and none needs fewer keys (#7467).
