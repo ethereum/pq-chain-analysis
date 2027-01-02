@@ -1,0 +1,19 @@
+Compiling 1 files with Solc 0.8.39
+Solc 0.8.39 finished in 429.22ms
+Compiler run successful!
+
+Ran 1 test for test/AxelarMinters.t.sol:AxelarMinters
+[PASS] test_cbba104b() (gas: 455166)
+Logs:
+  supply, whole tokens: 1974004270722
+  operator weight needed: 2
+  batch refused: 0x203b2258
+  one signature short: refused
+  operator weight needed: 2
+  forger got, whole tokens: 1974004270722
+  RAW GOT: 1974004270722169373200934822447
+  supply grew, raw: 1974004270722169373200934822447
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 202.41ms (191.03ms CPU time)
+
+Ran 1 test suite in 202.84ms (202.41ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
