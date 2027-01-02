@@ -2,9 +2,9 @@
 id: burnminttokenpool-d4c6184d-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint ANIMA on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
+justification: "Forged CCIP signatures mint the token; its admin can move the mint right to a safe bridge, once one exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Point the pool at a router whose off-ramps check post-quantum signatures, once one exists; until then keep its limits low."
+action: "Give the mint right to a new bridge that checks post-quantum signatures, point the other chains at it, then revoke this pool's."
 evidence_level: executed
 checks:
 - id: "payout"
@@ -184,12 +184,54 @@ checks:
   reverts: true
   says: "the same router change from another account is refused"
   for: [evidence-3, notes]
+- id: "admin"
+  call: "0x153a381d1207862ca003f68600462faa66a828a7"
+  fn: "owner()(address)"
+  is: "0x0d637543a8bf4bb0c1dc7be1732d612817db2e0d"
+  says: "the token's owner"
+  for: [evidence-3, justification, action, notes]
+- id: "admin-key"
+  code: "0x0d637543a8bf4bb0c1dc7be1732d612817db2e0d"
+  is: empty
+  says: "the owner is a plain key"
+  for: [evidence-3, notes]
+- id: "move-grant"
+  call: "0x153a381d1207862ca003f68600462faa66a828a7"
+  data: "0x983b2d56000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x0d637543a8bf4bb0c1dc7be1732d612817db2e0d"
+  is: "0x"
+  says: "it can give the mint right to another contract"
+  for: [evidence-3, justification, action, notes]
+- id: "move-revoke"
+  call: "0x153a381d1207862ca003f68600462faa66a828a7"
+  data: "0x3092afd5000000000000000000000000d4c6184dec4e10395ab84b9e7a7ab46d0d57329e"
+  from: "0x0d637543a8bf4bb0c1dc7be1732d612817db2e0d"
+  is: "0x"
+  says: "and take it from this pool"
+  for: [evidence-3, justification, action, notes]
+- id: "move-stranger"
+  call: "0x153a381d1207862ca003f68600462faa66a828a7"
+  data: "0x983b2d56000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account cannot give it"
+  for: [evidence-3, notes]
+- id: "other-chains"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c663c2128a84c44681b1e1e6effbbe94e7ec365a/shared-infrastructure/other-chains.md"
+  says: "who owns the pools on the other chains: CCIP"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 28 checks hold: 1,980 ANIMA a message from Ronin, one more refused. The token's owner, a plain key, can add another minter and remove this pool; a stranger can't. Ronin's pool is CCIP's too."
+  claims: "4c925e7a98d84571346a7be3655196e5da707abc722de3405b174e7bf20221e6"
 related: []
 ---
 
@@ -201,7 +243,7 @@ This pool mints ANIMA on Ethereum when a CCIP off-ramp delivers a message. With 
 
 - [releaseOrMint](https://etherscan.io/address/0xd4c6184dec4e10395ab84b9e7a7ab46d0d57329e#code) acts only for an off-ramp the router lists, such as [Ronin's](https://etherscan.io/address/0x9a3ed7007809cfd666999e439076b4ce4120528d#code), whose [commit store](https://etherscan.io/address/0xe41677500b425999cb4133950ca3ab79ea7470a6#code) takes 6 of 16 ECDSA signatures.
 - One message mints up to 1,980 [ANIMA](https://etherscan.io/token/0x153a381d1207862ca003f68600462faa66a828a7): the call was simulated from that off-ramp.
-- The pool's [owner](https://etherscan.io/address/0x44835bbba9d40deda9b64858095ecfb2693c9449), CCIP's timelock, can point it at another router.
+- [The token's owner](https://etherscan.io/address/0x0d637543a8bf4bb0c1dc7be1732d612817db2e0d), a plain key, can give the mint right to another contract and take it from this pool.
 
 ## Reviewer notes
 
@@ -209,9 +251,9 @@ This pool mints ANIMA on Ethereum when a CCIP off-ramp delivers a message. With 
 
 releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then mints the amount to the receiver. The Ronin off-ramp 0x9a3ed700 (EVM2EVMOffRamp 1.5.0) executes a message only under a root that commit store 0xe4167750 holds, which takes f+1 = 6 ECDSA signatures from a listed sender; their keys are public. The mint was simulated from that off-ramp for 1,980 ANIMA; one token more is refused, and from another account the same call reverts.
 
-Who can change it: CCIP's timelock 0x44835bbb owns the pool and can point it at another router, after three hours.
+Who can change it: 0x0d637543, a plain key that owns the token, can give the mint right to a new bridge with a check of its own and then take it from this pool (move-grant, move-revoke). Revoking alone is no fix: it would strand the tokens on the other chains. The one other side is on Ronin: CCIP owns the pool, and the same key owns the token. Second, CCIP's timelock 0x44835bbb owns the pool and can point it at another router, after three hours.
 
-Rating: the fix needs off-ramps that check post-quantum signatures, then a router change by the owner: MEDIUM, like the confirmed pool cards.
+Rating: the token's own admin can move the mint right, and the other chains' pools belong to the same CCIP administration: MEDIUM (the census on #7479).
 
 ### Checks
 
@@ -223,8 +265,10 @@ Rating: the fix needs off-ramps that check post-quantum signatures, then a route
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - Inbound limits for Ronin (the pool: 1,980 now, capacity 1,980, refilling 0.0229 a second).
 - Who sets the limits and the router: the owner.
+- A power of its own, apart from CCIP: that one key could also give the mint right to a forger and so mint ANIMA without this pool's limit.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: filed for #6611 after the confirmed pool cards, with parithosh's published scripts as the guide.
+- 2027-01-02: confirmed by a second reader; the fix is now the token admin's move of the mint right, by the census's ruling (#7479, #7495).

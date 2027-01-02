@@ -2,9 +2,9 @@
 id: burnminttokenpool-44622f46-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint USDFI on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists."
+justification: "Forged CCIP signatures mint the token; its admin can move the mint right to a safe bridge, once one exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Point the pool at a router whose off-ramps check post-quantum signatures, once one exists; until then keep its limits low."
+action: "Give the mint right to a new bridge that checks post-quantum signatures, point the other chains at it, then revoke this pool's."
 evidence_level: executed
 checks:
 - id: "payout"
@@ -245,12 +245,69 @@ checks:
   reverts: true
   says: "the same router change from another account is refused"
   for: [evidence-3, notes]
+- id: "mint-right"
+  call: "0xa7a0b3fe94121e366d774d60d075f6386f750884"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6", "0x44622f4604353e4815a4212d5a3dd137a1c7ff14"]
+  is: true
+  says: "this pool holds the token's minter role"
+  for: [justification, action, notes]
+- id: "admin"
+  call: "0xa7a0b3fe94121e366d774d60d075f6386f750884"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x08d71c2f24f77c2e46574c999bf24e4e3f0a3d54"]
+  is: true
+  says: "the Safe 0x08d71c2f is the token's admin"
+  for: [evidence-3, justification, action, notes]
+- id: "admin-threshold"
+  call: "0x08d71c2f24f77c2e46574c999bf24e4e3f0a3d54"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "it needs three of its owners"
+  for: [evidence-3, notes]
+- id: "admin-owners"
+  call: "0x08d71c2f24f77c2e46574c999bf24e4e3f0a3d54"
+  fn: "getOwners()(address[])"
+  is: ["0xc1a205de799e7e9d02f35851c7ceeed2075d0caf", "0x2544687600ab2325f096d3e7b6ffd84756572cdb", "0xde078c11e0885fb28057436a4ab751189c1b3416", "0x8a5e6ba5445b98ffea3e746ced2e07f9f123ac6f", "0xa927b0b71e2bc1e8676133ef67332a8eba4c82a8", "0x08eda9c5c89d790dc95abf21f7fa1b55561f946b"]
+  says: "its six owners"
+  for: [evidence-3, notes]
+- id: "move-grant"
+  call: "0xa7a0b3fe94121e366d774d60d075f6386f750884"
+  data: "0x2f2ff15d9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x08d71c2f24f77c2e46574c999bf24e4e3f0a3d54"
+  is: "0x"
+  says: "it can give the mint right to another contract"
+  for: [evidence-3, justification, action, notes]
+- id: "move-revoke"
+  call: "0xa7a0b3fe94121e366d774d60d075f6386f750884"
+  data: "0xd547741f9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a600000000000000000000000044622f4604353e4815a4212d5a3dd137a1c7ff14"
+  from: "0x08d71c2f24f77c2e46574c999bf24e4e3f0a3d54"
+  is: "0x"
+  says: "and take it from this pool"
+  for: [evidence-3, justification, action, notes]
+- id: "move-stranger"
+  call: "0xa7a0b3fe94121e366d774d60d075f6386f750884"
+  data: "0x2f2ff15d9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account cannot give it"
+  for: [evidence-3, notes]
+- id: "other-chains"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c663c2128a84c44681b1e1e6effbbe94e7ec365a/shared-infrastructure/other-chains.md"
+  says: "who owns the pools on the other chains: CCIP"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 39 checks hold. Each of the two source chains lets one message mint 50,000. The admin Safe (3 of 6) can grant the mint right elsewhere and revoke this pool's; a stranger can't. The other pools are CCIP's too."
+  claims: "5545ee2e2a5a65a3d8bd7270b5e84738fd006857aac199a3172ce029f7f2897b"
 related: []
 ---
 
@@ -262,7 +319,7 @@ This pool mints USDFI on Ethereum when a CCIP off-ramp delivers a message, throu
 
 - [The registry's pool](https://etherscan.io/address/0xe727f7975bef908c49d0591724669f05f7dad811#code) hands messages to [this one](https://etherscan.io/address/0x44622f4604353e4815a4212d5a3dd137a1c7ff14#code) when an off-ramp the router lists calls, such as [this one](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code), which takes 6 of 16 ECDSA signatures.
 - One message mints up to 50,000 [USDFI](https://etherscan.io/token/0xa7a0b3fe94121e366d774d60d075f6386f750884): the call was simulated from that off-ramp.
-- Both pools' [owner](https://etherscan.io/address/0x44835bbba9d40deda9b64858095ecfb2693c9449), CCIP's timelock, can point them at another router.
+- [The token's admin](https://etherscan.io/address/0x08d71c2f24f77c2e46574c999bf24e4e3f0a3d54), a Safe that needs three of six owners, can give the mint right to another contract and take it from this pool.
 
 ## Reviewer notes
 
@@ -270,9 +327,9 @@ This pool mints USDFI on Ethereum when a CCIP off-ramp delivers a message, throu
 
 The off-ramp 0x26d3681d (CCIP 1.6) calls the registry's pool 0xe727f797 (BurnMintTokenPoolAndProxy 1.5.0), which validates the message (chain, caller listed by the router, remote pool, limit) and forwards it to this older pool (line 54; LegacyPoolWrapper line 82). This pool's router is that proxy, which vouches for itself and for every off-ramp the router lists; this pool mints. The off-ramp takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender, whose keys are public. The mint was simulated from that off-ramp for 50,000 USDFI; from another account the same call reverts. The v1.2 off-ramps 0xefc4a18a and 0x7afe7088 also name this pool in their own lists and can call it directly.
 
-Who can change it: CCIP's timelock 0x44835bbb owns both pools and can point them at another router, after three hours.
+Who can change it: the Safe 0x08d71c2f (3 of 6), the admin of the token, can give the mint right to a new bridge with a check of its own and then take it from this pool (move-grant, move-revoke). Revoking alone is no fix: it would strand the tokens on the other chains. The pools on BNB Chain and Arbitrum are CCIP's too. Who is the token's admin there was not found; it isn't that Safe. Second, CCIP's timelock 0x44835bbb owns both pools and can point them at another router, after three hours.
 
-Rating: the fix needs off-ramps that check post-quantum signatures, then a router change by the owner: MEDIUM, like the confirmed pool cards.
+Rating: the token's own admin can move the mint right, and the other chains' pools belong to the same CCIP administration: MEDIUM (the census on #7479).
 
 ### Checks
 
@@ -284,8 +341,10 @@ Rating: the fix needs off-ramps that check post-quantum signatures, then a route
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - Inbound limits for Arbitrum (the registry's pool: off; this pool: 50,000 now, capacity 50,000, refilling 0.5700 a second).
 - Who sets the limits and the router: the owner.
+- A power of its own, apart from CCIP: three keys of that Safe could also give the mint right to a forger and so mint USDFI without this pool's limit.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: filed for #6611 after the confirmed pool cards, with parithosh's published scripts as the guide.
+- 2027-01-02: confirmed by a second reader; the fix is now the token admin's move of the mint right, by the census's ruling (#7479, #7495).
