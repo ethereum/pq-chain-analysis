@@ -280,6 +280,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mint on delivery is capped only by an unlimited Fraxtal inbound limit; the ULN config needs 5 required DVNs and no optional ones; a 3-of-5 Safe can switch them: MEDIUM, nothing to switch to."
   claims: "8a2ba62f5a2cfef5620816601cbe0652764590646033b6b8b8eea1428fcbf048"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only route is Fraxtal: 5 required verifiers, quorums 2+2+2+1+1 = 8 keys; owner Safe 3 of 5 (plain, exposed, no module or guard) switches first. setPeer(0) by owner works; others revert."
+  claims: "cfd803c42736dff881abfda81b5ebc24b7e8240fc3bc36112b638223c5370034"
 related: []
 ---
 

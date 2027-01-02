@@ -256,6 +256,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Gap closed: not-paused (false), mint-guards and adapter-only (OToken.sol 117, 103), adapter-in-code and adapter-mints (adapter's mint runs; other-refused) read CHIP's guards; MEDIUM and usd 0 hold."
   claims: "c656c8940a3938dacc1edc5967c846238022b418421bbe21b8dda096d853ca70"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both routes (Arbitrum, Base) need 4 keys (2+1+1); run mints with them, one short refused; delegate = owner Safe 3-of-3 (plain keys), switch works, stranger refused; closing both matches close-all."
+  claims: "fe2aab4a74cc0ec0c064b0a8eb0a2c3bf32724f691db813779f002ca9efc8c57"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

@@ -203,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PEAQ mints at OFT.sol:85; our rerun minted the 43.7M supply again on three test keys and refused one verifier short; the delegate Safe needs three of its five owners."
   claims: "9e07aac97e31a89390856f001069be8beb2d59049d522b2c05b84f0bc4667878"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Routes need 3 (peaq), 4, 4, 6 keys, so three is the minimum and the 3 of 5 owner Safe matches it; all four routes clear from the owner (close-all passes); 192.7M PEAQ locked."
+  claims: "a1c2c029a63e848e58785e40b0c18777b0f4de5b75374cf7d6cf3b58d3ad4586"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

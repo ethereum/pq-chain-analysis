@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PENGU mints at OFT.sol:85; our rerun minted the 190.5M supply again on five test keys and refused one verifier short; the delegate Safe needs two of its three owners."
   claims: "8f5ae8160917c58d9c68198c7e85d06e48208a386560eb4168b7ce9b3edafd45"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All five routes need 5 keys; the owner Safe is 2 of 3 plain keys with no module or guard, so 2 is fewer; it can clear all five routes (close-all passes); 665.7M PENGU locked on Solana."
+  claims: "e7f9ed966177b98fe04b855979c026600cc79b35149b41d9128c7c5e22e7636f"
 related: [dvn-06559ee3-dvn-ecdsa-signers, dvn-06559ee3-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
