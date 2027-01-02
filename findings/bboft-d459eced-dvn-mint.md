@@ -90,14 +90,14 @@ checks:
   args: ["0xd459eceddafcc1d876a3be7290a2e16e801073a3"]
   is: "0x681a12a2e496fbe469092d7ad029ff3b8cefaafb"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d459eceddafcc1d876a3be7290a2e16e801073a3000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076550000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x681a12a2e496fbe469092d7ad029ff3b8cefaafb"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d459eceddafcc1d876a3be7290a2e16e801073a3000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076550000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
@@ -109,7 +109,7 @@ checks:
   code: "0x681a12a2e496fbe469092d7ad029ff3b8cefaafb"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-sent"
   nonce: "0x681a12a2e496fbe469092d7ad029ff3b8cefaafb"
   min: 466
@@ -133,6 +133,14 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c0d19c22cfabd35ff675bb13fdc56f8d733adbfb/minter-homes-2/README.md"
   says: "the contract on BounceBit holds no BB to release, and sending there is refused"
   for: [notes]
+- id: run-one-key
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/run-one-key.txt"
+  says: "the run on a fork: that account names itself the only verifier and a message it invented mints"
+  for: [what, justification, notes]
+- id: run-one-key-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/OneKey.t.sol"
+  says: "the test that made it"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
@@ -145,12 +153,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BB: two verifiers, four keys; one plain key can switch them; the run mints the supply again; BounceBit holds no BB to release and sending there is refused"
   claims: "b0c8dc9c9e676012b387dafd49c47c2d25a43e8eca9b27f0540c29dad366bbac"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0x681a12a2 as the one switch key; switch passes from it and reverts from another; two verifiers of quorum 2 give four keys; the one-key run mints."
+  claims: "66a2ab37e6491a6ca095ae3e93602a0f673c41be9f8500077cdc19d767430010"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of BB: it mints BB when a message from BounceBit says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints BB at will.
+This contract is the LayerZero bridge of BB: it mints BB when a message from BounceBit says so. The message counts once two verifiers have signed it with ECDSA keys. With four keys, or just its owner's plain key, which can first switch the verifiers, a quantum attacker mints BB at will.
 
 ## Evidence
 
@@ -182,9 +196,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - The token's own code changes only how tokens are burned on the way out; the mint is the library's, with no cap.
 - A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the four keys the verifiers need.
 - Where forged BB can go: nowhere today. The home contract on BounceBit locks BB, but held none at the last block its public node has, of 19 August 2026, and refused to pay one unit. Sending there is refused too: LayerZero's executor does not serve BounceBit (home).
+- Fewest keys: one. 0x681a12a2 owns this contract and can switch the verifiers, name itself and have any message mint (switch, run-one-key).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the other ways in (#7392).
+- 2027-01-02: the front names the one key that can switch the verifiers (#7194).
