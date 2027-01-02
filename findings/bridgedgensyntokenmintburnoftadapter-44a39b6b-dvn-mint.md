@@ -266,6 +266,7 @@ checks:
   is: '0x8488dd29cfada0048214e87f1dcd4805e151b3f1'
   says: the account that can change the verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -277,6 +278,7 @@ checks:
   is: 0x
   says: that account can set other verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -295,6 +297,7 @@ checks:
   is: 604800
   says: that account is a timelock that waits at least seven days
   for:
+  - what
   - evidence-3
   - notes
 - id: token-supply
@@ -311,7 +314,7 @@ checks:
   is: "0x"
   at: 26738500
   says: "0x732008c7 can schedule a call in the timelock"
-  for: [evidence-3, notes]
+  for: [what, evidence-3, notes]
 - id: tl-run
   call: "0x8488dd29cfada0048214e87f1dcd4805e151b3f1"
   fn: "hasRole(bytes32,address)(bool)"
@@ -319,13 +322,13 @@ checks:
   is: true
   at: 26738500
   says: "anyone may run a scheduled call once the wait is over"
-  for: [evidence-3, notes]
+  for: [what, evidence-3, notes]
 - id: tl-key
   code: "0x732008c70ad45894182df3ac7eb3a3dc6cb7bcc0"
   is: empty
   at: 26738500
   says: "that account is a plain key"
-  for: [evidence-3, notes]
+  for: [what, evidence-3, notes]
 - id: home-peer
   call: "0x44a39b6b0f544f7f1b0624d312eccd995433a3e4"
   fn: "peers(uint32)(bytes32)"
@@ -391,7 +394,7 @@ related:
 
 ## What happens
 
-This LayerZero application mints AI on messages from other chains. A message from Base counts once four fixed verifiers sign it with ECDSA keys. A quantum attacker who derives five of those keys can fake a message, mint AI, send it home to the Gensyn chain, and take the 418.0 million locked there.
+This LayerZero bridge mints AI on messages from Base. One counts once four verifiers sign it with ECDSA keys. With five of them, or one key that can switch the verifiers after seven days, a quantum attacker mints AI, sends it home to the Gensyn chain, and takes the 418.0 million locked there.
 
 ## Evidence
 
@@ -429,3 +432,4 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - 2026-12-26: judgment and checks written; the forged message run through the full route.
 - 2026-12-31: who can start the timelock, with checks (#209).
 - 2027-01-02: names the AI locked on Gensyn that forged AI takes, and the route its team can close (#7391).
+- 2027-01-02: the front counts the fewest forged keys by either path, the verifiers' or those that can switch them (#7194).
