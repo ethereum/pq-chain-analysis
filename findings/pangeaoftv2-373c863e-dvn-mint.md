@@ -500,5 +500,5 @@ Rating: HIGH. Nobody can change the verification; a forged message mints ONECOIN
 
 ### History
 
-- 2027-01-01: scaffolded at block 26740000 and written for #209, #6611.
-- 2027-01-02: all four routes read, two keys on every route; the locked pool held 0.886 ETH (a forged sale takes 0.877 ETH) but a market pool is not pooled value under #7302; confirmed at HIGH.
+- 2027-01-01: scaffolded at block 26740000 for #209, #6611.
+- 2027-01-02: all four routes read, two keys on every route; the locked pool held 0.886 ETH (0.877 ETH out at the edge); HIGH kept, step 3: a locked market pool is not a reserve the mint redeems (8301021040).
