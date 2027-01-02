@@ -427,8 +427,8 @@ checks:
   for: [evidence-3, notes]
 - id: "owner-nonce"
   nonce: "0x0f28d2d77c71150b3fba7e807dc3e7e17a6ecc70"
-  is: 0
-  says: "it has sent no transaction at the block, so it is presumed live"
+  min: 317
+  says: "it has sent transactions, so it is live"
   for: [notes]
 - id: "pausable"
   selector: "0xf0a5cebdadf87d1a412617437047b96302f400fc"
@@ -487,6 +487,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,740,000: 6 of 16 signers and one transmitter on the two older Wemix off-ramps, 9 of 15 on the 2.0 lane; CROW's owner, the receiver's owner, can move the mint right."
   claims: "fabe0193af8aaa9a6804e7ea8ddcc2f26701f73040736078a737a899ca0350a1"
+- who: "skylenet:T-01a2d54c-01f9-708a-ab68-ba4e9761758f, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,740,000: 6 of 16 signers and one transmitter on the two older Wemix off-ramps, 9 of 15 on the 2.0 lane; CROW's owner, the receiver's owner, can move the mint right."
+  claims: "bf60f23b627234128f0e002ef2705b93d25038f087e072a3d466d7f9340df401"
 related: []
 ---
 
@@ -506,7 +512,7 @@ This contract mints CROW on a CCIP message from Wemix. Six forged signer keys an
 
 The router 0x80226fc0 calls ccipReceive; the receiver takes only its router's calls, from Wemix (5142893604156789321) and sender 0x26e07c47 (run). The router lists three Wemix off-ramps: 0x3a129e6c (1.2) under commit store 0x31f6ab38, 6 of 16 ECDSA signers (f = 5) and one transmitter, live; 0xc1ecce58 (1.5.0) under 0xa4755cd6, the same; 0x408428bc (2.0.0) with default CCV 0x2caafd3b, a resolver to CommitteeVerifier 0x7bce1a32, 9 of 15 signers, permissionless. The risk network behind 0x411de17f is RMN 0x0b047953, which blesses every root. The receiver mints CROW itself (CROW.mint, onlyValidRole(CROWMinter)); no pool is in the path, and the off-ramps' rate limits bound token transfers only. Amount and recipient come from the payload (run: 1,000,000).
 
-Who can change it: CCIP's timelock 0x44835bbb (three-hour delay) owns the router, both commit stores, the committee verifier, the resolver and the 2.0 off-ramp. Its proposers are two ManyChainMultiSigs; 0xe53289f3 has 42 signers in three groups of quorum 2 under a root quorum of 2, so four keys; anyone executes a ready batch through 0xf3e54a1f: shared infrastructure. The receiver's owner 0x0f28d2d7, a plain key with no transaction at the block, can pause it; it also owns CROW and holds CROW's role admin, so it can revoke the receiver's CROWMinter role and grant it to a new bridge (owner passes, another reverts).
+Who can change it: CCIP's timelock 0x44835bbb (three-hour delay) owns the router, both commit stores, the committee verifier, the resolver and the 2.0 off-ramp. Its proposers are two ManyChainMultiSigs; 0xe53289f3 has 42 signers in three groups of quorum 2 under a root quorum of 2, so four keys; anyone executes a ready batch through 0xf3e54a1f: shared infrastructure. The receiver's owner 0x0f28d2d7, a plain key with 317 transactions, can pause it; it also owns CROW and holds CROW's role admin, so it can revoke the receiver's CROWMinter role and grant it to a new bridge (owner passes, another reverts).
 
 Rating: MEDIUM. CROW's admin, the same key, can move the mint right to a new bridge with its own post-quantum check; holders keep their CROW. CCIP's timelock switch is shared infrastructure and does not lower it. The Wemix side is peer 0x26e07c47; the census read it on Wemix's RPC at block 132,645,187: it has code and owner() 0x8443ae01, a plain key with nonce 4,546, not the Ethereum owner. Moving the mint right fixes it only if 0x8443ae01 repoints the peer too; two accounts acting is several parties, still MEDIUM (census, 8302845076).
 
@@ -514,7 +520,7 @@ Rating: MEDIUM. CROW's admin, the same key, can move the mint right to a new bri
 
 - eth_getCode: 23,273 bytes; proxy slots empty; not a clone
 - not a proxy: no DELEGATECALL or upgrade selector
-- owner(): 0x0f28d2d7; nonce 0 at the block, presumed live
+- owner(): 0x0f28d2d7; nonce 317 at the block, live
 - Sourcify and Etherscan: not verified
 - value: 0.00 ETH + 0 priced tokens = $0
 - Wemix off-ramps: 1.2 and 1.5 with 6 of 16 signers and one transmitter each; 2.0 with 9 of 15
