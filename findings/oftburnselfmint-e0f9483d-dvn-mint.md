@@ -2,9 +2,9 @@
 id: oftburnselfmint-e0f9483d-dvn-mint
 format: 2
 title: "Forged bridge messages mint CADC without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
+justification: "Forged verifier keys mint unbacked tokens; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -45,7 +45,7 @@ checks:
   fn: "getRateLimitUsages(uint256)(uint256,uint256,uint256,uint256)"
   args: [30109]
   is: [0, 1000000000000, 0, 115792089237316195423570985008687907853269984665640564039457584007913129639935]
-  says: "from Polygon, no inbound limit applies: what may arrive is unbounded"
+  says: "from Polygon, the bridge itself sets no inbound limit"
   for: [what, notes]
 - id: "token"
   call: "0xe0f9483de044b8e0c069a8561bdb580778854143"
@@ -154,18 +154,78 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e4881eb8e35f4e3c0739cc15daee63f46e6275ef/message-minters-below-9/MintersBelow6.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "allowance-rule"
+  source: "0xcdad8ba818bbe1c4de7329e896ccb15ce7ef887b"
+  file: "contracts/v1/FiatTokenV1.sol"
+  line: 120
+  has: "require(_amount <= mintingAllowedAmount, \"FiatToken: mint amount exceeds minterAllowance\");"
+  says: "the token refuses a mint above the minter's allowance"
+  for: [what, notes]
+- id: "allowance"
+  call: "0x49a6f6aeab68ea001beaa4815186eb22fbdccf2a"
+  fn: "minterAllowance(address)(uint256)"
+  args: ["0xe0f9483de044b8e0c069a8561bdb580778854143"]
+  is: 19999998900000
+  says: "this bridge may still mint 19,999,998.9 CADC"
+  for: [what, notes]
+- id: "allowance-run"
+  call: "0xe0f9483de044b8e0c069a8561bdb580778854143"
+  data: "0x13137d65000000000000000000000000000000000000000000000000000000000000759d000000000000000000000000f004f8c27851f4f7123b974bf4d106a1aa5c0ef500000000000000000000000000000000000000000000000000000000000f4240010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000c73790010000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000c7379001000012309cd477200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1a44076050125825900e736c501f859c50fe728c"
+  is: "0x"
+  says: "a delivered message for all of that is accepted"
+  for: [what, notes]
+- id: "allowance-over"
+  call: "0xe0f9483de044b8e0c069a8561bdb580778854143"
+  data: "0x13137d65000000000000000000000000000000000000000000000000000000000000759d000000000000000000000000f004f8c27851f4f7123b974bf4d106a1aa5c0ef500000000000000000000000000000000000000000000000000000000000f4240010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000c73790010000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000c7379001000012309cd477210000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1a44076050125825900e736c501f859c50fe728c"
+  reverts: true
+  says: "one unit more is refused"
+  for: [what, notes]
+- id: "master-minter"
+  call: "0x49a6f6aeab68ea001beaa4815186eb22fbdccf2a"
+  fn: "masterMinter()(address)"
+  is: "0x99b582c209b976ae05f8f1cb899285f5ab15cae2"
+  says: "this account sets the allowance and names minters"
+  for: [notes]
+- id: "master-minter-key"
+  code: "0x99b582c209b976ae05f8f1cb899285f5ab15cae2"
+  is: empty
+  says: "that account is a plain key"
+  for: [notes]
+- id: "admin-owner"
+  call: "0xa959aed1c969895b1ac5233c6209e7c1d6c406e2"
+  fn: "owner()(address)"
+  is: "0xe3f572396aa7311b0bc20f2e4676e43abd95dd3c"
+  says: "this account owns the proxy admin, so it can replace the code"
+  for: [notes]
+- id: "admin-owner-key"
+  code: "0xe3f572396aa7311b0bc20f2e4676e43abd95dd3c"
+  is: empty
+  says: "that account is a plain key"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/0f97c1a694d1c476e2b061293037118b04113f88/minter-homes-3/README.md"
+  says: "the allowance run on each route, and what the other ends hold"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every re-runnable check holds at the block: three verifiers of four keys in all, and the token's allowance stops the mint at 19,999,998.9 CADC"
+  claims: "b9609b190239191ecaac3e0c7a4369a9c2eda5d7ec9ff365a5b30bc7dc422052"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of CADC: it mints CADC when a message from Polygon says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints CADC at will.
+This contract is the LayerZero bridge of CADC: it mints CADC when a message from Polygon says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints up to 19,999,998 CADC, what the token still lets this bridge mint.
 
 ## Evidence
 
@@ -177,9 +237,12 @@ This contract is the LayerZero bridge of CADC: it mints CADC when a message from
 
 ### Mechanism
 
-The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The adapter then checks the sender it has on file for that chain and, in its own `_credit`, applies the route's inbound limit (line 124) before it mints at OFTBurnMintExtendedRBACUpgradeable.sol line 127. From Polygon no inbound limit is switched on, so nothing bounds the amount.
+The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The adapter then checks the sender it has on file for that chain and, in its own `_credit`, applies the route's inbound limit (line 124) before it mints at OFTBurnMintExtendedRBACUpgradeable.sol line 127. From Polygon no inbound limit is switched on. The token itself bounds the amount: this bridge may still mint 19,999,998.9 CADC (allowance), and one unit more is refused (allowance-over). The master minter, a plain key, sets that.
 
 Peers are set for 4 chains; the run uses Polygon. Who can change it: 0x3f09aa24, a plain account that has sent 14 transactions, sets the verifiers.
+
+- Where forged CADC can go: nowhere that pays out something else, by the contracts. On Solana, Polygon, Arbitrum and Base the other ends mint too, and hold none locked (home). What the issuer redeems off chain was not read.
+- A shorter way in: one plain ECDSA key is enough three times over: 0x3f09aa24 can name other verifiers (switch), 0xe3f57239 can replace this contract's code (admin-owner), and 0x99b582c2 can name another minter on the token (master-minter). The verifiers need four.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -199,3 +262,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: the token's mint allowance found and run to the edge, so "at will" is corrected to an amount; shorter ways in and the other ends added; confirmed for #7399.
