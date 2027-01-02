@@ -331,6 +331,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: value.usd $10,500,722 equals the value tool's figure at the block (was $866,276 without deposits); the on-deposit part matches; only value text and History changed."
   claims: "1c136ace8a7c04887cc8eb96eae0e16ac2053d56b021bfa0ae51ea27ae638049"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 payments from 0x37305b1c ($15,999,397) pair 1:1 with USDS the Safe paid into the exchange in the same tx; 0x37305b1c is the exchange's pocket; owners 99.8-100%, untied ~$41k: operator holds."
+  claims: "25049822775d30d5d0869d61a28d958ca6dab98f503a3035d7c8af942fb90445"
 related: []
 ---
 

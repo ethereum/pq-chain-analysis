@@ -305,6 +305,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: value.usd $1,984,273 equals the tool's figure (verify --value, deposits net of debt); Aave deposits $2.86M less $0.89M debt is $1.98M; changed text matches; nothing else changed."
   claims: "1e419c6c7fd38d79862c382c28e9e049ec77ccf8f7c33f719ead8e06348c840a"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The notes now name the 870,957 aEthUSDC (usdc-aave, ok) and say about $2.0M is the Safe's own, matching $2.86M less $0.89M and the tool's $1,984,273; nothing else changed."
+  claims: "89cf6ee9bf553e10470808335c00b1d4e982e14ebc75a106f2b5b4c5b85d7cb0"
 related: []
 ---
 

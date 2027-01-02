@@ -427,6 +427,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: value.usd $2,071,929 equals the tool's figure (verify --value, deposits net of debt); $2.06M on deposit plus $9k in priced tokens; changed text matches; nothing else changed."
   claims: "88b8b3f9025e7495f054d04322dbe4a7eebdc7f35e513477e0edefaa0b23e610"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value $2,071,929 equals the file; the five named deposits sum to $2,062,731 (1.47M+0.45M+0.14M) plus $9,197 bare; fund depositors' money fits users; only value text and History changed."
+  claims: "8989e71ba123a29749bf5bc5cb28e409c824c5126fe47d0af1f04d9aad25a912"
 related: []
 ---
 
