@@ -1,0 +1,11 @@
+| App on Ethereum | Peer chain (eid) | Peer | token() | Token balance of the peer | localSupply() | Reading |
+|---|---|---|---|---|---|---|
+| `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | bsc (30102) | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | 0 |  | burn and mint (token() is the peer itself); read at https://bsc-rpc.publicnode.com |
+| `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | polygon (30109) | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | 0 |  | burn and mint (token() is the peer itself); read at https://gateway.tenderly.co/public/polygon |
+| `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | arbitrum (30110) | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | 0 |  | burn and mint (token() is the peer itself); read at https://arbitrum.drpc.org |
+| `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | solana (30168) | `0x315b63db382ee68f50ec51c630e8a60fda34376cd592714623d66c67bac36f79` | | | | not read: not an EVM chain |
+| `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | base (30184) | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | 0 |  | burn and mint (token() is the peer itself); read at https://gateway.tenderly.co/public/base |
+| `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | ink (30339) | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | 0 |  | burn and mint (token() is the peer itself); read at https://rpc-gel.inkonchain.com |
+| `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | hyperliquid (30367) | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | 0 |  | burn and mint (token() is the peer itself); read at https://hyperliquid.drpc.org |
+| `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | robinhood (30416) | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | 0 |  | burn and mint (token() is the peer itself); read at https://rpc.mainnet.chain.robinhood.com |
+| `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | arc (30417) | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | `0xf1d50fc071eef0861084c4fba86cdf8424a965aa` | 0 |  | burn and mint (token() is the peer itself); read at https://rpc.mainnet.arc.io |
