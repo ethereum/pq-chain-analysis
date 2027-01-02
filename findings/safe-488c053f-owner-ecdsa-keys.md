@@ -2,7 +2,7 @@
 id: safe-488c053f-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-7 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -254,13 +254,27 @@ checks:
   has: "0000000000000000000000000000000000000000000000a726bca33d447be06c"
   says: "Aave's Ecosystem Reserve paid 3,083 AAVE to this Safe"
   for: [whose, notes]
+- id: reserve
+  ref: "https://github.com/aave-dao/aave-address-book/blob/fb9c38502c5d3bbc82949ac1baf30d96f6e60c60/src/MiscEthereum.sol#L26"
+  says: "Aave's address book names 0x25f2226b the Ecosystem Reserve"
+  for: [whose, notes]
+- id: who-paid
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/66bc0f744533b151e16937732dc5c5a03ac5ff80/whose-7390/README.md"
+  says: "who paid in and took out, and the untied share of what it holds today"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d394-1e2f-7477-b19a-92ad21767725, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-7 Safe, all owners plain ECDSA keys, no module or guard; the run takes all 11,867 AAVE with three test keys and refuses otherwise; whose operator from Aave's Ecosystem Reserve."
+  claims: "35974e37b47fbd8fa3bb070ffad4952bb36d11e434451e502c7bb7e105e5f95a"
 related: []
 ---
 
@@ -290,10 +304,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,740,000: 0.00 ETH + 1 priced token = $1,084,303
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: AAVE $1.1M; $1.1M in all. `value.usd` counts only ETH and the tokens our tool prices.
-- Whose money: only Aave's Ecosystem Reserve, 0x25f2226b, paid AAVE in here: 11,867 in eight payments. Money that governance hands out counts as the operator's (the census on #6753). No page says who runs the Safe, so the team stays empty.
+- Whose money: Aave's governance handed the money out. Aave's Ecosystem Reserve, 0x25f2226b (reserve), paid in all of it: 11,867 AAVE in eight payments, the largest 3,083.4 in block 26,084,198 (named, payer-1, who-paid); nobody else paid in AAVE, the only thing of value it holds at the block (named, who-paid). Money that governance hands out counts as the operator's (the census on #6753), so none of what it holds today is untied. No page says who runs the Safe, so the team stays empty.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of Safes of $1M to $2M without a card.
 - 2027-01-01: `whose` is the operator: Aave's governance handed the money out (#6610).
+- 2027-01-02: read and confirmed for #7390; whose from Aave's address book and the payer list, the untied share zero.

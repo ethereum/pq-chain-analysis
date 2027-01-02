@@ -142,6 +142,7 @@ family	address	why
 0x19be69a404ce76cab56594d8be840b1c6eac031175e388c0b8df29d1d484ece5	0x79ad924cffbf2df9e8434a97600c81a183d28eff	check activated gives FAIL: False here, and the card's what rest on it
 0x1aeda84cd641886f0679db16538a339be62ea2d2118caa49a07ca55cfbba0f7a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1b620f02aa563db81661ffd91b04b06782cb44fc20ecdb93fa8eb4be1c32a790	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x1b9d1dddc8b8abf33070418ec9ce507baddc2d6af502ad2f3fbadb037b0404de	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x1cc791e92cb17204626b662f1f0149364b0163f8d8ae8d55ae005ddd09294a8a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1d3fc349539d9049411bb8381ded509f53423dcbafb7d7670afc14fa5693b1f3	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1d70f2fa8aba7b7620aed823077dc7be87bea4a998c4f2172a041ca0ad8db106	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)

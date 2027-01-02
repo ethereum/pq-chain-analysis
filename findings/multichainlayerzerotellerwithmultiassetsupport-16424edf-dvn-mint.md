@@ -2,7 +2,7 @@
 id: multichainlayerzerotellerwithmultiassetsupport-16424edf-dvn-mint
 format: 2
 title: "Forged bridge messages mint shares of a Plume vault with nothing paid in"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -163,18 +163,146 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/2f9f631f9cf05d60e754838b56c8a20a3165b80e/message-minters-below-8/MintersBelow5.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "mint-any"
+  call: "0x16424edf021697e34b800e1d98857536b0f2287b"
+  data: "0x13137d65000000000000000000000000000000000000000000000000000000000000766e00000000000000000000000016424edf021697e34b800e1d98857536b0f2287b00000000000000000000000000000000000000000000000000000000000f4240010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000c737900100000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000c9f2c9cd04674edea4000000000000000000000000000000000000000000000000000000000000000c73790010000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1a44076050125825900e736c501f859c50fe728c"
+  is: "0x"
+  says: "a delivered message may state any amount: one of 10^24 pUSD is accepted"
+  for: [what, justification, notes]
+- id: "redeem-vault"
+  call: "0xf6aada00bc2a206f06bce86ddd8348b70daa1059"
+  fn: "share()(address)"
+  is: "0xdddd73f5df1f0dc31373357beac77545dc5a6f3f"
+  says: "the contract that redeems pUSD"
+  for: [what, notes]
+- id: "redeem-asset"
+  call: "0xf6aada00bc2a206f06bce86ddd8348b70daa1059"
+  fn: "asset()(address)"
+  is: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  says: "it pays USDC"
+  for: [what, notes]
+- id: "redeem-pot"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xdddd73f5df1f0dc31373357beac77545dc5a6f3f"]
+  is: 214674291904
+  says: "the vault held 214,674 USDC"
+  for: [what, notes]
+- id: "redeem-run"
+  call: "0xf6aada00bc2a206f06bce86ddd8348b70daa1059"
+  data: "0x77a8431700000000000000000000000000000000000000000000000000000031fb95bcc00000000000000000000000009999999999999999999999999999999999999999000000000000000000000000b65b65cff0ca1f3cc12fe58a13110e43dfa999f1"
+  from: "0xb65b65cff0ca1f3cc12fe58a13110e43dfa999f1"
+  override:
+    "0xdddd73f5df1f0dc31373357beac77545dc5a6f3f":
+      stateDiff:
+        "0xc4af651da6389b7497d4fcad38f89bc21df73c81a8a756274f825ebd35b1877e": "0x00000000000000000000000000000000000000000000000000000031fb95bcc0"
+        "0x31b3979e6001071b8efd4783158fa9d5a6d467c120066833a1a88dfa5e0ae9ec": "0x00000000000000000000000000000000000000000000000000000031fb95bcc0"
+  is: "0x00000000000000000000000000000000000000000000000000000031fb95bcc00000000000000000000000000000000000000000000000000000000000000000"
+  says: "called by Plume's compliance contract, it pays a stranger all 214,674 USDC for as many pUSD"
+  for: [what, notes]
+- id: "redeem-over"
+  call: "0xf6aada00bc2a206f06bce86ddd8348b70daa1059"
+  data: "0x77a8431700000000000000000000000000000000000000000000000000000031fb95bcc10000000000000000000000009999999999999999999999999999999999999999000000000000000000000000b65b65cff0ca1f3cc12fe58a13110e43dfa999f1"
+  from: "0xb65b65cff0ca1f3cc12fe58a13110e43dfa999f1"
+  override:
+    "0xdddd73f5df1f0dc31373357beac77545dc5a6f3f":
+      stateDiff:
+        "0xc4af651da6389b7497d4fcad38f89bc21df73c81a8a756274f825ebd35b1877e": "0x00000000000000000000000000000000000000000000000000000031fb95bcc1"
+        "0x31b3979e6001071b8efd4783158fa9d5a6d467c120066833a1a88dfa5e0ae9ec": "0x00000000000000000000000000000000000000000000000000000031fb95bcc1"
+  reverts: true
+  says: "one unit more is refused: the vault has no more USDC"
+  for: [notes]
+- id: "redeem-stranger"
+  call: "0xf6aada00bc2a206f06bce86ddd8348b70daa1059"
+  data: "0x77a8431700000000000000000000000000000000000000000000000000000031fb95bcc000000000000000000000000099999999999999999999999999999999999999990000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xdddd73f5df1f0dc31373357beac77545dc5a6f3f":
+      stateDiff:
+        "0x77468996d19e0125117ef815b1f26c9be03907698e036a61b22eb60eaead74e9": "0x00000000000000000000000000000000000000000000000000000031fb95bcc0"
+        "0xe5b53ca3c2edd00b5fdab07e82a9c1181de6f07083af2bead26240690a251480": "0x00000000000000000000000000000000000000000000000000000031fb95bcc0"
+  reverts: true
+  says: "called by a stranger directly, it refuses"
+  for: [notes]
+- id: "compliance-rule"
+  source: "0x4b8f7740acb3979b3f178fcb677d8ff5df082875"
+  file: "contracts/compliance/ComplianceProxy.sol"
+  line: 311
+  has: "_checkCompliance(msg.sender, abi.encodeWithSignature(\"instantRedeem()\"), _complianceData);"
+  says: "the compliance contract redeems for a caller whose proof its check accepts"
+  for: [what, notes]
+- id: "compliance-code"
+  storage: "0xb65b65cff0ca1f3cc12fe58a13110e43dfa999f1"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000004b8f7740acb3979b3f178fcb677d8ff5df082875"
+  says: "the code the compliance contract runs"
+  for: [notes]
+- id: "compliance-open"
+  call: "0x93786916e1ee5913a45662a5986559f5785a5ba4"
+  fn: "canCall(address,address,bytes4)(bool)"
+  args: ["0x9999999999999999999999999999999999999999", "0xb65b65cff0ca1f3cc12fe58a13110e43dfa999f1", "0x29098e74"]
+  is: true
+  says: "any account may ask the compliance contract to redeem at once, with a proof"
+  for: [what, notes]
+- id: "delegate-owners"
+  call: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
+  fn: "getOwners()(address[])"
+  is: ["0xe57f85ddf8923ebf787d09e4d20968d266731199", "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3", "0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4", "0x8583383122c98985d50a49ddb8dd1e550ac49631", "0x635123a42549896177612eaa6f8218f752b03783", "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0xe57f85ddf8923ebf787d09e4d20968d266731199"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-4"
+  code: "0x8583383122c98985d50a49ddb8dd1e550ac49631"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-5"
+  code: "0x635123a42549896177612eaa6f8218f752b03783"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-6"
+  code: "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/0f97c1a694d1c476e2b061293037118b04113f88/minter-homes-3/README.md"
+  says: "who redeems pUSD, here and on Plume, and what was not tested"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every re-runnable check holds at the block: one verifier of two keys, any amount minted, and the redemption pays the vault's 214,674 USDC only through the compliance contract"
+  claims: "b7e306a90a0931972f01310eaf742f900cb845f7dff3ccb1739ef98aee959b1c"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero teller of the Plume USD vault. It mints vault shares (pUSD), with nothing paid in, when a message from Plume's first chain says so. The message counts once one verifier has signed it with two ECDSA keys. A quantum attacker who recovers both mints shares at will.
+This contract mints shares of the Plume USD vault (pUSD), with nothing paid in, when a message from Plume's first chain says so. One verifier signs it with two ECDSA keys. A quantum attacker who recovers both mints at will. Holders who pass Plume's compliance check get USDC for pUSD here.
 
 ## Evidence
 
@@ -189,6 +317,9 @@ This contract is the LayerZero teller of the Plume USD vault. It mints vault sha
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The teller then refuses a paused teller (CrossChainTellerBase.sol line 128) and a chain that is switched off (line 67 of MultiChainLayerZeroTellerWithMultiAssetSupport.sol), and has the vault mint shares with vault.enter, which takes no asset (line 73). Neither guard is closed at the block.
 
 Peers are set for two chains, Plume's first (eid 30318) and its current one (30370); the run uses the first, whose route needs one verifier. Who can change it: 0xa08a0dc4, a Safe that needs 3 of 6 owners, sets the verifiers.
+
+- Where forged pUSD can go: the contract 0xf6aada00 burns pUSD and has the vault pay USDC one for one (redeem-run). The vault held 214,674 USDC (redeem-pot). It serves only Plume's compliance contract (redeem-stranger), which takes any account whose proof its check accepts (compliance-rule). Who gets such a proof was not tested. On Plume the vault held 99,066 USDC on 2 January 2027 (home).
+- A shorter way in: none found. The Safe that can name other verifiers needs three ECDSA keys, the verifier two.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -208,3 +339,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: who redeems pUSD, the vault's USDC, the Safe's owners and the any-amount run added; confirmed for #7399.
