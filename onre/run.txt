@@ -1,0 +1,22 @@
+No files changed, compilation skipped
+
+Ran 2 tests for test/OnRe.t.sol:OnRe
+[PASS] test_mints_onyc() (gas: 279102)
+Logs:
+  supply, raw (9 decimals): 22367690137690073
+  max supply: 0
+  max mint: 0
+  a stranger may not give the right to mint
+  minted to a stranger, raw: 22367690137690073
+
+[PASS] test_takes_the_diamonds_usdg() (gas: 266726)
+Logs:
+  USDG in the diamond, raw: 7269991243572
+  a stranger may not withdraw the liquidity
+  withdrawn to the Safe, raw: 7269991243572
+  sent on to a stranger, raw: 34541699174002
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 6.96s (6.99s CPU time)
+
+Ran 1 test suite in 6.98s (6.96s CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
+DONE
