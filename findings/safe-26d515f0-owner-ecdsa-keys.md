@@ -2,7 +2,7 @@
 id: safe-26d515f0-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -99,6 +99,16 @@ checks:
   has: 20c13b0b
   absent: true
   says: the singleton's code does not hold the legacy isValidSignature(bytes,bytes) value
+  for: [action, notes]
+- id: sel-swap
+  selector: '0xff51a5898e281db6dfc7855790607438df2ca44b'
+  fn: swapOwner(address,address,address)
+  says: the singleton's code holds swapOwner's selector
+  for: [action, notes]
+- id: sel-1271
+  selector: '0xff51a5898e281db6dfc7855790607438df2ca44b'
+  fn: isValidSignature(bytes32,bytes)
+  says: the singleton's code holds the final ERC-1271 selector
   for: [action, notes]
 - id: swap
   source: '0xff51a5898e281db6dfc7855790607438df2ca44b'
@@ -248,13 +258,26 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/940c54087690da44de9ee0ed70a9f2d45b879faf/safe-cards/whose/group-n1.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [whose, notes]
+- id: bridge
+  source: "0x3154cf16ccdb4c6d922629664174b904d80f2c35"
+  file: "lib/optimism/packages/contracts-bedrock/contracts/legacy/L1ChugSplashProxy.sol"
+  line: 24
+  has: "contract L1ChugSplashProxy {"
+  says: "0x3154cf16, which paid in $12.8M, is Optimism's bridge proxy"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d3ae-27f5-75fa-bc09-a8f36c8324d3, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran at block 26,740,000: three of five ECDSA owners sign execTransaction, three test keys send all 15,991,498 eUSD while the real owners are refused, and swapOwner runs only through the Safe."
+  claims: "c678db4aa508e6dfdb79762ee824e15493d07d528c1eab34c9e907e96e7299d0"
 related: []
 ---
 
@@ -286,9 +309,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
 - value at block 26,740,000: 0.00 ETH + 7 priced tokens = $26, of it $25 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: . `value.usd` doesn't count eUSD $15.98M.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: $25 in four vault shares (senPYUSDmain $12, gtusdcp $4, gtusdcf $1, saEthUSDT $8), 0.001 ETH and dust of USDT, USDC and USDS. `value.usd` doesn't count eUSD $15.98M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xeae52339 paid in $2.4M; the owners took out nothing. 0x5918ebb3, a wallet contract tied to the owners, paid in $522k; where that came from isn't read, so it doesn't count as theirs. Four former owners count as owners. Of what it holds today, 32 to 41% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x1b138d82 ($2.3M), 0x5918ebb3 ($522k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xeae52339 paid in $2.4M; the owners took out nothing. 0x5918ebb3, a wallet contract tied to the owners, paid in $522k; where that came from isn't read, so it doesn't count as theirs. Four former owners count as owners. 0x3154cf16, Optimism's bridge, paid in $12.8M; a bridge payout is the source-chain sender's money, so it isn't the owners' (check bridge). Of what it holds today, 32 to 41% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x1b138d82 ($2.3M), 0x5918ebb3 ($522k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 

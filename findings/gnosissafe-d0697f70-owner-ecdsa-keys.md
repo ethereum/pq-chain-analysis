@@ -2,7 +2,7 @@
 id: gnosissafe-d0697f70-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-8 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -101,6 +101,11 @@ checks:
   fn: isValidSignature(bytes32,bytes)
   absent: true
   says: the final ERC-1271 selector 0x1626ba7e is not in the singleton's code
+  for: [action, notes]
+- id: sel-swap
+  selector: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  fn: swapOwner(address,address,address)
+  says: the singleton's code holds swapOwner's selector
   for: [action, notes]
 - id: swap
   source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
@@ -264,7 +269,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d3ae-27f5-75fa-bc09-a8f36c8324d3, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran at block 26,740,000: three of eight ECDSA owners sign execTransaction, three test keys send all 5,000,000 AUSD while the real owners are refused, and swapOwner runs only through the Safe."
+  claims: "49dd0c0926dcb609954c219a9b53b73579774aff8da742a3558a2f1326a61629"
 related: []
 ---
 
