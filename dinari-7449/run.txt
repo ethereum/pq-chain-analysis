@@ -1,0 +1,23 @@
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 558.29ms
+Compiler run successful!
+
+Ran 2 tests for test/Dinari.t.sol:Dinari
+[PASS] test_one_key_mints() (gas: 442499)
+Logs:
+  a stranger may not give the role
+  without the role, no mint
+  minted the supply again: NVDA
+    raw: 21861328795000000000
+  minted the supply again: AAPL
+    raw: 1471133700000000000
+
+[PASS] test_one_key_takes_usdc() (gas: 212706)
+Logs:
+  USDC held, raw: 4717549393
+  the key withdraws (1 yes): 1
+  got, raw: 4717549393
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 51.86s (86.75s CPU time)
+
+Ran 1 test suite in 51.89s (51.86s CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
