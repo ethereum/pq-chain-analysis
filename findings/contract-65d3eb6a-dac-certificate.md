@@ -2,7 +2,7 @@
 id: contract-65d3eb6a-dac-certificate
 format: 2
 title: "MOON's Nova gateway mints on states a forged data committee can confirm"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged committee, poster and validator keys mint MOON; the only fix is Nova's owner changing the rollup."
 category: classical-exposure
@@ -84,13 +84,13 @@ checks:
   slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
   is: "0x00000000000000000000000074811f8ea18e5a18ed91a914aa9bd4f8993f07ab"
   says: "its proxy admin"
-  for: [justification, notes]
+  for: [justification, evidence-3, notes]
 - id: "admin-renounced"
   call: "0x74811f8ea18e5a18ed91a914aa9bd4f8993f07ab"
   fn: "owner()(address)"
   is: "0x0000000000000000000000000000000000000000"
   says: "whose ownership is renounced: nobody can upgrade the gateway"
-  for: [justification, notes]
+  for: [justification, evidence-3, notes]
 - id: "das-rule"
   source: "0x98a58adab0f8a66a1bf4544d804bc0475dff32c7"
   file: "src/bridge/SequencerInbox.sol"
@@ -281,12 +281,53 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/013382995846ddafaa50be403ac5e8f6a95dbbb4/nova-outbox/NovaMinters.t.sol"
   says: "the test that made it"
   for: [evidence-1, notes]
+- id: "bridge-mint-gate"
+  call: "0xb2490e357980ce57bf5745e181e537a64eb367b1"
+  data: "0x8c2a993e00000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "Call only from gateway"
+  says: "MOON's bridgeMint refuses anyone but the gateway"
+  for: [notes]
+- id: "initialized"
+  call: "0x65d3eb6a9b654ac7290de059b612dc78bf0adb50"
+  data: "0xf8c8765e000000000000000000000000a430a792c14d3e49d9d00fd7b4ba343f516fbb81000000000000000000000000c840838bc438d73c16c2f8b22d2ce3669963cd48000000000000000000000000c4448b71118c9071bcb9734a0eac55d18a1539490000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "ALREADY_INIT"
+  says: "the gateway's initialize is already used, so nobody can take its owner"
+  for: [notes]
+- id: "validator-unsigned-1"
+  call: "0xe7e8ccc7c381809bdc4b213ce44016300707b7bd"
+  fn: "isValidator(address)(bool)"
+  args: ["0x54c0d3d6c101580db3be8763a2ae2c6bb9dc840c"]
+  is: true
+  says: "0x54c0d3d6 is a listed validator that has never signed"
+  for: [notes]
+- id: "validator-unsigned-2"
+  call: "0xe7e8ccc7c381809bdc4b213ce44016300707b7bd"
+  fn: "isValidator(address)(bool)"
+  args: ["0xb51eddfc9a945e2b909905e4f242c4796ac0c61d"]
+  is: true
+  says: "0xb51eddfc is a listed validator that has never signed"
+  for: [notes]
+- id: "validator-unsigned-3"
+  call: "0xe7e8ccc7c381809bdc4b213ce44016300707b7bd"
+  fn: "isValidator(address)(bool)"
+  args: ["0x0ff813f6bd577c3d1cdbe435bac0621be6ae34b4"]
+  is: true
+  says: "0x0ff813f6 is a listed validator that has never signed"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d520-71d4-76e0-8a35-948bbfd0084c, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,740,000: the gateway's finalizeInboundTransfer and bridgeMint selectors, its renounced owner and proxy admin, Nova's keysets and whitelist, and the fork run hold."
+  claims: "4e2a659d895a449d58436f499cfc5c7591f7c492ab668d22c790a07cf2714df3"
 related: ["rollupadminlogic-e7e8ccc7-dac-certificate"]
 ---
 
@@ -304,29 +345,21 @@ This gateway mints MOON on Ethereum when a withdrawal from Arbitrum Nova is exec
 
 ### Mechanism
 
-The gateway finalizes a withdrawal that Nova's bridge delivers from its L2 gateway and mints MOON (bridgeMint); the bridge delivers it when Nova's outbox proves it against a root the rollup confirmed. How a false state gets confirmed is on rollupadminlogic-e7e8ccc7-dac-certificate: a committee batch whose data only the attacker holds (SequencerInbox line 624, Nitro's certificate check), posted with the batch poster's key (line 339), and a false state posted with a listed validator's key that no honest validator can refute, since the disputed step needs that data (OneStepProverHostIo line 146). It takes all three together: the batch poster key 0x0c5911d5, 7 of 8 committee BLS keys and one validator key, 0xdfb23dfe in this path.
+The gateway finalizes a withdrawal that Nova's bridge delivers from its L2 gateway and mints MOON (bridgeMint); the bridge delivers it when Nova's outbox proves it against a root the rollup confirmed. How a false state gets confirmed is on rollupadminlogic-e7e8ccc7-dac-certificate: PQ-6, a BLS12-381 aggregate certificate checked with a pairing (8 keys, 7 signatures; a second keyset 6, 5), posted with the batch poster's key (SequencerInbox 339, 624) and confirmed with a listed validator's key; a dispute's last step needs the data (OneStepProverHostIo 146). The guards and setters at the block are read there: setValidKeyset and invalidateKeysetHash are onlyRollupOwner (rollup.owner() = UpgradeExecutor 0x3fffbada); the whitelist is on (10 validators: 6 contracts, 4 plain, 3 unsigned); the confirm period is 45,818 blocks; the Security Council Safe (9 of 12) and the DAO's L1 timelock (3-day delay) hold EXECUTOR_ROLE on the UpgradeExecutor; no wait or veto stops the path. It takes all three: poster key 0x0c5911d5, 7 of 8 committee BLS keys, and validator key 0xdfb23dfe.
 
-Who can change it: nobody can upgrade the gateway (its proxy admin has no owner, and the gateway has none), so the only fix is Nova's owner changing the rollup, inbox or outbox. That owner, Arbitrum's upgrade executor acting for the Security Council or the DAO's L1 timelock, can unregister the committee keysets (simulated) or upgrade them: one administration can act.
-
-Rating: by the minter rule, one administration, Nova's owner, can switch what the gateway relies on, and no check shows that path closed: MEDIUM.
+Who can change it: nobody can upgrade the gateway (its proxy admin 0x74811f8e has no owner, and the gateway's own owner() is 0; initialize is already done). The only fix is Nova's owner changing the rollup, inbox or outbox: the UpgradeExecutor can unregister the committee keysets (simulated) or upgrade them. One administration can act: MEDIUM.
 
 ### Checks
 
-- eth_getCode at block 26,740,000: 2,138 bytes
-- EIP-1967 implementation slot at block 26,740,000: 0xe0a3bd75d7f33e627364c84c6aac026e718050b5
-- EIP-1967 admin slot at block 26,740,000: 0x74811f8ea18e5a18ed91a914aa9bd4f8993f07ab
-- Sourcify for 0x65d3eb6a9b654ac7290de059b612dc78bf0adb50: verified, name TransparentUpgradeableProxy
-- Sourcify and Etherscan for 0xe0a3bd75d7f33e627364c84c6aac026e718050b5: not verified
-- value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
-- `value.usd` is 0: the gateway holds no MOON and no feed prices L1 MOON.
+- eth_getCode at block 26,740,000: 2,138 bytes; implementation 0xe0a3bd75 (unverified); proxy admin 0x74811f8e, owner() 0.
+- Sourcify for 0x65d3eb6a: verified, TransparentUpgradeableProxy.
+- value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0; MOON is not in tools/tokens.json, so it is $0.
+- The gateway's owner() is 0; its initialize reverts ALREADY_INIT; MOON's bridgeMint reverts for anyone but the gateway.
 - The poster key has sent over 381,000 transactions; of the 4 plain validator keys, 3 have never signed; the path uses 0xdfb23dfe.
-- The run writes a confirmed root into Nova's outbox, standing in for a confirmed false state.
-
-### Questions
-
-- PQ-6 or PQ-5, as on the rollup's card: the path also needs two ECDSA keys.
+- The run writes a confirmed root into Nova's outbox, standing in for a confirmed false state; the forger gets the whole L1 MOON supply and the bridge's ETH.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: filed for #6611 on the census's ruling, beside the rollup's card.
+- 2027-01-02: confirmed for #7484; the gateway, MOON and Nova's administration read; PQ-6 kept.
