@@ -156,6 +156,31 @@ checks:
   has: 'whenNotPaused'
   says: "USDz credits a delivered message only while it is not paused"
   for: [what, notes]
+- id: peer-manta
+  call: "0xa469b7ee9ee773642b3e93e842e5d9b5baa10067"
+  fn: "peers(uint32)(bytes32)"
+  args: [30217]
+  is: "0x00000000000000000000000004d5ddf5f3a8939889f11e97f8c4bb48317f1938"
+  says: "a sender is set for Manta, so its messages are accepted"
+  for: [what, notes]
+- id: verifiers-manta
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000a469b7ee9ee773642b3e93e842e5d9b5baa100670000000000000000000000000000000000000000000000000000000000007609"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
+  says: "a message from Manta counts with one required verifier"
+  for: [what, justification, notes]
+- id: run-cheapest
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/keys.txt"
+  says: "the run on a fork with the fewest keys: two mint, and one verifier short is refused"
+  for: [what, justification, notes]
+- id: run-cheapest-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/Cheapest.t.sol"
+  says: "the test that made it"
+  for: [notes]
+- id: routes
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/routes.txt"
+  says: "every LayerZero route into it at the block, with its verifiers and the keys each needs"
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -168,12 +193,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Closed: not-paused reads paused() = false and pause-guard cites USDz.sol 442-445 (_credit whenNotPaused), so the pause guard is read at the block; peer, quorums, 2-of-6 Safe as before; MEDIUM holds."
   claims: "fec7caf0af973b766aaf0c448c4f896e9198b436c07f81d2afb6d129a182637a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Manta route needs one verifier, 0x589dedbd, quorum 2; Blast 3, Base and Arbitrum 6. Fork run mints with 2, refused one short. Safe is 2 of 6, so switching takes 2, no fewer."
+  claims: "8f9674884589c481b1c2a756419aa64a98b85a5f132cc99f4ff76aabb710038a"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-USDz is a LayerZero token: it mints USDz when a message from Base says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys can double the supply with one message, at every holder's expense.
+USDz is minted on LayerZero messages from other chains. One from Manta counts once one verifier signs it with ECDSA keys; no other route needs fewer. With two of those keys a quantum attacker mints USDz at will, at every holder's expense.
 
 ## Evidence
 
@@ -201,11 +232,13 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted 804,949 USDz; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Not run: a pause by the team.
 - USDz's `_credit`, which a delivered message calls, runs only while the token is not paused; it is not paused at the block.
+- Fewest keys: two, through Manta, with 0x589dedbd (run-cheapest). The account that can switch the verifiers needs two, no fewer (switch).
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2026-12-30: pause guard and the census reader's points of #6707 checked and added (#6695).
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).
