@@ -90,14 +90,14 @@ checks:
   args: ["0x4b948d64de1f71fcd12fb586f4c776421a35b3ee"]
   is: "0x7a0cceb3b172ec11eaff88715ef7246a1abbb4d2"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000004b948d64de1f71fcd12fb586f4c776421a35b3ee000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x7a0cceb3b172ec11eaff88715ef7246a1abbb4d2"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000004b948d64de1f71fcd12fb586f4c776421a35b3ee000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
@@ -109,7 +109,7 @@ checks:
   code: "0x7a0cceb3b172ec11eaff88715ef7246a1abbb4d2"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-sent"
   nonce: "0x7a0cceb3b172ec11eaff88715ef7246a1abbb4d2"
   min: 2
@@ -140,6 +140,14 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/d130515743b22f79ae1f9d187b0d36dbf94774ed/minter-homes/README.md"
   says: "the contract on 0G chain locks 6.9 million 0G and pays all of it out on a genuine message from here"
   for: [what, notes]
+- id: run-one-key
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/run-one-key.txt"
+  says: "the run on a fork: that account names itself the only verifier and a message it invented mints"
+  for: [what, justification, notes]
+- id: run-one-key-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/OneKey.t.sol"
+  says: "the test that made it"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
@@ -152,12 +160,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 0G: route, two verifiers and three keys re-read; the key 0x7a0cceb3 can switch them; the run mints the supply again; the 0G chain's contract pays out its locked coins"
   claims: "90ba217dca8c85e672050793beb380b2464f396a0be5ea310b2e37bf2176678d"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0x7a0cceb3 as the one switch key; switch passes from it and reverts from another; two verifiers give three keys; the one-key run mints."
+  claims: "f972a6c4266771b8f6868051318a9e012e0d2ada6f70ffdcd7b579c4a529dfb0"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of 0G: it mints 0G when a message from BNB Chain says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints 0G at will. Sent home to the 0G chain, they release the 6.9 million 0G locked there.
+This LayerZero bridge mints 0G on messages from BNB Chain. One counts once two verifiers sign it with ECDSA keys. With three keys, or its owner's plain key, which can first switch the verifiers, a quantum attacker mints 0G at will, and takes the 6.9 million 0G locked on the 0G chain.
 
 ## Evidence
 
@@ -188,9 +202,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Not run: the other routes, and a pause by the team.
 - A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the three keys the verifiers need.
 - Where forged 0G can go: its home contract on the 0G chain locks 6.9 million 0G and pays out to whoever sends 0G home. That message is genuine, so no further key is needed (home, read on that chain on 1 January 2027). So a forger takes the originals too, not only new tokens.
+- Fewest keys: one. 0x7a0cceb3 owns this contract and can switch the verifiers, name itself and have any message mint (switch, run-one-key).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the shorter way in (#7379).
+- 2027-01-02: the front names the one key that can switch the verifiers (#7194).
