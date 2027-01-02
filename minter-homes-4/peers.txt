@@ -1,0 +1,8 @@
+dbecd077 30110 arbitrum 0xdbecd077 code 10776 token self approval 0 holds 0 supply 0 native 0 minterBurner None peer back dbecd077c1c2fefdcb75f547d1b5a73bf8207e4c owner c672cb223c11c7db2c99ce739629a4366ecab8ff
+dbecd077 30367 hyperliquid 0xdbecd077 code 10776 token self approval 0 holds 0 supply 0 native 0 minterBurner None peer back dbecd077c1c2fefdcb75f547d1b5a73bf8207e4c owner c672cb223c11c7db2c99ce739629a4366ecab8ff
+dbecd077 30332 sonic 0xdbecd077 code 10776 token self approval 0 holds 0 supply 0 native 0 minterBurner None peer back dbecd077c1c2fefdcb75f547d1b5a73bf8207e4c owner c672cb223c11c7db2c99ce739629a4366ecab8ff
+dbecd077 30106 avalanche 0xdbecd077 code 10776 token self approval 0 holds 0 supply 0 native 0 minterBurner None peer back dbecd077c1c2fefdcb75f547d1b5a73bf8207e4c owner c672cb223c11c7db2c99ce739629a4366ecab8ff
+dbecd077 30184 base 0xdbecd077 code 10776 token self approval 0 holds 0 supply 0 native 0 minterBurner None peer back dbecd077c1c2fefdcb75f547d1b5a73bf8207e4c owner c672cb223c11c7db2c99ce739629a4366ecab8ff
+5d7909f9 30361 goat 0x5d7909f9 code 1663 token 0xbc10000000000000000000000000000000000001 approval 1 holds 109926788 supply 1000000000 native 0 minterBurner None peer back 5d7909f951436d4e6974d841316057df3a622962 owner 7cc895185827d139f9c056fba5e92e6ac3fe35d4
+ea9a89b0 30184 base 0xea9a89b0 code 10710 token self approval 0 holds 0 supply 1048 native 0 minterBurner None peer back ea9a89b0ca8a321ec04ccbcca4f680461b5bd156 owner d73e844755b3d09db80a277adca00f9b4b2833e5
+dbecd077 30183 linea 0xdbecd077 code 10776 token self approval 0 holds 0 supply 0 native 0 minterBurner None peer back dbecd077c1c2fefdcb75f547d1b5a73bf8207e4c owner c672cb223c11c7db2c99ce739629a4366ecab8ff

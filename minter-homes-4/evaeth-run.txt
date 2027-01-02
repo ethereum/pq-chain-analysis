@@ -1,0 +1,6 @@
+Anvil fork of block 26,740,000, `evaeth-run.sh`, parithosh:01a25a43-beea, 2 January 2027
+deposit 2 ETH of the stranger's own: success; the vault now counts 3.026059365100082471 evaETH
+a message delivered as the LayerZero endpoint: 1.026059 evaETH to the stranger: success
+the stranger has 3.026059 evaETH and asks for 3.026059 ETH (requestRedeem): success; the vault counts 0.000000365100082471
+the operator 0x42E24C894Dc784276828fE74f47B35B0c8A676fD queues request 10: success, expiry 1799892109
+two weeks later the stranger claims it: success; WETH before 0, after 3.026059
