@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover and _checkQuorum need 7 of 10 bonded members for birth and hop, the forged quorum binds the forger's slot key, the real committee refuses it, and zXMR mints on a bound key."
   claims: "48a6c7541870b8220491dcbc98a7136652cbd985de3b9137128c4f6344d52ae3"
+- who: "skylenet:T-01a2d640-d8dd-70d5-8bdb-4143d6283861, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The ten tip members are all bonded, 7 of 10 sign a certificate or a hop, the test quorum binds a key while the real committee refuses it, and the staking slash pays only on a node's own two votes."
+  claims: "208daa1dadaff3ab1e98b42673939c5ebd55d0b40ba8fded8730335f311629c3"
 related:
 - zfistaking-b9939dc6-forged-slash
 - custodyregistry-a59bc213-rotate-signer-before-migrating

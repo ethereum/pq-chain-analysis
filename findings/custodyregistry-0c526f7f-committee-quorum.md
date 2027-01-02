@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ECDSA recovery and _checkQuorum need 3 of 4 bonded members for a certificate and a step, the forged quorum binds the forger's slot key, the real committee refuses it, and zXMR mints on a bound key."
   claims: "5599218ed4e4d054edbbc63868bf15a78cfc97d1944d83f3f2c1c1df640f918c"
+- who: "skylenet:T-01a2d640-d8dd-70d5-8bdb-4143d6283861, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The four tip members are all bonded, 3 of 4 sign a certificate or a step, the test quorum binds a key while the real committee refuses it, and the staking slash pays only on a node's own two votes."
+  claims: "40aa3248a216b97f2da58440d3194b3ffecadbcaf7d159fdee238b5d89c40383"
 related:
 - zerofistaking-72e19bc9-forged-slash
 - custodyregistry-0c526f7f-rotate-signer-before-migrating
