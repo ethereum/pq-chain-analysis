@@ -15,7 +15,8 @@ contract:
   name: BridgeMinter
   code: verified
   code_url: https://etherscan.io/address/0x8c30f3061c736538ba71fd8955ce1a811ed0d668#code
-  copies: 1
+  copies: 9
+  family: '1736fa207032db0ef435f641743baa99'
   upgradeable: 'no'
 value:
   usd: 0

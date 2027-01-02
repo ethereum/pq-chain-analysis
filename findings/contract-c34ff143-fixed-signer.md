@@ -14,7 +14,8 @@ contract:
   address: '0xc34ff143eba068773e44130b781c96471fe2a3ce'
   code: bytecode
   code_url: https://etherscan.io/address/0xc34ff143eba068773e44130b781c96471fe2a3ce#code
-  copies: 1
+  copies: 2
+  family: '0xf22dfc2ca4f00a0cf58e689a7f99be15fe9ad157995722ef134ef80bd9341f82'
   upgradeable: 'no'
   admin: '0x291e87d32e40a013f8ff006b2c8050ee15401f84'
 value:

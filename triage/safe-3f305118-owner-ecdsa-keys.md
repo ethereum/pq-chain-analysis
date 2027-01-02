@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2694536
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -216,7 +216,7 @@ checks:
 - id: who-paid
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/12eb63b50c413315df3859f93c50e025d6c28290/safe-cards/whose/group-5.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
-  for: [whose, notes]
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -257,8 +257,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDC $2.69M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $4.2M and took out $1.5M, 0xa7374aba the most. No owner was ever removed. Of that, $1.8M had reached an owner within the week before from 0xd5fb928b, and $0.5M was the Safe's own on its way back, so neither counts. The other $1.9M is the owners'. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $4.2M and took out $1.5M, 0xa7374aba the most. No owner was ever removed. The table counts the owners' payments as their own without tracing where they came from, so it does not settle whose the money is (Questions).
+
+### Questions
+
+- Whose money is what the Safe holds? A later reading found the owners' own payments ($716,783 and 44.5 PAXG) smaller than the $1.53M they took out. $1.8M reached 0xa7374aba from 0xd5fb928b within hours before it paid in. $1.01M came back from the Safe's address on Base, whose deposit was funded from the same money. None of this is checked on the card yet.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-01: `whose` set back to open on skylenet's reading for #7346 (#6677): the owners' payments do not tie.
