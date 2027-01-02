@@ -2,7 +2,7 @@
 id: apeusd-a2235d05-dvn-mint
 format: 2
 title: "Forged bridge messages mint ApeUSD without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -202,7 +202,13 @@ sources:
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ba-ed74-7567-b273-5eba497448bb, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both routes need five verifier keys; the 4-of-7 Safe's setConfig passes from the Safe and is refused from another, and five owners have sent transactions."
+  claims: "9826a4c93c95cef58846a8e6914bfdb561ece12c76fe3e833e6401de7b5398a0"
 related: []
 ---
 

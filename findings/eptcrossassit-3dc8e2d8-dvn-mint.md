@@ -2,7 +2,7 @@
 id: eptcrossassit-3dc8e2d8-dvn-mint
 format: 2
 title: "Forged bridge messages mint EPT without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -188,7 +188,13 @@ sources:
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ba-ed74-7567-b273-5eba497448bb, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One route: four required verifiers need six keys; the 3-of-5 Safe's setConfig passes from the Safe and is refused from another, and all five owners have sent transactions."
+  claims: "15f10bc1014a4dff0010e0eddaed1f32c64a42ec505567289e05c032b8740250"
 related: []
 ---
 

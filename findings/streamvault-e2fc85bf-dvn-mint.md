@@ -2,7 +2,7 @@
 id: streamvault-e2fc85bf-dvn-mint
 format: 2
 title: "Forged bridge messages mint xUSD without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -213,7 +213,13 @@ sources:
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ba-ed74-7567-b273-5eba497448bb, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Eight routes need three keys (quorum 2 plus quorum 1), six need six; the delegate is a plain key that has sent 644 transactions, its setConfig passes and is refused from another."
+  claims: "069ee03560d6911ef04caf090088c837adeb255801a28c909fbc667a6a075a28"
 related: []
 ---
 

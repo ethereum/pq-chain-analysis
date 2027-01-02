@@ -2,7 +2,7 @@
 id: pangeaoftv3-19993b3c-dvn-mint
 format: 2
 title: "Forged bridge messages mint MEME without backing"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Forged verifier keys mint at will and dilute holders; the launch factory pinned the verifiers for good."
 category: quantum-exposure
@@ -207,7 +207,13 @@ sources:
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ba-ed74-7567-b273-5eba497448bb, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three routes each need two keys (0 required, 2 optional: 2 of 5, or 2 of 3 on Robinhood Chain); the factory pins the routes and the LaunchOwner is sealed; no peer locks originals."
+  claims: "16a5a4a783929ba6bff855ae947951857a30959f2db934e488ef766fa6e28777"
 related: []
 ---
 

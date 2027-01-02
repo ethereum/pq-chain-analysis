@@ -2,7 +2,7 @@
 id: myoft-74db7a52-dvn-mint
 format: 2
 title: "Forged bridge messages mint AVLT without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -170,7 +170,13 @@ sources:
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ba-ed74-7567-b273-5eba497448bb, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Nine routes each need four keys; the delegate is a plain key that has sent 34 transactions, its setConfig passes and is refused from another."
+  claims: "7e4020228bb8135542c7db7c2ba5a35b8a5ccca89449e84fb26471a79403932a"
 related: []
 ---
 

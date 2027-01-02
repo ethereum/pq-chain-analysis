@@ -2,7 +2,7 @@
 id: pangeaoft-5fa358b0-dvn-mint
 format: 2
 title: "Forged bridge messages mint PVE without backing"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Forged verifier keys mint at will and dilute holders; the launch factory pinned the verifiers for good."
 category: quantum-exposure
@@ -227,7 +227,13 @@ sources:
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ba-ed74-7567-b273-5eba497448bb, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four routes each need two keys (0 required, 2 optional: 2 of 5, or 2 of 3 on Robinhood Chain); the factory pins the routes and the LaunchOwner is sealed; no peer locks originals."
+  claims: "f8238a5abd1c70e1b40d2aceb77b480b8cfe3c8027fe750d70256de1c1d9b283"
 related: []
 ---
 

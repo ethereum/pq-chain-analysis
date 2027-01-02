@@ -2,7 +2,7 @@
 id: pangeaoftv2-a96a9a24-dvn-mint
 format: 2
 title: "Forged bridge messages mint THALASSA without backing"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Forged verifier keys mint THALASSA and redeem the 802,380,050 locked on Solana; the verifiers are pinned for good."
 category: quantum-exposure
@@ -227,7 +227,13 @@ sources:
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ba-ed74-7567-b273-5eba497448bb, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four routes need two keys; Solana's adapter locks 802,380,050.744415 THALASSA that forged units sent home redeem; the factory pins the routes and the store admin's switch is not a fix."
+  claims: "85f5d6d65cf593704deb543803fe29891b491b9ac6530b52d34dd6e1fb7f5153"
 related: []
 ---
 
