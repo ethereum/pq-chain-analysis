@@ -425,19 +425,19 @@ checks:
   says: "there are 23.9M sfrxUSD"
   for: [notes]
 - id: tokens-run
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/51d36c9e5ba75e514ccf1c449dfc32ebfd68d635/multisig-power/frax-tokens/run.txt"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2b683c0e784abc82b0f5aefd3bfe90881ebe6233/multisig-power/frax-tokens/run.txt"
   says: "the run on the tokens: what three keys mint, redeem and take, after which wait, and who is refused"
   for: [what, evidence-3, justification, notes]
 - id: pairs-run
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/51d36c9e5ba75e514ccf1c449dfc32ebfd68d635/multisig-power/fraxlend-pairs/run.txt"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2b683c0e784abc82b0f5aefd3bfe90881ebe6233/multisig-power/fraxlend-pairs/run.txt"
   says: "the run on the lending pairs, pair by pair"
   for: [what, evidence-3, justification, notes]
 - id: tokens-read
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/51d36c9e5ba75e514ccf1c449dfc32ebfd68d635/multisig-power/frax-tokens/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2b683c0e784abc82b0f5aefd3bfe90881ebe6233/multisig-power/frax-tokens/README.md"
   says: "what made-up tokens redeem, the ceilings with their prices, and who can cancel"
   for: [notes]
 - id: pairs-read
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/51d36c9e5ba75e514ccf1c449dfc32ebfd68d635/multisig-power/fraxlend-pairs/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2b683c0e784abc82b0f5aefd3bfe90881ebe6233/multisig-power/fraxlend-pairs/README.md"
   says: "the amounts taken from each pair, with prices"
   for: [what, notes]
 - id: frxusd-safe
@@ -451,6 +451,27 @@ checks:
   fn: "getThreshold()(uint256)"
   is: 4
   says: "which needs four signatures"
+  for: [notes]
+- id: aave-v4
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  fn: "getUserSuppliedAssets(uint256,address)(uint256)"
+  args: [12, "0xb1748c79709f4ba2dd82834b8c82d4a505003f27"]
+  is: 5212290603102492376209496
+  says: "the Safe lends 5,212,291 frxUSD on Aave v4"
+  for: [notes]
+- id: aave-v4-debt
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  fn: "getUserTotalDebt(uint256,address)(uint256)"
+  args: [12, "0xb1748c79709f4ba2dd82834b8c82d4a505003f27"]
+  is: 0
+  says: "and owes nothing in that market"
+  for: [notes]
+- id: compound-debt
+  call: "0x3afdc9bca9213a35503b077a6072f3d0d5ab0840"
+  fn: "borrowBalanceOf(address)(uint256)"
+  args: ["0xb1748c79709f4ba2dd82834b8c82d4a505003f27"]
+  is: 20011805086246
+  says: "it owes Compound 20,011,805 USDT"
   for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -470,7 +491,7 @@ This Safe runs Frax's older tokens and obeys three of its five owners, all ECDSA
 
 - [checkNSignatures](https://etherscan.io/address/0xd9db270c1b5e3bd161e8c8503c55ceabee709552#code) recovers each owner's signature with ECDSA and then asks only whether that address is an owner.
 - [This Safe](https://etherscan.io/address/0xb1748c79709f4ba2dd82834b8c82d4a505003f27#readProxyContract) needs three of its five owners, none with code. [FRAX](https://etherscan.io/address/0x853d955acef822db058eb8505911ed77f175b99e#readContract) names it as owner_address, which may add a minter with no wait.
-- In simulations, three test keys in the owners' places [mint 1 billion FRAX](https://github.com/ethereum/pq-chain-analysis/blob/51d36c9e5ba75e514ccf1c449dfc32ebfd68d635/multisig-power/frax-tokens/run.txt) and [empty the six pairs](https://github.com/ethereum/pq-chain-analysis/blob/51d36c9e5ba75e514ccf1c449dfc32ebfd68d635/multisig-power/fraxlend-pairs/run.txt). With the real owners, or one key fewer, the Safe refuses.
+- In simulations, three test keys in the owners' places [mint 1 billion FRAX](https://github.com/ethereum/pq-chain-analysis/blob/2b683c0e784abc82b0f5aefd3bfe90881ebe6233/multisig-power/frax-tokens/run.txt) and [empty the six pairs](https://github.com/ethereum/pq-chain-analysis/blob/2b683c0e784abc82b0f5aefd3bfe90881ebe6233/multisig-power/fraxlend-pairs/run.txt). With the real owners, or one key fewer, the Safe refuses.
 
 ## Reviewer notes
 
@@ -488,7 +509,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Nobody but this Safe can cancel in the timelock, and forged keys can replace its owners first.
 - sfrxUSD: with no wait, new code moves a holder's balance to the attacker (run).
 - Ceilings, all of each token: FRAX $217.2M, FXS $28.9M, frxETH $91.6M, sfrxUSD $29.4M. Not what an attacker gets.
-- The Safe holds FRAX $8.02M, ETH $893k. Not in `value.usd`: sFRAX $37.53M on Compound, FRAX/frxUSD $6.05M, WFRAX $1.61M, FXS $829k, other $3.4M, against $19.99M owed. Prices outside our list: DefiLlama, at the block's time.
+- The Safe holds FRAX $8.02M, ETH $893k. Not in `value.usd`: sFRAX $37.5M on Compound, against $20.0M owed there; frxUSD $5.21M lent on Aave v4; FRAX/frxUSD $6.05M, WFRAX $1.61M, FXS $829k, other $3.4M. Prices outside our list: DefiLlama, at the block's time.
 - Shared keys: all five owners are among the seven of gnosissafel2-ffffff4f-owner-ecdsa-keys, which runs frxUSD; any four of them open both. Also 0xe0d77552, 0x8306300f and 0x56398b89 share three or four.
 - Who paid in (who-paid, not re-run here): 0x733371d7 $371.8M and 0x5180db02 $285.0M, both tied to owners. By who paid in, 34 to 51% of today's money is the owners'. Frax's own code lists this Safe as its Comptrollers (named-by).
 

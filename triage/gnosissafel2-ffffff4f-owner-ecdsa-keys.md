@@ -346,6 +346,18 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [notes]
+- id: buidl-paused
+  call: "0x57dd4e92712b0fbc8d3f3e3645eebcf2600acef0"
+  fn: "paused()(bool)"
+  is: true
+  says: "the contract that pays for redeemed BUIDL is paused"
+  for: [notes]
+- id: buidl-empty
+  call: "0x57dd4e92712b0fbc8d3f3e3645eebcf2600acef0"
+  fn: "availableLiquidity()(uint256)"
+  is: 0
+  says: "and has no USDC to pay"
+  for: [notes]
 - id: frxusd-supply
   call: "0xcacd6fd266af91b8aed52accc382b4e165586e29"
   fn: "totalSupply()(uint256)"
@@ -371,15 +383,15 @@ checks:
   says: "and runs FRAX"
   for: [what, notes]
 - id: run
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/51d36c9e5ba75e514ccf1c449dfc32ebfd68d635/multisig-power/frax-tokens/run-frxusd.txt"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2b683c0e784abc82b0f5aefd3bfe90881ebe6233/multisig-power/frax-tokens/run-frxusd.txt"
   says: "the run on a fork: what four keys mint and redeem, which reserves refuse, and who is refused"
   for: [what, evidence-3, justification, notes]
 - id: run-test
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/51d36c9e5ba75e514ccf1c449dfc32ebfd68d635/multisig-power/frax-tokens/FraxUsd.t.sol"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2b683c0e784abc82b0f5aefd3bfe90881ebe6233/multisig-power/frax-tokens/FraxUsd.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
 - id: read
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/51d36c9e5ba75e514ccf1c449dfc32ebfd68d635/multisig-power/frax-tokens/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2b683c0e784abc82b0f5aefd3bfe90881ebe6233/multisig-power/frax-tokens/README.md"
   says: "the reserves one by one, the prices, and what could not be run"
   for: [notes]
 sources:
@@ -400,7 +412,7 @@ This Safe runs Frax's dollar, frxUSD, and obeys four of its seven owners, all EC
 
 - [checkNSignatures](https://etherscan.io/address/0x3e5c63644e683549055b9be8653de26e0b4cd36e#code) recovers each owner's signature with ECDSA and then asks only whether that address is an owner.
 - [This Safe](https://etherscan.io/address/0xffffff4f3bac444b2c0ecf2a1840d018be783937#readProxyContract) needs four of its seven owners, none with code. It owns [frxUSD](https://etherscan.io/address/0xcacd6fd266af91b8aed52accc382b4e165586e29#readProxyContract) and its reserve contracts, and runs their one-day timelock.
-- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/51d36c9e5ba75e514ccf1c449dfc32ebfd68d635/multisig-power/frax-tokens/run-frxusd.txt), four test keys in the owners' places mint 1 billion frxUSD and redeem the USTB reserve for 8,936,263 USDC. With the real owners, or one key fewer, the Safe refuses.
+- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/2b683c0e784abc82b0f5aefd3bfe90881ebe6233/multisig-power/frax-tokens/run-frxusd.txt), four test keys in the owners' places mint 1 billion frxUSD and redeem the USTB reserve for 8,936,263 USDC. With the real owners, or one key fewer, the Safe refuses.
 
 ## Reviewer notes
 
@@ -414,7 +426,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - `value.usd` is $8,936,741, the USDC the run pays out: 8,936,263 for the USTB reserve, which Superstate redeems at once, and 478 from the USDC reserve. The Safe itself holds next to nothing.
 - Another reserve, 100,000 AUSD, can be redeemed too, with the same made-up frxUSD. The keys of 0xb1748c79 reach it as well, after two days. Our tool has no price for it.
-- **BUIDL and WTGXX, $27.7M, were not reached.** Both tokens move only to accounts their issuer approves; they refused a stranger and refused this Safe. An attacker who replaces those reserve contracts' code could ask the issuer to redeem them. At the block BUIDL's redemption contract was paused and had no USDC.
+- **BUIDL and WTGXX, $27.7M, were not reached.** Both tokens move only to accounts their issuer approves; they refused a stranger and refused this Safe. An attacker who replaces those reserve contracts' code could ask the issuer to redeem them. At the block the contract that pays for redeemed BUIDL was paused and had nothing to pay (buidl-paused, buidl-empty).
 - The wait: the Safe is the timelock's only admin, so nobody else can cancel, and forged keys can replace its owners first.
 - With no wait, the Safe can destroy any holder's frxUSD (burns). It can also freeze accounts and pause the token (read, not run).
 - Ceiling: all frxUSD is 80.9M, $80.9M at DefiLlama's price for the block's time. That is what holders could lose, not what an attacker gets.
