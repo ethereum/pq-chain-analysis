@@ -16,3 +16,13 @@ On every EVM chain read, the pool there belongs to the account that owns CCIP's 
 | PST `fd34e186` | Solana | CCIP | not read |
 
 Bittensor, an old side of `3300f27e`, did not answer. On Solana the owner of all four pools is `GoFoFfEDgALWRTw5dSY3VZQSwbFpvBEhDv1sFAWzYpbf`. It owns the pools of four separate tokens, so it is taken to be CCIP's own account; the router's owner there was not read.
+
+Three more, read the same way on 2027-01-02 (`rem5.py`, `rem6.py`):
+
+| Minter on Ethereum | Other sides | Pools there owned by | The token there |
+|---|---|---|---|
+| STABLE `06f9817a` (router `0x581ced74`) | BNB Chain `0x7169054a`, Arbitrum `0xd5b44d00` | CCIP | the Ethereum admin Safe `0x08d71c2f` is not the default admin there; who is was not read |
+| USDFI `44622f46` (router `0xe727f797`) | BNB Chain `0xdb96110a`, Arbitrum `0x28b57510` | CCIP | the same: that Safe is not the default admin there |
+| ANIMA `d4c6184d` | Ronin `0xd27f8850` | CCIP | owned by `0x0d637543`, the key that owns it on Ethereum |
+
+The Ronin pool has the same address as LUA's pool on Ethereum. They are two contracts on two chains.
