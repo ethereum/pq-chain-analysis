@@ -2,7 +2,7 @@
 id: fiattokenmintburnoftadapter-eb53dcd0-dvn-mint
 format: 2
 title: "Forged bridge messages mint MXNB without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -147,18 +147,41 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/352375a88505867ab8b52dfebfbc219c88d8a07a/message-minters-below-6/MintersBelow2.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d130515743b22f79ae1f9d187b0d36dbf94774ed/minter-homes/README.md"
+  says: "no contract on the other chains that were read locks MXNB: each burns and mints"
+  for: [notes]
+- id: "cap"
+  call: "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa"
+  fn: "minterAllowance(address)(uint256)"
+  args: ["0xeb53dcd00cb466f11158870a89cdaa1bea3159b3"]
+  is: 99996818664405611
+  says: "the token lets this adapter mint 99,996,818,664 MXNB more, a cap its team set"
+  for: [what, notes]
+- id: "cap-setter"
+  call: "0xf197ffc28c23e0309b5559e7a166f2c6164c80aa"
+  fn: "masterMinter()(address)"
+  is: "0xcf3783abaf4a11da1382f0c49748fa87a1b6b739"
+  says: "the account that sets that cap is the delegate's"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MXNB: four verifiers, six keys; the key 0xcf3783ab can switch them and sets the mint cap; the run mints the supply again; no peer locks tokens"
+  claims: "e0da1221c81de1c74d4b4bf127aa49e0c27d2b1fa45c35ac58219a05096fe292"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of MXNB: it mints MXNB when a message from Avalanche says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys mints MXNB at will.
+This contract is the LayerZero bridge of MXNB: it mints MXNB when a message from Avalanche says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys mints up to 100 billion MXNB, the cap its team set.
 
 ## Evidence
 
@@ -187,8 +210,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the six keys the verifiers need.
+- Where forged MXNB can go: nowhere that pays out something else. On Avalanche, Polygon, Arbitrum, Base and Arc the other ends burn and mint too, and hold none locked (home).
+- The cap: the token lets this adapter mint 99,996,818,664 MXNB more, about 50,000 times the supply here. Its setter is the same account, 0xcf3783ab (cap, cap-setter). The issuer may pay out MXNB off chain; that was not read.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the shorter way in (#7379).

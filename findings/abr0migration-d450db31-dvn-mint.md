@@ -2,7 +2,7 @@
 id: abr0migration-d450db31-dvn-mint
 format: 2
 title: "Forged bridge messages mint ABR0 without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -129,12 +129,29 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/352375a88505867ab8b52dfebfbc219c88d8a07a/message-minters-below-6/MintersBelow2.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d130515743b22f79ae1f9d187b0d36dbf94774ed/minter-homes/README.md"
+  says: "no contract on the other chains that were read locks ABR0: each burns and mints"
+  for: [notes]
+- id: "migrate"
+  source: "0xd450db3188b7fbf52c670eee30372ba74b4c5857"
+  file: "contracts/ABR0Migration.sol"
+  lines: [21, 24]
+  has: "oldTokenAddress.transferFrom(msg.sender, address(this), _amount);"
+  says: "the only function of its own takes the old token in and mints; none pays it out"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ABR0: two verifiers, four keys; the key 0x646c7089 can switch them; the run mints the supply again; no peer locks tokens and old tokens can't come out"
+  claims: "9a097dd3abe0fe6a4f4ff01c5f148d12e8ef1b89a0828a5ecf6744a6e1a86de7"
 related: []
 ---
 
@@ -169,8 +186,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the four keys the verifiers need.
+- Where forged ABR0 can go: nowhere that pays out something else. On nine EVM chains and Solana the other ends burn and mint too, and hold none locked (home).
+- The contract also swaps an older token for ABR0, one way: no function gives the old tokens back (migrate).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the shorter way in (#7379).

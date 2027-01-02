@@ -111,6 +111,11 @@ checks:
   has: function swapOwner( address prevOwner, address oldOwner, address newOwner ) public authorized {
   says: swapOwner replaces an owner and is authorized only
   for: [action, justification]
+- id: swap-sel
+  selector: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  fn: swapOwner(address,address,address)
+  says: "the singleton's code holds swapOwner's selector 0xe318b52b"
+  for: [action, notes]
 - id: selfauth
   source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
   file: contracts/common/SelfAuthorized.sol
@@ -307,13 +312,38 @@ checks:
   line: 65
   has: address constant TREASURY_MAINNET = 0xc912B5684a1dF198294D8b931B3926a14d700F64;
   says: "the source of ETH0's minting contract names this Safe as its treasury"
-  for: [what, project, whose, justification, notes]
+  for: [what, whose, justification, notes]
+- id: team
+  source: "0x2927f2ca4620f5559e2ebe9bd59663e090c0bb7b"
+  file: src/daoCollateral/DaoCollateral.sol
+  line: 60
+  has: "/// @author  Usual Tech team"
+  says: "the verified source of ETH0's minting contract names Usual's team"
+  for: [project]
 - id: reserve-code
   storage: "0xaad0a80fb8f0da4799e457b5ae8ea70fa61a45fc"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
   is: "0x0000000000000000000000002927f2ca4620f5559e2ebe9bd59663e090c0bb7b"
   says: "the code that the contract which mints and redeems ETH0 runs"
   for: [whose, notes]
+- id: treasury-slot
+  storage: "0xaad0a80fb8f0da4799e457b5ae8ea70fa61a45fc"
+  slot: "0xb6b5806749b83e5a37ff64f3aa7a7ce3ac6e8a80a998e853c1d3efe545237c08"
+  is: "0x000000000000000000000000c912b5684a1df198294d8b931b3926a14d700f64"
+  says: "the minting contract's own storage names this Safe as its treasury"
+  for: [what, whose, notes]
+- id: eth0-slot
+  storage: "0xaad0a80fb8f0da4799e457b5ae8ea70fa61a45fc"
+  slot: "0xb6b5806749b83e5a37ff64f3aa7a7ce3ac6e8a80a998e853c1d3efe545237c06"
+  is: "0x000000000000000000000000734eec7930bc84ec5732022b9eb949a81fb89abe"
+  says: "the minting contract's own storage names the token it mints and burns"
+  for: [what, whose, notes]
+- id: eth0-supply
+  call: "0x734eec7930bc84ec5732022b9eb949a81fb89abe"
+  fn: "totalSupply()(uint256)"
+  is: 756626021651752675720
+  says: "756.63 ETH0 exist"
+  for: [what, whose, notes]
 - id: reserve-in
   source: "0x2927f2ca4620f5559e2ebe9bd59663e090c0bb7b"
   file: src/daoCollateral/DaoCollateral.sol
@@ -347,6 +377,10 @@ checks:
   is: "0xdd82875f0840aad58a455a70b88eed9f59cec7c7"
   says: "Usual's registry names that Safe as the treasury of USD0"
   for: [what, notes]
+- id: counts
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2325f07cbcf3b261dc3c5d236c2919ce71be79e7/money-owners/named-by-contracts/README.md#L24"
+  says: "parithosh's record lists this Safe as named by ETH0's minting contract as its treasury, holding ETH0's reserve"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
@@ -381,9 +415,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify and Etherscan (a Similar Match only) for 0xc912b5684a1df198294d8b931b3926a14d700f64: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 0.00 ETH + 1 priced token = $1,488,767
-- No module and no guard at the block, so no other key set moves the money.
+- No module and no guard at the block, so no other key set moves the money. The card names no canceller, guardian or pause, so there is nothing of the kind for forged keys to remove.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: wstETH $1.5M; $1.5M in all. `value.usd` counts only ETH and the tokens our tool prices.
-- Whose money: 0xaad0a80fb8f0da4799e457b5ae8ea70fa61a45fc, the contract that mints and redeems Usual's ETH0, names this Safe as its treasury. What minters pay goes in here and redemptions are paid from here. So it is the money of ETH0's holders.
+- Whose money: 0xaad0a80fb8f0da4799e457b5ae8ea70fa61a45fc, the contract that mints and redeems Usual's ETH0, names this Safe as its treasury in its source and in its own storage (reserve, treasury-slot); it mints ETH0 when collateral is paid into this Safe and pays collateral out of it on redemption (reserve-in, reserve-out). The token it mints is 0x734eec7930bc84ec5732022b9eb949a81fb89abe (eth0-slot), of which 756.63 ETH0 exist (eth0-supply). Parithosh's record lists this Safe as named by that contract as ETH0's reserve (check counts). So it is the money of ETH0's holders.
 - Shared keys: one forgery reaches these Safes too, with their holdings by our price list at the block: 0xdd82875f, the reserve of Usual's USD0, which needs eight. Our price list has none of its tokens; by Usual's own oracle they are worth $536M (its card).
 - The simulation writes test keys into the owner list and changes nothing else.
 
@@ -391,3 +425,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2027-01-01: filed for #6610, from the list of Safes of $1M to $2M without a card.
 - 2027-01-01: named as the treasury of Usual's ETH0 by the code that mints it, so `whose` is the users (#6610).
+- 2027-01-01: checked at block 26,740,000: owners and threshold, the run, the action's selector, the team and whose; left a candidate for a reader with a working source lookup to stamp.
