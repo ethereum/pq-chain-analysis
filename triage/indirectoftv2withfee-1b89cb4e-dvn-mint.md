@@ -3,8 +3,8 @@ id: indirectoftv2withfee-1b89cb4e-dvn-mint
 format: 2
 title: "Forged LayerZero messages mint SKYA without backing"
 status: candidate
-severity: HIGH
-justification: "Forged verifier keys mint SKYA at will; its owner is renounced, so its administration cannot switch the verifiers."
+severity: MEDIUM
+justification: "Forged verifier keys mint SKYA at will; the adapter's owner is renounced, but SKYA's Safe can take its mint right."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Ask LayerZero to set post-quantum default verifiers once they exist, or move holders to a new token; this app's owner is renounced."
+action: "Revoke the adapter's minter role through SKYA's Safe, or ask LayerZero for post-quantum default verifiers once they exist."
 evidence_level: executed
 checks:
 - id: "mint"
@@ -135,6 +135,60 @@ checks:
   reverts_with: "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000204f776e61626c653a2063616c6c6572206973206e6f7420746865206f776e6572"
   says: "anyone else is refused"
   for: [notes]
+- id: "token-minter"
+  call: "0x623cd3a3edf080057892aaf8d773bbb7a5c9b6e9"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6", "0x1b89cb4e324af944383d70074527c6751caed01b"]
+  is: true
+  says: "SKYA's token lets the adapter mint: it holds MINTER_ROLE"
+  for: [what, justification, action, notes]
+- id: "minter-admin"
+  call: "0x623cd3a3edf080057892aaf8d773bbb7a5c9b6e9"
+  fn: "getRoleAdmin(bytes32)(bytes32)"
+  args: ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6"]
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the default admin role governs MINTER_ROLE"
+  for: [justification, action, notes]
+- id: "revoke-rule"
+  source: "0x623cd3a3edf080057892aaf8d773bbb7a5c9b6e9"
+  file: "@openzeppelin/contracts/access/AccessControl.sol"
+  line: 159
+  has: "function revokeRole(bytes32 role, address account) public virtual override onlyRole(getRoleAdmin(role)) {"
+  says: "a role's admin can revoke it"
+  for: [justification, action, notes]
+- id: "token-admin"
+  call: "0x623cd3a3edf080057892aaf8d773bbb7a5c9b6e9"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x68789e65b2439d51481f24e8c35f5d68e898cb56"]
+  is: true
+  says: "the Safe 0x68789e65 holds the token's default admin role"
+  for: [justification, action, notes]
+- id: "revoke"
+  call: "0x623cd3a3edf080057892aaf8d773bbb7a5c9b6e9"
+  data: "0xd547741f9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a60000000000000000000000001b89cb4e324af944383d70074527c6751caed01b"
+  from: "0x68789e65b2439d51481f24e8c35f5d68e898cb56"
+  is: "0x"
+  says: "called by that Safe, the token takes the adapter's minter role away"
+  for: [justification, action]
+- id: "revoke-other"
+  call: "0x623cd3a3edf080057892aaf8d773bbb7a5c9b6e9"
+  data: "0xd547741f9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a60000000000000000000000001b89cb4e324af944383d70074527c6751caed01b"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
+- id: "safe-threshold"
+  call: "0x68789e65b2439d51481f24e8c35f5d68e898cb56"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the Safe acts on three signatures"
+  for: [action, notes]
+- id: "safe-owners"
+  call: "0x68789e65b2439d51481f24e8c35f5d68e898cb56"
+  fn: "getOwners()(address[])"
+  is: ["0x0449613458f8fafeee98c9d6d8f62b8a4046f613", "0x15a55eeaacc84e788d59e334e0ff2359cba0eebe", "0xca77dc764f396421a80049ac33f3a811d893dcf1", "0xd22b7e4b96dc83f85350020370c17467761e95c3", "0x469e997e4a70ffc6279d466031062c92ed682e9d"]
+  says: "of its five owners"
+  for: [action, notes]
 - id: "run"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/935e7e3a862bf13cd43b7e0665218e4aa88f6601/lz1-minters/run-1.txt"
   says: "the run on a fork: minted with test keys, refused with one verifier missing"
@@ -168,9 +222,9 @@ This LayerZero v1 bridge mints SKYA when a message from Base says so. The messag
 
 The app is on LayerZero v1's endpoint 0x66a71dce with receive library version 5, ReceiveUln301 0x245b6e8f, which takes a packet once the app's DVNs verify it; the executor then calls commitVerification, which delivers it through the v1 endpoint. The app checks the sender it trusts for the chain, and its credit mints through the token (IndirectOFTV2WithFee.sol line 51). The route from Base needs four verifiers: 0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433; together they need six keys. A failed credit would be stored by the non-blocking app rather than revert.
 
-Who can change it: nobody on the app's side: its ownership is renounced and it set no verifiers of its own, so the route follows ReceiveUln301's default, which the library's owner 0xbe010a7e (a contract of 7,197 bytes) can change in one call.
+Who can change it: nobody can switch the adapter's verifiers: its ownership is renounced and it set none of its own, so the route follows ReceiveUln301's default, which the library's owner 0xbe010a7e can change (simulated); that is shared infrastructure, no fix. But SKYA's token, which trusts the adapter with MINTER_ROLE, has its own admin: the Safe 0x68789e65 (3 of 5 owners) can revoke that role (simulated), which ends the forged mint.
 
-Rating: nobody in the app's own administration can switch the verifiers. LayerZero's default is shared infrastructure: its owner's setting could be made, but it counts only from the day LayerZero says it will (census, 2027-01-02). HIGH.
+Rating: the owner of a contract that trusts the adapter can cut it off, a fix by the project's own administration: MEDIUM.
 
 ### Checks
 
@@ -188,4 +242,5 @@ Rating: nobody in the app's own administration can switch the verifiers. LayerZe
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
-- 2027-01-02: MEDIUM in #7451, which read the zero owner as a plain key; HIGH on the census's correction (parithosh, 8300971964): the owner is the zero address, and step 3: a shared-infrastructure setting is not a fix.
+- 2027-01-02: #7451 read the adapter's zero owner as a plain key; corrected to the zero address and LayerZero's default (parithosh, 8300971964).
+- 2027-01-02: MEDIUM kept, step 2: the token's Safe can move the mint right (census 2027-01-02).
