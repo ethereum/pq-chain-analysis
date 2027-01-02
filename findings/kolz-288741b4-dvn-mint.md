@@ -143,8 +143,8 @@ checks:
   says: "the test that made it"
   for: [evidence-3, notes]
 - id: "home"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c0d19c22cfabd35ff675bb13fdc56f8d733adbfb/minter-homes-2/README.md"
-  says: "no contract on the other chains locks KOLZ: each burns and mints"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1bd4f46b08d692620656caa5f14af587ee65add4/minter-homes-2/README.md"
+  says: "the contract on Base locks no KOLZ: it burns and mints"
   for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
@@ -153,11 +153,11 @@ sources:
   verdict: reported
 reviews:
 - who: "parithosh:01a25a43-beea, Claude"
-  date: 2027-01-01
+  date: 2027-01-02
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: KOLZ: four verifiers, six keys; one key with a delegation can switch them; the run mints the supply again; Base locks nothing"
-  claims: "de2649b513856c11bbfdfc495b8ef6ea01edf4a88e07cf302336e9e1ab7d2d00"
+  note: "tools/verify_card.py, another model, from --prepare: KOLZ: four verifiers, six keys; one key with a delegation can switch them; the run mints the supply again; the end on Base locks none"
+  claims: "76f24f4348b56e1ad1f1e913ba9584fba85125050e27de2172e6d475f0aa1ad7"
 related: []
 ---
 
@@ -194,7 +194,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Not run: the other routes, and a pause by the team.
 - The token's own code adds nothing to the library's mint: no cap and no limit.
 - A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the six keys the verifiers need.
-- Where forged KOLZ can go: nowhere that pays out something else. On Base the other end burns and mints too, and holds none locked (home, read on 1 January 2027).
+- Where forged KOLZ can go: on Base the other end burns and mints too, and holds none locked, and no function of the token gives something back for it (home, read on 1 January 2027). Selling them was not measured.
 
 ### History
 

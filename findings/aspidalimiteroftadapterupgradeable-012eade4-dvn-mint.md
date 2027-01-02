@@ -211,9 +211,34 @@ checks:
   is: empty
   says: "this owner is a plain ECDSA key"
   for: [notes]
+- id: "withdraw-run"
+  call: "0x5341864d99b50155f782c562bd15ac4a0a3c117e"
+  data: "0x2e1a7d4d00000000000000000000000000000000000000000000000000027ca57357c000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xfc87753df5ef5c368b5fba8d4c5043b77e8c5b39":
+      stateDiff:
+        "0x39f736e682de45e8abde5cbf5940ad514d2fdad3ae224aa7417631a4bc67751a": "0x00000000000000000000000000000000000000000000000000027ca57357c000"
+        "0xc456f37b422637de39a9ca6be4861e5afec098ca11d39a59268aa81d08d5cf8c": "0x00000000000000000000000000000000000000000000000000027ca57357c000"
+  is: "0x"
+  says: "a stranger with 0.0007 aETH turns them into ETH"
+  for: [notes]
+- id: "withdraw-pot"
+  call: "0x5341864d99b50155f782c562bd15ac4a0a3c117e"
+  fn: "withdrawableAmount()(uint256)"
+  is: 794159685806873
+  says: "0.0008 ETH were there to pay with at the block"
+  for: [notes]
+- id: "queue-rule"
+  source: "0x55b6af0e89ead974a80b70c5b30589b088113e24"
+  file: "contracts/core/WithdrawalQueue.sol"
+  line: 112
+  has: "_withdrawalQueue(_receiver, _amount);"
+  says: "an amount above that is put in a queue"
+  for: [notes]
 - id: "home"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c0d19c22cfabd35ff675bb13fdc56f8d733adbfb/minter-homes-2/README.md"
-  says: "no contract on the other chains locks aETH: each burns and mints"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1bd4f46b08d692620656caa5f14af587ee65add4/minter-homes-2/README.md"
+  says: "anyone may turn aETH into ETH here; on the five other chains no aETH is locked"
   for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
@@ -222,11 +247,11 @@ sources:
   verdict: reported
 reviews:
 - who: "parithosh:01a25a43-beea, Claude"
-  date: 2027-01-01
+  date: 2027-01-02
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: aETH: four verifiers, six keys; a 3-of-5 Safe can switch them and sets the 500 aETH limit; nothing is locked on the five other chains"
-  claims: "aee9942cdcb9a814e975b8a983a432558f323d289b04f960e0d2fa3d9e80ebd8"
+  note: "tools/verify_card.py, another model, from --prepare: aETH: four verifiers, six keys; a 3-of-5 Safe can switch them and sets the 500 aETH limit; withdraw is open to anyone but had 0.0008 ETH to give"
+  claims: "bf0ab674f5263b49bc5c426eb013a21063aac01c9d987df2e313219675089e78"
 related: []
 ---
 
@@ -263,7 +288,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Not run: the other routes, and a pause by the team.
 - The adapter's limit and pause are set by the owner, the same Safe that sets the verifiers.
 - A shorter way in: three keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the six keys the verifiers need.
-- Where forged aETH can go: nowhere that pays out something else. On BNB Chain, Arbitrum, Optimism, Base and Blast the other ends burn and mint too, and hold none locked (home, read on 1 January 2027).
+- Where forged aETH can go: anyone may turn it into ETH one for one at Aspida's contract 0x5341864d (withdraw-run). That had 0.0008 ETH to give at the block (withdraw-pot). A larger amount waits in a queue, paid from ETH that comes in later (queue-rule). On the five other chains each end burns and mints, and holds none locked (home).
 
 ### History
 

@@ -207,9 +207,37 @@ checks:
   is: empty
   says: "this owner is a plain ECDSA key"
   for: [notes]
+- id: "redeem-pot"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe0406bee6d58bcd7c1ca78191b6fde9ca060f6f2"]
+  is: 1910794130452
+  says: "that contract held 1,910,794 USDC"
+  for: [notes]
+- id: "redeem-role"
+  source: "0xe0406bee6d58bcd7c1ca78191b6fde9ca060f6f2"
+  file: "src/USDmMinting.sol"
+  line: 315
+  has: "onlyRole(REDEEMER_ROLE)"
+  says: "only the redeemer role may send a redemption"
+  for: [notes]
+- id: "redeem-stranger"
+  call: "0xe0406bee6d58bcd7c1ca78191b6fde9ca060f6f2"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x44ac9762eec3a11893fefb11d028bb3102560094137c3ed4518712475b2577cc", "0x9999999999999999999999999999999999999999"]
+  is: false
+  says: "a stranger does not have that role"
+  for: [notes]
+- id: "redeem-holder"
+  call: "0xe0406bee6d58bcd7c1ca78191b6fde9ca060f6f2"
+  fn: "isWhitelistedBenefactor(address)(bool)"
+  args: ["0x9999999999999999999999999999999999999999"]
+  is: false
+  says: "nor is a stranger an approved holder"
+  for: [notes]
 - id: "home"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c0d19c22cfabd35ff675bb13fdc56f8d733adbfb/minter-homes-2/README.md"
-  says: "no contract on the other chains locks USDm: each burns and mints"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1bd4f46b08d692620656caa5f14af587ee65add4/minter-homes-2/README.md"
+  says: "USDC is paid for USDm here, to approved holders only; MegaETH locks none"
   for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
@@ -221,8 +249,8 @@ reviews:
   date: 2027-01-02
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: USDm: four verifiers, five keys; a one-day timelock ordered by a 4-of-8 Safe can switch them; MegaETH locks nothing"
-  claims: "db6924b7c9138da5c7fe4055cc85544b29ab46701e8f830010401e44fa53a72b"
+  note: "tools/verify_card.py, another model, from --prepare: USDm: four verifiers, five keys; a one-day timelock ordered by a 4-of-8 Safe can switch them; USDC is paid for USDm only through the redeemer role"
+  claims: "5d9e4309174ac7670c9d29dd56f529820ce07fbb897f9e0443ef1d46cf8aa359"
 related: []
 ---
 
@@ -260,7 +288,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Not run: the other routes, and a pause by the team.
 - The token's own code has a blacklist, set by the owner, and no cap.
 - Another way in: four of eight owners of the Safe 0x141c03ab, all ECDSA keys, can order other verifiers through the timelock, which waits a day. That Safe also has a guard, which was not read. The verifiers need five keys.
-- Where forged USDm can go: nowhere that pays out something else. On MegaETH the other end burns and mints too, and holds none locked (home, read on 1 January 2027).
+- Where forged USDm can go: the contract 0xe0406bee pays USDC for USDm and held 1,910,794 USDC (redeem-pot). Only an account with the redeemer role can send a redemption (redeem-role), for holders the team has approved, and a stranger is neither (redeem-stranger, redeem-holder). So a forger needs an approved holder who buys his USDm. On MegaETH the other end burns and mints, and holds none locked (home).
 
 ### History
 

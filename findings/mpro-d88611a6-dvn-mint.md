@@ -169,8 +169,8 @@ checks:
   says: "one unit more is refused"
   for: [notes]
 - id: "home"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c0d19c22cfabd35ff675bb13fdc56f8d733adbfb/minter-homes-2/README.md"
-  says: "no contract on the other chains locks MPRO: each burns and mints"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1bd4f46b08d692620656caa5f14af587ee65add4/minter-homes-2/README.md"
+  says: "the contract on Base locks no MPRO: it burns and mints"
   for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
@@ -179,11 +179,11 @@ sources:
   verdict: reported
 reviews:
 - who: "parithosh:01a25a43-beea, Claude"
-  date: 2027-01-01
+  date: 2027-01-02
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: MPRO: four verifiers, six keys; one plain key can switch them; a fixed cap of 500M limits the mint to 442.6M, and one unit more is refused"
-  claims: "3eb5701519589637cd1001c81a3400d66b8e522cba657eb2abca67287f90f2e4"
+  note: "tools/verify_card.py, another model, from --prepare: MPRO: four verifiers, six keys; one plain key can switch them; a fixed 500M cap leaves 442.6M to mint and one unit more is refused; the end on Base locks none"
+  claims: "d7d7e1d5d6c3a208191f17b1205303756d302e18795cfa4f7e07743e67ad9b47"
 related: []
 ---
 
@@ -220,7 +220,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Not run: the other routes, and a pause by the team.
 - The token's own code caps the supply at 500,000,000 MPRO, a constant nobody can change (cap-rule, cap). So a forger mints up to 442,584,606 MPRO here, and one more is refused (cap-run).
 - A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the six keys the verifiers need.
-- Where forged MPRO can go: nowhere that pays out something else. On Base the other end burns and mints too, and holds none locked (home, read on 1 January 2027).
+- Where forged MPRO can go: on Base the other end burns and mints too, and holds none locked, and no function of the token gives something back for it (home, read on 1 January 2027). Selling them was not measured.
 
 ### History
 
