@@ -3,8 +3,8 @@ id: custodyregistry-a59bc213-committee-quorum
 format: 2
 title: A forged committee quorum installs its own minting key in a bridge's registry
 status: confirmed
-severity: CRITICAL
-justification: "A forged quorum of committee keys binds the forger's own cluster key, and only the committee can replace itself."
+severity: HIGH
+justification: "A forged quorum of committee keys adds a minting key of its own, and only the committee can replace itself."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -112,6 +112,39 @@ checks:
   has: "bytes32 key = IRegistry(registry).slots(slot);"
   says: "the token reads the key bound to a slot before it accepts a mint"
   for: [what, notes]
+- id: no-removal
+  source: "0xb9939dc65adcf5ea9d383b1f61b46f25ea6bb101"
+  file: ZFIStaking.sol
+  lines: [234, 246]
+  has: "else revert UnknownKind();"
+  says: "the staking contract takes a bond only on a node's own two votes, never on the committee's word"
+  for: [justification, notes]
+- id: committee
+  call: "0xb9939dc65adcf5ea9d383b1f61b46f25ea6bb101"
+  fn: "rosterRoot(address[])(bytes32)"
+  args: [["0x12be2c42cbceaba278eba5855dc01d1590fcb951", "0x156da98e43f27aeff9905d5286c58058b8cb0b83", "0x23229d84099fee385fb06ddc357c703b009fd6aa", "0x26f7c2adc5cd2e4367cd6ade1e0b120b8ac6ea15", "0x2f136bf25a3143253683639028243423a3627951", "0x3558380ec0feb234c2ba1766c2ccec56ce9ace2f", "0x36ff923055bda0a9abcbef1b01ecc5309912fd00", "0x5757115554b345caf45b1447f4d81f68702d9df5", "0x585f71587637cd171f768fd3a33d921e3b7b91ee", "0x5a021bb5a6b30814ca0606ad21a847d780f922d3"]]
+  is: "0xbd8b4d527bb279dbed6c8d44e5fbe6985bb8383f10bd0721533cde3050b0e09b"
+  says: "the hash of these ten accounts"
+  for: [notes]
+- id: committee-tip
+  call: "0xa59bc21366b4dd229353926f86f6a10c55212d36"
+  fn: "tip()(bytes32)"
+  is: "0xbd8b4d527bb279dbed6c8d44e5fbe6985bb8383f10bd0721533cde3050b0e09b"
+  says: "is the one the registry keeps for its present committee, so they are its ten members"
+  for: [notes]
+- id: members-bonded
+  call: "0xb9939dc65adcf5ea9d383b1f61b46f25ea6bb101"
+  fn: "bonded()(address[])"
+  is: ["0x5757115554b345caf45b1447f4d81f68702d9df5", "0xfb6c443030d904060b2a81e385cb9e546ad995d9", "0x3558380ec0feb234c2ba1766c2ccec56ce9ace2f", "0x2f136bf25a3143253683639028243423a3627951", "0x12be2c42cbceaba278eba5855dc01d1590fcb951", "0x79237c13b98b1c75feec78efef6469accb229657", "0x7743c4596c04bb1267ad739ea2a8537b110c3017", "0x648bb9d73742185bbd7c316184d21e4feffa1470", "0x585f71587637cd171f768fd3a33d921e3b7b91ee", "0xa86af3f0ee3ee91be08f1f418210321c8b108871", "0x5b3c36b387cc4af30e80ee688e62ebecf0352c6a", "0x156da98e43f27aeff9905d5286c58058b8cb0b83", "0x96bba613180ea510a5f9b0f26b6531ecf4c8ca04", "0x5a021bb5a6b30814ca0606ad21a847d780f922d3", "0x23229d84099fee385fb06ddc357c703b009fd6aa", "0x36ff923055bda0a9abcbef1b01ecc5309912fd00", "0x26f7c2adc5cd2e4367cd6ade1e0b120b8ac6ea15", "0xf6b468d83e4be3e0204dea77e74ca5cf2b8950e0", "0x8913106af3778bf624b6a8c6cb0097da3478da61", "0xeab090ac55fbdf80fbe7dcaf54bc7d3edb35adc0"]
+  says: "all ten are among the twenty nodes that have a bond in the staking contract"
+  for: [notes]
+- id: slash-pays
+  source: "0xb9939dc65adcf5ea9d383b1f61b46f25ea6bb101"
+  file: ZFIStaking.sol
+  lines: [257, 259]
+  has: "zfi.transfer(msg.sender, toCaller);"
+  says: "two conflicting votes by one node pay the caller a tenth of its bond; the rest is burned"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -124,7 +157,14 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover and _checkQuorum need 7 of 10 bonded members for birth and hop, the forged quorum binds the forger's slot key, the real committee refuses it, and zXMR mints on a bound key."
   claims: "48a6c7541870b8220491dcbc98a7136652cbd985de3b9137128c4f6344d52ae3"
+- who: "skylenet:T-01a2d640-d8dd-70d5-8bdb-4143d6283861, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The ten tip members are all bonded, 7 of 10 sign a certificate or a hop, the test quorum binds a key while the real committee refuses it, and the staking slash pays only on a node's own two votes."
+  claims: "208daa1dadaff3ab1e98b42673939c5ebd55d0b40ba8fded8730335f311629c3"
 related:
+- zfistaking-b9939dc6-forged-slash
 - custodyregistry-a59bc213-rotate-signer-before-migrating
 - custodyregistry-655a6fe2-committee-quorum
 ---
@@ -155,10 +195,10 @@ birth binds a slot to a cluster key and hop installs the next committee; each ne
 - value at block 26,720,000: 0.00 ETH + 0 priced tokens = $0
 - Header facts are those the scaffold read for custodyregistry-a59bc213-rotate-signer-before-migrating at the same block.
 - Forgery run: ten test members, bonded in the staking contract's storage, take the place of the real committee; seven of them sign a certificate for a test cluster key.
-- Rated CRITICAL: only the forgeable keys can change the committee.
-- The staking contract holds a bond of 1,000,000 tokens per node, which a forged change of committee could also release.
+- Rated HIGH (step 3; the census on #7316): only the forgeable keys can change the committee, and what they reach isn't pooled. The quorum itself can't remove a node or take its bond (no-removal). But each member is also a node with a bond of 1,000,000 ZFI. Whoever forges seven members' keys can sign two conflicting votes with each and is paid a tenth of each bond, 700,000 ZFI in all; the rest is burned (members-bonded, slash-pays). Each key reaches only its own operator's bond; the staking contract has its own card. No check shows that the custodian pays Monero for a burned token, or would for a forged one.
 
 ### History
 
 - 2026-12-27: filed for #5740, beside custodyregistry-a59bc213-rotate-signer-before-migrating, which covers only what happens when a signer migrates.
 - 2026-12-28: confirmed for #5918.
+- 2027-01-01: CRITICAL to HIGH, step 3: a forged quorum adds a key, and its members' keys reach only their own operators' bonds (#7302, #7316; skylenet's reading on #7320).

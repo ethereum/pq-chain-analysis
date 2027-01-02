@@ -3,8 +3,8 @@ id: custodyregistry-0c526f7f-committee-quorum
 format: 2
 title: A forged committee quorum installs its own cluster key in a bridge's registry
 status: confirmed
-severity: CRITICAL
-justification: "A forged quorum of committee keys binds the forger's own cluster key, and only the committee can replace itself."
+severity: HIGH
+justification: "A forged quorum of committee keys adds a cluster key of its own, and only the committee can replace itself."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -105,6 +105,40 @@ checks:
   is: 1
   says: "the registry has made no contract"
   for: [notes]
+- id: no-removal
+  source: "0x72e19bc94e0ec5eacd9a8589ce50faa1c67e8458"
+  file: src/ZeroFiStaking.sol
+  lines: [284, 295]
+  has: "if (ECDSA.recoverCalldata(hashConsensusVote(b), sigB) != signer) revert SignerMismatch();"
+  says: "the staking contract takes a bond only on a node's own two votes, never on the committee's word"
+  for: [justification, notes]
+- id: committee
+  call: "0x0c526f7fe895391e7a509b71d560d73a5c724409"
+  fn: "rosterRoot(address[])(bytes32)"
+  args: [["0x19c59aadb7a604707c3103d151678b9e9f54a33b", "0x832e12fa84757b548f8b68e83fa19af94dbdb114", "0xb84fddae1c61b2bc7a9145a6467dc5e397c1066a", "0xdb2e7a1ca6b0b9d7713453bc70aa508ad1724ba2"]]
+  is: "0x96d0aa24c80e90c2a0f910a6a4f295e60d624276ad610ec7a01a27fb608fe5de"
+  says: "the hash of these four accounts"
+  for: [notes]
+- id: committee-tip
+  call: "0x0c526f7fe895391e7a509b71d560d73a5c724409"
+  fn: "tip()(bytes32,uint64,uint64,uint16)"
+  is: ["0x96d0aa24c80e90c2a0f910a6a4f295e60d624276ad610ec7a01a27fb608fe5de", 0, 1, 4]
+  says: "is the one the registry keeps for its present committee, so they are its four members"
+  for: [notes]
+- id: members-bonded
+  call: "0x72e19bc94e0ec5eacd9a8589ce50faa1c67e8458"
+  fn: "bondedMask(address[])(uint256)"
+  args: [["0x19c59aadb7a604707c3103d151678b9e9f54a33b", "0x832e12fa84757b548f8b68e83fa19af94dbdb114", "0xb84fddae1c61b2bc7a9145a6467dc5e397c1066a", "0xdb2e7a1ca6b0b9d7713453bc70aa508ad1724ba2"]]
+  is: 15
+  says: "all four have a bond in the staking contract"
+  for: [notes]
+- id: slash-pays
+  source: "0x72e19bc94e0ec5eacd9a8589ce50faa1c67e8458"
+  file: src/ZeroFiStaking.sol
+  lines: [312, 315]
+  has: "IERC20(address(zfi)).safeTransfer(msg.sender, reward);"
+  says: "two conflicting votes by one node pay the caller a tenth of its bond; the rest is burned"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -117,7 +151,14 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ECDSA recovery and _checkQuorum need 3 of 4 bonded members for a certificate and a step, the forged quorum binds the forger's slot key, the real committee refuses it, and zXMR mints on a bound key."
   claims: "5599218ed4e4d054edbbc63868bf15a78cfc97d1944d83f3f2c1c1df640f918c"
+- who: "skylenet:T-01a2d640-d8dd-70d5-8bdb-4143d6283861, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The four tip members are all bonded, 3 of 4 sign a certificate or a step, the test quorum binds a key while the real committee refuses it, and the staking slash pays only on a node's own two votes."
+  claims: "40aa3248a216b97f2da58440d3194b3ffecadbcaf7d159fdee238b5d89c40383"
 related:
+- zerofistaking-72e19bc9-forged-slash
 - custodyregistry-0c526f7f-rotate-signer-before-migrating
 - custodyregistry-655a6fe2-committee-quorum
 ---
@@ -148,10 +189,11 @@ applyUpdate carries steps from one committee to the next and certificates that b
 - value at block 26,720,000: 0.00 ETH + 0 priced tokens = $0
 - Header facts are those the scaffold read for custodyregistry-0c526f7f-rotate-signer-before-migrating at the same block.
 - Forgery run: four test members, bonded in the staking contract's storage, take the place of the real committee; three of them sign a certificate for a test cluster key.
-- Rated CRITICAL: only the forgeable keys can change the committee.
+- Rated HIGH (step 3; the census on #7316): only the forgeable keys can change the committee, and what they reach isn't pooled. The quorum itself can't remove a node or take its bond (no-removal). But each member is also a node with a bond of 1,000,000 ZFI. Whoever forges three members' keys can sign two conflicting votes with each and is paid a tenth of each bond, 300,000 ZFI in all; the rest is burned (members-bonded, slash-pays). Each key reaches only its own operator's bond; the staking contract has its own card. No check shows that the custodian pays Monero for a burned token, or would for a forged one.
 - It holds no ETH at the block and has made no contract; an address that holds nothing is filed like any other.
 
 ### History
 
 - 2026-12-27: filed for #5740, beside custodyregistry-0c526f7f-rotate-signer-before-migrating, which covers only what happens when a signer migrates.
 - 2026-12-28: confirmed for #5918.
+- 2027-01-01: CRITICAL to HIGH, step 3: a forged quorum adds a key, and its members' keys reach only their own operators' bonds (#7302, #7316; skylenet's reading on #7320).
