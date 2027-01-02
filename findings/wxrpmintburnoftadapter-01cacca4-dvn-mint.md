@@ -4,7 +4,7 @@ format: 2
 title: wXRP can be minted on forged LayerZero verifier signatures
 status: confirmed
 severity: MEDIUM
-justification: Five forged keys mint wXRP; the application can switch verifiers once a post-quantum one exists.
+justification: Four forged keys mint wXRP; the application can switch verifiers once a post-quantum one exists.
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -266,6 +266,7 @@ checks:
   is: '0xfa633b67b1d9371eba32cf3476f275d75c75ce77'
   says: the account that can change the verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -277,6 +278,7 @@ checks:
   is: 0x
   says: that account can set other verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -294,6 +296,7 @@ checks:
   is: empty
   says: that account is a plain key
   for:
+  - what
   - evidence-3
   - notes
 - id: token-supply
@@ -318,6 +321,55 @@ checks:
   at: 26700000
   says: "Uniswap v2 and v3 have no pool of it with WETH, USDC or USDT, at any of their four standard fees"
   for: [notes]
+- id: peer-solana
+  call: "0x01cacca455d04f0d52231589f0deb543de9213e3"
+  fn: "peers(uint32)(bytes32)"
+  args: [30168]
+  is: "0xdde8d977d37ab113e40c953625fe3afe62b74fa20e785a8575688622f6a4da92"
+  says: "a sender is set for Solana, so its messages are accepted"
+  for: [what, notes]
+- id: verifiers-solana
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa900000000000000000000000001cacca455d04f0d52231589f0deb543de9213e300000000000000000000000000000000000000000000000000000000000075d8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000000000000000000000000000000000000000000500000000000000000000000006559ee34d85a88317bf0bfe307444116c631b67000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d00000000000000000000000058249a2ec05c1978bf21df1f5ec1847e42455cf4000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  says: "a message from Solana counts with one required verifier and three of five others"
+  for: [what, justification, notes]
+- id: quorum-a4fe5a5b
+  call: "0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: quorum-06559ee3
+  call: "0x06559ee34d85a88317bf0bfe307444116c631b67"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: quorum-58249a2e
+  call: "0x58249a2ec05c1978bf21df1f5ec1847e42455cf4"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: quorum-a59ba433
+  call: "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: run-cheapest
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/keys.txt"
+  says: "the run on a fork with the fewest keys: four mint, and one verifier short is refused"
+  for: [what, justification, notes]
+- id: run-cheapest-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/Cheapest.t.sol"
+  says: "the test that made it"
+  for: [notes]
+- id: routes
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/routes.txt"
+  says: "every LayerZero route into it at the block, with its verifiers and the keys each needs"
+  for: [what, notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -330,6 +382,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: release/one-key-short show 5 keys mint 50,000,305 wXRP, 4 mint nothing; the delegate (plain key, no code) sets other verifiers: a setting naming a verifier kind, MEDIUM."
   claims: "61ead8f3ee7bb2e934d5a953147e593ca181bfb3babe888a3c547bd04fe5f8b2"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Solana route: 1 required + 3 of 5 optional = 4 keys; all three peers need 4. Fork run mints with 4, refused one short. Delegate is a plain key (nonce 42), so 1 key switches."
+  claims: "b93956e50daa8ab2bb598f95ff12ceaffc0cea55f59f1efef55de53e92354644"
 related:
 - dvn-06559ee3-dvn-ecdsa-signers
 - dvn-38027580-dvn-ecdsa-signers
@@ -341,7 +399,7 @@ related:
 
 ## What happens
 
-This LayerZero application mints wXRP on messages from other chains. A message from Optimism counts once one fixed verifier and three of five others sign it with ECDSA keys. A quantum attacker who derives five of those keys can fake a message and mint at least 50,000,305 at once.
+wXRP is minted on LayerZero messages from other chains. One from Solana counts once four verifiers sign it with ECDSA keys; no other route needs fewer. With four of those keys, or the owner's one key, which can first switch the verifiers, a quantum attacker mints wXRP at will.
 
 ## Evidence
 
@@ -368,8 +426,10 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30367, 30168.
+- Fewest keys: four, through Solana, with 0xa4fe5a5b, 0x06559ee3, 0x58249a2e, 0xa59ba433 (run-cheapest). The account that can switch the verifiers needs one, fewer than that (switch).
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the forged message run through the full route.
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).
