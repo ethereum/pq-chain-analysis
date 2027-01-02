@@ -228,6 +228,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-7 Safe owner, release 0.55 mwBETH from the 9-of-15 committee off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code verified."
   claims: "ee7211dbcdb0427c0cb36bc36f6a8de61fafa5030c9d806d5da106c0fdb91f6a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 70 now reads `_releaseOrMintLegacy(releaseOrMintIn);`; getPreviousPool() is 0x6ff6bf3b; it holds 0.55 mwBETH; its line 87 safeTransfers to the receiver; the end-to-end `pays` check pays it."
+  claims: "1685210fc89db593954c5c748fbecd1c1d56ea1a05ebde51d5aa1b46ce39b86e"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

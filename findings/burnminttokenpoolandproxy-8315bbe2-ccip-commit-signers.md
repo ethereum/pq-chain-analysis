@@ -247,6 +247,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: plain-account owner, mint 5,787,058,616 BETS from the 6-of-16 ECDSA off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code verified."
   claims: "4a578590407e0e320018a1d20004897293b4f10175155ca07bf08c55590f4fe3"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 54 (_releaseOrMintLegacy) is what the source says; getPreviousPool is 0x8bcd7e48; it may mint on the token and the pool may not; a stub run mints the full 5.79bn BETS."
+  claims: "e7d18cdd3bce6896b41115981437b426808dfcdeef10be24ff5c9f26eedc2ca1"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

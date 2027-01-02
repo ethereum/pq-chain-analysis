@@ -237,6 +237,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-7 Safe owner, mint 416,000 mDLP from the 6-of-16 ECDSA off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code verified."
   claims: "e195a310db0e785cf782d9b85ad2ba5dcedd290a3efebd0c12d2fab2f06c82be"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 54 (_releaseOrMintLegacy) is what the source says; getPreviousPool is 0x8300e89e; it may mint on the token and the pool may not; a stub run mints the full 416,000 mDLP."
+  claims: "6f136d31b5901c7bd73c3627495896df9eb10cb92fe801bbcc5861af41ea0d70"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

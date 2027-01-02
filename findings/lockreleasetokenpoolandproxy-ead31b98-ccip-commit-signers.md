@@ -236,6 +236,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 6-of-10 Safe owner, release 8.18 ETHx from the 6-of-16 ECDSA off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code verified."
   claims: "a2bac228f4c7a2a3663f00c276cceca60f4879e3cb5990b6aa3098021365bace"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 70 now reads `_releaseOrMintLegacy(releaseOrMintIn);`; getPreviousPool() is 0x8291a8e8; it holds 8.18 ETHx; its line 77 safeTransfers to the receiver; the end-to-end `pays` check pays it."
+  claims: "3b3dd69c9b40de8951f762fd14db08bc0fb2cebcaaf4199ffbffc8fcc4f81767"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

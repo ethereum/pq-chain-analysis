@@ -236,6 +236,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 6-of-10 Safe owner, release 54.79 SD from the 6-of-16 ECDSA off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code verified."
   claims: "dc4233edd69118d787eae810d490116a1336cb7ba3542b5e80589458256281e0"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 70 is the legacy call and getPreviousPool is 0x0bc42675; the older pool holds 54.79 SD (54789181020000000014), pays at line 87, and the off-ramp call releases all of it; nothing else changed."
+  claims: "fec47e52832446f519f2ca6b17e3137dc55f3090847849e485cc8f2b3d0e71ed"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

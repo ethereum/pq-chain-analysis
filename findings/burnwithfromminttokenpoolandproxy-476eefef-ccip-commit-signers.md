@@ -241,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-7 Safe owner, mint 1,000,423,906 mBTC from the 9-of-15 committee off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code verified."
   claims: "7f0d81c4df00e2dd749b0e63bb19c1b22e3b47b46dd3287e22fc923b9c5edb66"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 56 (_releaseOrMintLegacy) is what the source says; getPreviousPool is 0x45a10314; it may mint on the token and the pool may not; a stub run mints the full 1,000,423,906 mBTC."
+  claims: "bf7ffd70a875d1a908646c227944f39a36c59155518a3feee7a204c23d737c23"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

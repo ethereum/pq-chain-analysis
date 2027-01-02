@@ -236,6 +236,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-7 Safe owner, release 0.29 egETH from the 6-of-16 ECDSA off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code verified."
   claims: "e8da3ac7f1793bb19f594c8d2c4c1e4370a883ebe5946a0271c7ad58ee29e971"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 70 is the legacy call and getPreviousPool is 0x4ce6f5ca; the older pool holds 0.29 egETH (292817359900450177), pays at line 87, and the off-ramp call releases all of it; nothing else changed."
+  claims: "079420f8b4439e1c3e2b15841fc43717d790f26d337642c2a0156eb17420efad"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
