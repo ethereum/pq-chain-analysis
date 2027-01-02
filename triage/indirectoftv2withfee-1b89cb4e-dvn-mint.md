@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Revoke the adapter's minter role through SKYA's Safe, or ask LayerZero for post-quantum default verifiers once they exist."
+action: "Have SKYA's Safe give the mint right to new post-quantum adapters on both chains, then revoke this one; revoking alone strands SKYA."
 evidence_level: executed
 checks:
 - id: "mint"
@@ -189,6 +189,10 @@ checks:
   is: ["0x0449613458f8fafeee98c9d6d8f62b8a4046f613", "0x15a55eeaacc84e788d59e334e0ff2359cba0eebe", "0xca77dc764f396421a80049ac33f3a811d893dcf1", "0xd22b7e4b96dc83f85350020370c17467761e95c3", "0x469e997e4a70ffc6279d466031062c92ed682e9d"]
   says: "of its five owners"
   for: [action, notes]
+- id: "base-peer"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/928dc6a35e45c59cb38a6bf692c42ffcbb704939/skya-base/README.md"
+  says: "on Base, the peer's owner is zero, and the same Safe holds SKYA's admin role while the peer holds its minter role"
+  for: [action, notes]
 - id: "run"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/935e7e3a862bf13cd43b7e0665218e4aa88f6601/lz1-minters/run-1.txt"
   says: "the run on a fork: minted with test keys, refused with one verifier missing"
@@ -222,9 +226,9 @@ This LayerZero v1 bridge mints SKYA when a message from Base says so. The messag
 
 The app is on LayerZero v1's endpoint 0x66a71dce with receive library version 5, ReceiveUln301 0x245b6e8f, which takes a packet once the app's DVNs verify it; the executor then calls commitVerification, which delivers it through the v1 endpoint. The app checks the sender it trusts for the chain, and its credit mints through the token (IndirectOFTV2WithFee.sol line 51). The route from Base needs four verifiers: 0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433; together they need six keys. A failed credit would be stored by the non-blocking app rather than revert.
 
-Who can change it: nobody can switch the adapter's verifiers: its ownership is renounced and it set none of its own, so the route follows ReceiveUln301's default, which the library's owner 0xbe010a7e can change (simulated); that is shared infrastructure, no fix. But SKYA's token, which trusts the adapter with MINTER_ROLE, has its own admin: the Safe 0x68789e65 (3 of 5 owners) can revoke that role (simulated), which ends the forged mint.
+Who can change it: nobody can switch the adapter's verifiers: its ownership is renounced and it set none of its own, so the route follows ReceiveUln301's default, which the library's owner 0xbe010a7e can change (simulated); that is shared infrastructure, no fix. But SKYA's token, which trusts the adapter with MINTER_ROLE, has its own admin: the Safe 0x68789e65 (3 of 5 owners) can revoke that role (simulated). Revoking alone would strand the SKYA bridged to Base, so the fix is a move: new adapters with their own verification on both chains, given the role and peered, then the old pair revoked. On Base the peer 0x90ed8f1d also has no owner, and the same Safe holds SKYA's admin role there (base-peer).
 
-Rating: the owner of a contract that trusts the adapter can cut it off, a fix by the project's own administration: MEDIUM.
+Rating: one team can do it, a new deployment plus settings by the owner of the contract that trusts the adapter: MEDIUM.
 
 ### Checks
 
