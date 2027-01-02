@@ -25,7 +25,7 @@ For each card, `routes.py` lists every chain with a peer among the 190 endpoint 
 | stablecoinmintburnoftadapter-d1ccc777 | 6 | 5 | Polygon, Base, XDC, Redbelly |
 | latokenmintable-0fc2a55d | 8 | 7 | Solana |
 
-- `multichainlayerzerotellerwithmultiassetsupport-d65d39c8` has a two-key route from Plume's first chain (the card says four), but the contract refused the message with error `0xe0f9e71d`. That is the error a paused teller gives.
+- `multichainlayerzerotellerwithmultiassetsupport-d65d39c8` makes 17. Its card says four keys; Plume's first chain needs two and is switched on. The teller is paused, as its card says, so it refuses every message today. Once its owner unpauses it, two keys are enough.
 - On 119 cards the number is the lowest. About 20 others don't give it as "recovers N keys". I read by hand the five of those whose routes differ: none states too many.
 - No route was read for 15 cards, which have no peer among these endpoint ids (LayerZero's first version, or another bridge). Neither verifier of `goatoft-5d7909f9` has a quorum this script can read. The Solana route of `silenciooft-7fa16ced` has a receive library without verifier settings.
 - Not covered: CCIP, Wormhole, Hyperlane. The forged message itself was not run through the verifiers on the cheaper routes; the call starts at the endpoint.
