@@ -2,7 +2,7 @@
 id: pumperoft-d86800d5-dvn-mint
 format: 2
 title: "Forged bridge messages mint PUMPER without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -157,18 +157,68 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/MintersBelow11.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0x1840cc7c454d299cf97071a11b4354420c276a11"
+  fn: "getOwners()(address[])"
+  is: ["0xd0eb56d451e971832d24bd512118b2539f03cd5d", "0x01887756748f9c528cc595b0c12fc6ed14098cc6", "0xd13153fef729b90124ddba38cec0c46965bc10fd", "0x130fdaf0e513f7dbe207113c224ce64e1c4e8940"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0xd0eb56d451e971832d24bd512118b2539f03cd5d"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0x01887756748f9c528cc595b0c12fc6ed14098cc6"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0xd13153fef729b90124ddba38cec0c46965bc10fd"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-4"
+  code: "0x130fdaf0e513f7dbe207113c224ce64e1c4e8940"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "rate-setter"
+  source: "0xd86800d5b021f5d79350c2f742bbb1ecc010bf82"
+  file: "src/oft/PumperOFT.sol"
+  line: 30
+  has: "function setRateLimits(RateLimitConfig[] calldata _configs) external onlyOwner {"
+  says: "the owner sets the rate limit"
+  for: [notes]
+- id: "inbound-setter"
+  source: "0xd86800d5b021f5d79350c2f742bbb1ecc010bf82"
+  file: "src/oft/PumperOFT.sol"
+  line: 38
+  has: "function setInboundLimits(InboundLimitConfig[] calldata _configs) external onlyOwner {"
+  says: "the owner sets the inbound limit"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/d01a8ffd56b17bedf1bb54ef3d8485d392e35589/minter-homes-7411/README.md"
+  says: "on Stable the lockbox holds 99,230,821 PUMPER and pays out up to 1,000,000 a day to whoever sends PUMPER home (its inbound limit)"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d444-df43-7447-9ae5-19ef0bb62391, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Stable is the only route; three verifiers need five keys; the delegate Safe 0x1840cc7c needs 2 of 4 owners, two keys, fewer than five; its limits are 1,000,000 PUMPER a day, owner-set."
+  claims: "0b5e0375447ae0c4d8fd09358e869703b24eba025f60eb1098fe8f055939df34"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of PUMPER: it mints PUMPER when a message from Stable says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints up to 1,000,000 PUMPER a day, the route's limit.
+This LayerZero bridge mints PUMPER when a message from Stable says so. Three verifiers sign with five ECDSA keys. Whoever recovers five keys mints up to 1,000,000 PUMPER a day; sent home to Stable, they release the 99,230,821 locked there, 1,000,000 a day.
 
 ## Evidence
 
@@ -184,7 +234,9 @@ The LayerZero endpoint delivers a message once the receive library has the appro
 
 Its own `_credit` (PumperOFT.sol lines 53 to 57) applies an inbound limit and a rate limit, both 1,000,000 PUMPER a day from Stable with none used, then mints through the library's; the run minted 650,000. The owner sets both limits.
 
-A sender is set for one chain, Stable. Who can change it: 0x1840cc7c, a Safe that needs 2 of 4 owners, sets the verifiers.
+A sender is set for one chain, Stable. Who can change it: 0x1840cc7c, a Safe that needs 2 of 4 owners, sets the verifiers; its four owners are plain keys (delegate-owners, delegate-owner-1 to 4).
+
+A shorter way in: two keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the five keys the verifiers need.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -198,9 +250,13 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Routes read at block 26,740,000: Stable is the only chain with a sender; its three verifiers need five keys.
+- Guards: the inbound limit and the rate limit are 1,000,000 PUMPER a day each, set by the owner (rate-setter, inbound-setter); the owner Safe needs 2 of 4.
+- Where forged PUMPER can go: its lockbox on Stable holds 99,230,821 PUMPER and pays out up to 1,000,000 a day to whoever sends PUMPER home (home); the owner can lower that limit.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the Safe's owners, the limit setters and where forged PUMPER can go (#7428).
+- 2027-01-02: every open route read; the named route needs the fewest keys (#7428).

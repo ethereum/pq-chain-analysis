@@ -2,7 +2,7 @@
 id: confluxoft-c1697720-dvn-mint
 format: 2
 title: "Forged bridge messages mint Conflux's CFX token without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -72,6 +72,46 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000200000000000000000000000053bc8c65bcc9850247b1586389d59744bd28fe6a000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d"
   says: "a message from Kaia counts with two required verifiers, and one of 2 optional"
   for: [what, evidence-2, justification]
+- id: "peer-conflux"
+  call: "0xc16977205c53cd854136031bd2128f75d6ff63c9"
+  fn: "peers(uint32)(bytes32)"
+  args: [30212]
+  is: "0x0000000000000000000000009895d81bb462a195b4922ed7de0e3acd007c32cb"
+  says: "a sender is set for Conflux, so its messages are accepted"
+  for: [notes]
+- id: "library-conflux"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0xc16977205c53cd854136031bd2128f75d6ff63c9", 30212]
+  is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
+  says: "the library that decides whether a message from Conflux counts"
+  for: [notes]
+- id: "verifiers-conflux"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000c16977205c53cd854136031bd2128f75d6ff63c90000000000000000000000000000000000000000000000000000000000007604"
+  is: "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001f400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000200000000000000000000000053bc8c65bcc9850247b1586389d59744bd28fe6a000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d"
+  says: "a message from Conflux counts with 2 required verifiers, no optional one"
+  for: [notes]
+- id: "peer-hyperevm"
+  call: "0xc16977205c53cd854136031bd2128f75d6ff63c9"
+  fn: "peers(uint32)(bytes32)"
+  args: [30367]
+  is: "0x0000000000000000000000000ceb237e109ee22374a567c6b09f373c73fa4cbb"
+  says: "a sender is set for HyperEVM, so its messages are accepted"
+  for: [notes]
+- id: "library-hyperevm"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0xc16977205c53cd854136031bd2128f75d6ff63c9", 30367]
+  is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
+  says: "the library that decides whether a message from HyperEVM counts"
+  for: [notes]
+- id: "verifiers-hyperevm"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000c16977205c53cd854136031bd2128f75d6ff63c9000000000000000000000000000000000000000000000000000000000000769f"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000200000000000000000000000053bc8c65bcc9850247b1586389d59744bd28fe6a000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d"
+  says: "a message from HyperEVM counts with 2 required verifiers, no optional one"
+  for: [notes]
 - id: "quorum-53bc8c65"
   call: "0x53bc8c65bcc9850247b1586389d59744bd28fe6a"
   fn: "quorum()(uint64)"
@@ -141,18 +181,41 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/MintersBelow11.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "name"
+  call: "0xc16977205c53cd854136031bd2128f75d6ff63c9"
+  fn: "name()(string)"
+  is: "ConfluxOFT"
+  says: "the token's name on chain"
+  for: [name]
+- id: "only-oft"
+  source: "0xc16977205c53cd854136031bd2128f75d6ff63c9"
+  file: "contracts/MUPOFT.sol"
+  line: 7
+  has: "contract MUPOFT is OFT {"
+  says: "the token only extends OFT"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/d01a8ffd56b17bedf1bb54ef3d8485d392e35589/minter-homes-7411/README.md"
+  says: "on Conflux the lockbox holds 760,039.26 CFX and pays them to whoever sends $CFX home; Kaia and Hyperliquid mint"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d444-df43-7447-9ae5-19ef0bb62391, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All three routes need two required and one optional verifier, three keys; the delegate plain key 0x6646194a switches them alone, fewer than three; mint has no cap or pause."
+  claims: "e1280b9784d07974011e1425360105b88bf7c453a271ce4891412a4a3538a28b"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of $CFX: it mints $CFX when a message from Kaia says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints $CFX at will.
+This LayerZero bridge mints $CFX when a message from Kaia says so. Three verifiers sign with three ECDSA keys. Whoever recovers three keys mints $CFX at will; sent home to Conflux, they release the 760,039 CFX locked there.
 
 ## Evidence
 
@@ -166,7 +229,11 @@ This contract is the LayerZero bridge of $CFX: it mints $CFX when a message from
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-Peers are set for 3 chains; the run uses Kaia. Who can change it: 0x6646194a, a plain account that has sent 40 transactions, sets the verifiers.
+Peers are set for 3 chains; the run uses Kaia. Who can change it: 0x6646194a, a plain account that has sent 40 transactions, sets the verifiers and is also the owner.
+
+A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the three keys the verifiers need.
+
+The bridge mint is the library's `_credit` (OFT.sol line 85); the token only extends OFT (line 7) and adds no cap, pause or rate limit.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -180,9 +247,13 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Routes read at block 26,740,000: Kaia, Conflux and HyperEVM each need three verifiers (three keys).
+- Guards: no cap, pause or rate limit on the bridge mint (only-oft).
+- Where forged $CFX can go: its lockbox on Conflux locks 760,039.26 CFX and pays them to whoever sends $CFX home (home).
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the name check, the mint guards and where forged $CFX can go (#7428).
+- 2027-01-02: every open route read; the named route needs the fewest keys (#7428).

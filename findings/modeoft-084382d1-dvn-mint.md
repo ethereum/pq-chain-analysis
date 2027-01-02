@@ -2,7 +2,7 @@
 id: modeoft-084382d1-dvn-mint
 format: 2
 title: "Forged bridge messages mint MODE without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -123,18 +123,35 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/MintersBelow11.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "only-oft"
+  source: "0x084382d1cc4f4dfd1769b1cc1ac2a9b1f8365e90"
+  file: "src/ModeOFT.sol"
+  line: 7
+  has: "contract ModeOFT is OFT {"
+  says: "the token only extends OFT"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/d01a8ffd56b17bedf1bb54ef3d8485d392e35589/minter-homes-7411/README.md"
+  says: "the Mode lockbox locks 250,643,305 MODE but the quote home is refused today"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d444-df43-7447-9ae5-19ef0bb62391, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mode is the only route: one verifier needs two keys; the delegate and owner are one plain key 0xca351cfe, fewer than two; mint has no cap or pause and the quote home is shut."
+  claims: "671e8a6c26ebb7306d1cb4d7ee629ad2feb981b11b313927daa34934c6281467"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of MODE: it mints MODE when a message from Mode says so. The message counts once one verifier has signed it with two ECDSA keys. A quantum attacker who recovers two keys mints MODE at will.
+This LayerZero bridge mints MODE when a message from Mode says so. One verifier signs with two ECDSA keys. Whoever recovers two keys mints MODE at will. On Mode the lockbox holds 250,643,305 MODE, but the route home is shut today.
 
 ## Evidence
 
@@ -148,7 +165,11 @@ This contract is the LayerZero bridge of MODE: it mints MODE when a message from
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-A sender is set for one chain, Mode. Who can change it: 0xca351cfe, a plain account that has sent 17 transactions, sets the verifiers.
+A sender is set for one chain, Mode. Who can change it: 0xca351cfe, a plain account that has sent 17 transactions, sets the verifiers and is also the owner.
+
+A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the two keys the verifiers need.
+
+The bridge mint is the library's `_credit` (OFT.sol line 85); the token only extends OFT (line 7) and adds no cap, pause or rate limit.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -162,9 +183,13 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Routes read at block 26,740,000: Mode is the only chain with a sender; its one verifier needs two keys.
+- Guards: no cap, pause or rate limit on the bridge mint (only-oft).
+- Where forged MODE can go: the lockbox on Mode locks 250,643,305 MODE and pays them to whoever sends MODE home, but the quote to send them home is refused today (Executor_EidNotSupported 30260); LayerZero's executor can serve Mode again (home).
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the mint guards and where forged MODE can go (#7428).
+- 2027-01-02: every open route read; the named route needs the fewest keys (#7428).

@@ -2,7 +2,7 @@
 id: opportunityovault-4c921bf9-dvn-mint
 format: 2
 title: "Forged bridge messages mint oVault without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xf23d535a88ebf8faf018b64cdeb1d27c8414dc69"
 value:
   usd: 1
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -124,18 +124,76 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/MintersBelow11.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-target"
+  code: "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  is: "contract"
+  says: "the EIP-7702 code the account runs; its call to the endpoint succeeds (switch)"
+  for: [notes]
+- id: "asset"
+  call: "0x4c921bf9dfa88ef92c86c17ce5a30e9bb3b0a140"
+  fn: "asset()(address)"
+  is: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  says: "the vault's underlying asset is USDC"
+  for: [what, notes]
+- id: "usdc"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x4c921bf9dfa88ef92c86c17ce5a30e9bb3b0a140"]
+  is: 1000000
+  says: "the vault holds 1 USDC"
+  for: [what, notes]
+- id: "redeem-rule"
+  source: "0x4c921bf9dfa88ef92c86c17ce5a30e9bb3b0a140"
+  file: "src/OpportunityOVault.sol"
+  line: 257
+  has: "function redeem(uint256 shares, address receiver, address owner)"
+  says: "any share holder can redeem shares for the vault's USDC"
+  for: [what, notes]
+- id: "preview-redeem"
+  call: "0x4c921bf9dfa88ef92c86c17ce5a30e9bb3b0a140"
+  fn: "previewRedeem(uint256)(uint256)"
+  args: [1000000000000000000]
+  is: 994488
+  says: "one forged share redeems for 0.994488 USDC"
+  for: [what, notes]
+- id: "deposit-tx"
+  tx: "0x9bc3ecdefdad64eab80e02bae02ab5a26d6142114bc9c601c20a6d3132f40fa0"
+  says: "a plain account deposited 1 USDC into the vault"
+  for: [whose, notes]
+- id: "depositor-key"
+  code: "0xc5ec166c532385709b0ac6d93a9b85602bedf9c2"
+  is: "empty"
+  says: "the depositor is a plain key"
+  for: [whose, notes]
+- id: "depositor-shares"
+  call: "0x4c921bf9dfa88ef92c86c17ce5a30e9bb3b0a140"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc5ec166c532385709b0ac6d93a9b85602bedf9c2"]
+  is: 1000000000000000000
+  says: "the depositor holds the vault's 1 share"
+  for: [whose, notes]
+- id: "home"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/d01a8ffd56b17bedf1bb54ef3d8485d392e35589/minter-homes-7411/README.md"
+  says: "on Polygon the other end is OV-OFT, which mints and burns and holds none; nothing is locked"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d444-df43-7447-9ae5-19ef0bb62391, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Polygon is the only route and needs one verifier with two keys; the delegate key 0xf23d535a (EIP-7702) is one key, fewer than two; minted oVault redeems for the vault's 1 USDC."
+  claims: "b77d1a55c504bca4bc629b6a90dec3941e6a7dc9338a344448e3048a15633768"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of oVault: it mints oVault when a message from Polygon says so. The message counts once one verifier has signed it with two ECDSA keys. A quantum attacker who recovers two keys mints oVault at will.
+This LayerZero bridge mints oVault when a message from Polygon says so. One verifier signs with two ECDSA keys. Whoever recovers two keys mints oVault at will, and redeems it in its own vault for the 1 USDC held there.
 
 ## Evidence
 
@@ -149,7 +207,11 @@ This contract is the LayerZero bridge of oVault: it mints oVault when a message 
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-A sender is set for one chain, Polygon. Who can change it: 0xf23d535a, a key with an EIP-7702 delegation that has sent 3,407 transactions, sets the verifiers.
+A sender is set for one chain, Polygon. Who can change it: 0xf23d535a, a key with an EIP-7702 delegation that has sent 3,407 transactions, sets the verifiers and is also the owner; its account runs an EIP-7702 delegator (delegate-target).
+
+A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the two keys the verifiers need.
+
+The bridge mint is the library's `_credit` (OFT.sol line 85); the vault does not override it, and its ERC-4626 limits do not apply to it. No cap, pause or rate limit. It is also an ERC-4626 vault: any share holder can redeem shares for the vault's USDC (redeem-rule). The vault held 1 USDC at the block (usdc), and one share redeems for 0.994488 USDC (preview-redeem), so forged shares can take it.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -163,9 +225,14 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 1 priced token = $1
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Routes read at block 26,740,000: Polygon is the only chain with a sender; its one verifier needs two keys.
+- Whose money: the $1 is 1 USDC a plain account 0xc5ec166c deposited for itself (deposit-tx, depositor-key); it holds the 1 share (depositor-shares). It is read as the depositor's.
+- Guards: no cap, pause or rate limit on the bridge mint; the vault's ERC-4626 limits do not apply to it.
+- Where forged oVault can go: redeemed in its own vault for the 1 USDC it holds (redeem-rule, usdc, preview-redeem). On Polygon the other end mints and holds none (home).
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the actors behind the delegate, the mint guards, the vault's redemption path and where forged oVault can go (#7428).
+- 2027-01-02: every open route read; the named route needs the fewest keys (#7428).
