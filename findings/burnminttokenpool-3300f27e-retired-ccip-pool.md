@@ -53,6 +53,38 @@ reviews:
 related:
 - contract-df4cd862-ccip-commit-signers
 checks:
+- id: admin-wait
+  call: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  fn: "getMinDelay()(uint256)"
+  is: 259200
+  says: "the admin 0xfd4b809a is a timelock that waits three days"
+  for: [notes, action]
+- id: admin-proposer
+  call: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"]
+  is: true
+  says: "the Safe 0x0c2bc4d2 proposes its orders"
+  for: [notes, action]
+- id: admin-executor
+  call: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"]
+  is: true
+  says: "and executes them"
+  for: [notes, action]
+- id: proposer-need
+  call: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "Solv's account 0x0c2bc4d2 is a Safe that needs three signatures"
+  for: [notes, action]
+- id: proposer-owners
+  call: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  fn: "getOwners()(address[])"
+  is: ["0x6f8d3549eaa993755a99536566a4849b78517969", "0x9a8542e1ccdc64a83356528c9739593c14b4e1ab", "0x81a3cb4fcaf11d55bd098175399df09fb7970501", "0x69638e337cdf22d68caf227a0ee72b6ed1d89caa", "0x7a11e44842f4a371d35b78f928e7a0dbd775ab76"]
+  says: "of its five owners"
+  for: [notes, action]
 - id: give-right
   call: "0x7a56e1c57c7475ccf742a1832b028f0456652f97"
   data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
@@ -416,7 +448,7 @@ This pool minted SolvBTC when CCIP delivered a message, and six forged signer ke
 
 The off-ramp turns a message into a call of releaseOrMint on the pool that the registry names for the token. This pool isn't named any more, and no chain is set up on it any more. None of the oldest off-ramps, which keep a list of their own, names it. To open it again, the registry must name it, a chain must be set up on it.
 
-Who can fix it: SolvBTC's admin, the contract 0xfd4b809a, Solv's timelock with a three-day delay. It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right) and then taking it from this pool (take-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on the 16 EVM chains read and Solana, can follow: CCIP's own accounts own the pools there, and Solv's Safe owns the token on 14 of those chains (other-chains). So MEDIUM holds.
+Who can fix it: SolvBTC's admin, the contract 0xfd4b809a, Solv's timelock with a three-day delay, for which the Safe 0x0c2bc4d2 acts on three of five signatures (admin-wait to proposer-owners). It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right) and then taking it from this pool (take-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on the 16 EVM chains read and Solana, can follow: CCIP's own accounts own the pools there, and Solv's Safe owns the token on 14 of those chains (other-chains). So MEDIUM holds.
 
 ### Checks
 
@@ -436,3 +468,4 @@ Who can fix it: SolvBTC's admin, the contract 0xfd4b809a, Solv's timelock with a
 - 2026-12-30: filed as a dormant pool (#209), after the census asked for a card per closed bridge.
 - 2026-12-30: checks added that the pool served these six chains and dropped them (#6680).
 - 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).
+- 2027-01-02: checks say what the account is that can make the move (#7479).

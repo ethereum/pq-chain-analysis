@@ -217,6 +217,18 @@ checks:
   is: [1000000000000000000000000, 1797088667, true, 1000000000000000000000000, 11600000000000000000]
   says: "the inbound limit for that chain is on: up to 1,000,000 USDM at once, refilling 11.6 USDM a second"
   for: [notes]
+- id: admin-need
+  call: "0x313d5b7efdcd84e8a52d425282b03860e9354d74"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "the admin 0x313d5b7e is a Safe that needs four signatures"
+  for: [notes, action]
+- id: admin-owners
+  call: "0x313d5b7efdcd84e8a52d425282b03860e9354d74"
+  fn: "getOwners()(address[])"
+  is: ["0x2775b298a027d6b40470d89bed5afae7bc7f909e", "0x7a6b540855760de502e898bb65550796a24e1ae7", "0x1712a7e99226805bd7dea080efe06adaa7e329fc", "0x8ddf9731180f1e1d5a146aa810002d728d35f629", "0x04c097df5acb7d1953dcf766aa18d5c5174aa9c3", "0x25565f4a29a2c0700f27b668342d9250da13030e", "0x89d99c423141b679e56b3f51d2ddb5f433f47c17"]
+  says: "of its seven owners"
+  for: [notes, action]
 sources:
 - who: "skylenet:T-01a274d6-b48a-72a4-bf82-b93ee2046de3"
   date: 2026-12-14
@@ -257,7 +269,7 @@ This pool mints USDM when an off-ramp the CCIP router lists for a source chain d
 
 releaseOrMint(releaseOrMintIn) runs _validateReleaseOrMint: the source chain must be supported, the RMN proxy 0x411de17f must not curse the lane, and the caller must be an off-ramp the router lists (_onlyOffRamp, router.isOffRamp); it then consumes the inbound rate limit and calls USDM.mint(receiver, amount) with the MINTER_ROLE it holds on USDM. The off-ramp executes messages from commit roots its OCR signers signed; MultiOCR3Base recovers each signature with ecrecover and needs F+1 distinct signers. The router lists the OffRamp 2.0 at 0x408428bc for the same source chain, which verifies messages through its CCV; either off-ramp's delivery runs the same mint. The pool's owner 0x44835bbb sets its router (setRouter, line 133) and rate limits.
 
-Who can fix it: USDM's admin, the Safe 0x313d5b7e. It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right) and then taking it from this pool (take-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on the six other chains, can follow: CCIP's own accounts own the pools there (other-chains). The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
+Who can fix it: USDM's admin, the Safe 0x313d5b7e (four of seven signatures; admin-need, admin-owners). It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right) and then taking it from this pool (take-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on the six other chains, can follow: CCIP's own accounts own the pools there (other-chains). Who controls the token itself on those chains was not read. The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
 
 ### Checks
 
@@ -277,3 +289,4 @@ Who can fix it: USDM's admin, the Safe 0x313d5b7e. It can move the mint right to
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26615000.
 - 2026-12-14: confirmed by a second reader (#2690); supported chain, curse, USDM pause and rate limiter added as checks; MEDIUM kept.
 - 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).
+- 2027-01-02: checks say what the account is that can make the move (#7479).

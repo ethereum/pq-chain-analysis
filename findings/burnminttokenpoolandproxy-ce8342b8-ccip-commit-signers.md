@@ -60,6 +60,16 @@ related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
 checks:
+- id: admin-key
+  code: "0x06b09f6008780771980bfe7d4bb821f5f1aa60a3"
+  is: empty
+  says: "the admin 0x06b09f60 has no code: a plain key"
+  for: [notes, action]
+- id: admin-sent
+  nonce: "0x06b09f6008780771980bfe7d4bb821f5f1aa60a3"
+  min: 1217
+  says: "it has sent 1,217 transactions, so it is in use"
+  for: [notes, action]
 - id: give-right
   call: "0x98c6616f1cc0d3e938a16200830dd55663dd7dd3"
   data: "0x6113f83a0000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000e8d4a51000000000000000000000000000000000000000000000000000000000e8d4a51000"
@@ -440,7 +450,7 @@ This pool mints USD+ on Ethereum when a CCIP off-ramp delivers a message. With s
 
 releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then passes the message to the older pool 0xeae89e53, which mints the amount to the receiver; the token refuses a mint by this pool itself. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the transactions of the sender are public, so their public keys are too. The mint was simulated from that off-ramp for 200,000 USD+; from another account the same call reverts.
 
-Who can fix it: USD+'s admin, 0x06b09f60, a plain key. It can move the mint right to a bridge with its own post-quantum check, by setting mint limits: one for the new contract (give-right), and zero for the older pool that mints for this one (take-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on Base and Arbitrum, can follow: CCIP's own accounts own the pools there (other-chains). The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
+Who can fix it: USD+'s admin, 0x06b09f60, a plain key (admin-key, admin-sent). It can move the mint right to a bridge with its own post-quantum check, by setting mint limits: one for the new contract (give-right), and zero for the older pool that mints for this one (take-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on Base and Arbitrum, can follow: CCIP's own accounts own the pools there (other-chains). Who controls the token itself on those chains was not read. The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
 
 ### Checks
 
@@ -463,3 +473,4 @@ Who can fix it: USD+'s admin, 0x06b09f60, a plain key. It can move the mint righ
 - 2026-12-30: the owner's timelock, its proposers and its delay are read (#6579).
 - 2027-01-02: the source line cited is the one that runs, through the older pool (#7465).
 - 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).
+- 2027-01-02: checks say what the account is that can make the move (#7479).

@@ -48,6 +48,18 @@ related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
 checks:
+- id: admin-need
+  call: "0x8c245711032b426945d04df60c28df04d30c15eb"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "the admin 0x8c245711 is a Safe that needs four signatures"
+  for: [notes, action]
+- id: admin-owners
+  call: "0x8c245711032b426945d04df60c28df04d30c15eb"
+  fn: "getOwners()(address[])"
+  is: ["0xc03736c4cf47e4ec28ba23ce22bffb7fadf37091", "0x294fce5829f424d203455e1d9539035513d0221b", "0x935a434417ad2c767d22682ff206e61be62b4c2e", "0x79d297b986d7d427dab5cd97ba74f6ab0f9404ce", "0x87df26499588bb7770c906d636867b6a1b45bedc"]
+  says: "of its five owners"
+  for: [notes, action]
 - id: give-right
   call: "0x22ae3d9a738471f405169af055d31c687087d4c7"
   data: "0x2f2ff15d9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a60000000000000000000000001111111111111111111111111111111111111111"
@@ -396,7 +408,7 @@ This pool mints PayFi Strategy Token on Ethereum when a CCIP off-ramp delivers a
 
 releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then mints the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the transactions of the sender are public, so their public keys are too. The mint was simulated from that off-ramp for 7,700,000 PST; from another account the same call reverts.
 
-Who can fix it: PST's admin, the Safe 0x8c245711. It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right) and then taking it from this pool (take-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on Solana, can follow: the account that owns the pool there also owns three other teams' pools, so it is taken to be CCIP's (other-chains). The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
+Who can fix it: PST's admin, the Safe 0x8c245711 (four of five signatures; admin-need, admin-owners). It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right) and then taking it from this pool (take-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on Solana, can follow: the account that owns the pool there also owns three other teams' pools, so it is taken to be CCIP's (other-chains). The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
 
 ### Checks
 
@@ -416,3 +428,4 @@ Who can fix it: PST's admin, the Safe 0x8c245711. It can move the mint right to 
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
 - 2026-12-30: the owner's timelock, its proposers and its delay are read (#6579).
 - 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).
+- 2027-01-02: checks say what the account is that can make the move (#7479).

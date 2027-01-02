@@ -48,6 +48,18 @@ related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
 checks:
+- id: admin-need
+  call: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "Solv's account 0x0c2bc4d2 is a Safe that needs three signatures"
+  for: [notes, action]
+- id: admin-owners
+  call: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  fn: "getOwners()(address[])"
+  is: ["0x6f8d3549eaa993755a99536566a4849b78517969", "0x9a8542e1ccdc64a83356528c9739593c14b4e1ab", "0x81a3cb4fcaf11d55bd098175399df09fb7970501", "0x69638e337cdf22d68caf227a0ee72b6ed1d89caa", "0x7a11e44842f4a371d35b78f928e7a0dbd775ab76"]
+  says: "of its five owners"
+  for: [notes, action]
 - id: give-right
   call: "0xe7c253ead50976caf7b0c2cbca569146a7741b50"
   data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
@@ -423,3 +435,4 @@ Who can fix it: SolvBTC.BERA's admin, Solv's Safe 0x0c2bc4d2. It can move the mi
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
 - 2026-12-30: the owner's timelock, its proposers and its delay are read (#6579).
 - 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).
+- 2027-01-02: checks say what the account is that can make the move (#7479).

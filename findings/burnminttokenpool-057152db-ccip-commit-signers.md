@@ -171,6 +171,18 @@ checks:
   is: [100000000000000000000000, 1798577879, true, 100000000000000000000000, 167000000000000000000]
   says: "for the OP Mainnet off-ramp the pool lets 100,000 sUSD through at once and refills 167 a second"
   for: [what, evidence-2, notes]
+- id: admin-need
+  call: "0xeb3107117fead7de89cd14d463d340a2e6917769"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "Synthetix's account 0xeb310711 is a Safe that needs four signatures"
+  for: [notes, action]
+- id: admin-owners
+  call: "0xeb3107117fead7de89cd14d463d340a2e6917769"
+  fn: "getOwners()(address[])"
+  is: ["0xec99e3197f794487be7f2a5e4f1a586504262b19", "0xb9c0e8e336f0b7ede716d18b57cb2104c9858228", "0x8117a2708ad8c7ad4a58b2a0e1a53902a4431778", "0x1c8236b406911a376369e33d39189f1b4b39f27d", "0x599e835cbfc903ef09f3dd5e08d1cf63c32af8d8", "0x347c3190bd015fbd0e47fb90aa4917138a8a32fe", "0x01c46b12a16933bd38e2cd8a5fa567ced7f48f70"]
+  says: "of its seven owners"
+  for: [notes, action]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -204,7 +216,7 @@ This pool predates CCIP's router checks: releaseOrMint runs for an off-ramp on t
 
 Who can change it: CCIP's timelock 0x44835bbb owns the pool and the off-ramp. Taking the pool off the list ends the forgery but also closes sUSD's only CCIP route, and nothing read here shows that this strands nobody.
 
-Who can fix it: sUSD's admin, Synthetix's Safe 0xeb310711, which owns its core contract. It can move the mint right to a bridge with its own post-quantum check, in one call, which names the contract that may mint sUSD for CCIP and drops this one (move-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on OP Mainnet, can follow: CCIP's own account owns the pool there, and Synthetix's core contract owns the token (other-chains). The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
+Who can fix it: sUSD's admin, Synthetix's Safe 0xeb310711 (four of seven signatures; admin-need, admin-owners), which owns its core contract. It can move the mint right to a bridge with its own post-quantum check, in one call, which names the contract that may mint sUSD for CCIP and drops this one (move-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on OP Mainnet, can follow: CCIP's own account owns the pool there, and Synthetix's core contract owns the token (other-chains). The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
 
 ### Checks
 
@@ -224,3 +236,4 @@ Who can fix it: sUSD's admin, Synthetix's Safe 0xeb310711, which owns its core c
 - 2026-12-31: the pool's limit for the off-ramp read and added, closing the card's question (#7094).
 - 2027-01-01: confirmed by a second reader, outside its finder's sessions (#7094).
 - 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).
+- 2027-01-02: checks say what the account is that can make the move (#7479).
