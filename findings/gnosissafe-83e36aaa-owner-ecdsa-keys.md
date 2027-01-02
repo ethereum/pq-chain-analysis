@@ -2,7 +2,7 @@
 id: gnosissafe-83e36aaa-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -247,8 +247,8 @@ checks:
   says: "and 342 ETH"
   for: [what, notes]
 - id: named
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a79855d33ba874417cf20326ac2d348f148bd163/money-owners/project-pages/README.md"
-  says: "Sky's executive vote of April 2021 names this Safe as its Continuous Operation Multisig"
+  ref: "https://github.com/sky-ecosystem/spells-mainnet/blob/6ab3130b2e4e8cbbfde56dd6735288d8ebf08cee/archive/2021-04-26-DssSpell/DssSpell.sol#L33-L40"
+  says: "Sky's executive spell of 26 April 2021 names this Safe the Continuous Operation Multisig and 0xe2c16c30 the Protocol Engineering Multisig"
   for: [project, whose, notes]
 - id: payer-1
   logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
@@ -260,13 +260,98 @@ checks:
   has: "000000000000000000000000000000000000000000011349242670ce84800000"
   says: "Sky's vote minted 1,300,000 DAI to this Safe"
   for: [whose, notes]
+- id: pe-mint
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x000000000000000000000000e2c16c308b843ed02b09156388cb240ced58c01c"]
+  from: 12337255
+  to: 12337255
+  has: "000000000000000000000000000000000000000000006bff27c8303182c00000"
+  says: "Sky's vote minted 510,000 DAI to the Protocol Engineering multisig"
+  for: [whose, notes]
+- id: payer-2
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e2c16c308b843ed02b09156388cb240ced58c01c", "0x00000000000000000000000083e36aaa1c7b99e2d3d07789f7b70fce46f0d45e"]
+  from: 15035917
+  to: 15035917
+  has: "0000000000000000000000000000000000000000000000000000005d3dd70e9d"
+  says: "the Protocol Engineering multisig paid 400,469 USDC"
+  for: [whose, notes]
+- id: payer-3
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e2c16c308b843ed02b09156388cb240ced58c01c", "0x00000000000000000000000083e36aaa1c7b99e2d3d07789f7b70fce46f0d45e"]
+  from: 13018144
+  to: 13018144
+  has: "000000000000000000000000000000000000000000002a5a058fc295ed000000"
+  says: "the Protocol Engineering multisig paid 200,000 DAI"
+  for: [whose, notes]
+- id: payer-4
+  logs: "0x8e870d67f660d95d5be530380d0ec0bd388289e1"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e2c16c308b843ed02b09156388cb240ced58c01c", "0x00000000000000000000000083e36aaa1c7b99e2d3d07789f7b70fce46f0d45e"]
+  from: 14713119
+  to: 14713119
+  has: "0000000000000000000000000000000000000000000054b6732f691ff625f3f1"
+  says: "the Protocol Engineering multisig paid 400,044 USDP"
+  for: [whose, notes]
+- id: uni-dai
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000083e36aaa1c7b99e2d3d07789f7b70fce46f0d45e", "0x0000000000000000000000006c6bc977e13df9b0de53b251522280bb72383700"]
+  from: 13134538
+  to: 13134538
+  has: "0000000000000000000000000000000000000000000069e10de76676d0800000"
+  says: "the Safe paid 500,000 DAI to a Uniswap pool"
+  for: [whose, notes]
+- id: uni-usdc
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000006c6bc977e13df9b0de53b251522280bb72383700", "0x00000000000000000000000083e36aaa1c7b99e2d3d07789f7b70fce46f0d45e"]
+  from: 13134538
+  to: 13134538
+  has: "000000000000000000000000000000000000000000000000000000746a7f7bbb"
+  says: "the pool paid 500,003 USDC for it"
+  for: [whose, notes]
+- id: cow-trades
+  logs: "0x9008d19f58aabd9ed0d60971565aa8510560ab41"
+  topic: "0xa07a543ab8a018198e99ca0184c93fe9050a79400a0a723441f84de1d972cc17"
+  topics: ["0x00000000000000000000000083e36aaa1c7b99e2d3d07789f7b70fce46f0d45e"]
+  from: 20177600
+  to: 20177746
+  count: 7
+  says: "the Safe made seven CoW Swap trades"
+  for: [whose, notes]
+- id: removed-1
+  logs: "0x83e36aaa1c7b99e2d3d07789f7b70fce46f0d45e"
+  topic: "0xf8d49fc529812e9a7c5c50e69c20f0dccc0db8fa95c98bc58cc9a4f1c1299eaf"
+  from: 19911610
+  to: 19911628
+  count: 2
+  says: "two former owners were removed"
+  for: [whose, notes]
+- id: removed-2
+  logs: "0x83e36aaa1c7b99e2d3d07789f7b70fce46f0d45e"
+  topic: "0xf8d49fc529812e9a7c5c50e69c20f0dccc0db8fa95c98bc58cc9a4f1c1299eaf"
+  from: 20177823
+  to: 20177938
+  count: 4
+  says: "four more former owners were removed"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d340-076a-741a-91db-e61f99e9db0d, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owners, threshold 3 of 5, 1.3.0 selectors, no module or guard, and the simulation hold; Sky's vote, the PE multisig payments and its own trades back operator."
+  claims: "dc7c59f50f3a1591e68e30a907d60c696661615edcc0af688ed35dc4b9ff57db"
 related: []
 ---
 
@@ -294,9 +379,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x83e36aaa1c7b99e2d3d07789f7b70fce46f0d45e: verified, name Proxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 341.80 ETH + 2 priced tokens = $1,676,376
-- No module and no guard at the block, so no other key set moves the money.
+- No module and no guard at the block: there is no canceller, guardian or pause to remove, and no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: USDC $1.2M, ETH $526k; $1.7M in all. `value.usd` counts only ETH and the tokens our tool prices.
-- Whose money: Sky's executive vote of April 2021 pays 1,300,000 DAI from its surplus to this Safe and calls it the Continuous Operation Multisig of Protocol Engineering. What came in later is trades of this money, and payments from the team's other multisig. A project's own treasury or budget counts as the operator's (the census on #6753).
+- Whose money: Sky's executive vote of 26 April 2021 pays this Safe 1,300,000 DAI from the surplus buffer and names it the Continuous Operation Multisig of Protocol Engineering; the same vote names 0xe2c16c30 the Protocol Engineering Multisig, which paid in 200,000 DAI, 400,469 USDC and 400,044 USDP. Later flows are trades of this money: 500,000 DAI for 500,003 USDC in a Uniswap pool at block 13,134,538, and seven CoW Swap trades at blocks 20,177,600 to 20,177,746 that turned 1,000,000 DAI and 400,044 USDP into 250,006 USDC and 342 ETH. Six former owners were removed at blocks 19,911,610 to 20,177,938 and none paid in; no owner paid in. All of it is Sky's own budget and what its trades made of it, so it is the operator's (the census on #6753).
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### History

@@ -2,7 +2,7 @@
 id: multichainlayerzerotellerwithmultiassetsupport-d65d39c8-dvn-mint
 format: 2
 title: "Forged bridge messages could mint Elixir vault shares once unpaused"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Paused today, but holders on Plume can't bridge back while it is, so it's rated as open; no verifier resists a CRQC."
 category: quantum-exposure
@@ -194,12 +194,85 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/f6487c7d7d29ed779818a080bcee8cf7670aeefb/message-minters-below-10/MintersBelow8.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
+  fn: "getOwners()(address[])"
+  is: ["0xe57f85ddf8923ebf787d09e4d20968d266731199", "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3", "0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4", "0x8583383122c98985d50a49ddb8dd1e550ac49631", "0x635123a42549896177612eaa6f8218f752b03783", "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0xe57f85ddf8923ebf787d09e4d20968d266731199"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-4"
+  code: "0x8583383122c98985d50a49ddb8dd1e550ac49631"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-5"
+  code: "0x635123a42549896177612eaa6f8218f752b03783"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-6"
+  code: "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "redeem-pot"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x9fbc367b9bb966a2a537989817a088afcaffdc4c"]
+  is: 29986498260
+  says: "the vault held 29,986 USDC"
+  for: [notes]
+- id: "redeem-solver"
+  call: "0x1320b933bfcaebf5c84a47a46d491d612653d807"
+  fn: "canCall(address,address,bytes4)(bool)"
+  args: ["0x77fb098a1c28a5b50bfadb69ca1bee515a7fc974", "0xd65d39c859c6754b3bc14f5c03c4a1ae80fc4c15", "0x3e64ce99"]
+  is: true
+  says: "the contract that carries out requests may withdraw from the vault"
+  for: [notes]
+- id: "redeem-stranger"
+  call: "0x1320b933bfcaebf5c84a47a46d491d612653d807"
+  fn: "canCall(address,address,bytes4)(bool)"
+  args: ["0x9999999999999999999999999999999999999999", "0xd65d39c859c6754b3bc14f5c03c4a1ae80fc4c15", "0x3e64ce99"]
+  is: false
+  says: "a stranger may not"
+  for: [notes]
+- id: "redeem-last"
+  tx: "0x278c356ad382b3e3c2bf3c0ef1156c39ccc1ec61c32824656f3fe0e0f87e613d"
+  to: "0x77fb098a1c28a5b50bfadb69ca1bee515a7fc974"
+  ok: true
+  says: "the last request paid in USDC, while this contract was paused"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/56fa572f2295c0c4a1e99df8fedb11abf72c905a/minter-homes-7402/README.md"
+  says: "who pays USDC for nELIXIR"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every re-runnable check holds: paused, and a 3-of-6 Safe can unpause and switch the verifiers; with the pause lifted the recorded run mints with test keys"
+  claims: "3ae1b6b239f3656a94fe3c1850decf1d57bc560ed7cc0d48a1a5ec8c69f820c4"
 related: []
 ---
 
@@ -223,6 +296,9 @@ Rating: the teller is shut by its pause, and only its owner or authority can reo
 
 Peers are set for 2 chains; the run uses Plume. Who can change it: 0xa08a0dc4, a Safe that needs 3 of 6 owners, sets the verifiers.
 
+- Where forged nELIXIR can go: a holder can ask the team for USDC from the vault, which had 29,986 USDC (redeem-pot). One account of the team carries a request out (home), and a stranger can't withdraw alone (redeem-stranger). The pause doesn't stop that (redeem-last).
+- A shorter way in: three ECDSA keys of the same Safe can unpause this contract (unpause-owner) and name other verifiers (switch). The verifiers need four.
+
 The same Safe can switch the verifiers, but none checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
 ### Checks
@@ -241,3 +317,4 @@ The same Safe can switch the verifiers, but none checks post-quantum signatures 
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: who pays USDC for nELIXIR, and the Safe's owners added; confirmed for #7402.
