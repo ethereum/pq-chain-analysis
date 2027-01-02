@@ -256,6 +256,10 @@ checks:
   has: "contract TokenMinterV2 is ITokenMinterV2, TokenMinter {"
   says: "that minter is Circle's cross-chain TokenMinterV2, a bridge"
   for: [notes]
+- id: circle-mints
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/cc0238653032f691b83f4432a7661e1bf3e3de82/safe-cards/whose/circle-mints.md"
+  says: "who burned the bridged USDC, what went out and came back, and the recount"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-02
@@ -296,13 +300,14 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: sUSDS $658k, steakUSDC $496k, aEthUSDC $268k.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. No owner was ever removed. The reading gives the owners about 23% of what it holds today, by three ways of counting. That part is the USDC that Circle's bridge minted here three times from September to November 2026 (checks bridge-mint-1 to bridge-mint-3, bridge-minter), counted as the owners' purchase. A bridge mint is not a purchase: it is the burner's money, followed across the bridge (the census, 2027-01-01). The rest came from 0x2744dfd9 ($1.5M); nothing shows whose it is.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. No owner was ever removed. All its money came from one account, 0x2744dfd9 ($1.5M); nothing shows whose that is. In August 2026 the Safe sent 475,500 USDC over Circle's bridge to its own address on HyperEVM, and 382,332 came back in three mints from September to November (bridge-mint-1 to bridge-mint-3, bridge-minter). The burner named in Circle's messages is this Safe's own address there, so that isn't the owners' money either. An earlier reading counted it as theirs, 23% (circle-mints).
+
+### Questions
+
+- Whose is what it holds? It all came from 0x2744dfd9, which nothing ties to the owners. What the Safe did with its USDC on HyperEVM was not read. The rating does not depend on it.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
 - 2027-01-02: whose left open: the owners' part in the reading is bridged USDC (#7517).
-
-### Questions
-
-- Whose is what it holds? No owner or owner-side account paid in, and where the bridged USDC came from on the other chain is not read.
+- 2027-01-02: the bridged USDC followed to its burner, this Safe itself; the owners paid in nothing (#7517).
