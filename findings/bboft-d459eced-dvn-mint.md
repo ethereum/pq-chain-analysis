@@ -2,7 +2,7 @@
 id: bboft-d459eced-dvn-mint
 format: 2
 title: "Forged bridge messages mint BB without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -129,12 +129,22 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/2f9f631f9cf05d60e754838b56c8a20a3165b80e/message-minters-below-8/MintersBelow5.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c0d19c22cfabd35ff675bb13fdc56f8d733adbfb/minter-homes-2/README.md"
+  says: "the contract on BounceBit holds no BB to release, and sending there is refused"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BB: two verifiers, four keys; one plain key can switch them; the run mints the supply again; BounceBit holds no BB to release and sending there is refused"
+  claims: "b0c8dc9c9e676012b387dafd49c47c2d25a43e8eca9b27f0540c29dad366bbac"
 related: []
 ---
 
@@ -169,8 +179,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- The token's own code changes only how tokens are burned on the way out; the mint is the library's, with no cap.
+- A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the four keys the verifiers need.
+- Where forged BB can go: nowhere today. The home contract on BounceBit locks BB, but held none at the last block its public node has, of 19 August 2026, and refused to pay one unit. Sending there is refused too: LayerZero's executor does not serve BounceBit (home).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the other ways in (#7392).
