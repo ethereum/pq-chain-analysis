@@ -2,7 +2,7 @@
 id: safe-55d5c8ac-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -247,7 +247,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-4 Safe, three codeless owners and one 7702-delegated key that still signs via ecrecover; override run sends all USDC with three test keys; swapOwner by self-call; whose mixed (58%)"
+  claims: "38278261c55f4a4e8a58a910f604df4f63eb85e61ddf57ad5b096149321fbbce"
 related: [gnosissafe-fe90d435-owner-ecdsa-keys]
 ---
 
@@ -282,8 +288,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDC $1.60M, ETH $52k.
 - Shared keys: one forgery of three keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0xfe90d435 (gnosissafe-fe90d435-owner-ecdsa-keys), $1.9M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $910k and took out $2k, 0x48a63097 the most. No owner was ever removed. Of what it holds today, about 58% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x9b9620f1 ($100k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $910k and took out $2k, 0x48a63097 the most. No owner was ever removed. Of what it holds today, about 58% is the owners' by three ways of counting. The rest came from other accounts: the contract 0xee7ae85f paid in $590k and 0x9b9620f1 $100k; nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: confirmed for #7481; the largest outside payer, the contract 0xee7ae85f, now named as the who-paid record lists it.

@@ -110,14 +110,14 @@ checks:
   args: ["0xd0c3a7d0d90adffddf97ed25d0e430e9b2e0b162"]
   is: "0xd93826bb299765c87d13aeba2a7e5d9b27a03956"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d0c3a7d0d90adffddf97ed25d0e430e9b2e0b162000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075d80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000231a5c32e8792c327f4ecdc15aa3b6e82bc7f105000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
   from: "0xd93826bb299765c87d13aeba2a7e5d9b27a03956"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d0c3a7d0d90adffddf97ed25d0e430e9b2e0b162000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075d80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000231a5c32e8792c327f4ecdc15aa3b6e82bc7f105000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
@@ -129,7 +129,7 @@ checks:
   code: "0xd93826bb299765c87d13aeba2a7e5d9b27a03956"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-sent"
   nonce: "0xd93826bb299765c87d13aeba2a7e5d9b27a03956"
   min: 24
@@ -173,6 +173,14 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/0f97c1a694d1c476e2b061293037118b04113f88/minter-homes-3/README.md"
   says: "the limits run to the edge, and what the other ends hold"
   for: [notes]
+- id: run-one-key
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/run-one-key.txt"
+  says: "the run on a fork: that account names itself the only verifier and a message it invented mints"
+  for: [what, justification, notes]
+- id: run-one-key-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/OneKey.t.sol"
+  says: "the test that made it"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
@@ -185,12 +193,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every re-runnable check holds at the block: two verifiers of three keys in all, 1,000,000 USDGO accepted and one unit more refused, and the one key that can switch the verifiers"
   claims: "16d715556c6d463b178297e31eb6df86e4d5d9513445fa562791a6a14b6366b7"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the plain key 0xd93826bb as the one switch key; switch passes from it and reverts from another; two verifiers give three keys; the one-key run mints."
+  claims: "1d25d1d7b87ad109c2fee6e40ac2dbd88c8f1fc58420f2411d7466b7df9f7d04"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of USDGO: it mints USDGO when a message from Solana says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints up to 1,000,000 USDGO a day, the route's limit.
+This LayerZero bridge mints USDGO on messages from Solana. One counts once two verifiers sign it with ECDSA keys. With three keys, or just the plain key 0xd93826bb, which can first switch the verifiers, a quantum attacker mints up to 1,000,000 USDGO a day, the route's limit.
 
 ## Evidence
 
@@ -223,9 +237,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- Fewest keys: one. 0xd93826bb can switch the verifiers, name itself and have any message mint (switch, run-one-key).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: the limit run to the edge, the admin key's powers and where the token goes added; "at will" removed from the justification; confirmed for #7399.
+- 2027-01-02: the front names the one key that can switch the verifiers (#7194).

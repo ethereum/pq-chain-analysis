@@ -143,6 +143,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/b2f97523c9361a0b31a034fc95ccb0828decdd96/lz1-minters-2/Lz1Minters2.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: peers-read
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/72282c222b6656bab11e50d8a8215a0849952a4a/minter-peer-escrow/peers.md"
+  says: "on every EVM peer token() is the peer itself with a balance of 0"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
@@ -183,9 +187,11 @@ Rating: nobody in the app's own administration can switch the verifiers. LayerZe
 - `value.usd` is what the contract itself holds. What the minted tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: other routes, and a pause by the team.
+- Peers on other chains (record: check peers-read), read with public RPCs on 2027-01-02: on BNB Chain, Polygon and Optimism, token() is the peer itself and its own balance is 0, so those peers burn and mint and hold no escrow.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: HIGH on the census's ruling (via the lead on #6611): a messaging layer's operator is shared infrastructure, not the app's administration.
+- 2027-01-02: peers on other chains read for the home-lockbox rule (#7524): no EVM peer escrows the token.

@@ -90,14 +90,14 @@ checks:
   args: ["0xd3e53499e23d44807343056378fb13ebc56827ac"]
   is: "0xb21fd2a619c1c94c00b07f5214d6a30d6d313724"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d3e53499e23d44807343056378fb13ebc56827ac000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076830000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000000"
   from: "0xb21fd2a619c1c94c00b07f5214d6a30d6d313724"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d3e53499e23d44807343056378fb13ebc56827ac000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076830000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000000"
@@ -109,7 +109,7 @@ checks:
   code: "0xb21fd2a619c1c94c00b07f5214d6a30d6d313724"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-sent"
   nonce: "0xb21fd2a619c1c94c00b07f5214d6a30d6d313724"
   min: 21
@@ -146,6 +146,14 @@ checks:
   is: 0
   says: "no implementation is set: this address runs its own code"
   for: [upgradeable, notes]
+- id: run-one-key
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/run-one-key.txt"
+  says: "the run on a fork: that account names itself the only verifier and a message it invented mints"
+  for: [what, justification, notes]
+- id: run-one-key-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/OneKey.t.sol"
+  says: "the test that made it"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
@@ -158,12 +166,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: CAT: two verifiers, three keys; the key 0xb21fd2a6 can switch them; the run mints the supply again; Ink's contract pays out its locked tokens"
   claims: "6284c0f94d2e65305fec83b93d9d17fcc62763c0c5e5c93e06a91cbddf56f526"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0xb21fd2a6 as the one switch key; switch passes from it and reverts from another; two verifiers give three keys; the one-key run mints."
+  claims: "01dbc3e105d4fab17285d894deff1312cec3cbae5f5256edf1e28c448f044caf"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of CAT: it mints CAT when a message from Ink says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints CAT at will. Sent home to Ink, they release the 146.8 million CAT locked there.
+This LayerZero bridge mints CAT on messages from Ink. One counts once two verifiers sign it with ECDSA keys. With three keys, or just its owner's plain key, which can first switch the verifiers, a quantum attacker mints CAT at will. Sent home to Ink, they release the 146.8 million CAT locked there.
 
 ## Evidence
 
@@ -194,9 +208,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Not run: the other routes, and a pause by the team.
 - A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the three keys the verifiers need.
 - Where forged CAT can go: its home contract on Ink locks 146.8 million CAT and pays out to whoever sends CAT home. That message is genuine, so no further key is needed (home, read on that chain on 1 January 2027). So a forger takes the originals too, not only new tokens.
+- Fewest keys: one. 0xb21fd2a6 owns this contract and can switch the verifiers, name itself and have any message mint (switch, run-one-key).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the shorter way in (#7379).
+- 2027-01-02: the front names the one key that can switch the verifiers (#7194).
