@@ -451,7 +451,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### Checks
 
 - Sourcify and Etherscan (a Similar Match only) for 0xa711a3a64f2b2d7e05dc3f564d3862d7499c6d69: not verified
-- Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.09 ETH + 4 priced tokens = $46,828,490, of it $44,023,306 on deposit, net of debt
 - No module is enabled. The guard belongs to 0xa07591b0, who lists the senders. Owner signatures alone can also remove the guard after its wait of two days, so the sender key only saves the attacker that time.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 361,040,711 aEthUSDe ($360.7M), 53,570,000 aEthsUSDe ($67.8M), 2,684,093 USDe ($2.7M), 96,079 sUSDe ($0.1M). It owes $384.7M to Aave. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.

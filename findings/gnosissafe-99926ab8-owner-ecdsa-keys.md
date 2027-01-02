@@ -332,7 +332,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### Checks
 
 - Sourcify and Etherscan (a Similar Match only) for 0x99926ab8e1b589500ae87977632f13cf7f70f242: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
-- Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 2 priced tokens = $32,628,225, of it $32,628,225 on deposit, net of debt
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 25,086 aEthWETH ($38.5M), 18,983 spWETH ($29.1M), 9,283 aEthweETH ($15.8M). It owes $32.4M to Aave and $18.3M to Spark. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
