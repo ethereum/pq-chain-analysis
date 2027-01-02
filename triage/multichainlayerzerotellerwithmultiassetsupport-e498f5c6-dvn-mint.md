@@ -179,7 +179,7 @@ related: []
 
 ## What happens
 
-This contract is the LayerZero teller of the Nest Institutional Elixir vault: it mints its shares (inELIXIR), with nothing paid in, when a message from Plume says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints shares at will.
+This is the LayerZero teller of the Nest Institutional Elixir vault: it mints its shares (inELIXIR), with nothing paid in, when a message from Plume says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints shares at will.
 
 ## Evidence
 
