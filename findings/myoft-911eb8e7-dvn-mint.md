@@ -2,7 +2,7 @@
 id: myoft-911eb8e7-dvn-mint
 format: 2
 title: "Forged bridge messages mint wTURTLE without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -136,18 +136,35 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/77ba8c6f7805cfb1ff14780de4eaeb6c58e1b206/message-minters-below-7/MintersBelow3.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "home-peer"
+  call: "0x911eb8e70d2bff89c16df04af557c4de546838df"
+  fn: "peers(uint32)(bytes32)"
+  args: [30359]
+  is: "0x000000000000000000000000d5fc2b122b9c085cd196d94bf83f64972371b8aa"
+  says: "the contract on Cronos that this one sends to"
+  for: [what, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8853f2d842c7bbb8f53feb86e68f061dbede18a2/minter-homes-3/README.md"
+  says: "the contract on Cronos locks 215.3 million TURTLE and pays all of it out on a genuine message from here"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: wTURTLE: three verifiers, five keys; the key 0x1d28456f can switch them; the run mints the supply again; Cronos's contract pays out its locked tokens"
+  claims: "a84c3061f209f13179339f42aacefe2f63c44baa7fadd2f628a95a945f81eab4"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of wTURTLE: it mints wTURTLE when a message from Cronos says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints wTURTLE at will.
+This contract is the LayerZero bridge of wTURTLE: it mints wTURTLE when a message from Cronos says so. It counts once three verifiers have signed it with ECDSA keys. Whoever recovers five keys mints wTURTLE at will. Sent home to Cronos, they release the 215.3 million TURTLE locked there.
 
 ## Evidence
 
@@ -176,8 +193,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the five keys the verifiers need.
+- Where forged wTURTLE can go: its home contract on Cronos locks 215.3 million TURTLE and pays out to whoever sends wTURTLE home. That message is genuine, so no further key is needed (home, read on that chain on 2 January 2027). So a forger takes the originals too, not only new tokens.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added where the forged tokens can go and another way in (#7391).

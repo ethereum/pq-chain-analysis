@@ -2,7 +2,7 @@
 id: degenoft-fee29384-dvn-mint
 format: 2
 title: "Forged bridge messages mint DEGEN without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -135,12 +135,22 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/77ba8c6f7805cfb1ff14780de4eaeb6c58e1b206/message-minters-below-7/MintersBelow3.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8853f2d842c7bbb8f53feb86e68f061dbede18a2/minter-homes-3/README.md"
+  says: "the other chains that were read mint DEGEN too, or lock next to nothing"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DEGEN: three verifiers, four keys; the key 0x2448e648 can switch them; the run mints the supply again; Base locks only 15 DEGEN, Degen Chain not read"
+  claims: "1a21963334d520773a0118f71cb8383d45f0913d4b6f9e2bac125c4caf7daf0e"
 related: []
 ---
 
@@ -175,8 +185,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the four keys the verifiers need.
+- Where forged DEGEN can go: nowhere found that pays out something else. On Arbitrum, Robinhood Chain and Solana the other ends mint. The one on Base locks originals, but held only 15 DEGEN. The one on Degen Chain could not be read (home). Every burn of it on Ethereum was a bridge send.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added where the forged tokens can go and another way in (#7391).

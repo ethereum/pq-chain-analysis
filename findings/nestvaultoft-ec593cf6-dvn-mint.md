@@ -2,7 +2,7 @@
 id: nestvaultoft-ec593cf6-dvn-mint
 format: 2
 title: "Forged bridge messages mint nCREDIT without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x1fd5acee1978b7592e9c92f063b7f6d2a74d91a4"
 value:
   usd: 1
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -142,12 +142,92 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/77ba8c6f7805cfb1ff14780de4eaeb6c58e1b206/message-minters-below-7/MintersBelow3.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
+  fn: "getOwners()(address[])"
+  is: ["0xe57f85ddf8923ebf787d09e4d20968d266731199", "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3", "0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4", "0x8583383122c98985d50a49ddb8dd1e550ac49631", "0x635123a42549896177612eaa6f8218f752b03783", "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0xe57f85ddf8923ebf787d09e4d20968d266731199"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-4"
+  code: "0x8583383122c98985d50a49ddb8dd1e550ac49631"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-5"
+  code: "0x635123a42549896177612eaa6f8218f752b03783"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-6"
+  code: "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "redeem-open"
+  call: "0xa0d1a1462b76dcabfe1b1df49a6e29a5315f90db"
+  fn: "canCall(address,address,bytes4)(bool)"
+  args: ["0x9999999999999999999999999999999999999999", "0xec593cf6d9f6e03339914928a82da064956fabee", "0x77a84317"]
+  is: true
+  says: "anyone may redeem nCREDIT here at once"
+  for: [notes]
+- id: "redeem-pot"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa5f78b2a0ab85429d2dfbf8b60abc70f4cec066c"]
+  is: 351077
+  says: "the vault had 0.35 USDC to pay with at the block"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8853f2d842c7bbb8f53feb86e68f061dbede18a2/minter-homes-3/README.md"
+  says: "where forged nCREDIT can go: redeemed here for USDC, and the other end mints too"
+  for: [notes]
+- id: "owner-delay"
+  call: "0x8faacdc65de5d78975df4f9dc4b6548979ceb23a"
+  fn: "getMinDelay()(uint256)"
+  is: 172800
+  says: "the owner is a timelock of two days; the delegate does not have to wait for it"
+  for: [notes]
+- id: "fees-1"
+  call: "0xec593cf6d9f6e03339914928a82da064956fabee"
+  fn: "claimableFees(uint8)(uint256)"
+  args: [0]
+  is: 0
+  says: "none of the USDC in this contract is the team's fees"
+  for: [whose, notes]
+- id: "fees-2"
+  call: "0xec593cf6d9f6e03339914928a82da064956fabee"
+  fn: "claimableFees(uint8)(uint256)"
+  args: [1]
+  is: 0
+  says: "none of the USDC in this contract is the team's fees"
+  for: [whose, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: nCREDIT: three verifiers, five keys; the contract's own _credit mints shares; a 3-of-6 Safe can switch them without the owner's timelock; redeems for USDC while the vault has some"
+  claims: "70ab2c337b8ace2becba383dff99ee62cb2ee2172ef88dd00624c54d71517a7e"
 related: []
 ---
 
@@ -182,8 +262,13 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: three keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the five keys the verifiers need.
+- Where forged nCREDIT can go: anyone may redeem it here for USDC at once (redeem-open), but the vault had 0.35 USDC at the block (redeem-pot). A larger redemption has to be requested and waits for the team. The other end, on Plume, holds none locked (home).
+- The owner, which sets the senders and the delegate, is a timelock of two days. The delegate switches the verifiers without that wait.
+- Whose money: the $1 here is USDC that redemptions left. None of it is the team's fees (fees-1, fees-2), so it is read as the redeemers'.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added where the forged tokens can go and another way in (#7391).
