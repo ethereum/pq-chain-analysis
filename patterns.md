@@ -973,3 +973,46 @@ for good.
 **Detection:** a `transfer` to a stored holder, followed in the same function by an assignment of that slot to
 `msg.sender`. Confirmed by a real takeover replayed on the state before it: it succeeds, and it reverts with code at
 the previous holder's address that needs more than 2,300 gas.
+
+## PQ-43: A pool that stakes on a listed validator key without a proof of its withdrawal address
+
+**Category:** classical-exposure
+
+**In words:** Stakes users' ETH on validator keys listed on chain; whoever works out such a key can register it first with his own address and keep the ETH.
+
+**Trigger:** published-key
+
+A staking pool keeps a list of validator keys on chain and deposits its users' ETH on the next one. The deposit names the
+pool's own withdrawal address. But the beacon chain takes a key's withdrawal address from its first valid deposit and
+treats every later one as a top-up (consensus-specs, `apply_pending_deposit`). That first deposit needs a signature by
+the validator's BLS12-381 key. The list shows the public key, and the secret follows from it. An attacker who has the
+secret deposits 1 ETH on the key with his own address, then lets the pool add its 32 ETH or more. The ETH is his: he
+exits the validator, or receives what exceeds 32 ETH without an exit.
+
+The pool sees nothing. The deposit contract accepts both deposits, and the pool does not compare the withdrawal address
+the key has on the beacon chain. In this pattern anyone, or any user who stakes, can trigger the deposit, so the listed
+key is all an attacker has to recover. Five examples, each run on a fork with a test key in the place of the next listed
+key: Frax's minter `0xbafa44ef`, Everstake's pool `0xd523794c`, Kiln's factories `0xc63d9f00` and `0x2d5e65ff`, and
+Kiln's older contract `0xdc71affc`
+(https://github.com/ethereum/pq-chain-analysis/blob/2e4f980d5fdd11c7b0402f5ca2f45be82d5a587c/validator-withdrawals/pools.md).
+
+A card names the listed keys in line at the block, the free ETH, and what would open a route that is shut: an empty line
+that the operator refills, or a stop that the admin lifts. The fix is an upgrade or a new deployment that deposits a small
+first amount and adds the rest only after a proof, against a beacon block root (EIP-4788), that the key's withdrawal
+address is the pool's. Listing a key only in the transaction that stakes on it shortens the time an attacker has. When the
+beacon chain replaces BLS keys (EIP-8530), the listed keys end with it.
+
+What tells it apart: PQ-6 is a contract that checks a committee's combined BLS signature with a pairing; here there is no
+committee, and the contract checks no signature. PQ-31 is a check in the contract that rests on a discrete logarithm; here
+the contract makes none, and the signature is checked by the beacon chain. PQ-25 is a contract that checks validator data
+in today's format, which stops fitting at a fork; here nothing stops, and the harm comes from a key somebody works out.
+PQ-4 and PQ-5: when only an operator's account can have the pool stake (a keeper, a bot, an approving role), or a set of
+guardians or oracles must first say that nobody registered the key, those ECDSA keys have to be forged too, and the card
+is theirs. Not this pattern: a pool that proves the withdrawal address before the full deposit (Origin's strategy
+`0x25e1d468`), and a batch depositor to which the user himself names his validator key.
+
+**Detection:** contracts that call the deposit contract `0x00000000219ab540356cBB839Cbe05303d7705Fa` with their own or
+their users' ETH, from traces; then, in the source, a stored list of 48-byte keys that a deposit takes the next one from,
+no sender check on that call or one any user passes, and no beacon proof of the withdrawal address before it. Confirmed on
+a fork: swap the next listed key for a test key, deposit 1 ETH on it with another withdrawal address, trigger the pool's
+deposit, and feed both deposits to the consensus spec's `process_pending_deposits`: the key keeps the first address.
