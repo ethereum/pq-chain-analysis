@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x483413cccd796deddee88e4d3e202425d5e891c6"
   name: "Safe"
-  project: sky
+  project: fortification-foundation
   label:
   code: verified
   code_url: https://etherscan.io/address/0x483413cccd796deddee88e4d3e202425d5e891c6#code
@@ -257,7 +257,11 @@ checks:
 - id: named
   ref: "https://github.com/sky-ecosystem/spells-mainnet/blob/6ab3130b2e4e8cbbfde56dd6735288d8ebf08cee/archive/2025-08-21-DssSpell/DssSpell.sol#L85-L111"
   says: "Sky's governance order of 21 August 2025 grants this Safe 10,000,000 USDS and 200,000,000 SKY"
-  for: [project, whose, notes]
+  for: [whose, notes]
+- id: named-foundation
+  ref: "https://github.com/sky-ecosystem/spells-mainnet/blob/6ab3130b2e4e8cbbfde56dd6735288d8ebf08cee/archive/2025-08-21-DssSpell/DssSpell.sol#L84"
+  says: "the same order names this Safe FORTIFICATION_FOUNDATION: the grant goes to the Fortification Foundation, whose owners act for it"
+  for: [project, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -310,3 +314,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: team from sky to fortification-foundation: Sky's order names this Safe FORTIFICATION_FOUNDATION, the grantee (#7397).
