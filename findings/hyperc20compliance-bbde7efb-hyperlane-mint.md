@@ -2,7 +2,7 @@
 id: hyperc20compliance-bbde7efb-hyperlane-mint
 format: 2
 title: "Forged Hyperlane messages mint CENT without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged validator keys mint CENT at will; the owner can switch the module, but none resists a quantum computer."
 category: quantum-exposure
@@ -133,18 +133,52 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/2a8158f7bb7187721799b53b0232a0fcca85bd3d/hyperlane-minters/HyperlaneMinters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: router-incentiv
+  call: "0xbbde7efb7a1ab3ed9122a14b33dc5c07d982367e"
+  fn: "routers(uint32)(bytes32)"
+  args: [24101]
+  is: "0x00000000000000000000000023958cba555ac52c9495df9b121ff73003e39dbb"
+  says: "the router on Incentiv, which takes CENT sent home"
+  for: [what, notes]
+- id: blacklist
+  selector: "0xf9fc8804062c3b0ab37fb99646c6bed1c19fa0c8"
+  fn: "blacklist(bytes32[])"
+  says: "the other module has a list of refused message ids"
+  for: [notes]
+- id: blacklist-owner
+  call: "0xf9fc8804062c3b0ab37fb99646c6bed1c19fa0c8"
+  fn: "owner()(address)"
+  is: "0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2"
+  says: "the same Safe keeps that list"
+  for: [notes]
+- id: proxy-admin-owner
+  call: "0x0d90a9ede570349adcd359653e547a8eec340630"
+  fn: "owner()(address)"
+  is: "0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2"
+  says: "the same Safe can upgrade the token"
+  for: [action, notes]
+- id: home
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/05a609d482d4cddd69e1b0a92a2290fe8f55e49e/minter-homes-7458/README.md"
+  says: "the contract on Incentiv holds 105 million CENT and pays all of it out on a genuine message from here"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CENT: two of three validators on both routes, run mints the supply again; a 3-of-8 Safe can switch the module; Incentiv's contract pays out the 105M it locks"
+  claims: "0f85e42169a572873018ed2ad3280c2b62deca13cafcf9be3cedf713c51a6f30"
 related: []
 ---
 
 ## What happens
 
-This token is the Hyperlane bridge of CENT: it mints CENT when a message from BNB Chain says so. The message counts once two of three validators sign it with ECDSA keys. A quantum attacker who recovers two keys mints CENT at will.
+This token is the Hyperlane bridge of CENT: it mints CENT when a message from BNB Chain says so. The message counts once two of three validators sign it with ECDSA keys. A quantum attacker who recovers two keys mints CENT at will. Sent home to Incentiv, they release the 105 million locked there.
 
 ## Evidence
 
@@ -156,7 +190,7 @@ This token is the Hyperlane bridge of CENT: it mints CENT when a message from BN
 
 ### Mechanism
 
-Hyperlane's Mailbox 0xc005dc82 delivers a message once the recipient's module verifies it. CENT's module 0xb94e8e80 is an aggregation that needs two of two modules: a merkle-root multisig 0xfcb5e07c whose two-of-three validators are fixed in its code, and 0xf9fc8804 (type 6), which checks no signature. The token then checks that the sender is the router enrolled for the chain (Router.sol line 102) and mints at HypERC20.sol line 82. A router is enrolled for BNB Chain and for Incentiv (domain 24101).
+Hyperlane's Mailbox 0xc005dc82 delivers a message once the recipient's module verifies it. CENT's module 0xb94e8e80 is an aggregation that needs two of two modules: a merkle-root multisig 0xfcb5e07c whose two-of-three validators are fixed in its code, and 0xf9fc8804 (type 6), which checks no signature: it only refuses message ids that its owner, the same Safe, has listed. The token then checks that the sender is the router enrolled for the chain (Router.sol line 102) and mints at HypERC20.sol line 82. A router is enrolled for BNB Chain and for Incentiv (domain 24101).
 
 Who can change it: the owner, a Safe that needs three of eight signatures, can set another module (setInterchainSecurityModule).
 
@@ -172,9 +206,12 @@ Rating: that is one setting, but no module checks post-quantum signatures today 
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - The run writes test-key addresses over the validators' addresses in the multisig module's code: that stands in for an attacker who derived their keys. One signature short is refused.
-- Not run: the route from Incentiv (domain 24101), and a pause or blocklist by the owner.
+- Not run: the route from Incentiv (domain 24101), which the same module and the same validators guard (router-incentiv), and the owner's blocklist.
+- Where forged CENT can go: its home contract on Incentiv locks 105,058,041 CENT and pays them out to whoever sends CENT home, with no further key (home, run on 2 January 2027). At market price that is about $82,000, which no feed here checks.
+- Two validator keys are the shortest way in: the Safe that can switch the module or upgrade the token needs three.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who read every route, the shorter way in and where forged tokens can go (#7458).
