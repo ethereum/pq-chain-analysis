@@ -2,7 +2,7 @@
 id: safe-d9496f2a-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -245,7 +245,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-4 on singleton 0x41675c09 (1.4.1): (bytes,bytes) fits; no module or guard; 723.67 ETH read; two owner keys on chain; Compound's proposal names this Safe its fee recipient; one payer: operator."
+  claims: "ea4065fc3944d09f7afa72a4008bb471496b2ceec4c8fe06411314f0d3f0592b"
 related: [safe-f9a83c05-owner-ecdsa-keys]
 ---
 
