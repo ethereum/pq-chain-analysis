@@ -50,6 +50,7 @@ def cctp(a,d):
         if h not in X: X[h]=burner(h);n+=1
         if X[h]: H.CCTP[h]=X[h]
     if n: W(CT,X)
+H.CCTP.update({h:b for h,b in J(CT).items() if b})     # every script that replays a wallet knows the burners read so far
 def run(a):
     d=lst(a);price({z['contractAddress'] for z in d['tok']});own=AL(a);fm={o:b for o,b in former(a).items() if o not in own}
     V=collections.defaultdict(lambda:[0,0])
