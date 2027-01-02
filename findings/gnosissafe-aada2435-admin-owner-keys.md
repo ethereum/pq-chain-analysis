@@ -432,6 +432,39 @@ checks:
   has: "/// @author  Usual Tech team"
   says: "the verified source of Usual's registry names Usual's team"
   for: [project]
+- id: token-code-admin
+  storage: "0x35d8949372d46b7a3d5a56006ae77b215fc69bc0"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x00000000000000000000000065a7042460932a8e7b6aa9c765c2bae5f4535c22"
+  says: "this contract may replace the code of bUSD0"
+  for: [what, notes]
+- id: token-code-owner
+  call: "0x65a7042460932a8e7b6aa9c765c2bae5f4535c22"
+  fn: "owner()(address)"
+  is: "0xaada24358620d4638a2ee8788244c6f4b197ca16"
+  says: "and the Safe owns that contract"
+  for: [what, notes]
+- id: token-code-name
+  call: "0x35d8949372d46b7a3d5a56006ae77b215fc69bc0"
+  fn: "name()(string)"
+  is: "Bond USD0"
+  says: "the token's name"
+  for: [what, notes]
+- id: token-code-supply
+  call: "0x35d8949372d46b7a3d5a56006ae77b215fc69bc0"
+  fn: "totalSupply()(uint256)"
+  is: 476406255803919644406231084
+  at: 26740000
+  says: "how many bUSD0 there are"
+  for: [notes]
+- id: token-code-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c39599b59f80282f3c6f8a38dd689b0c9ccd0af9/token-controllers/code/run.txt"
+  says: "the run on a fork: new code gives the attacker 10 billion bUSD0; one key fewer does nothing"
+  for: [what, notes]
+- id: token-code-read
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c39599b59f80282f3c6f8a38dd689b0c9ccd0af9/token-controllers/code/README.md"
+  says: "the supply, its price at the block's time, and the path"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
@@ -450,7 +483,7 @@ related: [gnosissafe-6e9d65ec-admin-owner-keys, gnosissafe-dd82875f-owner-ecdsa-
 
 ## What happens
 
-This Safe can replace the code of Usual's stablecoin USD0 and of the contracts behind it. It obeys eight of its fifteen ECDSA keys. Whoever derives eight gives himself any amount of USD0 and turns it, at once, into $28.1M of the reserve and of two pools.
+This Safe can replace the code of Usual's stablecoin USD0, of its bond bUSD0 and of the contracts behind them. It obeys eight of its fifteen ECDSA keys. Whoever derives eight gives himself any amount of USD0 and turns it, at once, into $28.1M of the reserve and of two pools.
 
 ## Evidence
 
@@ -468,14 +501,16 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- The simulation writes test keys into the owner list, puts two pieces of the attacker's code at empty addresses, and runs the signed call (which points USD0 at code that writes a balance, points it back at its real code, and points the role contract at code that answers yes), the redemption, the unwrap and the sales in one call.
-- What the run takes, token by token (taken): the reserve's 27,480,868 USUALM, unwrapped to 27,480,868.98 wM (M (Wrapped) by M0); 536,814.89 USDC from a Uniswap pool and 78,806.33 USDC from a Curve pool, 615,621.22 USDC in all. That is `value.usd`, with USUALM at the $1 Usual's oracle counts it at. The rest of the reserve is not in this run and not counted; what USD0's holders lose beyond that is not counted either: the 534,228,804 USD0 there are would have no fixed backing.
-- Three Safes of Usual each need eight of fifteen keys (threshold, treasury-threshold, roles-threshold), and eleven owners sit on all three (owners, treasury-owners, roles-owners): this one, gnosissafe-6e9d65ec, which hands out the roles, and the treasury gnosissafe-dd82875f. So one set of eight stolen keys can command all three, and with the treasury take the rest of the reserve that can move.
-- The admin path: the Safe owns the proxy admins of USD0 (usd0-admin, usd0-owner), of its minting contract (minter-admin, minter-owner), of the registry (registry-admin, registry-owner) and of the role contract (roles-admin, roles-owner). The run upgrades USD0 and the role contract through two of them in the Safe's signed call (taken). No module and no guard is set on the Safe (no-modules, no-guard). Every step runs in one call at the block (taken): no timelock, delay or canceller stands on the path.
+- The simulation writes test keys into the owner list, puts two pieces of the attacker's code at empty addresses, and runs the signed call, the redemption, the unwrap and the sales in one call.
+- What the run takes, token by token (taken): the reserve's 27,480,868 USUALM, unwrapped to 27,480,868.98 wM (M (Wrapped) by M0); 536,814.89 USDC from a Uniswap pool and 78,806.33 USDC from a Curve pool, 615,621.22 USDC in all. That is `value.usd`, with USUALM at the $1 Usual's oracle counts it at. Not counted: the rest of the reserve, and what the holders of the 534,228,804 USD0 lose beyond it.
+- Three Safes of Usual each need eight of fifteen keys (threshold, treasury-threshold, roles-threshold), and eleven owners sit on all three (owners, treasury-owners, roles-owners): this one, gnosissafe-6e9d65ec, which hands out the roles, and the treasury gnosissafe-dd82875f. So one set of eight keys commands all three, and with the treasury takes the rest of the reserve that can move.
+- The admin path: the Safe owns the proxy admins of USD0 (usd0-admin, usd0-owner), of its minting contract (minter-admin, minter-owner), of the registry (registry-admin, registry-owner) and of the role contract (roles-admin, roles-owner). The run upgrades USD0 and the role contract through two of them in the Safe's signed call (taken). No module and no guard is set on the Safe (no-modules, no-guard). Every step runs in one call (taken): nothing delays or cancels it.
 - Same money: gnosissafe-6e9d65ec's card counts the same $28,096,490 (the 27,480,868 USUALM of the reserve and the two pools' 615,621 USDC), and gnosissafe-dd82875f's card names the same 27,480,868 USUALM among what the reserve holds. Count them once: don't add them.
 - Whose money: users. USD0's 534,228,804 supply is held by its holders, and the reserve is the backing for it: whoever mints USD0 pays the collateral into the treasury, and whoever redeems USD0 is paid out of it (usd0-supply, usd0-in, usd0-out). The two pools hold their depositors' money.
+- The same keys replace bUSD0's code, at once (token-code-run). There are 476,406,256 bUSD0, $465.3M at DefiLlama's price for the block's time, $0.97672, each backed by one USD0 there, so not counted again.
 
 ### History
 
 - 2027-01-01: found while checking what the keys of Usual's treasury reach (#6610).
 - 2027-01-01: confirmed; owners and thresholds, the admin path, the run token by token and whose read at the block.
+- 2027-01-02: names bUSD0, whose code the same keys replace (#7194).
