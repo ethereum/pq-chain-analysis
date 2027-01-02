@@ -2,7 +2,7 @@
 id: safe-95af9331-owner-ecdsa-keys
 format: 2
 title: "Six forged owner keys can empty this 6-of-12 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -293,7 +293,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d52f-eadc-74e7-8487-8ae3bde8a32b, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 6 of 12 ECDSA owners read (one 7702-delegated); run moves the USDC; shared Safe needs 7 and has 9 of these keys; whose: owner paid in all, nothing untied"
+  claims: "310e940a257c1a8d3da33a508570811b8a2ab77d8c6e2102b04f8c4958fbe75a"
 related: [gnosissafel2-075a40ed-owner-ecdsa-keys]
 ---
 

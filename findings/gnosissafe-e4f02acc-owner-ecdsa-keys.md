@@ -2,7 +2,7 @@
 id: gnosissafe-e4f02acc-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can empty this 1-of-2 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -220,7 +220,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d52f-eadc-74e7-8487-8ae3bde8a32b, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1 of 2 plain-key owners read, no module or guard; owner-key run moves the 11.36M CRV; swapOwner run; whose: owners 14.5-22.6% of holdings"
+  claims: "1efafb19f70aea854836f31524c8cd8c3af47b3be2c0735e937e026cebc13bfa"
 related: []
 ---
 
