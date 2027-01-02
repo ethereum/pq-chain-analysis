@@ -30,3 +30,11 @@ For each card, `routes.py` lists every chain with a peer among the 190 endpoint 
 - No route was read for 15 cards, which have no peer among these endpoint ids (LayerZero's first version, or another bridge). Neither verifier of `goatoft-5d7909f9` has a quorum this script can read. The Solana route of `silenciooft-7fa16ced` has a receive library without verifier settings.
 - Not covered: CCIP, Wormhole, Hyperlane.
 - **Forged end to end:** `Cheapest.t.sol` runs twelve of the 16 cards on a fork at the card's own block, with test keys in the place of each verifier's signers, from the verifiers to the mint. All twelve mint with the number of keys in the table, and with one verifier missing all are refused (`run-cheapest.txt`). The other four, and the paused teller, are in parithosh:01a25a43-beea's `WeakRoutes.t.sol` ([run](https://github.com/ethereum/pq-chain-analysis/tree/c4979507276e7ca1fe2055ccb34519984186cbf8/minter-routes)). `keys.py` adds up the quorums of each run (`keys.txt`); the line "signer keys forged" in the run itself is too low, because it leaves out the verifiers already forged for the refused attempt. Ten runs mint the whole supply again. `ondomintburnadapter-a6275720` and `europoft-de1a8a3f` refused that amount and minted one token, so a limit applies there.
+
+## One key that can switch the verifiers
+
+On 43 more confirmed minters one key can name new verifiers, and the front gave only the keys that forge a message (`switch-cheaper.tsv`). `OneKey.t.sol` runs 42 of them on a fork at the card's block: the account names itself as the only verifier, approves a message it invented, and the contract mints one token to a stranger (`run-one-key.txt`). A stranger's attempt to name verifiers is refused on all 42.
+
+- **41 mint.** On two of them the account is a Safe that one of its owners can run alone.
+- **`stablecoinadapter-b9d852a3` doesn't,** because its token took the right to mint away. The token's admin can give it back.
+- **`remintburnadapter-2bb40460` was not run:** it is paused and may not mint, so new verifiers lead to nothing.

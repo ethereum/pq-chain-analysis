@@ -38,3 +38,11 @@ genuine one, and the home contract then pays the originals out. Read on 2 Januar
   Irys, Plume, and some Wormhole and Hyperlane routes), so the list may miss one.
 - `pre.json` has each contract's owner, and that the owner can clear the route home (`setPeer` to zero) and a stranger
   cannot.
+
+## Closing the way home takes every route on seven of them
+
+Found by skylenet on #7452: forged tokens can be sent to another chain first, and from there to the lock. `ways.py` takes each other chain the Ethereum contract sends to and asks whether the contract there sends on to the home contract, and whether the home contract accepts it (`ways-home.txt`, read on 2 January 2027 at each chain's latest block).
+
+- **Seven have such a second way:** FXRP (five), AI (one), IMD (two), PEAQ (three), CHIP (one), SEI (two) and PENGU (four). Where Solana is one end, only the EVM side could be read.
+- **Four don't:** BTW, VATRENI and WFRAX have one route. WOLF's lock on Arbitrum has no peer on Solana.
+- **Clearing every route works.** `CloseAll.t.sol` runs it on a fork at the card's block: every route takes a message and quotes a send; the owner clears them all; then every send and every delivery is refused (`close-all.txt`).

@@ -1,0 +1,30 @@
+== bitwayoft-3a63de35 peers 1 home 30102 bsc home owner 89ab9241aab22a86b4b5fd05628f3e3c34f9777f
+== wolf-044fe338 peers 2 home 30110 arbitrum home owner 2a0c3cd720397d58137dda6ef2f96d7a9a920f59
+     30168 solana home accepts False sends home not EVM takes from Ethereum not EVM
+== fxrpoft-ce6170ea peers 6 home 30295 flare home owner be653c54df337f13fcb726101388f4a4803049f3
+     30102 bsc home accepts True sends home True takes from Ethereum True
+     30184 base home accepts True sends home True takes from Ethereum True
+     30367 hyperliquid home accepts True sends home True takes from Ethereum True
+     30375 katana home accepts True sends home True takes from Ethereum True
+     30390 monad home accepts True sends home True takes from Ethereum True
+== vatreniethereumoft-4cda244c peers 1 home 30109 polygon home owner ccd67dfcfd442b937b15afac48c40a154a211900
+== wfraxtokenoftupgradeable-04acaf8d peers 1 home 30255 fraxtal home owner 5f25218ed9474b721d6a38c115107428e832fa2e
+== bridgedgensyntokenmintburnoftadapter-44a39b6b peers 2 home 30412 gensyn home owner 2e91e50e03bbc74577c429a07d0c3b188ce74ff0
+     30184 base home accepts True sends home True takes from Ethereum True
+== bridgedfp-d34a99bc peers 3 home 30184 base home owner 047f606fd5b2baa5f5c6c4ab8958e45cb6b054b7
+     30110 arbitrum home accepts True sends home True takes from Ethereum True
+     30416 robinhood home accepts True sends home True takes from Ethereum True
+== peaqoft-1eef2089 peers 4 home 30302 peaq home owner b910319d26b195564da532ecaec77ad2fb8495ac
+     30102 bsc home accepts True sends home True takes from Ethereum True
+     30168 solana home accepts True sends home not EVM takes from Ethereum not EVM
+     30184 base home accepts True sends home True takes from Ethereum True
+== oadapter-ffc10029 peers 2 home 30110 arbitrum home owner 5f0bc72fb5952b2f3f2e11404398ed507b25841f
+     30184 base home accepts True sends home True takes from Ethereum True
+== oftimplementation-bdf43eca peers 3 home 30280 sei home owner a54a01c8115ace4f69faaece420f635444fdc6b3
+     30168 solana home accepts True sends home not EVM takes from Ethereum not EVM
+     30367 hyperliquid home accepts True sends home True takes from Ethereum True
+== pudgypenguinsoft-6418c0dd peers 5 home 30168 solana home owner None
+     30102 bsc home accepts home not EVM sends home True takes from Ethereum True
+     30324 abstract home accepts home not EVM sends home True takes from Ethereum True
+     30367 hyperliquid home accepts home not EVM sends home True takes from Ethereum True
+     30416 robinhood home accepts home not EVM sends home True takes from Ethereum True
