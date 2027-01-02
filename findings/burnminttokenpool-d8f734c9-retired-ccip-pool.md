@@ -48,6 +48,24 @@ related:
 - commitstore-9b2eed6a-ocr-don-ecdsa-signers
 - contract-df4cd862-ccip-commit-signers
 checks:
+- id: give-right
+  call: "0x7a56e1c57c7475ccf742a1832b028f0456652f97"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  is: "0x"
+  says: "the token's admin may give the mint right to another contract"
+  for: [notes]
+- id: give-right-other
+  call: "0x7a56e1c57c7475ccf742a1832b028f0456652f97"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
+- id: other-chains
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6a31d2ca3be444fb1f0c39dff51b3589ea855673/shared-infrastructure/other-chains.md
+  says: "who owns the pools and tokens on the other chains, read once on 2027-01-02"
+  for: [notes]
 - id: token
   call: '0xd8f734c938200ba294d0de5b555e8ff77d66c351'
   fn: getToken()(address)
@@ -430,6 +448,8 @@ This pool minted SolvBTC when CCIP delivered a message, and six forged signer ke
 
 Newer off-ramps call the pool that CCIP's registry names, which is another one. Those of version 1.2.0 call the pool that a list of their own names, and four still name this one. Their messages count once a commit store holds the root, on six ECDSA signatures; the card commitstore-9b2eed6a-ocr-don-ecdsa-signers tells how. The mint then fails at the token, for want of its minting role. To open it again, the token's administrator only has to give that role back.
 
+Who can fix it: SolvBTC's admin, the contract 0xfd4b809a, Solv's timelock with a three-day delay. It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right); this pool does not hold it today. Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on the 16 EVM chains read and Solana, can follow: CCIP's own accounts own the pools there, and Solv's Safe owns the token on 14 of those chains (other-chains). So MEDIUM holds.
+
 ### Checks
 
 - eth_getCode at block 26,740,000: 11,543 bytes
@@ -446,3 +466,4 @@ Newer off-ramps call the pool that CCIP's registry names, which is another one. 
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26740000.
 - 2026-12-30: filed as a dormant pool (#209), after the census asked for a card per closed bridge.
+- 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).

@@ -4,7 +4,7 @@ format: 2
 title: "Forged CCIP messages mint SolvBTC.TRADING through its old pool"
 status: confirmed
 severity: MEDIUM
-justification: "Six forged signer keys and a sender mint 500 at a time; it is the token's only CCIP pool, so the fix is a new one."
+justification: "Six forged signer keys and a sender mint 500 at a time; the token's admin can move the mint right to a safer bridge."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,9 +30,34 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Move SolvBTC.TRADING's bridge to a pool that checks post-quantum signatures, once CCIP offers one, then retire this pool."
+action: "Give the mint right to a bridge contract that checks post-quantum signatures, point the other chains at it, then revoke this one."
 evidence_level: executed
 checks:
+- id: give-right
+  call: "0x325dc9ebcec31940c658acaca45f8293418d811e"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  is: "0x"
+  says: "the token's admin may give the mint right to another contract"
+  for: [justification, action, notes]
+- id: take-right
+  call: "0x325dc9ebcec31940c658acaca45f8293418d811e"
+  data: "0xd547741f21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e9044000000000000000000000000ba0e1c1f702d7ec44a555759517bdbe9f7c824c3"
+  from: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  is: "0x"
+  says: "and may take it from this pool"
+  for: [justification, action, notes]
+- id: give-right-other
+  call: "0x325dc9ebcec31940c658acaca45f8293418d811e"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
+- id: other-chains
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6a31d2ca3be444fb1f0c39dff51b3589ea855673/shared-infrastructure/other-chains.md
+  says: "who owns the pools and tokens on the other chains, read once on 2027-01-02"
+  for: [notes]
 - id: pays
   source: "0xba0e1c1f702d7ec44a555759517bdbe9f7c824c3"
   file: "src/v0.8/ccip/pools/BurnMintTokenPoolAbstract.sol"
@@ -251,7 +276,7 @@ releaseOrMint runs when the router the pool trusts, 0xea5fd78a (a 1.5.0 pool and
 
 Who can change it: CCIP's timelock 0x44835bbb owns the pool and both off-ramps. Taking the pool off their lists ends the forgery but also closes the token's only CCIP route, and nothing read here shows that this strands nobody.
 
-Rating: the fix is a new pool with a post-quantum check, once one exists: MEDIUM.
+Who can fix it: SolvBTC.TRADING's admin, Solv's Safe 0x0c2bc4d2. It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right) and then taking it from this pool (take-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on BNB Chain and Arbitrum, can follow: CCIP's own accounts own the pools there, and the same Safe owns the token (other-chains). The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
 
 ### Checks
 
@@ -270,3 +295,4 @@ Rating: the fix is a new pool with a post-quantum check, once one exists: MEDIUM
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found from parithosh's list of old pools that v1.2 off-ramps still name (#6611, comment 8219654383); judgment and checks written.
 - 2026-12-31: confirmed by a second reader, outside its finder's sessions (#7094).
+- 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).

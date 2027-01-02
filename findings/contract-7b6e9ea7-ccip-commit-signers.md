@@ -4,7 +4,7 @@ format: 2
 title: Forged CCIP signatures mint SolvBTC Bera Vault on Ethereum
 status: confirmed
 severity: MEDIUM
-justification: Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists.
+justification: "Forged CCIP signatures mint the token; its admin can move the mint right to a safer bridge, once one exists."
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Point the pool at a router whose off-ramps check post-quantum signatures, once one exists; until then keep its limits low.
+action: "Give the mint right to a bridge contract that checks post-quantum signatures, point the other chains at it, then revoke this one."
 evidence_level: executed
 sources:
 - who: parithosh:01a25a43-beea, Claude
@@ -48,6 +48,31 @@ related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
 checks:
+- id: give-right
+  call: "0xe7c253ead50976caf7b0c2cbca569146a7741b50"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  is: "0x"
+  says: "the token's admin may give the mint right to another contract"
+  for: [justification, action, notes]
+- id: take-right
+  call: "0xe7c253ead50976caf7b0c2cbca569146a7741b50"
+  data: "0xd547741f21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000007b6e9ea71a78ce23c7abc0f421d2d71b8b4340ac"
+  from: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  is: "0x"
+  says: "and may take it from this pool"
+  for: [justification, action, notes]
+- id: give-right-other
+  call: "0xe7c253ead50976caf7b0c2cbca569146a7741b50"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
+- id: other-chains
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6a31d2ca3be444fb1f0c39dff51b3589ea855673/shared-infrastructure/other-chains.md
+  says: "who owns the pools and tokens on the other chains, read once on 2027-01-02"
+  for: [notes]
 - id: router
   call: '0x7b6e9ea71a78ce23c7abc0f421d2d71b8b4340ac'
   data: '0x7437ff9f'
@@ -378,7 +403,7 @@ This pool mints SolvBTC Bera Vault on Ethereum when a CCIP off-ramp delivers a m
 
 releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then mints the amount to the receiver. Off-ramp 0x408428bc (CCIP 2.0) asks one verifier for this chain, whose committee signs each message with ECDSA; the signatures are public in every message, so the public keys of the signers are too. The mint was simulated from that off-ramp for 2.5 SolvBTC.BERA; from another account the same call reverts.
 
-Rated MEDIUM: the owner runs the pool and can point it at another router, so the fix is in its own administration's hands, but off-ramps that check a post-quantum signature have to exist first. Lowering the limits or removing the chains only slows or closes the pool and is no fix.
+Who can fix it: SolvBTC.BERA's admin, Solv's Safe 0x0c2bc4d2. It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right) and then taking it from this pool (take-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on BNB Chain and Berachain, can follow: CCIP's own accounts own the pools there, and the same Safe owns the token (other-chains). The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
 
 ### Checks
 
@@ -397,3 +422,4 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
 - 2026-12-30: the owner's timelock, its proposers and its delay are read (#6579).
+- 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).

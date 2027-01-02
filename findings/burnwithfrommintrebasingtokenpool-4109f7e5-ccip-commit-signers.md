@@ -4,7 +4,7 @@ format: 2
 title: CCIP's rebasing USDM pool mints USDM on quantum-forgeable commit signatures
 status: confirmed
 severity: MEDIUM
-justification: Forged commit signatures let an off-ramp mint USDM to any receiver; the fix needs new commit verification.
+justification: "Forged CCIP signatures mint USDM; its admin can move the mint right to a safer bridge, once one exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,9 +30,34 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move CCIP commit reports to post-quantum signatures, or point the pool at a router whose off-ramps check them.
+action: "Give the mint right to a bridge contract that checks post-quantum signatures, point the other chains at it, then revoke this one."
 evidence_level: source
 checks:
+- id: give-right
+  call: "0x59d9356e565ab3a36dd77763fc0d87feaf85508c"
+  data: "0x2f2ff15d9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a60000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x313d5b7efdcd84e8a52d425282b03860e9354d74"
+  is: "0x"
+  says: "the token's admin may give the mint right to another contract"
+  for: [justification, action, notes]
+- id: take-right
+  call: "0x59d9356e565ab3a36dd77763fc0d87feaf85508c"
+  data: "0xd547741f9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a60000000000000000000000004109f7e577596432458f8d4dc2e78637428d5614"
+  from: "0x313d5b7efdcd84e8a52d425282b03860e9354d74"
+  is: "0x"
+  says: "and may take it from this pool"
+  for: [justification, action, notes]
+- id: give-right-other
+  call: "0x59d9356e565ab3a36dd77763fc0d87feaf85508c"
+  data: "0x2f2ff15d9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a60000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
+- id: other-chains
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6a31d2ca3be444fb1f0c39dff51b3589ea855673/shared-infrastructure/other-chains.md
+  says: "who owns the pools and tokens on the other chains, read once on 2027-01-02"
+  for: [notes]
 - id: mint
   source: '0x4109f7e577596432458f8d4dc2e78637428d5614'
   file: src/v0.8/ccip/pools/BurnWithFromMintRebasingTokenPool.sol
@@ -232,6 +257,8 @@ This pool mints USDM when an off-ramp the CCIP router lists for a source chain d
 
 releaseOrMint(releaseOrMintIn) runs _validateReleaseOrMint: the source chain must be supported, the RMN proxy 0x411de17f must not curse the lane, and the caller must be an off-ramp the router lists (_onlyOffRamp, router.isOffRamp); it then consumes the inbound rate limit and calls USDM.mint(receiver, amount) with the MINTER_ROLE it holds on USDM. The off-ramp executes messages from commit roots its OCR signers signed; MultiOCR3Base recovers each signature with ecrecover and needs F+1 distinct signers. The router lists the OffRamp 2.0 at 0x408428bc for the same source chain, which verifies messages through its CCV; either off-ramp's delivery runs the same mint. The pool's owner 0x44835bbb sets its router (setRouter, line 133) and rate limits.
 
+Who can fix it: USDM's admin, the Safe 0x313d5b7e. It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right) and then taking it from this pool (take-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on the six other chains, can follow: CCIP's own accounts own the pools there (other-chains). The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
+
 ### Checks
 
 - eth_getCode at block 26,615,000: 15,283 bytes
@@ -242,7 +269,6 @@ releaseOrMint(releaseOrMintIn) runs _validateReleaseOrMint: the source chain mus
 - value at block 26,615,000: 0.00 ETH + 0 priced tokens = $0
 - The related RMN card (0xe8464c35) is RMNRemote 1.6.0; the proxy this pool reads answers 0x0b047953 (RMN 2.1.0), which has no card of its own.
 - The other source chains' off-ramps were not read.
-- Rated MEDIUM: a forged commit report mints USDM, and the fix is new commit verification in CCIP plus a router or pool change, so several parties act.
 
 - Second reading (#2690): the source chain is supported and not cursed, USDM is not paused, and the inbound rate limiter is on (capacity 1,000,000 USDM, 11.6 USDM a second), set by the pool's owner; it bounds a forged mint per window, it does not stop one. MEDIUM holds, as for the other CCIP pool cards.
 
@@ -250,3 +276,4 @@ releaseOrMint(releaseOrMintIn) runs _validateReleaseOrMint: the source chain mus
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26615000.
 - 2026-12-14: confirmed by a second reader (#2690); supported chain, curse, USDM pause and rate limiter added as checks; MEDIUM kept.
+- 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).

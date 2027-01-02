@@ -47,6 +47,24 @@ reviews:
 related:
 - commitstore-9b2eed6a-ocr-don-ecdsa-signers
 checks:
+- id: give-right
+  call: "0xdbb5cf12408a3ac17d668037ce289f9ea75439d7"
+  data: "0x2f2ff15d9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a60000000000000000000000001111111111111111111111111111111111111111"
+  from: "0xf4e55757cae99b8be73f345b7353c34f2c5dc161"
+  is: "0x"
+  says: "the token's admin may give the mint right to another contract"
+  for: [notes]
+- id: give-right-other
+  call: "0xdbb5cf12408a3ac17d668037ce289f9ea75439d7"
+  data: "0x2f2ff15d9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a60000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
+- id: other-chains
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6a31d2ca3be444fb1f0c39dff51b3589ea855673/shared-infrastructure/other-chains.md
+  says: "who owns the pools and tokens on the other chains, read once on 2027-01-02"
+  for: [notes]
 - id: token
   call: '0x9797e886ede987aef6a62885dfd6cca885d828e6'
   fn: getToken()(address)
@@ -200,6 +218,8 @@ This pool minted WMTX when CCIP delivered a message, and 3 of CCIP's oldest off-
 
 An off-ramp of version 1.2.0 doesn't ask CCIP's token registry; it calls the pool that its own list names. 0xefc4a18a, 0x7afe7088, 0xdf85c838 name this one. Their messages count once a commit store holds the root, on six ECDSA signatures; the card commitstore-9b2eed6a-ocr-don-ecdsa-signers tells how. The mint then fails at the token, for want of its MINTER_ROLE.
 
+Who can fix it: WMTX's admin, 0xf4e55757, a plain key. It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right); this pool does not hold it today. Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on BNB Chain, Base, Arbitrum and Solana, can follow: CCIP's own accounts own the pools there (other-chains). So MEDIUM holds.
+
 ### Checks
 
 - eth_getCode at block 26,740,000: 10,301 bytes
@@ -215,3 +235,4 @@ An off-ramp of version 1.2.0 doesn't ask CCIP's token registry; it calls the poo
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26740000.
 - 2026-12-30: filed as a dormant bridge (#209), after the census asked for a card per closed bridge.
+- 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).

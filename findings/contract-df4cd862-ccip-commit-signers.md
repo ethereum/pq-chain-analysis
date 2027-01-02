@@ -4,7 +4,7 @@ format: 2
 title: Forged CCIP signatures mint Solv BTC on Ethereum
 status: confirmed
 severity: MEDIUM
-justification: Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists.
+justification: "Forged CCIP signatures mint the token; its admin can move the mint right to a safer bridge, once one exists."
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Point the pool at a router whose off-ramps check post-quantum signatures, once one exists; until then keep its limits low.
+action: "Give the mint right to a bridge contract that checks post-quantum signatures, point the other chains at it, then revoke this one."
 evidence_level: executed
 sources:
 - who: parithosh:01a25a43-beea, Claude
@@ -48,6 +48,31 @@ related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
 checks:
+- id: give-right
+  call: "0x7a56e1c57c7475ccf742a1832b028f0456652f97"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  is: "0x"
+  says: "the token's admin may give the mint right to another contract"
+  for: [justification, action, notes]
+- id: take-right
+  call: "0x7a56e1c57c7475ccf742a1832b028f0456652f97"
+  data: "0xd547741f21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e9044000000000000000000000000df4cd86259bee33bf74e94c8207e9cd44cfd2e94"
+  from: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  is: "0x"
+  says: "and may take it from this pool"
+  for: [justification, action, notes]
+- id: give-right-other
+  call: "0x7a56e1c57c7475ccf742a1832b028f0456652f97"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
+- id: other-chains
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6a31d2ca3be444fb1f0c39dff51b3589ea855673/shared-infrastructure/other-chains.md
+  says: "who owns the pools and tokens on the other chains, read once on 2027-01-02"
+  for: [notes]
 - id: fees
   logs: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
   topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
@@ -405,7 +430,7 @@ This pool mints Solv BTC on Ethereum when a CCIP off-ramp delivers a message. Wi
 
 releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then mints the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the transactions of the sender are public, so their public keys are too. The mint was simulated from that off-ramp for 2,500,000,000 SolvBTC; from another account the same call reverts.
 
-Rated MEDIUM: the owner runs the pool and can point it at another router, so the fix is in its own administration's hands, but off-ramps that check a post-quantum signature have to exist first. Lowering the limits or removing the chains only slows or closes the pool and is no fix.
+Who can fix it: SolvBTC's admin, the contract 0xfd4b809a, Solv's timelock with a three-day delay. It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right) and then taking it from this pool (take-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on the 16 EVM chains read and Solana, can follow: CCIP's own accounts own the pools there, and Solv's Safe owns the token on 14 of those chains (other-chains). The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
 
 ### Checks
 
@@ -425,3 +450,4 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
 - 2026-12-30: the owner's timelock, its proposers and its delay are read (#6579).
 - 2026-12-30: whose corrected from users to operator, and the note on the pool's holdings (#6579): the WETH is the pool's share of the fees.
+- 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).

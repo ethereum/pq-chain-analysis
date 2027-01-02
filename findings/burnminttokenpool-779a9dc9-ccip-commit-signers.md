@@ -4,7 +4,7 @@ format: 2
 title: "Forged CCIP signatures mint xSolvBTC on Ethereum"
 status: confirmed
 severity: MEDIUM
-justification: "Forged CCIP signatures mint xSolvBTC; the pool's owner can change its router, once a safe one exists."
+justification: "Forged CCIP signatures mint xSolvBTC; its admin can move the mint right to a safer bridge, once one exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,9 +30,34 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Point the pool at a router whose off-ramps check post-quantum signatures, once one exists; until then lower the Solana limit."
+action: "Give the mint right to a bridge contract that checks post-quantum signatures, point the other chains at it, then revoke this one."
 evidence_level: executed
 checks:
+- id: give-right
+  call: "0xd9d920aa40f578ab794426f5c90f6c731d159def"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  is: "0x"
+  says: "the token's admin may give the mint right to another contract"
+  for: [justification, action, notes]
+- id: take-right
+  call: "0xd9d920aa40f578ab794426f5c90f6c731d159def"
+  data: "0xd547741f21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e9044000000000000000000000000779a9dc99636053de16f7c357376935cef4afff7"
+  from: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  is: "0x"
+  says: "and may take it from this pool"
+  for: [justification, action, notes]
+- id: give-right-other
+  call: "0xd9d920aa40f578ab794426f5c90f6c731d159def"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
+- id: other-chains
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6a31d2ca3be444fb1f0c39dff51b3589ea855673/shared-infrastructure/other-chains.md
+  says: "who owns the pools and tokens on the other chains, read once on 2027-01-02"
+  for: [notes]
 - id: "router"
   call: "0x779a9dc99636053de16f7c357376935cef4afff7"
   fn: "getDynamicConfig()(address,address,address)"
@@ -279,7 +304,7 @@ This pool mints xSolvBTC on Ethereum when a CCIP off-ramp delivers a message. Wi
 
 releaseOrMint checks the token, no curse on the source chain, an off-ramp the router lists, a known remote pool and the inbound limit, then mints the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so their public keys are too. The mint was simulated from that off-ramp for 1,000 xSolvBTC from Solana; from Base the same amount is refused by the limit, and from another account the call reverts. The router also lists the 2.0 off-ramp 0x408428bc for Solana, which is not read here.
 
-Rated MEDIUM: the owner runs the pool and can point it at another router, so the fix is in its own administration's hands, but off-ramps that check a post-quantum signature have to exist first. Lowering the limits, removing the chains or taking back the minter role only slows or closes the pool and is no fix.
+Who can fix it: xSolvBTC's admin, the contract 0xfd4b809a, Solv's timelock with a three-day delay. It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right) and then taking it from this pool (take-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on eight EVM chains and Solana, can follow: CCIP's own accounts own the pools there, and Solv's Safe owns the token on seven of those chains (other-chains). The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
 
 ### Checks
 
@@ -300,3 +325,4 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - 2026-12-31: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-31: xSolvBTC row of #6611's queue: the pool CCIP's registry names; judgment and checks written.
 - 2026-12-31: confirmed by a second reader, outside its finder's sessions (#7097).
+- 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).
