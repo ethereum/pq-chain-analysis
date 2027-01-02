@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 880215
+  usd: 1924496
   whose:
   basis: held
 activity:
@@ -276,9 +276,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x1859c2adeba5e9d743c41d7b3e872b16b57030c8: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.01 ETH + 3 priced tokens = $880,215
+- value at block 26,738,500: 0.01 ETH + 3 priced tokens = $1,924,496, of it $1,044,281 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,044,261 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: Etherscan's full lists up to block 26,738,500, replayed in order at that block's prices, not re-run here. The owners' accounts paid in $55k. 0x19ce7c1a left $150k, and it had sent ETH to an owner who then ran the Safe. Other accounts left $9.1M, the largest 0xdfbba777 with $7.4M, which it had collected from many accounts. It gave no owner ETH; an owner once gave it 0.03. Of what the Safe holds now, 0.1%, 1.2% and 0.1% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part. Under 1% in any of them shows no owners' share.
 
@@ -292,3 +292,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2027-01-01: `whose` left open and the card back to a candidate: the owners' share of what it holds now is under 1% (#6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
