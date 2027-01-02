@@ -7,6 +7,8 @@ interface Mb { function process(bytes calldata, bytes calldata) external payable
 interface Ms { function validatorsAndThreshold(bytes calldata) external view returns (address[] memory, uint8); }
 interface Rt { function routers(uint32) external view returns (bytes32); function wrappedToken() external view returns (address); }
 
+interface Ow { function owner() external view returns (address); function setInterchainSecurityModule(address) external; }
+contract OwnModule { function moduleType() external pure returns (uint8) { return 6; } function verify(bytes calldata, bytes calldata) external pure returns (bool) { return true; } }
 // A forged Hyperlane transfer: the test keys take the place of the first `threshold` validators of the message-id multisig
 // that decides the route (by replacing their addresses in its code), sign the message's checkpoint, and the real Mailbox and
 // modules then deliver it. The outer module needs both of its parts: a pause switch, which takes any metadata, and a routing
@@ -66,6 +68,10 @@ contract WeakHyperlane {
         uint256 g = deliver(app, t, origin, ms, innerN, which, s, thr); emit log_named_uint("RAW GOT", g); require(g == s, "mint");
         emit log_named_uint("supply now, whole tokens", t.totalSupply() / 10 ** t.decimals());
     }
+    // eXRD's owner, a plain key, names a security module of its own; then any message mints
+    function test_exrd_owner_key() public { address a = 0x94a766ebdfbBFF21428b6C504Be7405e74c02774; T7 t = T7(Rt(a).wrappedToken()); address o = Ow(a).owner(); require(o.code.length == 0, "not a plain key"); uint256 s = t.totalSupply(); address mod = address(new OwnModule());
+        (bool ok,) = a.call(abi.encodeWithSignature("setInterchainSecurityModule(address)", mod)); require(!ok, "a stranger set it"); emit log("a stranger may not set the module");
+        vm.prank(o); Ow(a).setInterchainSecurityModule(mod); emit log_named_address("the one key", o); MB.process("", message(a, 8453, s)); require(t.balanceOf(ME) == s && t.totalSupply() == 2 * s, "mint"); emit log_named_uint("forger got, whole tokens", s / 10 ** t.decimals()); }
     // eXRD from Radix's domain: message-id multisig 0x35d1bb6d is module 0 of 2, 2 of 3 validators. By parithosh:01a25a43-beea, from skylenet's MintersBelow7.t.sol
     function test_exrd_1633970780() public { address a = 0x94a766ebdfbBFF21428b6C504Be7405e74c02774; go(a, T7(Rt(a).wrappedToken()), 1633970780, 0x35D1bb6d2f02c2d028FaaC590B4986eE99dEd6CB, 2, 0, 2); }
 }

@@ -1,0 +1,61 @@
+Compiling 3 files with Solc 0.8.24
+Solc 0.8.24 finished in 7.96s
+Compiler run successful!
+
+Ran 1 test for test/PlumeTellers.t.sol:PlumeTellers
+[PASS] test_3f73b03e_one_key() (gas: 382422)
+Logs:
+  a stranger may not switch the verifiers
+  the one key: 0xc28e1cDfB582953fEf53f76C64426c2aC79C716e
+  shares it got, raw: 1000000
+  supply before, raw: 1000000
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 36.76ms (8.81ms CPU time)
+
+Ran 2 tests for test/WeakHyperlane.t.sol:WeakHyperlane
+[PASS] test_exrd_1633970780() (gas: 761928)
+Logs:
+  supply, whole tokens: 894649144
+  validators: 3
+  threshold: 2
+  delivery refused
+  one key short: refused
+  validators: 3
+  threshold: 2
+  forger got, whole tokens: 894649144
+  RAW GOT: 894649144398451509597378095
+  supply now, whole tokens: 1789298288
+
+[PASS] test_exrd_owner_key() (gas: 427620)
+Logs:
+  a stranger may not set the module
+  the one key: 0xA365Bf3Da1f1B01E2a80f9261Ec717B305b2Eb8F
+  forger got, whole tokens: 894649144
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 8.22s (8.21s CPU time)
+
+Ran 3 tests for test/Setters.t.sol:Setters
+[PASS] test_degen_one_key() (gas: 374384)
+Logs:
+  may set the verifiers: 0x2448e6487c3603860Cf48F0A82f8ab944B761e9B
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 1000000
+
+[PASS] test_edel_one_key() (gas: 374392)
+Logs:
+  may set the verifiers: 0x9A1f4408252d524419C2D8CCB4845e47799C1376
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 1000000
+
+[PASS] test_wxtz_safe() (gas: 374857)
+Logs:
+  may set the verifiers: 0xc22D21612462d01E4a855973609eE9AC6183B195
+  its code, bytes: 171
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 1000000
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 39.69s (62.20s CPU time)
+
+Ran 3 test suites in 39.69s (47.94s CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)

@@ -16,3 +16,16 @@ Read on 2 January 2027 by parithosh:01a25a43-beea, for the 54 minter cards our s
 - Keys are the sum of the verifiers' quorums. An optional set counts with its cheapest members. A verifier that gives no quorum counts as one key (only on ZERO, where no route is below the card's number).
 - The 54 include one Wormhole minter, whose guardians are the same for every chain, and the other Hyperlane minter (LYX), whose card already names its weakest route.
 - SLC's route from Solana is blocked: it points at LayerZero's library that refuses every message.
+
+## Whoever may set the verifiers needs fewer keys still on three of them
+
+`run-setters.txt` has one run each: the account that may set the verifiers names one of its own, and a message it signs mints. A stranger may not set them.
+
+| Card | Who | Keys |
+|---|---|--:|
+| EDEL | a plain key, `0x9a1f4408…` | 1 |
+| DEGEN | a plain key, `0x2448e648…` | 1 |
+| eXRD | a plain key, `0xa365bf3d…`, which owns the router and sets its security module | 1 |
+| WXTZ | a Safe, two of five | 2 |
+
+On aETH the Safe that may set them takes three keys, one more than the route. nELIXIR is paused: three keys of its owner's Safe unpause it and can set the verifiers.
