@@ -15,3 +15,9 @@ All 13 tests pass.
 - on each EVM peer, read on public RPCs on 2027-01-02: `token()`, the token's balance of the peer, and `localSupply()`.
 
 All 39 EVM peers burn and mint. The 13 Solana peers (eid 30168) are not read.
+
+`wgc-peers.md` is the same reading for WGC `0xc53ac243`, from `peerscan.py` as it is in this folder. This version asks the next public RPC when one answers with no code, because some answer that way when they fail.
+- 30 of its 35 peers burn and mint.
+- Not read: Aptos and Solana, which are not EVM chains, and Lyra, Lisk and Swell, where no public RPC answered.
+
+WGC's own test is in `message-minters-below-31/`.
