@@ -275,6 +275,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-5 on singleton 0x41675c09 (1.4.1), legacy (bytes,bytes) selector, no module or guard; Etherscan names Safe/SafeProxy; holdings trace to Sky's 2025-08-21 grant and its own urn, so operator holds."
   claims: "0395c4c4c4dd6302811d2cf6a53fc8cd330eb0b58d1652d1037758782cbefccb"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pinned DssSpell.sol line 84 names 0x483413cc FORTIFICATION_FOUNDATION; lines 107 and 110 transfer it 10M USDS and 200M SKY; `named` keeps whose and notes; only project, a check and History changed."
+  claims: "1ba77c1c0664ff2e6ac5513a95ba776d5e65f737fbea9a17533e96783c974333"
 related: []
 ---
 
