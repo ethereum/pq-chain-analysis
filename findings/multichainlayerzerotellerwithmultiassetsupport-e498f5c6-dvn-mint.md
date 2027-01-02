@@ -219,6 +219,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both routes are on, and the verifier reads show one required verifier with a quorum of two on the route from Plume's first chain, three on the other. The recorded fork run mints through the first with two test keys and is refused without them."
   claims: "6d1030da99cf62ef1645fc7dc93baaf029345d4d8273562c23671fa5704940eb"
+- who: "skylenet:T-01a2d4de-20f4-7587-964c-4d45cb859238, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Plume's first chain route needs two keys (one verifier, quorum 2); the 3-of-6 Safe delegate switches verifiers; the fork run mints 5.967 inELIXIR with two test keys and refuses without them."
+  claims: "b0b78b3b666a824b875dccb746036ac3f7458c300c77b6cfd47f998db445c671"
 related: []
 ---
 
