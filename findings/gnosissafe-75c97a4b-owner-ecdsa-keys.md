@@ -268,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 307 aEthWETH, refused without it; whole life read: only the owner paid in, latest from a privacy pool's relay"
   claims: "710952693b69f485a0ba2d2d1b0f2c01d356b7bb49f6cede6665bc30227a5524"
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1-of-1 Safe with a plain-key owner (threshold, owners, owner-1); test-key run sends 307 aEthWETH, real owner refused (GS026); swap-run and module-off back the fix"
+  claims: "7f407ac32ce6c8393656f1858f2dba94ee13e6658aa44e366ea0e6125b231f02"
 related: []
 ---
 

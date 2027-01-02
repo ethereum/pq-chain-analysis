@@ -275,6 +275,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: One test owner key sends 4,144,906 aEthUSDT at the block and the real Safe refuses it; the one other payer is a Safe with the same single owner."
   claims: "ff9e6a1809af6307832d9b68dcbcf34a050126a690bedfaf4ec12096ecbda86b"
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1-of-1 Safe with a plain-key owner (threshold, owners, owner-1); test-key run sends 4,144,906 aEthUSDT, real owner refused (GS026); swap-run and module-off back the fix"
+  claims: "749d8f09bf3cf2e84bfae2748ef9b8eb1171a3573360a1dc077d281b4caf1aa8"
 related: []
 ---
 
