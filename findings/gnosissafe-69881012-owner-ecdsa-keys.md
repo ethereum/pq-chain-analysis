@@ -2,7 +2,7 @@
 id: gnosissafe-69881012-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -321,7 +321,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ac-5df6-745c-addc-55cae3f229e9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getThreshold 2, three code-less owners, three Allowance Module delegates at 10 ETH a day, ecrecover in checkNSignatures and the USDC run settle it; reading gives owners 100%"
+  claims: "52c008a04cad9d4149dccbf26d09075970b41e957bf2b848808b5c3293f0726e"
 related: []
 ---
 
@@ -355,7 +361,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The Allowance Module is a second way in, with three delegates (checks allowance-…). Swapping the owners leaves the delegates their limits. No guard is set.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDC $1.40M, ETH $80k.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x954ae2ed paid in $1.4M; the owners took out $1.5M. 0x457c49c7 paid in $1.4M, and gave an owner most of its ETH before that owner ran the Safe. No owner was ever removed. Other accounts left $73k, under 1%. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x954ae2ed paid in $1.4M; the owners took out $1.5M. 0x457c49c7 paid in $1.4M, and gave an owner most of its ETH before that owner ran the Safe. No owner was ever removed. Other accounts paid in $73k; of what it holds today, under 1% is theirs by all three ways of counting. So the money is read as the owners' own.
 
 ### History
 
