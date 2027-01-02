@@ -554,3 +554,8 @@ Gave an owner most of its ETH: `0x56fd3f2bee130e9867942d0f463a16fbe49b8d81` to `
 
 Not the owners', by the first count: `0x26ac3a7b8a675b741560098fff54f94909be5e73` $31,733,694, `0x16b34ce9a6a6f7fc2dd25ba59bf7308e7b38e186` $15,069,482, `0x28c6c06298d514db089934071355e5743bf21d60` $12,639,805, `0x8331c987d9af7b649055fa9ea7731d2edbd58e6b` $6,157,943, `0x21a31ee1afc51d94c2efccaa2092ad1028285549` $3,407,248, `0xd3d2e5c5af667da817b2d752d86c8f40c22137e1` $2,651,301, `0xdfd5293d8e347dfe59e90efd55b2956a1343963d` $2,048,876, `0xe1955ea2d14e60414ebf5d649699356d8bae98ee` $866,303.
 
+## 0xa0526349a100618ee4f981b016a51c53ff0dec07
+
+Holds 390,645 TheDAO, 49.3 SAI and 18.8 DGD, which the price list behind these tables doesn't price, so no share is computed. Former owners: 0x220866b1a2219f40e72f5c628b65d54268ca3a9d.
+
+Up to block 26,740,000 it received tokens in one transaction only, `0x1be2f35945db0acf5f483582bd2684f768285dcfe788f3ad6c516e66e7fc835d` at block 26,638,039. All three tokens came in it, from `0x5256d6d94ed14667fa1661a99f5b142b1e051b8e`, the fund's other Safe. No owner paid in, and it sent no token out.
