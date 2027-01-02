@@ -298,9 +298,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- Sourcify and Etherscan (a Similar Match only) for 0x27b06e8d52d6ed7ba65b43ad30af71bbe607f687: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $5,776,521, all of it on deposit, net of debt
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
