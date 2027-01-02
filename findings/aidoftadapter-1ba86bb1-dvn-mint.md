@@ -305,6 +305,7 @@ checks:
   is: '0x3885be006eba7a7f5d555b4f78f237536700d1b1'
   says: the account that can change the verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -316,6 +317,7 @@ checks:
   is: 0x
   says: that account can set other verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -333,8 +335,23 @@ checks:
   is: empty
   says: that account is a plain key
   for:
+  - what
   - evidence-3
   - notes
+- id: app-owner
+  call: "0x1ba86bb13d635290cc77dc8446ca86afe9e41da1"
+  fn: "owner()(address)"
+  is: "0x3885be006eba7a7f5d555b4f78f237536700d1b1"
+  says: "that account owns this contract too"
+  for: [what, notes]
+- id: run-one-key
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/run-one-key.txt"
+  says: "the run on a fork: that account names itself the only verifier and a message it invented mints"
+  for: [what, justification, notes]
+- id: run-one-key-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/OneKey.t.sol"
+  says: "the test that made it"
+  for: [notes]
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-30
@@ -356,7 +373,7 @@ related:
 
 ## What happens
 
-This LayerZero application mints AID on messages from other chains. A message from Base counts once four fixed verifiers sign it with ECDSA keys. A quantum attacker who derives six of those keys can fake a message and mint at least 1,000,000,000 at once.
+This LayerZero application mints AID on messages from other chains. A message from Base counts once four fixed verifiers sign it with ECDSA keys. With six of those keys, or just its owner's plain key, which can first switch the verifiers, a quantum attacker mints at least 1,000,000,000 at once.
 
 ## Evidence
 
@@ -383,6 +400,7 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - The other routes were not read.
+- Fewest keys: one. 0x3885be00 owns this contract and can switch the verifiers, name itself and have any message mint (switch, run-one-key).
 
 ### History
 
@@ -390,3 +408,4 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - 2026-12-30: judgment and checks written; the forged message run through the full route.
 - 2026-12-30: the sentence on other routes that no check read is gone (#6579).
 - 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands.
+- 2027-01-02: the front names the one key that can switch the verifiers (#7194).

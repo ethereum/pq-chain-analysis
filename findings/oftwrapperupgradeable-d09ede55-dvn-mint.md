@@ -230,6 +230,7 @@ checks:
   is: '0x3af3e85f4f97de7ad0f000b724fb77fe5ffc024b'
   says: the account that can change the verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -241,6 +242,7 @@ checks:
   is: 0x
   says: that account can set other verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -258,6 +260,7 @@ checks:
   is: empty
   says: that account is a plain key
   for:
+  - what
   - evidence-3
   - notes
 - id: token-supply
@@ -273,6 +276,20 @@ checks:
   is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000005ab63cc843eb99ac10000000000000000000000000000000000000000000000000a1b0e8de64499d4f31"
   at: 26700000
   says: "Uniswap v2's pool would pay 2,983 WETH for that many"
+  for: [notes]
+- id: app-owner
+  call: "0xd09ede557ef195983c9544a5724046fbd6e8a3c6"
+  fn: "owner()(address)"
+  is: "0x3af3e85f4f97de7ad0f000b724fb77fe5ffc024b"
+  says: "that account owns this contract too"
+  for: [what, notes]
+- id: run-one-key
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/run-one-key.txt"
+  says: "the run on a fork: that account names itself the only verifier and a message it invented mints"
+  for: [what, justification, notes]
+- id: run-one-key-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/OneKey.t.sol"
+  says: "the test that made it"
   for: [notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
@@ -294,7 +311,7 @@ related:
 
 ## What happens
 
-This LayerZero application mints PAXG on messages from other chains. A message from Robinhood Chain counts once three fixed verifiers sign it with ECDSA keys. A quantum attacker who derives four of those keys can fake a message and mint at least 4,284 at once.
+This LayerZero application mints PAXG on messages from other chains. A message from Robinhood Chain counts once three fixed verifiers sign it with ECDSA keys. With four of those keys, or its owner's plain key, which can first switch the verifiers, a quantum attacker mints at least 4,284 at once.
 
 ## Evidence
 
@@ -321,8 +338,10 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30184, 30168.
+- Fewest keys: one. 0x3af3e85f owns this contract and can switch the verifiers, name itself and have any message mint (switch, run-one-key).
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the forged message run through the full route.
+- 2027-01-02: the front names the one key that can switch the verifiers (#7194).
