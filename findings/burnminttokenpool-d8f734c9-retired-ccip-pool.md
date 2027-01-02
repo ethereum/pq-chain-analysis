@@ -44,10 +44,66 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: the token's mint right is withheld and four old off-ramps are refused, but four chains have no pool in its place (condition 3). Setter: the token admin contract 0xfd4b809a."
   claims: "1de776e8ce38da7d0b25d9071bde401d7e85a698a34a8ecf8d27ceaf61ac5bc6"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Timelock 0xfd4b809a waits 259,200 s; Safe 0x0c2bc4d2 (3 of 5) holds proposer and executor (ok); give-right passes, a stranger reverts; notes name the move; nothing else changed."
+  claims: "c36b1fdb47c88197120954dadb25c56b6a614d4536fcb478398adbd2ceda6361"
 related:
 - commitstore-9b2eed6a-ocr-don-ecdsa-signers
 - contract-df4cd862-ccip-commit-signers
 checks:
+- id: admin-wait
+  call: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  fn: "getMinDelay()(uint256)"
+  is: 259200
+  says: "the admin 0xfd4b809a is a timelock that waits three days"
+  for: [notes, action]
+- id: admin-proposer
+  call: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"]
+  is: true
+  says: "the Safe 0x0c2bc4d2 proposes its orders"
+  for: [notes, action]
+- id: admin-executor
+  call: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"]
+  is: true
+  says: "and executes them"
+  for: [notes, action]
+- id: proposer-need
+  call: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "Solv's account 0x0c2bc4d2 is a Safe that needs three signatures"
+  for: [notes, action]
+- id: proposer-owners
+  call: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  fn: "getOwners()(address[])"
+  is: ["0x6f8d3549eaa993755a99536566a4849b78517969", "0x9a8542e1ccdc64a83356528c9739593c14b4e1ab", "0x81a3cb4fcaf11d55bd098175399df09fb7970501", "0x69638e337cdf22d68caf227a0ee72b6ed1d89caa", "0x7a11e44842f4a371d35b78f928e7a0dbd775ab76"]
+  says: "of its five owners"
+  for: [notes, action]
+- id: give-right
+  call: "0x7a56e1c57c7475ccf742a1832b028f0456652f97"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  is: "0x"
+  says: "the token's admin may give the mint right to another contract"
+  for: [notes]
+- id: give-right-other
+  call: "0x7a56e1c57c7475ccf742a1832b028f0456652f97"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
+- id: other-chains
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6a31d2ca3be444fb1f0c39dff51b3589ea855673/shared-infrastructure/other-chains.md
+  says: "who owns the pools and tokens on the other chains, read once on 2027-01-02"
+  for: [notes]
 - id: token
   call: '0xd8f734c938200ba294d0de5b555e8ff77d66c351'
   fn: getToken()(address)
@@ -430,6 +486,8 @@ This pool minted SolvBTC when CCIP delivered a message, and six forged signer ke
 
 Newer off-ramps call the pool that CCIP's registry names, which is another one. Those of version 1.2.0 call the pool that a list of their own names, and four still name this one. Their messages count once a commit store holds the root, on six ECDSA signatures; the card commitstore-9b2eed6a-ocr-don-ecdsa-signers tells how. The mint then fails at the token, for want of its minting role. To open it again, the token's administrator only has to give that role back.
 
+Who can fix it: SolvBTC's admin, the contract 0xfd4b809a, Solv's timelock with a three-day delay, for which the Safe 0x0c2bc4d2 acts on three of five signatures (admin-wait to proposer-owners). It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right); this pool does not hold it today. Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on the 16 EVM chains read and Solana, can follow: CCIP's own accounts own the pools there, and Solv's Safe owns the token on 14 of those chains (other-chains). So MEDIUM holds.
+
 ### Checks
 
 - eth_getCode at block 26,740,000: 11,543 bytes
@@ -439,10 +497,12 @@ Newer off-ramps call the pool that CCIP's registry names, which is another one. 
 - Sourcify for 0xd8f734c938200ba294d0de5b555e8ff77d66c351: verified, name BurnMintTokenPool
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - Rated as if open (#5908; the census, 2026-12-30), because the third condition isn't shown: selectors 1562403441176082196, 1673871237479749969, 4051577828743386545, 4627098889531055414 have no pool in its place here.
-- Who can open it: the token's administrator, the contract 0xfd4b809a, by giving the minting right back (simulated); who acts for that contract isn't read.
+- Who can open it: the token's administrator, the contract 0xfd4b809a, by giving the minting right back (simulated); Solv's Safe 0x0c2bc4d2 acts for that contract (admin-proposer).
 - SolvBTC left on those chains, read once on their public nodes on 2026-12-30: 0.12 on Linea, 0.12 on Sonic, less than 0.01 on Polygon and zkSync Era.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26740000.
 - 2026-12-30: filed as a dormant pool (#209), after the census asked for a card per closed bridge.
+- 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).
+- 2027-01-02: checks say what the account is that can make the move (#7479).

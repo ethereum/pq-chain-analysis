@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Serve the chains left behind from the pool in use, never name this one again, and take away its right to mint SolvBTC.BERA.
+action: Never give this pool the right to mint SolvBTC.BERA again, and serve the chains left behind from the pool in use.
 evidence_level: executed
 sources:
 - who: parithosh:01a25a43-beea, Claude
@@ -44,9 +44,52 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bob-served (BOB supported at 25,448,770) and bob-removed (ChainRemoved at 25,448,771, BOB's selector) back the text; chains-in-use lacks BOB; third condition fails, so MEDIUM as if open follows."
   claims: "6fa771f4574e96586d2178bea76623d11c81c20b6556da8d682f28f89ad3b0fc"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no-right: the pool lacks the mint role (false at the block); admin Safe 0x0c2bc4d2 is 3 of 5, give-right passes from it, a stranger reverts; the action now keeps the right away."
+  claims: "81ab1703d9e07cb24abc9cea97bedf96d0e918182eb6263d06003f4ea92631b2"
 related:
 - contract-7b6e9ea7-ccip-commit-signers
 checks:
+- id: no-right
+  call: "0xe7c253ead50976caf7b0c2cbca569146a7741b50"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e9044", "0xd4304d2d5c9cdf63124fd2a6c814f6b4f85925d9"]
+  is: false
+  says: "this pool does not hold the right to mint SolvBTC.BERA"
+  for: [notes, action]
+- id: admin-need
+  call: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "Solv's account 0x0c2bc4d2 is a Safe that needs three signatures"
+  for: [notes, action]
+- id: admin-owners
+  call: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  fn: "getOwners()(address[])"
+  is: ["0x6f8d3549eaa993755a99536566a4849b78517969", "0x9a8542e1ccdc64a83356528c9739593c14b4e1ab", "0x81a3cb4fcaf11d55bd098175399df09fb7970501", "0x69638e337cdf22d68caf227a0ee72b6ed1d89caa", "0x7a11e44842f4a371d35b78f928e7a0dbd775ab76"]
+  says: "of its five owners"
+  for: [notes, action]
+- id: give-right
+  call: "0xe7c253ead50976caf7b0c2cbca569146a7741b50"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  is: "0x"
+  says: "the token's admin may give the mint right to another contract"
+  for: [notes]
+- id: give-right-other
+  call: "0xe7c253ead50976caf7b0c2cbca569146a7741b50"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
+- id: other-chains
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6a31d2ca3be444fb1f0c39dff51b3589ea855673/shared-infrastructure/other-chains.md
+  says: "who owns the pools and tokens on the other chains, read once on 2027-01-02"
+  for: [notes]
 - id: token
   call: '0xd4304d2d5c9cdf63124fd2a6c814f6b4f85925d9'
   fn: getToken()(address)
@@ -310,6 +353,8 @@ This pool minted SolvBTC.BERA when CCIP delivered a message, and six forged sign
 
 The off-ramp turns a message into a call of releaseOrMint on the pool that the registry names for the token. This pool isn't named any more, and no chain is set up on it any more. None of the oldest off-ramps, which keep a list of their own, names it. To open it again, the registry must name it, a chain must be set up on it.
 
+Who can fix it: SolvBTC.BERA's admin, Solv's Safe 0x0c2bc4d2. It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right); this pool does not hold it today (no-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on BNB Chain, Berachain and BOB, can follow: CCIP's own accounts own the pools there, and the same Safe owns the token (other-chains). So MEDIUM holds.
+
 ### Checks
 
 - eth_getCode at block 26,740,000: 17,051 bytes
@@ -327,3 +372,5 @@ The off-ramp turns a message into a call of releaseOrMint on the pool that the r
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26740000.
 - 2026-12-30: filed as a dormant pool (#209), after the census asked for a card per closed bridge.
 - 2026-12-30: checks added that the pool served BOB and dropped it (#6680).
+- 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).
+- 2027-01-02: checks say what the admin is; the action no longer asks for a right the pool has lost (#7479).

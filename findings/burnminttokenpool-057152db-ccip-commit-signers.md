@@ -4,7 +4,7 @@ format: 2
 title: "Forged CCIP messages mint sUSD through an old pool"
 status: confirmed
 severity: MEDIUM
-justification: "Six forged signer keys and a sender mint sUSD; it is the token's only CCIP pool, so the fix is a new one."
+justification: "Six forged signer keys and a sender mint sUSD; its admin can move the mint right to a safer bridge, once one exists."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,9 +30,27 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Move sUSD's bridge to a pool that checks post-quantum signatures, once CCIP offers one, then retire this pool."
+action: "Give the mint right to a bridge contract that checks post-quantum signatures, point the other chains at it, then revoke this one."
 evidence_level: executed
 checks:
+- id: move-right
+  call: "0xffffffaeff0b96ea8e4f94b2253f31abdd875847"
+  data: "0x10d5280500000000000000000000000080226fc0ee2b096224eeac085bb9a8cba1146f7d0000000000000000000000001111111111111111111111111111111111111111"
+  from: "0xeb3107117fead7de89cd14d463d340a2e6917769"
+  is: "0x"
+  says: "Synthetix's Safe, through its core contract, names another contract as the one CCIP pool that may mint sUSD"
+  for: [justification, action, notes]
+- id: move-right-other
+  call: "0xffffffaeff0b96ea8e4f94b2253f31abdd875847"
+  data: "0x10d5280500000000000000000000000080226fc0ee2b096224eeac085bb9a8cba1146f7d0000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
+- id: other-chains
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6a31d2ca3be444fb1f0c39dff51b3589ea855673/shared-infrastructure/other-chains.md
+  says: "who owns the pools and tokens on the other chains, read once on 2027-01-02"
+  for: [notes]
 - id: pays
   source: "0x057152db365b47851b0a0bd431644b8ee21fe1b4"
   file: "src/v0.8/ccip/pools/BurnMintTokenPool.sol"
@@ -153,6 +171,18 @@ checks:
   is: [100000000000000000000000, 1798577879, true, 100000000000000000000000, 167000000000000000000]
   says: "for the OP Mainnet off-ramp the pool lets 100,000 sUSD through at once and refills 167 a second"
   for: [what, evidence-2, notes]
+- id: admin-need
+  call: "0xeb3107117fead7de89cd14d463d340a2e6917769"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "Synthetix's account 0xeb310711 is a Safe that needs four signatures"
+  for: [notes, action]
+- id: admin-owners
+  call: "0xeb3107117fead7de89cd14d463d340a2e6917769"
+  fn: "getOwners()(address[])"
+  is: ["0xec99e3197f794487be7f2a5e4f1a586504262b19", "0xb9c0e8e336f0b7ede716d18b57cb2104c9858228", "0x8117a2708ad8c7ad4a58b2a0e1a53902a4431778", "0x1c8236b406911a376369e33d39189f1b4b39f27d", "0x599e835cbfc903ef09f3dd5e08d1cf63c32af8d8", "0x347c3190bd015fbd0e47fb90aa4917138a8a32fe", "0x01c46b12a16933bd38e2cd8a5fa567ced7f48f70"]
+  says: "of its seven owners"
+  for: [notes, action]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -165,6 +195,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the old OP Mainnet off-ramp still names the pool and a simulated message mints 1,000 sUSD; its own limit is 100,000 at once, 167 a second; dropping it would close sUSD's only route: MEDIUM."
   claims: "5afbf4d6638ba7e62460b355ac8e165736f6c968902c7e73d3d1a9e131019354"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every sentence on who moves the mint right has its passing check: the Safe's call, stranger refused, 4 of 7, the seven owners; the other chains match the record. Rating, value, whose unchanged."
+  claims: "9c236a1efd93207ff8e6a97f04c2c9b9ab7e65c8e73ac6211fdf03c1f871fcd0"
 related: [commitstore-4af4b497-ocr-don-ecdsa-signers]
 ---
 
@@ -186,7 +222,7 @@ This pool predates CCIP's router checks: releaseOrMint runs for an off-ramp on t
 
 Who can change it: CCIP's timelock 0x44835bbb owns the pool and the off-ramp. Taking the pool off the list ends the forgery but also closes sUSD's only CCIP route, and nothing read here shows that this strands nobody.
 
-Rating: the fix is a new pool with a post-quantum check, once one exists: MEDIUM.
+Who can fix it: sUSD's admin, Synthetix's Safe 0xeb310711 (four of seven signatures; admin-need, admin-owners), which owns its core contract. It can move the mint right to a bridge with its own post-quantum check, in one call, which names the contract that may mint sUSD for CCIP and drops this one (move-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on OP Mainnet, can follow: CCIP's own account owns the pool there, and Synthetix's core contract owns the token (other-chains). The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
 
 ### Checks
 
@@ -205,3 +241,5 @@ Rating: the fix is a new pool with a post-quantum check, once one exists: MEDIUM
 - 2026-12-30: found from parithosh's list of old pools that v1.2 off-ramps still name (#6611, comment 8219654383); judgment and checks written.
 - 2026-12-31: the pool's limit for the off-ramp read and added, closing the card's question (#7094).
 - 2027-01-01: confirmed by a second reader, outside its finder's sessions (#7094).
+- 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).
+- 2027-01-02: checks say what the account is that can make the move (#7479).

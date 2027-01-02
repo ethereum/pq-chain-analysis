@@ -4,7 +4,7 @@ format: 2
 title: Forged CCIP signatures mint Solv BTC on Ethereum
 status: confirmed
 severity: MEDIUM
-justification: Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists.
+justification: "Forged CCIP signatures mint the token; its admin can move the mint right to a safer bridge, once one exists."
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Point the pool at a router whose off-ramps check post-quantum signatures, once one exists; until then keep its limits low.
+action: "Give the mint right to a bridge contract that checks post-quantum signatures, point the other chains at it, then revoke this one."
 evidence_level: executed
 sources:
 - who: parithosh:01a25a43-beea, Claude
@@ -44,10 +44,73 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Closed: the stale note is gone; fees (9 WETH transfers from the OnRamp, which onramp names) and takes-fees (owner withdraws, a stranger is refused) back whose=operator; the rest is unchanged."
   claims: "02fc2e71e55d3d66c750a112bc857e4d31e6bb5ee6bd4df627144f3f8c1626df"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Admin timelock 0xfd4b809a waits 259,200 s; Safe 0x0c2bc4d2 (3 of 5, plain keys) has proposer and executor roles there; give-right and take-right pass from the timelock, a stranger reverts."
+  claims: "eca7b0b8526d04e7c24159adf255f6b40f7e34ab7b1a35b284d00576ea38e370"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
 checks:
+- id: admin-wait
+  call: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  fn: "getMinDelay()(uint256)"
+  is: 259200
+  says: "the admin 0xfd4b809a is a timelock that waits three days"
+  for: [notes, action]
+- id: admin-proposer
+  call: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"]
+  is: true
+  says: "the Safe 0x0c2bc4d2 proposes its orders"
+  for: [notes, action]
+- id: admin-executor
+  call: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"]
+  is: true
+  says: "and executes them"
+  for: [notes, action]
+- id: proposer-need
+  call: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "Solv's account 0x0c2bc4d2 is a Safe that needs three signatures"
+  for: [notes, action]
+- id: proposer-owners
+  call: "0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d"
+  fn: "getOwners()(address[])"
+  is: ["0x6f8d3549eaa993755a99536566a4849b78517969", "0x9a8542e1ccdc64a83356528c9739593c14b4e1ab", "0x81a3cb4fcaf11d55bd098175399df09fb7970501", "0x69638e337cdf22d68caf227a0ee72b6ed1d89caa", "0x7a11e44842f4a371d35b78f928e7a0dbd775ab76"]
+  says: "of its five owners"
+  for: [notes, action]
+- id: give-right
+  call: "0x7a56e1c57c7475ccf742a1832b028f0456652f97"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  is: "0x"
+  says: "the token's admin may give the mint right to another contract"
+  for: [justification, action, notes]
+- id: take-right
+  call: "0x7a56e1c57c7475ccf742a1832b028f0456652f97"
+  data: "0xd547741f21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e9044000000000000000000000000df4cd86259bee33bf74e94c8207e9cd44cfd2e94"
+  from: "0xfd4b809ad88db6ca9dbb295a4b9d23bb0093f497"
+  is: "0x"
+  says: "and may take it from this pool"
+  for: [justification, action, notes]
+- id: give-right-other
+  call: "0x7a56e1c57c7475ccf742a1832b028f0456652f97"
+  data: "0x2f2ff15d21c4541be81880876bb5b786c07d484291318693feeeefe46b97010f158e90440000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
+- id: other-chains
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6a31d2ca3be444fb1f0c39dff51b3589ea855673/shared-infrastructure/other-chains.md
+  says: "who owns the pools and tokens on the other chains, read once on 2027-01-02"
+  for: [notes]
 - id: fees
   logs: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
   topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
@@ -405,7 +468,7 @@ This pool mints Solv BTC on Ethereum when a CCIP off-ramp delivers a message. Wi
 
 releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then mints the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the transactions of the sender are public, so their public keys are too. The mint was simulated from that off-ramp for 2,500,000,000 SolvBTC; from another account the same call reverts.
 
-Rated MEDIUM: the owner runs the pool and can point it at another router, so the fix is in its own administration's hands, but off-ramps that check a post-quantum signature have to exist first. Lowering the limits or removing the chains only slows or closes the pool and is no fix.
+Who can fix it: SolvBTC's admin, the contract 0xfd4b809a, Solv's timelock with a three-day delay, for which the Safe 0x0c2bc4d2 acts on three of five signatures (admin-wait to proposer-owners). It can move the mint right to a bridge with its own post-quantum check, by giving it to the new contract (give-right) and then taking it from this pool (take-right). Taking the right away alone is no fix: it strands the tokens on the other chains. Their sides, on the 16 EVM chains read and Solana, can follow: CCIP's own accounts own the pools there, and Solv's Safe owns the token on 14 of those chains (other-chains). The pool's owner, CCIP's timelock 0x44835bbb, is a second party that can act. So MEDIUM holds.
 
 ### Checks
 
@@ -425,3 +488,5 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
 - 2026-12-30: the owner's timelock, its proposers and its delay are read (#6579).
 - 2026-12-30: whose corrected from users to operator, and the note on the pool's holdings (#6579): the WETH is the pool's share of the fees.
+- 2027-01-02: #7479: the card names the token's own admin and the move of the mint right as the fix. MEDIUM stays (the census).
+- 2027-01-02: checks say what the account is that can make the move (#7479).
