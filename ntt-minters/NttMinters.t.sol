@@ -61,12 +61,30 @@ contract NttMinters {
         got = t.balanceOf(ME) - b;
     }
 
+    // The amount: the supply, or less where the token's cap, the manager's inbound capacity (above it a transfer waits in a
+    // queue) or the 8-decimal trimmed amount (a uint64) allow less.
+    function amountFor(address mgr, uint16 src) internal returns (uint256 want) {
+        T t = T(Mgr(mgr).token()); uint256 s = t.totalSupply(); want = s;
+        (bool hc, bytes memory cr) = address(t).staticcall(abi.encodeWithSignature("cap()"));
+        if (hc && cr.length == 32) { uint256 c = abi.decode(cr, (uint256)); emit log_named_uint("token's own cap, whole tokens", c / 10 ** t.decimals()); if (c - s < want) want = c - s; }
+        (bool hq, bytes memory qr) = mgr.staticcall(abi.encodeWithSignature("getCurrentInboundCapacity(uint16)", src));
+        if (hq && qr.length == 32) { uint256 q = abi.decode(qr, (uint256)); emit log_named_uint("inbound capacity now, whole tokens", q / 10 ** t.decimals()); if (q < want) want = q; }
+        uint256 td = t.decimals() > 8 ? 8 : t.decimals(); uint256 most = uint256(type(uint64).max) * 10 ** (t.decimals() - td); if (most < want) want = most;
+    }
+
     function run(address mgr, uint16 src) internal {
         T t = T(Mgr(mgr).token()); uint256 s = t.totalSupply(); emit log_named_uint("supply, whole tokens", s / 10 ** t.decimals());
-        (bool ok1, uint256 g1) = forge(mgr, src, s, true); require(!ok1 && g1 == 0, "one signature short passed"); emit log("one signature short: refused");
-        (bool ok2, uint256 g) = forge(mgr, src, s, false); require(ok2, "forged delivery failed");
+        uint256 want = amountFor(mgr, src);
+        (bool ok1, uint256 g1) = forge(mgr, src, want, true); require(!ok1 && g1 == 0, "one signature short passed"); emit log("one signature short: refused");
+        (bool ok2, uint256 g) = forge(mgr, src, want, false); require(ok2 && g > 0, "forged delivery failed");
         emit log_named_uint("forger got, whole tokens", g / 10 ** t.decimals()); emit log_named_uint("RAW GOT", g); emit log_named_uint("supply grew, raw", t.totalSupply() - s);
     }
 
     function test_164be303() public { run(0x164Be303480f542336bE0bBe0432A13b85e6FD1b, 30); } // WCT, from Base (Wormhole chain 30)
+    function test_e334fe70() public { run(0xE334fe70a1049a9759d72676CE745FF7dA7a04cB, 59); } // CTC, from Wormhole chain 59
+    function test_13916d0d() public { run(0x13916D0daB357DCBAa1600b594d62C641840686A, 30); } // MEZO, from Base
+    function test_3c100d5a() public { run(0x3c100D5AfB0dDb41aC0D1e374040B8255b38f78a, 30); } // ASSDAQ, from Base
+    function test_d56541b7() public { run(0xD56541B73402519Ffc6CA32596ed2A1179752184, 1); } // QBIO, from Solana
+    function test_fd159675() public { run(0xfd1596754ca56f32C7A170861bC402A22455dDBb, 1); } // KEKE, from Solana
+    function test_433b9580() public { run(0x433b9580954818D27cD4BC89D3614Bb703562a69, 24); } // FASH, from Optimism
 }
