@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checks ok: mint line 34, two verifiers over three keys on Polygon zkEVM, owner switch passes and is refused from another, run and route scan back the route and key counts"
   claims: "5e4f1bd040387366f58329aab71ad6d88c25d9de4dba660eaf4706569f8c19ab"
+- who: "skylenet:T-01a2d566-8563-7652-be1b-e161ed8cd94c, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks ok: mint line 34, two verifiers over three keys on Polygon zkEVM, owner switch passes and is refused from another, run and route scan back the route and key counts"
+  claims: "0ce5dd1c512fd48a37c5f01f0335337f2ca63bb059392391afbaa61afd60b05d"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
@@ -203,7 +209,7 @@ This LayerZero v1 bridge mints TUP when a message from Polygon zkEVM or another 
 
 ### Mechanism
 
-The app is on LayerZero v1's endpoint 0x66a71dce with receive library version 5, ReceiveUln301 0x245b6e8f; the executor calls commitVerification, which delivers the packet through the v1 endpoint. The app checks the sender it trusts for the chain, and its credit mints through the token (node_modules/@layerzerolabs/solidity-examples/contracts/token/oft/OFT.sol line 34). Trusted senders are set for 102 (BNB Chain), 106 (Avalanche), 109 (Polygon), 110 (Arbitrum), 112 (Fantom), 125 (Celo), 145 (Gnosis), 158 (Polygon zkEVM), 167 (Moonriver), 184 (Base), 214 (Scroll) (routes); the weakest is Polygon zkEVM (route 158), needing two verifiers and three keys.
+The app is on LayerZero v1's endpoint 0x66a71dce with receive library version 5, ReceiveUln301 0x245b6e8f; commitVerification delivers the packet. The app checks its trusted sender, and its credit mints through the token (node_modules/@layerzerolabs/solidity-examples/contracts/token/oft/OFT.sol line 34). Trusted senders are set for 102 (BNB Chain), 106 (Avalanche), 109 (Polygon), 110 (Arbitrum), 112 (Fantom), 125 (Celo), 145 (Gnosis), 158 (Polygon zkEVM), 167 (Moonriver), 184 (Base), 214 (Scroll) (routes); the weakest is Polygon zkEVM (route 158), needing two verifiers and three keys.
 
 Who can change it: the owner, a plain key (42 transactions), sets the verifiers through the app's setConfig: one key, fewer than the route's three (switch, refused from another). LayerZero's OneSig 0xbe010a7e, five of nine signers, owns the endpoint and the library and can change their defaults (lz-endpoint-owner, lz-threshold, lz-signers): more keys.
 
@@ -219,16 +225,16 @@ Rating: one setting, but no verifier checks post-quantum signatures today ("A se
 - value at block 26,740,000: 0.01 ETH + 0 priced tokens = $11
 - `value.usd` is what the contract holds; what minted tokens would sell for was not measured.
 - One verifier short in the run is refused.
-- Every LayerZero v1 chain id from 101 to 459 read for a trusted sender (routes): 11 routes; 112 (Fantom) 5, 158 (Polygon zkEVM) 3, the other 9 six.
+- Every LayerZero v1 chain id from 101 to 459 read for a trusted sender (routes): 11 routes; 112 (Fantom) 5, 158 (Polygon zkEVM) 3, the rest 6.
 - Fewest keys: three, through Polygon zkEVM (route 158), with 0x589dedbd (2), 0xa59ba433 (1) (verifiers, quorums, run). The owner needs one, fewer than that (switch).
-- Runs: Polygon zkEVM (run). Not run: the other routes, which need as many keys or more, and a pause by the team.
+- Runs: Polygon zkEVM (run). Not run: the other routes, which need as many keys or more, and a team pause.
 - Team: the verified source names the contract TimeIsUp (project).
-- whose: poolBalance (0.00701633 ETH) is what TUP sellers can take; toBeShared (0.00038738 ETH) is split, a quarter (0.00009685 ETH, 1.31%) to the employer 0xc22bb320 and the rest to holders and liquidity; both parts, so mixed.
+- whose: poolBalance (0.00701633 ETH) is what TUP sellers can take; toBeShared (0.00038738 ETH) is split, a quarter (1.31%) to the employer 0xc22bb320 and the rest to holders and liquidity; both parts, so mixed.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611).
-- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route (Polygon zkEVM), or switching the verifiers first (#7194).
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route (Polygon zkEVM), or switching the verifiers first (#7194); corrected from BNB Chain (six keys) to Polygon zkEVM (158), two verifiers and three keys.
 - 2027-01-02: confirmed by skylenet:T-01a2d566-8563-7652-be1b-e161ed8cd94c (#7502): every route read.
 - 2027-01-02: whose read from the payers and the split of the balance; see Checks.

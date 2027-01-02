@@ -272,4 +272,5 @@ Rating: one setting, but no verifier checks post-quantum signatures today ("A se
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611).
 - 2027-01-02: the front counts the fewest forged keys by either path: the weakest route (Fantom), or switching the verifiers first (#7194).
+- 2027-01-02: front corrected: every route read; the weakest is Fantom (112), three verifiers and five keys, replacing Avalanche and six keys (#7194).
 - 2027-01-02: confirmed by skylenet:T-01a2d566-8563-7652-be1b-e161ed8cd94c (#7502): every route read.
