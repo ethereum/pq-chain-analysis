@@ -2,9 +2,9 @@
 id: omni2-e76b4bd9-dvn-mint
 format: 2
 title: "Forged LayerZero messages mint OMNI2.0 without backing"
-status: candidate
+status: confirmed
 severity: HIGH
-justification: "Forged verifier keys mint OMNI2.0 at will; its owner is renounced, so its administration cannot switch the verifiers."
+justification: "Forged verifier keys mint OMNI2.0 at will; its owner is renounced, so no own fix, and no originals are locked."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0xe76b4bd9b889e34c4b7d9ce888ec2c3954f980c9"
   name: "OMNI2"
-  project:
+  project: omnicat
   label:
   code: verified
   code_url: https://etherscan.io/address/0xe76b4bd9b889e34c4b7d9ce888ec2c3954f980c9#code
@@ -108,32 +108,32 @@ checks:
   fn: "owner()(address)"
   is: "0x0000000000000000000000000000000000000000"
   says: "its owner: none, ownership was renounced"
-  for: [justification, action, notes]
+  for: [what, justification, action, notes]
 - id: "app-config"
   call: "0x245b6e8ffe9ea5fc301e32d16f66bd4c2123eefc"
   data: "0x39e3f938000000000000000000000000e76b4bd9b889e34c4b7d9ce888ec2c3954f980c90000000000000000000000000000000000000000000000000000000000000066"
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
   says: "the app set no verifiers of its own, so the route follows the library's default"
-  for: [justification, action, notes]
+  for: [what, justification, action, notes]
 - id: "library-owner"
   call: "0x245b6e8ffe9ea5fc301e32d16f66bd4c2123eefc"
   fn: "owner()(address)"
   is: "0xbe010a7e3686fdf65e93344ab664d065a0b02478"
   says: "the owner of LayerZero's library, who sets the default"
-  for: [justification, action, notes]
+  for: [what, justification, action, notes]
 - id: "default-switch"
   call: "0x245b6e8ffe9ea5fc301e32d16f66bd4c2123eefc"
   data: "0x29460b0b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000660000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0xbe010a7e3686fdf65e93344ab664d065a0b02478"
   is: "0x"
-  says: "called by that owner, a new default for BNB Chain is set"
-  for: [justification, action]
+  says: "called by that owner, a default verifier config for BNB Chain is accepted"
+  for: [what, justification, action, notes]
 - id: "default-switch-other"
   call: "0x245b6e8ffe9ea5fc301e32d16f66bd4c2123eefc"
   data: "0x29460b0b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000660000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x1111111111111111111111111111111111111111"
   reverts_with: "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000204f776e61626c653a2063616c6c6572206973206e6f7420746865206f776e6572"
-  says: "anyone else is refused"
+  says: "another account is refused"
   for: [notes]
 - id: "run"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/b2f97523c9361a0b31a034fc95ccb0828decdd96/lz1-minters-2/run-1.txt"
@@ -143,6 +143,43 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/b2f97523c9361a0b31a034fc95ccb0828decdd96/lz1-minters-2/Lz1Minters2.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "routes"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/43371ce6cb32dd47f0d4e295ca00c89ca085b6a5/minter-routes-7502/routes.txt"
+  says: "every LayerZero v1 chain id from 101 to 459 read for a trusted sender, with each route's verifiers and keys"
+  for: [what, notes]
+- id: "routes-script"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/43371ce6cb32dd47f0d4e295ca00c89ca085b6a5/minter-routes-7502/lz1routes.py"
+  says: "the script that read them"
+  for: [notes]
+- id: "lz-endpoint-owner"
+  call: "0x66a71dcef29a0ffbdbe3c6a460a3b5bc225cd675"
+  fn: "owner()(address)"
+  is: "0xbe010a7e3686fdf65e93344ab664d065a0b02478"
+  says: "LayerZero's OneSig owns the endpoint"
+  for: [notes]
+- id: "lz-threshold"
+  call: "0xbe010a7e3686fdf65e93344ab664d065a0b02478"
+  fn: "threshold()(uint256)"
+  is: 5
+  says: "the OneSig acts on five of its nine signers"
+  for: [what, justification, notes]
+- id: "lz-signers"
+  call: "0xbe010a7e3686fdf65e93344ab664d065a0b02478"
+  fn: "totalSigners()(uint256)"
+  is: 9
+  says: "it has nine signers"
+  for: [what, justification, notes]
+- id: "high-peers"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/43371ce6cb32dd47f0d4e295ca00c89ca085b6a5/minter-routes-7502/high-peers.md"
+  says: "the remote peers mint and burn: no originals are locked to release"
+  for: [justification, notes]
+- id: "project"
+  source: "0xe76b4bd9b889e34c4b7d9ce888ec2c3954f980c9"
+  file: "OMNI2.sol"
+  line: 2329
+  has: 'OFTV2("Omnicat 2.0", "OMNI2.0", _sharedDecimals, _layerZeroEndpoint)'
+  says: "the verified source names the token Omnicat 2.0"
+  for: [project]
 - id: peers-read
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/72282c222b6656bab11e50d8a8215a0849952a4a/minter-peer-escrow/peers.md"
   says: "on every EVM peer token() is the peer itself with a balance of 0"
@@ -152,46 +189,69 @@ sources:
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
-related: []
+reviews:
+- who: "skylenet:T-01a2d566-8563-7652-be1b-e161ed8cd94c, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks ok: four verifiers over six keys on each route, renounced owner, OneSig 5-of-9 default switch passes and is refused from another, run and route scan back the counts"
+  claims: "a7dd5580cedf74ce87ab5b2cc57559db84dc317ed20b9bc8d3780e3221e01714"
+- who: "skylenet:T-01a2d566-8563-7652-be1b-e161ed8cd94c, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks ok: four verifiers over six keys on each route, renounced owner, OneSig 5-of-9 default switch passes and is refused from another, peers burn and mint, run and route scan back the counts"
+  claims: "2c5b10bbaa2c2469892812705e6c1858e8b2b137504a284f3a66c70581f553b6"
+- who: "skylenet:T-01a2d566-8563-7652-be1b-e161ed8cd94c, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks ok: four verifiers over six keys on each route, renounced owner, OneSig 5-of-9 default switch passes and is refused from another, peers burn and mint, run and route scan back the counts"
+  claims: "642ecb7eddce03196d54818c8f161ae24f6f4756a614a0d5351eb70ff24de498"
+related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-This LayerZero v1 bridge mints OMNI2.0 when a message from BNB Chain says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys mints OMNI2.0 at will.
+With five forged keys of LayerZero's OneSig, which can switch the default verifiers first, or six verifier keys on any of its three routes, a quantum attacker mints OMNI2.0 at will. Its owner is renounced.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0xe76b4bd9b889e34c4b7d9ce888ec2c3954f980c9#code) mints whatever amount a delivered transfer states.
-- [LayerZero's library](https://etherscan.io/address/0x245b6e8ffe9ea5fc301e32d16f66bd4c2123eefc#readContract) lets a message from BNB Chain through once four verifiers have signed it.
+- [LayerZero's library](https://etherscan.io/address/0x245b6e8ffe9ea5fc301e32d16f66bd4c2123eefc#readContract) lets a message from any route through once four verifiers sign it; [LayerZero's OneSig](https://etherscan.io/address/0xbe010a7e3686fdf65e93344ab664d065a0b02478) can set new defaults with five keys.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/b2f97523c9361a0b31a034fc95ccb0828decdd96/lz1-minters-2/run-1.txt), test keys in the verifiers' place mint 230,999,001 OMNI2.0, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The app is on LayerZero v1's endpoint 0x66a71dce with receive library version 5, ReceiveUln301 0x245b6e8f, which takes a packet once the app's DVNs verify it; the executor then calls commitVerification, which delivers it through the v1 endpoint. The app checks the sender it trusts for the chain, and its credit mints through the token (OMNI2.sol line 2267). The route from BNB Chain needs four verifiers: 0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433; together they need six keys. A failed credit would be stored by the non-blocking app rather than revert.
+The app is on LayerZero v1's endpoint 0x66a71dce, receive library version 5 (ReceiveUln301 0x245b6e8f); commitVerification delivers it. The app checks its trusted sender and mints through the token (OMNI2.sol line 2267). Trusted senders: 102 (BNB Chain), 109 (Polygon), 111 (Optimism) (routes); each needs six keys.
 
-Who can change it: nobody on the app's side: its ownership is renounced and it set no verifiers of its own, so the route follows ReceiveUln301's default, which the library's owner 0xbe010a7e (a contract of 7,197 bytes) can change in one call.
+Who can change it: nobody on the app's side: ownership is renounced, no verifiers set, so every route uses the library's default. LayerZero's OneSig 0xbe010a7e, five of nine signers, owns the endpoint and library and can set a new default (default-switch; lz-endpoint-owner, lz-threshold, lz-signers): five keys, fewer than six, but shared infrastructure, not a fix (census, 2027-01-02). Remote peers mint and burn (high-peers, peers-read): a forged mint creates new units only; a market pool is not pooled value (census, #7302).
 
-Rating: nobody in the app's own administration can switch the verifiers. LayerZero's default is shared infrastructure: its owner's setting could be made, but it counts only from the day LayerZero says it will (census, 2027-01-02). HIGH.
+Rating: nobody in the app's administration can switch the verifiers, and no pooled value is locked or released: HIGH.
 
 ### Checks
 
 - eth_getCode at block 26,740,000: 17,587 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- not a proxy: no DELEGATECALL, upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,740,000: no answer
 - Sourcify for 0xe76b4bd9b889e34c4b7d9ce888ec2c3954f980c9: verified, name OMNI2
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
-- `value.usd` is what the contract itself holds. What the minted tokens would sell for was not measured.
-- Refused in the run: the same message with one verifier missing.
-- Not run: other routes, and a pause by the team.
-- Peers on other chains (record: check peers-read), read with public RPCs on 2027-01-02: on BNB Chain, Polygon and Optimism, token() is the peer itself and its own balance is 0, so those peers burn and mint and hold no escrow.
+- `value.usd` is what the contract holds, not what minted tokens would sell for.
+- One verifier short in the run is refused.
+- Every LayerZero v1 chain id from 101 to 459 read for a trusted sender (routes): 102, 109, 111; six keys each.
+- Fewest keys: six, through any route, with 0x38027580 (2), 0x589dedbd (2), 0xa4fe5a5b (1), 0xa59ba433 (1) (verifiers, quorums, run); OneSig needs five (lz-threshold).
+- Runs: BNB Chain (run). Not run: the other routes, which need as many keys or more, and a team pause.
+- Team: the verified source names Omnicat 2.0 (project).
+- Peers on other chains (peers-read), read on 2027-01-02: on BNB Chain, Polygon and Optimism, token() is the peer itself, balance 0: they burn and mint, holding no escrow.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
-- 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
-- 2027-01-02: HIGH on the census's ruling (via the lead on #6611): a messaging layer's operator is shared infrastructure, not the app's administration.
-- 2027-01-02: peers on other chains read for the home-lockbox rule (#7524): no EVM peer escrows the token.
+- 2027-01-02: found in the list of contracts that minted on another chain's message (#209, #6611).
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route (BNB Chain), or switching the verifiers first (#7194).
+- 2027-01-02: confirmed by skylenet:T-01a2d566-8563-7652-be1b-e161ed8cd94c (#7502): every route read.
+- 2027-01-02: HIGH holds: no originals are locked (high-peers), a market pool is not pooled value (#7302), and a messaging layer's operator is shared infrastructure, not the app's administration (census, #6611).
+- 2027-01-02: peers read for the home-lockbox rule (#7524): no EVM peer escrows the token.

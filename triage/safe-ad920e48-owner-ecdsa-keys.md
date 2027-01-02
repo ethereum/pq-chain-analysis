@@ -219,6 +219,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/368c9a00388d6734fc673bd23859b54980a4a1e4/safe-cards/whose/group-b2.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [whose, notes]
+- id: validators
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/cc0238653032f691b83f4432a7661e1bf3e3de82/validator-withdrawals/ad920e48.md"
+  says: "all 60 validators that paid out to this Safe are withdrawn, with a balance of 0 at the block"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-02
@@ -257,6 +261,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
 - value at block 26,740,000: 0.00 ETH + 4 priced tokens = $1,448,205
 - No module and no guard at the block, so no other key set moves the money.
+- Nothing is staked any more: 60 validators had this Safe as their withdrawal address, and at the block all 60 had been paid out in full and held nothing (validators). So the keys reach no stake.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: WBTC $1.45M.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $921k and took out $179k, 0x83c8b5be the most. No owner was ever removed. Of what it holds today, about 14% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x73eabc8a ($567k), 0xb1b8837b ($480k), 0xe07fa99d ($254k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
@@ -265,7 +270,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
 - 2027-01-02: kept a candidate: its own transactions made validator deposits whose withdrawal address is this Safe (#7517).
-
-### Questions
-
-- How much ETH is still staked with this Safe as withdrawal address? Its own transactions made 56 validator deposits (2,410 ETH) with its withdrawal credentials, 25 consolidations into two validators, and five exit or withdrawal requests, the last at block 25,411,347. A forger can request the rest out through the same contract. Reading it takes the beacon state at the block.
+- 2027-01-02: the validators read at the block; nothing is staked, so no question is left (#7517).
