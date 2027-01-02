@@ -139,6 +139,27 @@ checks:
   ref: "https://github.com/skylenet/pq-chain-analysis/blob/aeb805a4b2e1c131786c44c5005cca8ba528edea/minter-homes-7526/home.txt"
   says: "what the other chains answered"
   for: [notes]
+- id: "owner-mint"
+  source: "0x4a66e9a448bcbc34f9c646416be348dd5a054b2f"
+  file: "contracts/MyOFT.sol"
+  lines: [17, 19]
+  has: "function mintTo(address to, uint256 amount) external  onlyOwner"
+  says: "the owner mints any amount to anyone, with no message at all"
+  for: [what, evidence-2, notes]
+- id: "owner-mint-call"
+  call: "0x4a66e9a448bcbc34f9c646416be348dd5a054b2f"
+  data: "0x449a52f800000000000000000000000000000000000000000000000000000000c0ffee7700000000000000000000000000000000000000000000d3c21bcecceda1000000"
+  from: "0xbd96ce810533583090b27afe327de711b401840e"
+  is: "0x"
+  says: "from the owner, minting 1,000,000 CDEG to a stranger passes"
+  for: [what, evidence-2, notes]
+- id: "owner-mint-other"
+  call: "0x4a66e9a448bcbc34f9c646416be348dd5a054b2f"
+  data: "0x449a52f800000000000000000000000000000000000000000000000000000000c0ffee7700000000000000000000000000000000000000000000d3c21bcecceda1000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it is refused"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
@@ -151,17 +172,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BNB Chain route has one verifier 589dedbd, quorum 2; owner/delegate 0xbd96ce81 is a plain key with nonce 440 whose switch passes; home.txt shows the BNB end is the token itself"
   claims: "fc83c2e27aa5e0a0e470dab8c7b9ebe6e7981f9b19181dd98e35287adb39df27"
+- who: "skylenet:T-01a2d5ba-dc5c-7390-a76c-4dba9746ddbb, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner-mint reads mintTo onlyOwner at MyOFT.sol:17-19; mintTo of 1,000,000 CDEG passes from owner 0xbd96ce81 (plain key, nonce 440) and reverts 0x118cdaa7 from another; route is 1 verifier, quorum 2"
+  claims: "fcef8f0f02c0eea1abf687daee8f64c8c699cb5ef1a79709f2eda4fd280ae734"
 related: []
 ---
 
 ## What happens
 
-This LayerZero bridge mints CDEG when a message from BNB Chain says so. Two forged verifier keys are enough, or one forged key of the owner, a plain key that can switch the verifiers first. Either way a quantum attacker mints CDEG at will.
+This LayerZero bridge mints CDEG when a message from BNB Chain says so. Two forged verifier keys are enough, or one forged key of its owner 0xbd96ce81, a plain key that can mint directly or switch the verifiers. Either way a quantum attacker mints CDEG at will.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x4a66e9a448bcbc34f9c646416be348dd5a054b2f#code) mints whatever amount a delivered message states.
-- [One plain key](https://etherscan.io/address/0xbd96ce810533583090b27afe327de711b401840e) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from BNB Chain through once one verifier has signed it.
+- [One plain key](https://etherscan.io/address/0xbd96ce810533583090b27afe327de711b401840e) may [mint at will](https://etherscan.io/address/0x4a66e9a448bcbc34f9c646416be348dd5a054b2f#code) or replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from BNB Chain through once one verifier has signed it.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/566ae4920f933941f94aeb62b2abf1d598766146/message-minters-below-25/run-1.txt), test keys in the verifiers' place mint 996,883 CDEG, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -186,6 +213,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Refused in the run: the same message with one verifier missing.
 - Every LayerZero v2 chain id from 30100 to 30459 read for a peer at block 26,740,000 (routes); a second reading gave the same peers and keys.
 - Fewest keys: 2, through BNB Chain; the switch: one key, fewer than any route needs.
+- The owner also mints directly through its own mintTo (MyOFT.sol lines 17 to 19): it passes from the owner and is refused from another account (owner-mint, owner-mint-call, owner-mint-other). One key again.
 - Runs: BNB Chain (run). Not run: a pause by the team.
 - The other end of every open route is the token itself or a contract that mints and burns; none locks CDEG (home).
 
@@ -194,3 +222,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: confirmed by skylenet:T-01a2d5ba-dc5c-7390-a76c-4dba9746ddbb (#7526): every open route read; the front gives the fewest forged keys by either path, the weakest route or switching the verifiers first (#7194).
+- 2027-01-02: the front names the owner's direct mint through mintTo, one key (#7526, census 8305462774).
