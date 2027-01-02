@@ -1,0 +1,128 @@
+0x000000000eccff26b795f73fb0a70d48da657fef US Sonic Dollar {'UPGRADE': 'SAFE'}
+0x000000003c7f01b12c2d2097cf7b95358e7e5812 Frax USD {'owner': 'SAFE'}
+0x00000000ea10a9f51781a473c5fe4f90d0b1d5a8  {'owner': 'SAFE', 'UPGRADE': 'SAFE'}
+0x00000022da000002656c64d9ea6011ea952d008a USD Somnia {'UPGRADE': 'SAFE'}
+0x0000006d38568b00b457580b734e0076c62de659  {'UPGRADE': '1DAY-4of7'}
+0x000000ef4b36f9313a2f1fac475a25470b3d3a08  {'owner': 'SAFE', 'UPGRADE': 'SAFE'}
+0x00c242ca3ef5c2cb909ed3ed972b6f24624b4337 Fraxlend Interest Bearing frxUSD (KRWQ {'owner': 'SAFE', 'timelockAddress': 'SAFE'}
+0x0132f1cc5844f08b05ced7084ff3df3a3b582d43  {'owner': 'SAFE'}
+0x04acaf8d2865c0714f79da09645c13fd2888977f Wrapped Frax {'owner': 'SAFE', 'UPGRADE': '1DAY-4of7'}
+0x0601b72bef2b3f09e9f48b7d60a8d7d2d3800c6e Fraxlend Interest Bearing FRAX (Lido D {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0x069c24600c2a03147d4e1d9b04d193151676f577  {'owner': 'SAFE'}
+0x0b2c3df006b2bd43cbcc60075e7a0bf314474ed6  {'owner': '1DAY-4of7'}
+0x0ed8fa7fc63a8eb5487e7f87caf1ab3914ea4eca  {'owner': 'SAFE'}
+0x10f2773f54ca36d456d6513806aa24f5169d6765  {'owner': 'SAFE'}
+0x1a366b193f96d41b639dac749e6c1b64d79530bc  {'owner': 'SAFE'}
+0x1a4563f238fa693ba9771cdba5ee8280a114ed7e  {'owner': '1DAY-4of7'}
+0x1c0c222989a37247d974937782cebc8bf4f25733 Fraxlend Interest Bearing FRAX (FXB_4_ {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0x1c1649a38f4a3c5a0c4a24070f688c525ab7d6e6  {'owner': 'SAFE', 'UPGRADE': '1DAY-4of7'}
+0x1d95c12d7a8d525f8d8cb0c44814b12cd13dfa01 Fraxlend Interest Bearing USDC (Wrappe {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0x1f55a02a049033e3419a8e2975cf3f572f4e6e9a  {'owner': 'SAFE'}
+0x1fff4a418471a7b44efa023320e02dcdb486ed77 Fraxlend Interest Bearing FRAX (Curve. {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0x223a681fc5c5522c85c96157c0efa18cd6c5405c  {'owner': '1DAY-4of7'}
+0x23432452b720c80553458496d4d9d7c5003280d0  {'owner': 'SAFE'}
+0x251d07287c12707418a414b2c95436b4216b7bf4  {'owner': 'SAFE'}
+0x25e9aca5951262241290841b6f863d59d37dc4f0  {'owner': 'SAFE'}
+0x281e6cb341a552e4faccc6b4eef1a6fcc523682d Fraxlend Interest Bearing FRAX (Curve. {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0x28cdf6ce79702aaefbf217cf98cbd11f5639b9f1 Fraxlend Interest Bearing frxUSD (Stak {'owner': 'SAFE', 'timelockAddress': 'SAFE'}
+0x3046a74ff708774efbabba685b5b93fa1d134aeb  {'owner': '1DAY-4of7'}
+0x3077c833346501079afe93f7bb7ae88a6fbbc1f5  {'owner': 'SAFE'}
+0x32467a5fc2d72d21e8dce990906547a2b012f382 FraxlendV1 - Wrapped BTC/Frax - Variab {'owner': 'SAFE'}
+0x3281f2a1e0a3b818353f859c868c44748154b196  {'owner': 'SAFE'}
+0x331479ee10d47001eca71ca8c19795515a22d02d  {'owner': 'SAFE'}
+0x3432b6a60d23ca0dfca7761b7ab56459d9c964d0 Frax Share {'timelock_address': '2DAY', 'owner_address': 'SAFE'}
+0x37110563e3856d413b821f07c7e3991c4493673d Fraxlend Interest Bearing frxUSD (Wrap {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0x3835a58ca93cdb5f912519ad366826ac9a752510 FraxlendV1 - Curve DAO Token/Frax - Va {'owner': 'SAFE'}
+0x3ad4dc2319394bb4be99a0e4ae2abf7bcebd648e  {'owner': 'SAFE'}
+0x3c2f8c81c24c1c2acd330290431863a90f092e91  {'owner': 'SAFE', 'UPGRADE': 'SAFE'}
+0x3cdf7631aa3c8015445041ff4c5b91783ad53c1d  {'owner': '1DAY-4of7'}
+0x470c677af6cce089ac38245332bfa03b22b4caed Fraxlend Interest Bearing frxUSD (Wrap {'owner': 'SAFE', 'timelockAddress': 'SAFE'}
+0x48f32b7c960fd0280297f6f0182e2607a3398db5 Fraxlend Interest Bearing FRAX (Staked {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0x4f3f539803f864f66ac0caddcdb6b98d5679cc5c  {'owner': 'SAFE'}
+0x4f95c5ba0c7c69fb2f9340e190ccee890b3bd87c  {'owner': '4of7', 'UPGRADE': '1DAY-4of7'}
+0x53043dc135b68521834c06592fbefdd93e770e9d  {'owner': '1DAY-4of7'}
+0x537bed9200fc5a14ab56e554016753676eff12b0  {'owner': '4of7', 'UPGRADE': '2DAY'}
+0x54e20b542eed95e6c7d8f29ad46a3cf5661c3048 Fraxlend Interest Bearing frxETH (Wrap {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0x566a6442a5a6e9895b9dca97cc7879d632c6e4b0  {'owner': '4of7', 'UPGRADE': '1DAY-4of7'}
+0x5b4823dff96efe68f0a56736cc30f5e33e537527  {'owner': 'SAFE'}
+0x5dba9abb770d5726a679bb555cf41f6412e477b5  {'owner': 'SAFE'}
+0x5e7861ff98ae6ec84c0507a73f694ad0ee1688df  {'owner': 'SAFE'}
+0x5fbaa3a3b489199338fbd85f7e3d444dc0504f33  {'owner': '4of7', 'UPGRADE': '1DAY-4of7'}
+0x63e89638743a409e2389f06a3f778a4570314d7d  {'owner': 'SAFE', 'UPGRADE': 'SAFE'}
+0x66bf36dba79d4606039f04b32946a260bcd3ff52 Fraxlend Interest Bearing FRAX (Govern {'owner': 'SAFE'}
+0x694c245bcd2d41a808935b2f36706dddecf1bf81  {'owner': 'SAFE'}
+0x69c86335b75f2485cb4308075170820bb93fb028  {'owner': 'SAFE'}
+0x69dc4f46bb49cba89a95715923937de8a8f2071f  {'owner': '1DAY-4of7'}
+0x6ca2338a21b2fe9dd39040d2fe06aad861f77f95 Frax Bitcoin {'owner': 'SAFE', 'timelockAddress': 'SAFE'}
+0x6eca253b102d41b6b69ac815b9cc6bd47ef1979d  {'owner': 'SAFE'}
+0x7093f6141293f7c4f67e5efd922ac934402e452d Fraxlend Interest Bearing FRAX (ChainL {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0x7311cea93ccf5f4f7b789ee31eba5d9b9290e126  {'owner': 'SAFE', 'UPGRADE': '1DAY-4of7'}
+0x74f82bd9d0390a4180daaec92d64cf0708751759 Fraxlend Interest Bearing FRAX (Frax P {'owner': 'SAFE'}
+0x7640aeed096982adad9c8ba668ebe35c1f6551de Fraxlend Interest Bearing frxUSD (Curv {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0x76ff120ff669591b7cb5452995c0269437bea414 Fraxlend Interest Bearing FRAX (Wrappe {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0x78bb3aec3d855431bd9289fd98da13f9ebb7ef15 Fraxlend Interest Bearing FRAX (Staked {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0x794f6b13fbd7eb7ef10d1ed205c9a416910207ff FraxlendV1 - Wrapped Ether/Frax - Vari {'owner': 'SAFE'}
+0x7b4e88226db03ab90cb7c142c48614c152240895  {'owner': 'SAFE', 'UPGRADE': 'SAFE'}
+0x7b671c861cb894007f65f8192a85fac04fd85e40  {'owner': 'SAFE', 'UPGRADE': 'SAFE'}
+0x8087346b8865e5b0bf9f8a49742c2d83f6a50a6c Fraxlend Interest Bearing frxUSD (Savi {'owner': 'SAFE', 'timelockAddress': 'SAFE'}
+0x809d2fbffa273334b73a5d1f070ee421a0a4f3c1 Fraxlend Interest Bearing frxUSD (Conv {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0x82ec28636b77661a95f021090f6be0c8d379dd5d Fraxlend Interest Bearing FRAX (Maker) {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0x853d955acef822db058eb8505911ed77f175b99e Frax {'timelock_address': '2DAY', 'owner_address': 'SAFE'}
+0x860cc723935fc9a15ff8b1a94237a711dfef7857  {'owner': '4of7', 'UPGRADE': '1DAY-4of7'}
+0x8627b400f74d021b5371f25d27f6c298d87bd0ac  {'owner': 'SAFE'}
+0x869daace373ff687e65b2dc9aa80573391a93e0f  {'owner': 'SAFE'}
+0x88cfe9d75c5e0b78e43f67857c187229ce7771f7  {'owner': 'SAFE', 'UPGRADE': 'SAFE'}
+0x8ac28ab327f03c2ff2eb7d9f10776c652e1a7123  {'owner': 'SAFE'}
+0x8e5f09de0cd7841239410f929a905e214443d9e0 Fraxlend Interest Bearing frxUSD (Wrap {'owner': 'SAFE', 'timelockAddress': 'SAFE'}
+0x900909c07c2761d84c5d863ff5905102916df69c  {'owner': 'SAFE'}
+0x9033bad7aa130a2466060a2da71fae2219781b4b  {'owner': 'SAFE', 'UPGRADE': '1DAY-4of7'}
+0x909dbde1ebe906af95660033e478d59efe831fed  {'owner': 'SAFE'}
+0x95081db6a3ae3e1d14d66e68c703e463e4faf912  {'owner': 'SAFE'}
+0x9dc39d336b9d45c66cb52cb7b480a3597eedb22b  {'owner': 'SAFE'}
+0x9e819d09a59f72f3888f358338bdb33e5ce639b2 Test Token {'UPGRADE': 'SAFE'}
+0xa0e311912a0b0cf839bc77dbdc2de3c3e0846de4  {'owner': 'SAFE', 'UPGRADE': '1DAY-4of7'}
+0xa1d100a5bf6bfd2736837c97248853d989a9ed84 FraxlendV1 - Convex Token/Frax - Varia {'owner': 'SAFE'}
+0xa201e7bbb7ca60ab88514d12dd91fc6748e6d050 Fraxlend Interest Bearing frxUSD (Seni {'owner': 'SAFE', 'timelockAddress': 'SAFE'}
+0xa3d62f83c433e2a56af392e08a705a52ded63696  {'owner': 'SAFE', 'UPGRADE': 'SAFE'}
+0xa8f9e149cce34ec7f68af720d8551cb9b39ed1f1 Frax USD {'owner': 'SAFE'}
+0xaaa0ffe6cc29a9ae074cfac1fa9808c115cb7b8d  {'owner': 'SAFE'}
+0xab3cb84c310186b2fa4b4503624a5d90b5dcb22d Fraxlend Interest Bearing frxUSD (Stak {'owner': 'SAFE', 'timelockAddress': 'SAFE'}
+0xb25406cc87a4a84c2383324931ecc356d5aeed99  {'owner': 'SAFE'}
+0xb5a46f712f03808ae5c4b885c6f598fa06442684 Fraxlend Interest Bearing FRAX (Wrappe {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0xb5ae5b75c0df5632c572a657109375646ce66f90 Fraxlend Interest Bearing FRAX (Staked {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0xb818056c1b5e3e2c03fbc368b13d3e8f9ed40aa4  {'owner': 'SAFE'}
+0xbbc424e58ed38dd911309611ae2d7a23014bd960  {'owner': 'SAFE', 'UPGRADE': '1DAY-4of7'}
+0xbe3b0c563eb6aa759752248ff38da66d8e9867c4  {'owner': 'SAFE'}
+0xc045a53936d793839bfca146058976ef4285161e Fraxlend Interest Bearing frxUSD (Stak {'owner': 'SAFE', 'timelockAddress': 'SAFE'}
+0xc1282f16dfb0ae563a93c40a406a583bd9a958a0  {'owner': 'SAFE'}
+0xc4b490154c91c140e5b246147eb1d6973b7b035d  {'owner': 'SAFE'}
+0xc6f59a4fd50cac677b51558489e03138ac1784ec  {'owner': 'SAFE', 'UPGRADE': '1DAY-4of7'}
+0xc779fee076eb04b9f8ea424ec19de27efd17a68d Fraxlend Interest Bearing FRAX (Aave T {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0xc827d1d1e70bfe20f05622ba8877acd92db79718 T Test {'UPGRADE': 'SAFE'}
+0xcaa487d113ad1c34ce128c4f3a2a437614c6a692  {'owner': 'SAFE'}
+0xcacd6fd266af91b8aed52accc382b4e165586e29 Frax USD {'owner': '4of7', 'timelock': '1DAY-4of7', 'UPGRADE': '1DAY-4of7'}
+0xcf62f905562626cfcdd2261162a51fd02fc9c5b6 Staked Frax USD {'UPGRADE': 'SAFE'}
+0xd1887398f3bbdc9d10d0d5616ad83506ddf5057a Fraxlend Interest Bearing FRAX (FXB_2_ {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0xd6ab7645af74eab9fb7310c8beab16c6c5a2efcc  {'owner': 'SAFE'}
+0xd6e9d27c75afd88ad24cd5edccdc76fd2fc3a751  {'owner': 'SAFE'}
+0xd963a154cd178663f7434c894ef5568fcfcba5f1 Wrapped Frax {'owner': 'SAFE', 'UPGRADE': '1DAY-4of7'}
+0xdb856afae2a71eb20bd47d5dc37def1d83d29fd7 Fraxlend Interest Bearing frxUSD (Stak {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0xdbe88dbac39263c47629ebba02b3ef4cf0752a72 FraxlendV1 - Frax Share/Frax - Variabl {'owner': 'SAFE'}
+0xe41228a455700caf09e551805a8ab37caa39d08c  {'owner': 'SAFE'}
+0xe4796ccb6bb5de2290c417ac337f2b66ca2e770e  {'owner': 'SAFE'}
+0xe53d45abe10ce20427d20c5a1b6360fa5ba0ce0a  {'owner': 'SAFE'}
+0xe827abf9f462ac4f147753d86bc5f91e186e4e9c  {'owner': '4of7', 'UPGRADE': '1DAY-4of7'}
+0xea0a6ec8114a0af6cf74ca0036ab31d892df13cb  {'owner': 'SAFE'}
+0xeca60a11c49486088ad7c5e4ad7dae2c061dbb1c Fraxlend Interest Bearing FRAX (USDe)  {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0xece8e4cdac63b6d03dea06969a4e91a26907774e  {'owner': 'SAFE'}
+0xedba32045bb3d69e42e6bcb6ef6f1337c89c76c8 Fraxlend Interest Bearing frxUSD (Stak {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0xee847a804b67f4887c9e8fe559a2da4278defb52 Fraxlend Interest Bearing USDC (Staked {'owner': 'SAFE', 'timelockAddress': '2DAY'}
+0xf010a7c8877043681d59ad125ebf575633505942  {'owner': 'SAFE'}
+0xf105d659489d3b540bc2bc8a0abb9e4d398c64a8  {'UPGRADE': 'SAFE'}
+0xf64b6730842f39970e3d4e13b7e356d34cab91e2  {'owner': 'SAFE', 'UPGRADE': '1DAY-4of7'}
+0xf655414bfcd6f2b984474fe5d71ac62d19c98899  {'owner': '2DAY'}
+0xf6e697e95d4008f81044337a749ecf4d15c30ea6 FraxlendAMOV3 {'owner': 'SAFE'}
+0xf8a4ffe7c980fd50b160b7b86dcd5e9eb7e281a9  {'owner': 'SAFE'}
+0xf8b8ea66c960498a9af6b6cabff5a9fb8bd1387e  {'owner': 'SAFE'}
+0xfc71e457dea9bd129c05cf2036b11568b15e2217  {'owner': 'SAFE'}
+0xfe2ea8de262d956e852f12de108fda57171a0a29  {'owner': '4of7', 'UPGRADE': '1DAY-4of7'}

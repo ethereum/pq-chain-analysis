@@ -1,0 +1,86 @@
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 8.91s
+Compiler run successful!
+
+Ran 6 tests for test/FraxPairs.t.sol:FraxPairs
+[PASS] test_28cdf6ce() (gas: 3882437)
+Logs:
+  pair: 0x28Cdf6Ce79702AAeFbF217cF98cbD11f5639B9f1
+  sUSDe
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  borrowers that could be liquidated anyway: 0
+  collateral taken from borrowers: 279.830716896694068672
+  collateral used up to borrow: 0.279830716896694068
+  lenders' money taken, frxUSD: 200616.145043925886562622
+  frxUSD left in the pair: 0.000000000000000000
+
+[PASS] test_470c677a() (gas: 3455674)
+Logs:
+  pair: 0x470c677AF6CCE089ac38245332BfA03b22b4caeD
+  WFRAX
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  borrowers that could be liquidated anyway: 0
+  collateral taken from borrowers: 1060533.664720789035530317
+  collateral used up to borrow: 1060.533664720789035530
+  lenders' money taken, frxUSD: 262282.649476312723046689
+  frxUSD left in the pair: 0.000000000000000000
+
+[PASS] test_8087346b() (gas: 3774785)
+Logs:
+  pair: 0x8087346b8865e5B0bF9F8A49742c2D83f6a50a6c
+  scrvUSD
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  borrowers that could be liquidated anyway: 0
+  collateral taken from borrowers: 40572.743522081841664048
+  collateral used up to borrow: 40.572743522081841664
+  lenders' money taken, frxUSD: 69608.084263271137476786
+  frxUSD left in the pair: 1.000000000000000000
+
+[PASS] test_8e5f09de() (gas: 3068026)
+Logs:
+  pair: 0x8E5f09de0cD7841239410F929A905E214443d9E0
+  WBTC
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  borrowers that could be liquidated anyway: 0
+  collateral taken from borrowers: 2.22106935
+  collateral used up to borrow: 0.00222106
+  lenders' money taken, frxUSD: 125559.200643734880386338
+  frxUSD left in the pair: 0.000000000000000000
+
+[PASS] test_ab3cb84c() (gas: 6521126)
+Logs:
+  pair: 0xaB3cb84c310186B2Fa4B4503624A5D90b5DcB22D
+  sfrxETH
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  borrowers that could be liquidated anyway: 1
+  collateral taken from borrowers: 5045.544376525618061556
+  collateral used up to borrow: 5.045544376525618061
+  lenders' money taken, frxUSD: 1698267.731008705985350694
+  frxUSD left in the pair: 0.000000000000000000
+
+[PASS] test_c045a539() (gas: 4081198)
+Logs:
+  pair: 0xC045A53936D793839BFCA146058976ef4285161E
+  sfrxUSD
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  borrowers that could be liquidated anyway: 0
+  collateral taken from borrowers: 137504.152851276604314176
+  collateral used up to borrow: 137.504152851276604314
+  lenders' money taken, frxUSD: 484443.235961094870376646
+  frxUSD left in the pair: 0.000000000000000000
+
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 40.85s (62.93s CPU time)
+
+Ran 1 test suite in 40.86s (40.85s CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)

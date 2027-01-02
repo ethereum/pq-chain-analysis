@@ -1,0 +1,20 @@
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 2.39s
+Compiler run successful!
+
+Ran 1 test for test/LagoonLighter.t.sol:LagoonLighter
+[PASS] test_lighter() (gas: 1068228)
+Logs:
+  keys needed: 2
+  the fund's account on Lighter: 769651
+  a stranger without a Lighter account can't ask for a trading key on it
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call to the fund's Safe is refused
+  the two keys do: Lighter's contract queues the attacker's trading key
+  and it queues a withdrawal of 1 ETH of the fund's to the fund's Safe
+  5 ETH put in that Safe, as if it had come back from Lighter, go to a stranger
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 21.91s (21.83s CPU time)
+
+Ran 1 test suite in 21.92s (21.91s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

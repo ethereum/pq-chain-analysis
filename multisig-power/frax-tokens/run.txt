@@ -1,0 +1,28 @@
+No files changed, compilation skipped
+
+Ran 2 tests for test/FraxTokens.t.sol:FraxTokens
+[PASS] test_frax() (gas: 896973)
+Logs:
+  the attacker can't mint FRAX yet
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  all FRAX before, whole tokens: 219048299
+  FRAX the attacker mints at once, whole tokens: 1000000000
+  FXS it mints with the same right: 100000000
+  USDC in Curve's FRAX/USDC pool: 119804
+  USDC it gets there for made-up FRAX: 119787
+
+[PASS] test_frxeth() (gas: 791745)
+Logs:
+  the timelock's wait, in hours: 48
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  before the wait is over it is refused
+  all frxETH before, whole tokens: 59890
+  frxETH the attacker mints after the wait: 1000000
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 44.26ms (23.87ms CPU time)
+
+Ran 1 test suite in 44.82ms (44.26ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)

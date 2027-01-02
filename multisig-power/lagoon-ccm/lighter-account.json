@@ -1,0 +1,51 @@
+{
+  "at": "2027-01-02T09:57:35Z",
+  "account": {
+    "index": 769651,
+    "l1_address": "0xcb39Fdd05D9477778AE2aaF457655815FBb9b8e7",
+    "collateral": "9706.889428",
+    "total_asset_value": "-746108.4341310001",
+    "available_balance": "0.000000",
+    "assets": [
+      {
+        "symbol": "ETH",
+        "asset_id": 1,
+        "balance": "0.00000000",
+        "locked_balance": "0.00000000",
+        "margin_mode": "enabled",
+        "margin_balance": "5583.02291500",
+        "multiplier": "1.000000000000000000"
+      },
+      {
+        "symbol": "USDC",
+        "asset_id": 3,
+        "balance": "0.000000",
+        "locked_balance": "0.000000",
+        "margin_mode": "enabled",
+        "margin_balance": "9706.889428915972",
+        "multiplier": "1.000000000000000000"
+      }
+    ],
+    "positions": [
+      {
+        "market_id": 0,
+        "symbol": "ETH",
+        "initial_margin_fraction": "5.00",
+        "open_order_count": 0,
+        "pending_order_count": 0,
+        "position_tied_order_count": 0,
+        "sign": -1,
+        "position": "4963.3073",
+        "avg_entry_price": "1367.93",
+        "position_value": "7545269.390533",
+        "unrealized_pnl": "-755815.323559",
+        "realized_pnl": "0.000000",
+        "liquidation_price": "2873.8229077459955",
+        "total_funding_paid_out": "37247.242714",
+        "margin_mode": 0,
+        "margin_set_flag": 1,
+        "allocated_margin": "0.000000"
+      }
+    ]
+  }
+}
