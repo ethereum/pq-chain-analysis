@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x483413cccd796deddee88e4d3e202425d5e891c6"
   name: "Safe"
-  project: sky
+  project: fortification-foundation
   label:
   code: verified
   code_url: https://etherscan.io/address/0x483413cccd796deddee88e4d3e202425d5e891c6#code
@@ -257,7 +257,11 @@ checks:
 - id: named
   ref: "https://github.com/sky-ecosystem/spells-mainnet/blob/6ab3130b2e4e8cbbfde56dd6735288d8ebf08cee/archive/2025-08-21-DssSpell/DssSpell.sol#L85-L111"
   says: "Sky's governance order of 21 August 2025 grants this Safe 10,000,000 USDS and 200,000,000 SKY"
-  for: [project, whose, notes]
+  for: [whose, notes]
+- id: named-foundation
+  ref: "https://github.com/sky-ecosystem/spells-mainnet/blob/6ab3130b2e4e8cbbfde56dd6735288d8ebf08cee/archive/2025-08-21-DssSpell/DssSpell.sol#L84"
+  says: "the same order names this Safe FORTIFICATION_FOUNDATION: the grant goes to the Fortification Foundation, whose owners act for it"
+  for: [project, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -271,6 +275,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-5 on singleton 0x41675c09 (1.4.1), legacy (bytes,bytes) selector, no module or guard; Etherscan names Safe/SafeProxy; holdings trace to Sky's 2025-08-21 grant and its own urn, so operator holds."
   claims: "0395c4c4c4dd6302811d2cf6a53fc8cd330eb0b58d1652d1037758782cbefccb"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pinned DssSpell.sol line 84 names 0x483413cc FORTIFICATION_FOUNDATION; lines 107 and 110 transfer it 10M USDS and 200M SKY; `named` keeps whose and notes; only project, a check and History changed."
+  claims: "1ba77c1c0664ff2e6ac5513a95ba776d5e65f737fbea9a17533e96783c974333"
 related: []
 ---
 
@@ -310,3 +320,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: team from sky to fortification-foundation: Sky's order names this Safe FORTIFICATION_FOUNDATION, the grantee (#7397).

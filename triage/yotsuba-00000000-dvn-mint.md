@@ -25,12 +25,12 @@ contract:
 value:
   usd: 0
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Require a verifier that checks post-quantum signatures on every route, once one exists."
+action: "Close the route to Solana before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: "mint"
@@ -96,31 +96,31 @@ checks:
   args: ["0x00000000f52d11a5f2a51f6641d7f06dcb710404"]
   is: "0xd2039026bb442835a2af9ca5bd557da6739adab7"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f9000000000000000000000000000000000f52d11a5f2a51f6641d7f06dcb710404000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075d80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b00000000000000000000000000000000000000000000000000000000000000020000000000000000000000003b0531eb02ab4ad72e7a531180beef9493a00dd2000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc"
   from: "0xd2039026bb442835a2af9ca5bd557da6739adab7"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f9000000000000000000000000000000000f52d11a5f2a51f6641d7f06dcb710404000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075d80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b00000000000000000000000000000000000000000000000000000000000000020000000000000000000000003b0531eb02ab4ad72e7a531180beef9493a00dd2000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc"
   from: "0x1111111111111111111111111111111111111111"
   reverts: true
   says: "from another account it refuses"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-key"
   code: "0xd2039026bb442835a2af9ca5bd557da6739adab7"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-sent"
   nonce: "0xd2039026bb442835a2af9ca5bd557da6739adab7"
   min: 19
   says: "transactions it has sent"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "owner"
   call: "0x00000000f52d11a5f2a51f6641d7f06dcb710404"
   fn: "owner()(address)"
@@ -135,6 +135,41 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/10bf4c997622fbe2db1a47f1038a5d6055990de7/message-minters-below-30/MintersBelow30.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "routes"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/8c1393a409c885db7238abdfeed8971fce547419/minter-routes-7546/README.md"
+  says: "every route's verifier set and the fewest keys each app needs"
+  for: [what, notes]
+- id: "home-peer"
+  call: "0x00000000f52d11a5f2a51f6641d7f06dcb710404"
+  fn: "peers(uint32)(bytes32)"
+  args: [30168]
+  is: "0x6bae316e653f8cecef5bdacdf82c1e4230e1e4a4cf1a203a550f74c0b0b18bd8"
+  says: "the Solana store that this one sends YOTSUBA to"
+  for: [what, notes]
+- id: "home-lock"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/8c1393a409c885db7238abdfeed8971fce547419/minter-routes-7546/README.md"
+  says: "the Solana store locks 42,650,412.977673 YOTSUBA and pays it out on a genuine message from here"
+  for: [what, action, notes]
+- id: "route-owner"
+  call: "0x00000000f52d11a5f2a51f6641d7f06dcb710404"
+  fn: "owner()(address)"
+  is: "0xd2039026bb442835a2af9ca5bd557da6739adab7"
+  says: "this account sets which contract on each chain counts"
+  for: [action, notes]
+- id: "route-close"
+  call: "0x00000000f52d11a5f2a51f6641d7f06dcb710404"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075d80000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xd2039026bb442835a2af9ca5bd557da6739adab7"
+  is: "0x"
+  says: "called by that account, it clears the route to Solana"
+  for: [action, notes]
+- id: "route-close-other"
+  call: "0x00000000f52d11a5f2a51f6641d7f06dcb710404"
+  data: "0x3400288b00000000000000000000000000000000000000000000000000000000000075d80000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it refuses"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
@@ -146,12 +181,12 @@ related: []
 
 ## What happens
 
-This contract is the LayerZero bridge of YOTSUBA: it mints YOTSUBA when a message from Solana says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints YOTSUBA at will.
+This LayerZero bridge mints YOTSUBA on a message from Solana. Three forged verifier keys are enough, or one forged key of the delegate 0xd2039026, a plain key, which can switch the verifiers first. Forged YOTSUBA sent home takes the 42.65 million locked there.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x00000000f52d11a5f2a51f6641d7f06dcb710404#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Solana through once two verifiers have signed it.
+- [One key](https://etherscan.io/address/0xd2039026bb442835a2af9ca5bd557da6739adab7) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Solana through once two verifiers have signed it.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/10bf4c997622fbe2db1a47f1038a5d6055990de7/message-minters-below-30/run-1.txt), test keys in the verifiers' place mint 42,650,412 YOTSUBA, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -160,7 +195,13 @@ This contract is the LayerZero bridge of YOTSUBA: it mints YOTSUBA when a messag
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-A sender is set for one chain, Solana. Who can change it: 0xd2039026, a plain account that has sent 19 transactions, sets the verifiers.
+A sender is set for one chain, Solana. One required verifier (589dedbd quorum 2) and one of two optional (3b0531eb quorum 1, d56e4eab quorum 2): three keys. Who can change it: 0xd2039026, a plain account that has sent 19 transactions, is both the owner and the delegate and sets the verifiers.
+
+A shorter way in: one forged key of that account switches the verifiers first (switch).
+
+Where forged YOTSUBA can go: the Solana store locks 42,650,412.977673 YOTSUBA in its escrow and pays it out on a genuine message from here (home-lock); its admin, a plain Solana account, can clear its peer.
+
+Guards: no pause, cap or rate limit on the bridge mint; the team can clear the route with setPeer (route-close).
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -174,9 +215,13 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Routes read at block 26,740,000: Solana needs three keys (peer, verifiers, quorum-589dedbd, quorum-3b0531eb); the delegate 0xd2039026 needs one key (delegate, switch).
+- Not run: a pause by the team, and a payout on Solana (read and not run).
+- Where forged YOTSUBA can go: the Solana store locks 42,650,412.977673 YOTSUBA in its escrow and pays it out when YOTSUBA is sent home (home-lock, read on 2 January 2027). That message is genuine, so it needs no further key.
+- Closing the route: 0xd2039026 can clear it in one call (route-owner, route-close).
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: front corrected: three forged verifier keys on the route from Solana, or one forged key of the delegate 0xd2039026, which can switch the verifiers first; names the 42.65 million YOTSUBA locked on Solana (#7194, #7302, #7528).
