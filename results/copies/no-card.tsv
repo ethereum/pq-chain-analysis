@@ -187,6 +187,7 @@ family	address	why
 0x2b8a749fa4ef6c7a83a29a5f7a25551bbb9d8f66b78a0902359531085536cf6a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x2c7053c475068fa8bd650e620e3ce2cbf34bf72923ea7cf7e7e2d81f0ad5ad5b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x2c851ef9c05aa4966a4557ebd76526ea1e4f9a853a8be6541e85e8382a71ae1b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x2cfef2142ba8ab302d778f1a73eafc37d203f863c4ba9d4d80c011920b5da905	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x2d9dfdef3798d4363f843c0c6dbfe4848fc6448dbfb4fa83c5076b1df47c0e5a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x2dd526c6379c4ee19461448c34a752784fc604818076f5fbcc7b30ebbcbbcc17	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x2e421363f638c9256975488aa0e19617501bf9649e735362a3401509f3f97e92	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
