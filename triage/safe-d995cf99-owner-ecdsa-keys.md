@@ -369,8 +369,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- Sourcify for 0xd995cf995fbe2bf2304df2b94c9a7325f04f252e: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.02 ETH + 2 priced tokens = $1,222,077, of it $1,100,275 on deposit, net of debt
 - Allowance Module: 0xa992c9b2 (a key) may send 10,000 USDC a day; 0xa992c9b2 (a key) may send 10,000 USDT a day; 0x386b05f9 (a key) may send 10,000 USDT a day; 0x386b05f9 (a key) may send 10,000 USDC a day; 0x8550f5e7 (a key) may send 10,000 USDT a day; 0x8550f5e7 (a key) may send 10,000 USDC a day; 0xc563c14c (a key) may send 10,000 USDT a day; 0xc563c14c (a key) may send 10,000 USDC a day.
