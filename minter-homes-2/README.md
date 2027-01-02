@@ -26,9 +26,15 @@ TAC's own chain holds 3,090,022,106 TAC in the contract `0x3b56716bde6ec5e960d9b
 
 Anyone may call `instantRedeem` at each token's vault and gets USDC at once, as far as the share contract has USDC (`nest-redeem.txt`). At block 26,740,000 that was 2.20 USDC for nWISDOM, 0.01 for nRE and none for nUSDai. Larger redemptions are requested and wait for the team. On Solana the other ends mint (type 0), and on Plume the same contracts run.
 
-## Nothing is locked for the others
+## aETH and USDm are redeemed on Ethereum, by another contract
 
-- **aETH** (BNB Chain, Arbitrum, Optimism, Base, Blast), **MPRO** and **KOLZ** (Base), **USDm** (MegaETH): each other end burns and mints, and holds none.
+- **aETH:** Aspida's contract `0x5341864d99b50155f782c562bd15ac4a0a3c117e` gives ETH one for one to anyone who calls `withdraw`. At block 26,740,000 it had 0.0008 ETH to give. It accepted 0.0007 aETH and 1 aETH from a stranger with a balance written in (`aeth-withdraw.txt`). An amount it can't pay goes into a queue, which is paid from ETH that comes in later (`WithdrawalQueue.sol` lines 111 to 113).
+- **USDm:** the contract `0xe0406bee6d58bcd7c1ca78191b6fde9ca060f6f2` pays USDC for USDm and held 1,910,794 USDC. It isn't open to everyone: only an account with the redeemer role may send a redemption (`USDmMinting.sol` line 315), and it takes orders of approved holders. So a forger needs such a holder to buy his USDm.
+
+## Nothing is locked on another chain for the others
+
+- **aETH** (BNB Chain, Arbitrum, Optimism, Base, Blast), **MPRO** and **KOLZ** (Base), **USDm** (MegaETH): each other end burns and mints, and holds none locked.
+- **MPRO and KOLZ** have no function that gives something back for the token. Of their burns among the last 999 transfers on Ethereum, KOLZ's are sends to another chain, except one in a call that was not read, and MPRO's are those and, by its code, a burn on transfers; not every call was read.
 - **BB** (BounceBit): the home contract locks, but holds no BB at the last block its public node has, of 19 August 2026, and refuses to pay one unit. Sending there from Ethereum is refused too: `Executor_EidNotSupported(30293)`.
 
 ## Is the mint itself capped?
