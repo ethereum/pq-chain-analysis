@@ -23,9 +23,9 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 28648522
+  usd: 35918368
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -335,7 +335,8 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,740,000: 0.01 ETH + 2 priced tokens = $28,648,522
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDG $27.27M, USDC $1.38M.
-- What else it reaches, run as the Safe (admin-run; its signatures aren't forged there): it holds the admin role of ONyc, 22.37 million of which exist here, and can give anyone the right to mint, with no limit set. It is also the admin of OnRe's diamond 0xf199fc4f, and takes the 7.27 million USDG of its liquidity vault. `value.usd` counts neither.
+- What else it reaches, run as the Safe (admin-run; its signatures aren't forged there): it holds the admin role of ONyc, 22.37 million of which exist here, and can give anyone the right to mint, with no limit set. It is also the admin of OnRe's diamond 0xf199fc4f, and takes the 7.27 million USDG of its liquidity vault.
+- `value.usd` is $35,918,368: $28,648,522 that the Safe holds, and $7,269,846 in USDG that the run takes from the diamond, by the tool's price. The diamond has no card. The ONyc that the run mints isn't counted.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -344,4 +345,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### History
 
-- 2027-01-02: filed for #6610. Our first list had it at $1.4M, because it didn't read USDG.
+- 2027-01-02: filed for #6610. Our first list had it at $1.4M, because it didn't read USDG. The value counts the diamond's USDG too, by the escrow rule.
