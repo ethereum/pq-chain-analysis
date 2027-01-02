@@ -103,14 +103,14 @@ checks:
   args: ["0xea9a89b0ca8a321ec04ccbcca4f680461b5bd156"]
   is: "0xd73e844755b3d09db80a277adca00f9b4b2833e5"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000ea9a89b0ca8a321ec04ccbcca4f680461b5bd156000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0xd73e844755b3d09db80a277adca00f9b4b2833e5"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000ea9a89b0ca8a321ec04ccbcca4f680461b5bd156000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
@@ -122,7 +122,7 @@ checks:
   code: "0xd73e844755b3d09db80a277adca00f9b4b2833e5"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-sent"
   nonce: "0xd73e844755b3d09db80a277adca00f9b4b2833e5"
   min: 54
@@ -205,6 +205,14 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/56fa572f2295c0c4a1e99df8fedb11abf72c905a/minter-homes-7402/README.md"
   says: "the redemption attempts, and what the other ends hold"
   for: [notes]
+- id: run-one-key
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/run-one-key.txt"
+  says: "the run on a fork: that account names itself the only verifier and a message it invented mints"
+  for: [what, justification, notes]
+- id: run-one-key-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d52fe26da7aabcaa47d5b531e3a31481d3f7b21f/minter-routes/OneKey.t.sol"
+  says: "the test that made it"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
@@ -217,12 +225,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every re-runnable check holds: two verifiers of three keys; any amount minted; the vault has no USDC, so redeeming is refused today; one plain key can switch the verifiers"
   claims: "7c1c661ae8e2141205013c47c6c196a0ef83215558744b05692c5e5fd0e6f759"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names the owner's plain key 0xd73e8447 as the one switch key; switch passes from it and reverts from another; two verifiers give three keys; the one-key run mints."
+  claims: "5b78ebef65aab70232dcb766a8e9559e882fa332fbb918de5857d86dd1a3d925"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of WS: it mints WS when a message from Avalanche says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints WS at will.
+This contract is the LayerZero bridge of WS: it mints WS when a message from Avalanche says so. The message counts once two verifiers have signed it with ECDSA keys. With three keys, or just its owner's plain key, which can first switch the verifiers, a quantum attacker mints WS at will.
 
 ## Evidence
 
@@ -255,9 +269,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Refused in the run: the same message with one verifier missing.
 - The run's "supply grew" line reads the overridden totalSupply(), so it shows 0; the stranger's balance rose by 1,782 WS, which actualTotalSupply() counts.
 - Not run: the other routes, and a pause by the team.
+- Fewest keys: one. 0xd73e8447 owns this contract and can switch the verifiers, name itself and have any message mint (switch, run-one-key).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: how WS is redeemed, why that is refused today, the shorter ways in and the any-amount run added; confirmed for #7402.
+- 2027-01-02: the front names the one key that can switch the verifiers (#7194).
