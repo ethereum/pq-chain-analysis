@@ -4,7 +4,7 @@ format: 2
 title: AUDF can be minted on forged LayerZero verifier signatures
 status: confirmed
 severity: MEDIUM
-justification: Six forged keys mint AUDF; the application can switch verifiers once a post-quantum one exists.
+justification: Five forged keys mint AUDF; the application can switch verifiers once a post-quantum one exists.
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -300,6 +300,7 @@ checks:
   is: '0x6929fd915b0755efdc255ea841b68a263a362c5a'
   says: the account that can change the verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -311,6 +312,7 @@ checks:
   is: 0x
   says: that account can set other verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -329,6 +331,7 @@ checks:
   is: 2
   says: that account is a Safe that needs 2 signatures
   for:
+  - what
   - evidence-3
   - notes
 - id: token-supply
@@ -338,6 +341,71 @@ checks:
   at: 26700000
   says: "4,296,866 AUDF exist on Ethereum"
   for: [notes]
+- id: peer-base
+  call: "0xd1ccc777949bd8c25a0c73ba0d20303c36ee6a91"
+  fn: "peers(uint32)(bytes32)"
+  args: [30184]
+  is: "0x000000000000000000000000d1ccc777949bd8c25a0c73ba0d20303c36ee6a91"
+  says: "a sender is set for Base, so its messages are accepted"
+  for: [what, notes]
+- id: verifiers-base
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000d1ccc777949bd8c25a0c73ba0d20303c36ee6a9100000000000000000000000000000000000000000000000000000000000075e8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000004000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  says: "a message from Base counts with one required verifier and three of four others"
+  for: [what, justification, notes]
+- id: quorum-a4fe5a5b
+  call: "0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: quorum-373a6e5c
+  call: "0x373a6e5c0c4e89e24819f00aa37ea370917aaff4"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: quorum-a59ba433
+  call: "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: quorum-38027580
+  call: "0x380275805876ff19055ea900cdb2b46a94ecf20d"
+  fn: "quorum()(uint64)"
+  is: 2
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: run-cheapest
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/keys.txt"
+  says: "the run on a fork with the fewest keys: five mint, and one verifier short is refused"
+  for: [what, justification, notes]
+- id: run-cheapest-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/Cheapest.t.sol"
+  says: "the test that made it"
+  for: [notes]
+- id: routes
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/routes.txt"
+  says: "every LayerZero route into it at the block, with its verifiers and the keys each needs"
+  for: [what, notes]
+- id: delegate-owners
+  call: "0x6929fd915b0755efdc255ea841b68a263a362c5a"
+  fn: "getOwners()(address[])"
+  is: ["0x291ab44f97d76a65cd3fdc171c415543716296de", "0x4870de5a77e39d433050a02d393edebfb039e5ae", "0xb1bc0548a2a9afa1f3eb7b76c1ce6f51dc23d351", "0x5280a66b32426fecaae87694f84cc46edfec65d7", "0xa39c07e5c15a065cea1e51b50278ff57094d11e8"]
+  says: "the Safe's owners"
+  for: [what, notes]
+- id: delegate-owner-1
+  code: "0x291ab44f97d76a65cd3fdc171c415543716296de"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: delegate-owner-2
+  code: "0x4870de5a77e39d433050a02d393edebfb039e5ae"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -360,7 +428,7 @@ related:
 
 ## What happens
 
-This LayerZero application mints AUDF on messages from other chains. A message from XDC counts once one fixed verifier and three of four others sign it with ECDSA keys. A quantum attacker who derives six of those keys can fake a message and mint at least 4,296,866 at once.
+AUDF is minted on LayerZero messages from other chains. One from Base counts once four verifiers sign it with ECDSA keys; no other route needs fewer. With five of those keys, or two of the Safe that can first switch the verifiers, a quantum attacker mints AUDF at will, at every holder's expense.
 
 ## Evidence
 
@@ -387,8 +455,10 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30402, 30184, 30109.
+- Fewest keys: five, through Base, with 0xa4fe5a5b, 0x373a6e5c, 0xa59ba433, 0x38027580 (run-cheapest). The account that can switch the verifiers needs two, fewer than that (switch).
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the forged message run through the full route.
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).

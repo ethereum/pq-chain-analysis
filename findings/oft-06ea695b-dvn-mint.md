@@ -102,14 +102,14 @@ checks:
   args: ["0x06ea695b91700071b161a434fed42d1dcbad9f00"]
   is: "0x694fa0816999da16e8783c0f5cde68c13a33c4e6"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f9000000000000000000000000006ea695b91700071b161a434fed42d1dcbad9f00000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076790000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
   from: "0x694fa0816999da16e8783c0f5cde68c13a33c4e6"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch-other
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f9000000000000000000000000006ea695b91700071b161a434fed42d1dcbad9f00000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076790000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
@@ -122,13 +122,13 @@ checks:
   fn: "getThreshold()(uint256)"
   is: 3
   says: "that account is a Safe that needs this many signatures"
-  for: [notes]
+  for: [what, notes]
 - id: delegate-owners
   call: "0x694fa0816999da16e8783c0f5cde68c13a33c4e6"
   fn: "getOwners()(address[])"
   is: ["0x9aca8c83b2c44427934cd04b5458623ebced6ffa", "0xb97296ba97d4fa5e5c52b5081a853358f12cc85b", "0xb862184e29a79888d92c6c3278bedcf2bfdd2a77", "0x5ccfadc39a76d9040090e6cb43940c2c6bd75091", "0xce1ac9f03e9f2e86183be6996c31a02bd423b04c"]
   says: "the Safe's owners"
-  for: [notes]
+  for: [what, notes]
 - id: run
   ref: "https://github.com/skylenet/pq-chain-analysis/blob/0b3be3cb92845775960c70f1c64d530fbc17450b/message-minters-below/run-1.txt"
   says: "the run on a fork: minted with test keys, and refused with one verifier missing"
@@ -137,6 +137,39 @@ checks:
   ref: "https://github.com/skylenet/pq-chain-analysis/blob/0b3be3cb92845775960c70f1c64d530fbc17450b/message-minters-below/MintersBelow.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: quorum-a59ba433
+  call: "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: run-cheapest
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/keys.txt"
+  says: "the run on a fork with the fewest keys: four mint, and one verifier short is refused"
+  for: [what, justification, notes]
+- id: run-cheapest-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/Cheapest.t.sol"
+  says: "the test that made it"
+  for: [notes]
+- id: routes
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/routes.txt"
+  says: "every LayerZero route into it at the block, with its verifiers and the keys each needs"
+  for: [what, notes]
+- id: delegate-owner-1
+  code: "0x9aca8c83b2c44427934cd04b5458623ebced6ffa"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: delegate-owner-2
+  code: "0xb97296ba97d4fa5e5c52b5081a853358f12cc85b"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: delegate-owner-3
+  code: "0xb862184e29a79888d92c6c3278bedcf2bfdd2a77"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -154,7 +187,7 @@ related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migr
 
 ## What happens
 
-hemiBTC is a LayerZero token: it mints hemiBTC when a message from Hemi says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys can double the supply with one message, at every holder's expense.
+hemiBTC is minted on LayerZero messages from other chains. One from Hemi counts once three verifiers sign it with ECDSA keys; no other route needs fewer. With four of those keys, or three of the Safe that can first switch the verifiers, a quantum attacker mints hemiBTC at will.
 
 ## Evidence
 
@@ -182,10 +215,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted 19.78 hemiBTC; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Not run: a pause by the team.
+- Fewest keys: four, through Hemi, with 0x589dedbd, 0xa4fe5a5b, 0xa59ba433 (the same number on its five other routes; run from Arbitrum) (run-cheapest). The account that can switch the verifiers needs three, fewer than that (switch).
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2026-12-30: confirmed for #6671 by a second reader, who reran the test on another node session: the supply minted again, one verifier short refused.
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).

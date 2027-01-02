@@ -4,7 +4,7 @@ format: 2
 title: USDY can be minted on forged LayerZero verifier signatures
 status: confirmed
 severity: MEDIUM
-justification: Five forged keys mint USDY; the application can switch verifiers once a post-quantum one exists.
+justification: Four forged keys mint USDY; the application can switch verifiers once a post-quantum one exists.
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -312,6 +312,49 @@ checks:
   at: 26700000
   says: "Uniswap v3's pool 0xb5c58439bb259a1f221a029fb82ce97f256648d7 would pay 384.0 USDC for that many"
   for: [notes]
+- id: peer-stellar
+  call: "0xa6275720b3fb1efe3e6ef2b5bf2293148852307d"
+  fn: "peers(uint32)(bytes32)"
+  args: [30600]
+  is: "0x13cb224d4b4ed5f88c77faafaf840b2946966086d85040056af11987fa0e9b84"
+  says: "a sender is set for Stellar, so its messages are accepted"
+  for: [what, notes]
+- id: verifiers-stellar
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000a6275720b3fb1efe3e6ef2b5bf2293148852307d0000000000000000000000000000000000000000000000000000000000007788"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000241c66a979125f230c239e79d103e0c2128c6618000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000f9d2c0915cac4c75b7ae359089333c8ac258e12c0000000000000000000000000000000000000000000000000000000000000000"
+  says: "a message from Stellar counts with three required verifiers"
+  for: [what, justification, notes]
+- id: quorum-241c66a9
+  call: "0x241c66a979125f230c239e79d103e0c2128c6618"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: quorum-589dedbd
+  call: "0x589dedbd617e0cbcb916a9223f4d1300c294236b"
+  fn: "quorum()(uint64)"
+  is: 2
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: quorum-f9d2c091
+  call: "0xf9d2c0915cac4c75b7ae359089333c8ac258e12c"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: run-cheapest
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/keys.txt"
+  says: "the run on a fork with the fewest keys: four mint, and one verifier short is refused"
+  for: [what, justification, notes]
+- id: run-cheapest-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/Cheapest.t.sol"
+  says: "the test that made it"
+  for: [notes]
+- id: routes
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/routes.txt"
+  says: "every LayerZero route into it at the block, with its verifiers and the keys each needs"
+  for: [what, notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -333,7 +376,7 @@ related:
 
 ## What happens
 
-This LayerZero application mints USDY on messages from other chains. A message from Tempo counts once four fixed verifiers sign it with ECDSA keys. A quantum attacker who derives five of those keys can fake a message and mint at least 10,908 at once.
+USDY is minted on LayerZero messages from other chains. One from Stellar counts once three verifiers sign it with ECDSA keys; no other route needs fewer. With four of those keys a quantum attacker mints at least 10,908 USDY at once.
 
 ## Evidence
 
@@ -360,8 +403,10 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30280, 30110, 30181, 30102, 30600, 30168.
+- Fewest keys: four, through Stellar, with 0x241c66a9, 0x589dedbd, 0xf9d2c091 (run-cheapest). The account that can switch the verifiers needs four, no fewer (switch).
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the forged message run through the full route.
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).
