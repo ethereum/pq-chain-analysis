@@ -254,6 +254,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 30 checks re-ran ok: 3-of-3 Safe, three plain keys, all 6,229,696 spUSDT can leave; the only outside payer, 0x30089955, sent all the ETH the signer ever had."
   claims: "7731779c24da2ea2d5858acd7bbd2df317f705bed12e3b00ecdaf302d7611744"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $6,485,702 equals the value tool's figure at the block (was $404 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "71313022e8321d5c2c7cf5a2502c85f2f0ca8fc96335bc9349e2c2036d23848d"
 related: []
 ---
 

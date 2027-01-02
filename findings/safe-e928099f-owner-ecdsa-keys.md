@@ -293,6 +293,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sentence matches through-owners/shares.tsv (1.0/1.0/0.6259; 0.6226/0.6216/0.6226 if taken-out money returns first); 37.8% untied in that reading, so mixed holds; new holdings re-read."
   claims: "52030890cf97f1ec7a9b25910f724aa5ed648846473d58ed2f7fa71c1f1513d5"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $23,101,978 (was $2,800,191), equal to the file: $20,301,787 net deposits; only value, its words and a History line changed; the action's selector fits the singleton."
+  claims: "36575171aa1a07509109abd59c42e2743e21e6789e60f242c19082911c87e456"
 related: []
 ---
 

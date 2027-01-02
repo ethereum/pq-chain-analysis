@@ -380,6 +380,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,738,500: 3 of 8 ECDSA keys in the owner Safe, test keys move funds, owners can swap in contract signers, holdings, debt and the new Compound userCollateral check (2,879 wstETH) hold; whose is operator. MEDIUM class (a)."
   claims: "c53f6f9d7680d2783519ae4ff0b9366e4ae985d2e7bc25ba8dc95983e053ee79"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $4,090,170 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "14804e5605be57b6185f9d921d339592700083376b71f2e3da2403cc0b0b9926"
 related: []
 ---
 

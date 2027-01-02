@@ -305,6 +305,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 82.2 wstETH is real: 0x40326059 sent it in block 20,461,623 and got nothing back (only later transfer to it is the stEUR swap); $157.6k at the protocol rate vs the card's ~$153k. $165k holds."
   claims: "4b20d4a1424e57756cd4e2bfc3c5bd589bf7bff806820502541a6c6b3bc85124"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $3,576,746 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "992219eaf9e9a9b3f866b3a376a3c0cf2879d2a52123542147e74593687dbbbf"
 related: []
 ---
 

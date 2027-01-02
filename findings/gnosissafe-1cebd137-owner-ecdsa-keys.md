@@ -327,6 +327,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: New holding 2,259 aEthWETH ($3.46M at ETH $1533.11) and 302 aEthcbBTC ($14.48M at BTC $47,919) match the node; Aave debt $13.49M; Aave collateral $17.92M is these two; checks hold."
   claims: "5581fa81776681c1a6bed4ea18ec541c9a9391718bc8550ef34e83ed5634e7b3"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $4,540,047 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "f280ed47d9662ea17ee2cbde74b9a63e59fdd277b8028479e28cd1b6d002a2d7"
 related: []
 ---
 

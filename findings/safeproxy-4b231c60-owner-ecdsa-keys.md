@@ -245,6 +245,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send all 4,557,664 aEthUSDT at the block; the real Safe refuses it, one key fewer fails, and no module or guard is set."
   claims: "cef488f5bb390404a67b5184659af0156b25334e639c41c751513c3948a665c7"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $5,558,404 (was $115), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "c005f419556cd96a26fb706f93d0ee5d2de3536b0df7a31077e1c202ed9700ee"
 related: []
 ---
 

@@ -280,6 +280,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: 3-of-4 plain ECDSA owners, no modules or guard, 2,693,992 spUSDC, 2,355,129 DAI and 1,513,394 aEthUSDC held; test keys move them."
   claims: "04afd66c72b26042d30fbc655cf1027a5605efd2227dab6038cfb1cad818c6b7"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $6,684,897 equals the value tool's figure at the block (was $2,355,013 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "2226f2f9fb14d42a638715edd4d45c348f8b9362ed64078b9ebfa0010d62a987"
 related: []
 ---
 

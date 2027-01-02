@@ -216,6 +216,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the `whose` note (recounted: owner paid in $31.6M, took out $1.5M, $698k from one other account) and a History line changed; all 25 checks re-ran ok. `mixed` is uncontradicted; MEDIUM stands."
   claims: "59a6d7651a6f5712c0bebe6889c44486af28f4659f5bed163d6aa276614de36f"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $11,701,670 (was $4,071,213), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "1d8c0246a0dca5ac386fb64cc081a455f72cc869c20621a4fee53626974e0d17"
 related: []
 ---
 

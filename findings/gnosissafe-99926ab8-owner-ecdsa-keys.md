@@ -308,6 +308,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: aEthWETH $38.5M, spWETH 18,983 ($29.1M), aEthweETH 9,283 ($15.8M at feed 1.1106 x ETH) match the node; debts $32.4M Aave, $18.3M Spark match; they sum to the card's $83.4M."
   claims: "cc51fa2b3652de96fc2b500393d04589a8b00ce735d9abe073da939f80dc32f3"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $32,628,225 equals the tool's figure (verify --value, deposits net of debt); Aave $54.3M-$32.4M plus Spark $29.1M-$18.3M gives $32.7M; changed sentences match; nothing else changed."
+  claims: "570332d06d47bd8e10c891cc953c1d9cf8cf22f584a1754183564850dcbe36ed"
 related: []
 ---
 

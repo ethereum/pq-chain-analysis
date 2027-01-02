@@ -313,6 +313,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: One test owner key sends 52.41 aEthWBTC at the block and the real Safe refuses it; the Safe can also send half its Compound wstETH away."
   claims: "2a5b13aee79b9858e8e0ead0d7da7d0bd267c45a031007ca0d853dfe51185a5c"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $6,047,209 equals the tool's figure (verify --value, deposits net of debt); Aave $12.3M less $6.3M is $6.0M, as the card says; changed sentences match; nothing else changed."
+  claims: "8e826e99343e0fc434c3d8f8382e54c529539b55f43f21354596c9d99a4848ae"
 related: []
 ---
 

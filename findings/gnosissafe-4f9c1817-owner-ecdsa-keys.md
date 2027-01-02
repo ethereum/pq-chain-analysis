@@ -225,6 +225,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run clean: ECDSA owners, a test key set moves the funds, owners can swap in contract signers: class (a), MEDIUM."
   claims: "7646f2151bede6ed93a6e92bcd673cfd3d6d4c385c2c6b53f78a5dc6dee76fcb"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $3,296,109 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "ef7c58aa001f6bcefce9000ec2b868f952176f426d21f2bd79dd4d2b3798ee3d"
 related: []
 ---
 

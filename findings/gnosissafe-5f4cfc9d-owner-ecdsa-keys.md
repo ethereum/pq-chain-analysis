@@ -311,6 +311,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 38 checks re-ran ok: 2-of-5 Safe, four plain keys, 185 spcbBTC and 2,161 spwstETH can leave; 0xf4dfcd61, a key of its owner Safe, left $4.2M, untied 0x37305b1c $9.7M."
   claims: "326521816bebb6aae61b751279e163bac5e36a19ee60c06ada63ace3263b6d49"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $10,500,722 equals the value tool's figure at the block (was $866,276 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "1c136ace8a7c04887cc8eb96eae0e16ac2053d56b021bfa0ae51ea27ae638049"
 related: []
 ---
 

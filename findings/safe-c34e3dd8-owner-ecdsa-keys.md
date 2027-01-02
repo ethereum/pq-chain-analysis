@@ -370,6 +370,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: three of four ECDSA owners, no guard; three test keys move 1,683 spwstETH, two are refused; whole life read: 0x67ff5c42's part isn't shown to be the owners', so mixed"
   claims: "a43330e08c9c4af4237037757e53c82f577f78fc145d5a9f8483d67c44ee32ce"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $4,179,662 (was $800), equal to the file: $4,178,862 net deposits; only value, its words and a History line changed; the action's selector fits the singleton."
+  claims: "941888ce410942d2f559a1db4eeef76c71370b28fcb6cc9c9ade0847695f799f"
 related: []
 ---
 

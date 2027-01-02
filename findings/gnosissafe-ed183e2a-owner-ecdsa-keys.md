@@ -248,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 1-of-1 Safe, plain-key owner, no module, no guard (read); `swap-run` works, a stranger is refused: in-place fix, MEDIUM holds. Forged-key take run; Aave figures match."
   claims: "c97b90f237ce04bdeb808371ffab88c431cc46923b4b07c5d402e8b946aff2ad"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $8,933,197 equals the tool's figure (verify --value, deposits net of debt); Aave $15.3M of deposits less $6.4M debt is $8.9M; changed sentences match; nothing else changed."
+  claims: "a3def3c8c66af0ad15c70967091ba4081dd7dcefd67a6076eeaac051c259b921"
 related: []
 ---
 

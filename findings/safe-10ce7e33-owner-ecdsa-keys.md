@@ -251,6 +251,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: Safe 1.4.1 proxy, 2-of-2 plain ECDSA owners, no modules or guard, 5,906,315 senPYUSDmain and 9,914,464 senRLUSDv2 held; test keys move them."
   claims: "d338da5ca90b171ab061f5f12517f4b88fded1d9456e7aaa5fd312433bf8ea7b"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $24,676,755 equals the tool's figure (deposits net of debt); senPYUSDmain $12.0M and senRLUSDv2 $10.1M are $22.1M on deposit, plus wstETH $2.6M; changed text matches; nothing else changed."
+  claims: "044f4b866dd5143cb1d4338004cdf4d41c7db035d87eff9ae743688a7ec0fe94"
 related: []
 ---
 

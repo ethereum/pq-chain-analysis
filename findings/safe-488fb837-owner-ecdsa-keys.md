@@ -288,6 +288,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.9574/0.9603/0.9573 = 95.7, 96.0, 95.7%); untied 4% under all three, so mixed holds; other-accounts $0.9M equals 0.3+0.6; nothing else changed."
   claims: "18c117dc4503d71fe8730cf152595bf7a9fd6396add1b526983311b68b197bba"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $6,344,724 equals the tool's figure (verify --value, deposits net of debt); Aave $8.3M of deposits less $2.1M debt is $6.2M, as the card says; changed sentences match; nothing else changed."
+  claims: "227a7acd7c1a23172809938bb6dd7289fd4df4f060b4fb203d5a78cf040f0a24"
 related: []
 ---
 

@@ -242,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three test owner keys send all 5,397,663 spUSDT at the block; the real Safe refuses it, one key fewer fails, and no module or guard is set."
   claims: "faf59cff372995339b3112d31cb30d35eb2f57bdaffab36360dca770654edb77"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $5,620,471 equals the value tool's figure at the block (was $1,344 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "b39a19e60d35631308ead16de1d304092962150be8ffbdbb2ca8e3337e599e94"
 related: []
 ---
 

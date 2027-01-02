@@ -352,6 +352,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: USDY $32.0M (oracle 1.1585), 157 WBTC $7.53M, 6,857,622 aEthUSDT $6.86M, stETH $4.64M, ETH $2.93M match the node; Aave debt is 0; the run moves all 157 WBTC; checks hold."
   claims: "4182d04471bc0b6019892feb5b03b7752f31cb4de580e3e37d53c8fc0efbb5fc"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $23,290,250 equals the tool's figure (verify --value, deposits net of debt); aEthUSDT $6.9M on deposit plus the priced ETH and tokens; changed sentences match; nothing else changed."
+  claims: "84b3db2ecc3a1da08bbb2914be80ab02b921b7d34c3cec7fd1f663b632914e0d"
 related: []
 ---
 

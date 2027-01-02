@@ -280,6 +280,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mixed follows: 0x1db3439a sent owner 0x399f0116 0.1 ETH, after 0.05 from owner 0xd8da6bf2: 67% proportional, ~9% newest-first (balance 0.05), so it doesn't count; owners paid $29.7M of $31M."
   claims: "02645f3b6f5bdafcf64b519dfe981c47b4ca0b3c19cdb4114473ee10875e8ed1"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $30,515,090 (was $55,987), equal to the file: $30,459,103 net deposits; only value, its words and a History line changed; the action's selector fits the singleton."
+  claims: "d76f2e0c09f996e681b002dc8e7a453e8158addec526fd24f6e878aa75a23d31"
 related: []
 ---
 

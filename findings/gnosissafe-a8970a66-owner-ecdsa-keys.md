@@ -363,6 +363,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: 4-of-10 plain ECDSA owners, no modules or guard, 760,295 senPYUSDmain, 1,489,650 RLUSD/USDC-gauge and 1,403,705 spUSDC held; test keys move them."
   claims: "5d580896c7bc03a726973ea038163449d8161ad8feb9e7853c2d1a32fc3623e3"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $5,528,531 equals the tool's figure (verify --value, deposits net of debt); the named vault and lender positions sum to $4.2M on deposit; changed sentences match; nothing else changed."
+  claims: "bcae00f1ee15771fedd1ce710df6ddaac4b0521ec3f4092a785b12668304e7f8"
 related: []
 ---
 

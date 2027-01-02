@@ -427,6 +427,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both legs reproduce: 73,286,223 sUSDe to Safe b22161a2 (9 txs), 80,010,000 syrupUSDT back (12 txs); on Plasma the Safe has the same 13 owners and the same 80,010,000 went out. 10.7-10.9% matches."
   claims: "636ab19704a411dd23e7f9299f1dc5d7ab089bb762b3360020bcae64255d003b"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $46,828,490 (was $2,805,184), equal to the file: $44,023,306 net deposits; only value, its words and a History line changed; the action's selector fits the singleton."
+  claims: "0d9836f1905e0237cd56fbb22bf42b9497a4296fb5ec288616324fdbd4f0f4ae"
 related: []
 ---
 

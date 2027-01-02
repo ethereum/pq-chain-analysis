@@ -386,6 +386,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,738,500: the owner's share is 99.8%, 99.8% and 89.6-98.0% by the three accountings the census ruled on, so whose is mixed."
   claims: "6ffe12e16b2cf316d42deb778681bcb071f85c6e596944ff3ae5d1d526f62618"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $2,777,448 equals the value tool's figure at the block (was $8,302 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "385d4d5a4a7c49d3eb90a3b30d0abc9a372f1a50f7e82f9aad7e95a7aafe865c"
 related: []
 ---
 

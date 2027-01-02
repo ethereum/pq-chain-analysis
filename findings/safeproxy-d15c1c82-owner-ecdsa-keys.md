@@ -503,6 +503,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: holds-2 (1,184,618 aEthUSDT) and taken-2 pass; the front names 2,642 aEthwstETH ($5.1M) first, then aEthUSDT and 225 stETH, which matches value.usd $345.6k; no debt (Aave read zero); MEDIUM unchanged."
   claims: "3c8c48c09e1e4341614f12f3ccbc1ccfc46f921f4e47b1ff778770f0cb5ecb23"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $6,592,165 (was $345,617), equal to the file: $6,246,548 net deposits; only value, its words and a History line changed; the action's selector fits the singleton."
+  claims: "aebeef4605ef655c3b2112cbb38835bf4848f4c24921a717e52bd5432f85af14"
 related: []
 ---
 

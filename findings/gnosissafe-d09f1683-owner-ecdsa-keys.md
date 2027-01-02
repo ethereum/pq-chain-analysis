@@ -307,6 +307,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.6438/0.6289/0.6424 = 64.4, 62.9, 64.2%); untied 36-37% under all three, so mixed holds; other-accounts $125.3M equals 122.7+2.6; nothing else changed."
   claims: "af766f2fa0f840489d1d59f611626924865103e60713c232eae0c4bc10f28956"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $15,892,193 equals the tool's figure (verify --value, deposits net of debt); 338 spcbBTC and 2,754 spwstETH less $6.7M Spark debt is $14.8M; changed sentences match; nothing else changed."
+  claims: "0ea6be943ce88d14bed7e24dc6f10bdb5cd61c9ddc1530b2315c4a52739a60c3"
 related: []
 ---
 

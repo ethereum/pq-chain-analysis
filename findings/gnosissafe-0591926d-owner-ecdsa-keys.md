@@ -277,6 +277,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: 2-of-4 plain ECDSA owners, no modules or guard, 28,942,239 aEthsUSDe and 35,755,362 SKY+ held, $29.0M Aave debt; test keys move both."
   claims: "57bcae7ece23160369f002a4280a0546e6779d3813124bb0f0ce289dd0aa9c37"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $9,499,455 equals the value tool's figure at the block (was $4,831 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "e046369fb57885eecb84b8698a984a260c3cc35cbb0c666178d988846d1be414"
 related: []
 ---
 

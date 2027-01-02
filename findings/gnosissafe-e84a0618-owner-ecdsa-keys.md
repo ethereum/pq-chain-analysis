@@ -314,6 +314,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: 4-of-9 plain ECDSA owners, no modules or guard, 42,719 aEthwstETH and 12,751 aEthweETH held, $54.3M Aave debt; test keys move them."
   claims: "ead8ce659deed4d81049e2140f83bd82d0d11ad9f5d525d6ccf3fd935fcea55d"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $49,496,003 equals the tool's figure (deposits net of debt); aEthwstETH $82.1M and aEthweETH $21.7M less Aave's $54.3M is $49.5M; changed text matches; nothing else changed."
+  claims: "d81c96d94fee315d74752674e196b7ca10a0049e0d9a50448458ba21dfd9597e"
 related: []
 ---
 

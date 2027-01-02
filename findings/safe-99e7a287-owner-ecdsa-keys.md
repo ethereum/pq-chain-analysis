@@ -216,6 +216,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 1-of-1 plain-key Safe, no module or guard; taken (559 aEthweETH), refused, swap-run ok; 'less $25.6M' matches Aave's debt; usd 476 and whose=operator fit (owner paid in $29.8M); MEDIUM holds."
   claims: "57a31d43c75b01e9b5ebcf120e951f9578c66c4962914be5797f2927484d8052"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $2,987,978 (was $476), equal to the file: 0.31 ETH plus $2,987,502 net deposits; only value, its words and a History line changed; the action's selector fits the singleton."
+  claims: "33428fc042dbcbb234b56e968bcd91764e32b9646ab5c92d56001655ae9a6b03"
 related: []
 ---
 

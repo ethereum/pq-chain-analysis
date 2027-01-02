@@ -258,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: aEthWBTC 58.79 ($2.82M) and aEthcbBTC 53.02 ($2.54M) match the node at BTC $47,919; Aave debt $2.92M and collateral $5.38M agree; the run moves 26.51 aEthcbBTC; checks hold."
   claims: "b841c92698e3f313bc0213d1dd1da071725b158e8c0500b8a069cb50a3317a4c"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $2,481,493 equals the tool's figure (deposits net of debt); 58.79 aEthWBTC and 53.02 aEthcbBTC ($5.3M) less $2.9M Aave debt is about $2.4M; changed text matches; nothing else changed."
+  claims: "907eea08a3b15dfe37a679b5f5f0e45c550ba3d89f3f915b95d73a6d0972df36"
 related: []
 ---
 

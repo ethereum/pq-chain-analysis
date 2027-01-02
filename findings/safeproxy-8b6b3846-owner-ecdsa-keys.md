@@ -259,6 +259,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send all 4,515,931 aEthUSDC at the block; the real Safe refuses it, and the Safe can also send its Uniswap position away."
   claims: "87023e8c6b25ff00742862a7bf131b9a1df28ee4f54645ad06048a5dcd841a20"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $5,832,153 (was $57,756), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "da39ebafef3867f843116e8aa59d001b40ea89a0209683406f71937aeb1405af"
 related: []
 ---
 

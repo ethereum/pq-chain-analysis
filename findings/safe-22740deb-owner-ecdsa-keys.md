@@ -430,6 +430,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,738,500: the three owner Safes, the treasury payments and the Aave record naming this Safe as the DAO's make whose operator."
   claims: "1c98ede4888a68510882625c34a306d1a7c1c13bff8a3bce34ae91753b28ec81"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $18,375,198 equals the tool's figure (verify --value, deposits net of debt); Aave $22.5M of deposits less $4.1M debt is $18.4M; changed sentences match; nothing else changed."
+  claims: "b217d64a065a0558e86aec53ca3418dc906a3054d35284b0c886c1e1078900e2"
 related: []
 ---
 

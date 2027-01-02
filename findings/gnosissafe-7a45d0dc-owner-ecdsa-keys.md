@@ -334,6 +334,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 45.50 aEthcbBTC, refused without it; whole life read: only the owner paid in; 563 ETH now counted once"
   claims: "87bce554e6edf02fa0f32d91ee304f6b963cb0a914b924f9f3ee0218e4c3251d"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $3,402,374 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "fb8428519be2010259dba7cd531dd8772b275e7b3eaee34e2e8901cb210e9037"
 related: []
 ---
 

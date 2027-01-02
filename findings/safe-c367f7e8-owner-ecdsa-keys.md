@@ -379,6 +379,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send half the aEthWETH at the block and the real Safe refuses it; the Delay module's one key, three-day wait and owner are read at the block."
   claims: "736d3d7ce8f9a844e5ebe175eefe7ac49e24805290767e772521630d46f2a942"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $8,304,073 (was $6,764), equal to the file: $8,297,309 net deposits; only value, its words and a History line changed; the action's selector fits the singleton."
+  claims: "0e972bc31979a3458be25afc18ade68b0a6b1d70a4661b5c7637d910624b0c20"
 related: []
 ---
 
