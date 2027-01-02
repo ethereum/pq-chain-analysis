@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 1288353
   whose: operator
   basis: held
 activity:
@@ -290,9 +290,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x46f8e38c34d72649b08fabeaab875826197be59f: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $1,288,353, of it $1,288,353 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,354,495 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Spark counts $2.4M of deposits against $1.1M of debt, so $1.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. The Safe's position came from Maker vault 20482. 0x691cf5a1 sent the owner 0.1 ETH, then its proxy gave the owner that vault, and the owner gave it to the Safe, all within 168 blocks. The owner later ran the Safe and added $140k in DAI against the debt. An account that funded a signer who then ran the Safe counts as an owner (census ruling on #6709). Nobody else paid in, so the money is read as the owner's own.
@@ -301,3 +301,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` set to operator: a payer funded a signer who then ran the Safe (#6753).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

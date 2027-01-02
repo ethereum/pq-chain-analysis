@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 1015128
   whose: mixed
   basis: held
 activity:
@@ -285,9 +285,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x03962e77414724b9799285216c5036c614f08c72: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $1,015,128, of it $1,015,128 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 711,818 aEthUSDT ($0.7M), 252,056 aHorRwaUSDC ($0.3M), 225,301 aEthLidoUSDC ($0.2M), 34.99 aEthWETH ($54k), 25,136 aEthUSDC ($25k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 711,818 aEthUSDT ($0.7M), 252,056 aHorRwaUSDC ($0.3M), 225,301 aEthLidoUSDC ($0.2M), 34.99 aEthWETH ($54k), 25,136 aEthUSDC ($25k). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. 0x31b08ba1 left $44k, and it was an owner before. 0xe295d4eb left $730k and 0xb3004cd9 left $486k. Each had sent that former owner a little ETH, a small part of what it ran the Safe with, so nothing shows whose that money is. No other account paid in. So part is the owners' own and part isn't shown to be.
 
@@ -297,3 +297,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` changed from open to operator: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` operator to mixed: two payers aren't tied to an owner by the census's ruling on #6753 (#6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

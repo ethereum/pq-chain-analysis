@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 132309
+  usd: 2492747
   whose: mixed
   basis: held
 activity:
@@ -314,9 +314,8 @@ What the beacon chain does with the order follows from its spec and wasn't run.
 
 - `value.usd` doesn't count the 300.45 ETH in validators (census ruling on #209, 2026-12-31).
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xff51a5898e281db6dfc7855790607438df2ca44b
-- Sourcify for 0x27f0e8beccfa594f4b08c24226ce75c535b900ea: verified, name Proxy
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
-- value at block 26,738,500: 86.30 ETH + 3 priced tokens = $132,309
+- value at block 26,738,500: 86.30 ETH + 3 priced tokens = $2,492,747, of it $2,360,438 on deposit, net of debt
 - The owners that are contract wallets are not needed for the attack: the plain keys are enough. Who controls them was not read; they have to change their own keys too, or the owners replace them.
 - No module and no guard at the block, so no other key set moves the money.
 - Aave counts $3.4M of deposits against $1.0M of debt, so $2.4M there is the Safe's own.
@@ -329,3 +328,4 @@ What the beacon chain does with the order follows from its spec and wasn't run.
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the validators' stake added (#6709).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

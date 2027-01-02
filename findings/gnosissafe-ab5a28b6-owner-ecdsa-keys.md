@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 1758463
   whose: mixed
   basis: held
 activity:
@@ -292,9 +292,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xab5a28b6ca2d1e12fe5acc7341352d5032b74438: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 3 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 3 priced tokens = $1,758,463, of it $1,758,463 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $5,040,898 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Left out of that sum: Aave v4, 0.1 cbBTC against 1,005 USDC of debt.
 - Aave counts $5.0M of deposits against $3.3M of debt, so $1.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
@@ -307,3 +307,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is. `whose` stands.
 - 2026-12-31: #6709: the Aave v4 position added.
 - 2026-12-31: `whose` operator to mixed: part of the owner's payments only passed through it, by the census's rulings on #6709 and #6921.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 2186589
   whose: mixed
   basis: held
 activity:
@@ -380,13 +380,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xa32cedbb23255321497c543471121068327dc1cb: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $2,186,589, of it $2,186,589 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,865 aEthwstETH ($3.6M), 11.50 aEthWBTC ($0.6M). It owes $1.9M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,865 aEthwstETH ($3.6M), 11.50 aEthWBTC ($0.6M). It owes $1.9M to Aave. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $4.1M of deposits against $1.9M of debt, so $2.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. Only the owner paid in: $4.5M, and took out $2.1M. 0x1b4f74d3 counts as the owner's side: it gave the owner most of the ETH it ran the Safe with (funds-signer). Part had come to the owner just before from five other accounts, and nothing shows whose that is: about 854 of the 1,865 wstETH, and all 11.50 WBTC (outside-1 to passed-5). None of it has left. So part is the owner's own (paid-by-owner) and part isn't shown to be.
@@ -399,3 +397,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: `whose` from operator to mixed: part of what an owner paid in was others' money passing through (#6921).
 - 2027-01-01: the sentence on who gave the owner its ETH was wrong: 0x1b4f74d3 gave most of it. The payers that don't count are named instead, each with checks (the census, #7102). `mixed` stands.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

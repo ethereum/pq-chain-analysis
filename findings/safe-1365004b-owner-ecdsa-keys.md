@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 6672
+  usd: 1984273
   whose: operator
   basis: held
 activity:
@@ -321,9 +321,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x1365004ba353c7b171e4d4a163af32870018b175: verified, name GnosisSafeProxy
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
-- value at block 26,738,500: 3.26 ETH + 2 priced tokens = $6,672
+- value at block 26,738,500: 3.26 ETH + 2 priced tokens = $1,984,273, of it $1,977,601 on deposit, net of debt
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,863,904 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $2.0M of deposits against $0.9M of debt, so $1.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. One owner, 0xd80946b3, paid in $2.9M; a swap in block 26,559,299 sent it $59,000 of that back, as aEthWBTC. No other account paid in more than dust. Private accounts had sent that owner $3.8M, the last of it 175 days before its first payment here. So the money is read as the owners' own.
@@ -334,3 +334,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from mixed to operator: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: read and confirmed for #6709: a check for the module's seven-day wait; the money note says what went back to the owner.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

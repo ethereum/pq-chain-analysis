@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 201599
+  usd: 1438881
   whose: mixed
   basis: held
 activity:
@@ -345,13 +345,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- owner() and admin() at block 26,738,500: no answer
-- Sourcify for 0x9325cc410a1e53bfc8ac85c3fb6e1e4226a4b3e0: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.20 ETH + 4 priced tokens = $201,599
+- value at block 26,738,500: 0.20 ETH + 4 priced tokens = $1,438,881, of it $1,237,282 on deposit, net of debt
 - Roles module 0xd6f7430c: one more key alone can make the calls its roles allow. What they allow was not read, so nothing here says how much can be taken that way.
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 836,126 aEthUSDC ($0.8M), 409,523 cUSDCv3 ($0.4M), 401,771 aEthUSDT ($0.4M), 179,520 sUSDS ($0.2M), 180,811 cUSDTv3 ($0.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 836,126 aEthUSDC ($0.8M), 409,523 cUSDCv3 ($0.4M), 401,771 aEthUSDT ($0.4M), 179,520 sUSDS ($0.2M), 180,811 cUSDTv3 ($0.2M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens. The owners' accounts paid in $1.9M and took out $600k. Other accounts left $1.2M, the largest 0xb8dfe011 with $777k, and nothing shows whose that is. Of what it holds now, 67.3%, 67.3% and 67.3% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). So part is the owners' own and part isn't shown to be.
 
@@ -363,3 +361,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` kept: 0x8c545be5 left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).
 - 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
