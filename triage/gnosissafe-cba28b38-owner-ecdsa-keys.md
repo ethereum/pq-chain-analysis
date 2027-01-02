@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 145
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -368,6 +368,19 @@ checks:
   is: "0xcba28b38103307ec8da98377fff9816c164f9afa"
   says: "the Safe also owns Morpho Blue, Morpho's lending contract"
   for: [notes]
+- id: eth-in
+  tx: "0x29279449252dbbfe79dba498a878fdd61b9d723926f8d9739988502c5610f33c"
+  to: "0xcba28b38103307ec8da98377fff9816c164f9afa"
+  ok: true
+  says: "an owner pays 0.05 ETH into the Safe"
+  for: [notes, whose]
+- id: usdt-held
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xcba28b38103307ec8da98377fff9816c164f9afa"]
+  is: 100000000
+  says: "the Safe holds 100 USDT"
+  for: [notes, whose]
 - id: run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/0edc5d8519df4f0545be6c000c0485d469494a6f/token-controllers/five/run.txt"
   says: "the run on a fork: what the forged keys mint, and that one key fewer does nothing"
@@ -411,16 +424,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### Checks
 
 - `value.usd` is $145, the ETH and other priced tokens the Safe holds. Our tool has no price for MORPHO. At DefiLlama's price for the block's time, $1.4620, the old MORPHO are $253.1M and the 578,871 new ones $846k.
+- `whose` is about those $145. All its ETH, $45, came from an owner (0.05 ETH) and from an account that the Safe's creator funded (0.02); some was spent. The rest, 100 USDT, came from an account that pays out to many, and nothing on chain lets a payer ask for it back: `operator`. Whose the MORPHO are was not read.
 - **The tokens it can mint are not held and not counted.** Holders could lose up to the token's supply, 1.0 billion MORPHO, $1.46 billion at that price. That is a ceiling and not what an attacker gets.
 - No cap, no timelock and no second account on the path, and the Safe has no module and no guard.
 - Eight of the nine plain owners have sent transactions, so their public keys are known.
 - An owner that is itself a Safe isn't needed: nine plain keys are more than six.
 - The Safe also owns Morpho Blue. Its owner sets fees, a fee's receiver and which rate models and limits may be used; it can't move deposits (read from the code, not run).
 - It also owns the bridge contract for MORPHO, which held 46,194 MORPHO (read).
-
-### Questions
-
-- Whose are the $145 and the MORPHO that the Safe holds: the DAO's own, or held for others? The ETH came from an owner and from an account the Safe's creator funded; who sent the 100 USDT was not found. The rating does not depend on it.
 
 ### History
 
