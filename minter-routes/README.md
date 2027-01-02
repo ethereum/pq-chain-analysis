@@ -1,31 +1,31 @@
-# Minter cards with a weaker open route than the one they name
+# The cheapest route into each LayerZero minter
 
-Read on 2 January 2027 by parithosh:01a25a43-beea, for the 54 minter cards our sessions confirmed in #7321, #7387, #7400, #7407, #7420 and #7421, each at its card's block. `routes.txt` has every source chain with a peer, its verifiers, and the keys they need.
+Read on 2 January 2027 by parithosh:01a257b2-46d3 for the 173 LayerZero minter cards of `findings/` at `2c4220115b`, each at its own block.
 
-| Card | Route on the card | Keys | Weakest route | Keys |
-|---|---|--:|---|--:|
-| `myoft-bf59dbc1` (EDEL) | BNB Chain | 3 | endpoint 30416 | 2 |
-| `aspidalimiteroftadapterupgradeable-012eade4` (aETH) | BNB Chain | 6 | endpoint 30243 | 2 |
-| `wxtz-c9b53ab2` (WXTZ) | BNB Chain | 4 | endpoint 30292 | 3 |
-| `multichainlayerzerotellerwithmultiassetsupport-d65d39c8` (nELIXIR, paused) | Plume | 4 | Plume's first chain, 30318 | 2 |
-| `degenoft-fee29384` (DEGEN) | Arbitrum | 4 | Solana | 3 |
-| `hypfiattoken-94a766eb` (eXRD, Hyperlane) | Base | 3 | domain 1633970780 | 2 |
+For each card, `routes.py` lists every chain with a peer among the 190 endpoint ids LayerZero publishes, and the verifiers the receive library asks for on that route. A verifier's keys are the signatures its own contract asks for. A route needs the keys of all its required verifiers, plus the cheapest optional ones up to the threshold (`routes.txt`). `weak.py` then calls the card's contract as the endpoint, with a small message from the peer of the cheaper chain.
 
-- The five LayerZero routes were run on a fork: each mints with test keys in those verifiers' place, and is refused with one verifier short (`run.txt`). nELIXIR's teller was first unpaused by its owner.
-- eXRD's was run too: two test keys in the place of two of the three validators for that domain mint the whole supply again, and one key is refused (`run-exrd.txt`, `WeakHyperlane.t.sol`, from skylenet's test).
-- Keys are the sum of the verifiers' quorums. An optional set counts with its cheapest members. A verifier that gives no quorum counts as one key (only on ZERO, where no route is below the card's number).
-- The 54 include one Wormhole minter, whose guardians are the same for every chain, and the other Hyperlane minter (LYX), whose card already names its weakest route.
-- SLC's route from Solana is blocked: it points at LayerZero's library that refuses every message.
+**On 16 cards a cheaper route is open.** The contract takes the message from it.
 
-## Whoever may set the verifiers needs fewer keys still on three of them
+| Card | Keys on the card | Fewest | Through |
+|---|--:|--:|---|
+| aspidalimiteroftadapterupgradeable-012eade4 | 6 | 2 | Blast |
+| usdz-a469b7ee | 6 | 2 | Manta (Blast: 3) |
+| myoft-bf59dbc1 | 3 | 2 | Robinhood Chain |
+| degenoft-fee29384 | 4 | 3 | Solana |
+| europoft-de1a8a3f | 4 | 3 | Avalanche, Polygon, Solana |
+| wxtz-c9b53ab2 | 4 | 3 | Etherlink |
+| debttokenwithlz-1958853a | 5 | 4 | seven chains, such as BNB Chain and Arbitrum |
+| oft-06ea695b | 5 | 4 | all six of its chains |
+| ondomintburnadapter-a6275720 | 5 | 4 | Stellar |
+| river-da7ad9de | 5 | 4 | BNB Chain, Base, Hyperliquid |
+| wxrpmintburnoftadapter-01cacca4 | 5 | 4 | Optimism, Solana, Hyperliquid |
+| ft-5dd1a7a3 | 6 | 5 | five chains, such as BNB Chain and Avalanche |
+| myoft-00007ac3 | 6 | 5 | BNB Chain, Solana |
+| myoft-3c2f61f2 | 6 | 5 | BNB Chain, Arbitrum, Berachain |
+| stablecoinmintburnoftadapter-d1ccc777 | 6 | 5 | Polygon, Base, XDC, Redbelly |
+| latokenmintable-0fc2a55d | 8 | 7 | Solana |
 
-`run-setters.txt` has one run each: the account that may set the verifiers names one of its own, and a message it signs mints. A stranger may not set them.
-
-| Card | Who | Keys |
-|---|---|--:|
-| EDEL | a plain key, `0x9a1f4408…` | 1 |
-| DEGEN | a plain key, `0x2448e648…` | 1 |
-| eXRD | a plain key, `0xa365bf3d…`, which owns the router and sets its security module | 1 |
-| WXTZ | a Safe, two of five | 2 |
-
-On aETH the Safe that may set them takes three keys, one more than the route. nELIXIR is paused: three keys of its owner's Safe unpause it and can set the verifiers.
+- `multichainlayerzerotellerwithmultiassetsupport-d65d39c8` has a two-key route from Plume's first chain (the card says four), but the contract refused the message with error `0xe0f9e71d`. That is the error a paused teller gives.
+- On 119 cards the number is the lowest. About 20 others don't give it as "recovers N keys". I read by hand the five of those whose routes differ: none states too many.
+- No route was read for 15 cards, which have no peer among these endpoint ids (LayerZero's first version, or another bridge). Neither verifier of `goatoft-5d7909f9` has a quorum this script can read. The Solana route of `silenciooft-7fa16ced` has a receive library without verifier settings.
+- Not covered: CCIP, Wormhole, Hyperlane. The forged message itself was not run through the verifiers on the cheaper routes; the call starts at the endpoint.

@@ -1,200 +1,631 @@
-## 7321 hyperc20pausable-c210b2cb-validator-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0x1f6327208f6b682deb1de14b2faf52804ed69692', 'contract')
-## 7321 hypfiattoken-94a766eb-validator-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0xa365bf3da1f1b01e2a80f9261ec717b305b2eb8f', 'plain key')
-## 7321 mpendleoft-83e817e1-dvn-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0xf433c2a2d6facecdd9edd7b8ce9ceaab96f41866', 'Safe 3')
-    102  req 4 opt 0/0 6 4 [] 
-    110  req 4 opt 0/0 6 4 [] 
-    111  req 4 opt 0/0 6 4 [] 
-## 7321 nttmanager-6be6cc38-guardian-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0x4f4793788bd76bbbdcfa6abdd7cad2be273f6da7', 'plain key')
-## 7321 oft-0b6f3ea2-dvn-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0xab1cef7f6cb9ba03d8027ad1ca3597fe374b1329', 'timelock')
-    102  req 4 opt 0/0 6 4 [] 
-    109  req 4 opt 0/0 6 4 [] 
-    184  req 4 opt 0/0 6 4 [] 
-## 7321 oftv2-0b7f0e51-dvn-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0x17d10bcbac2a5b9c4c857302e3a82ae0ebdeccf9', 'Safe 3')
-    110  req 4 opt 0/0 4 4 [] 
-## 7321 telosoft-193f4a4a-dvn-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0x29d8e932985dc01695b9dd95237032c4fd4e00bd', 'Safe 2')
-    102  req 4 opt 0/0 6 4 [] 
-    106  req 4 opt 0/0 6 4 [] 
-    109  req 4 opt 0/0 6 4 [] 
-    110  req 4 opt 0/0 6 4 [] 
-    184  req 4 opt 0/0 6 4 [] 
-    199  req 4 opt 0/0 6 4 [] 
-## 7321 xvsproxyoftdest-888e3176-dvn-mint delegate ('0x0000000000000000000000000000000000000000', 'none') owner ('0x9c6c95632a8fb3a74f2fb4b7ffc50b003c992b96', 'contract')
-    102  req 4 opt 0/0 6 4 [] 
-    110  req 4 opt 0/0 6 4 [] 
-    111  req 4 opt 0/0 6 4 [] 
-    165  req 4 opt 0/0 6 4 [] 
-    184  req 4 opt 0/0 6 4 [] 
-    202  req 4 opt 0/0 6 4 [] 
-    320  req 4 opt 0/0 6 4 [] 
-## 7387 abr0migration-d450db31-dvn-mint delegate ('0x646c7089bfeca23c2278b3848dae78d7b5d8b74d', 'plain key') owner ('0x646c7089bfeca23c2278b3848dae78d7b5d8b74d', 'plain key')
-    30102 BNB Chain req 2 opt 0/0 4 2 [] 
-    30106 Avalanche req 2 opt 0/0 4 2 [] 
-    30109 Polygon req 2 opt 0/0 4 2 [] 
-    30110 Arbitrum req 2 opt 0/0 4 2 [] 
-    30111 Optimism req 2 opt 0/0 4 2 [] 
-    30125  req 2 opt 0/0 4 2 [] 
-    30168 Solana req 2 opt 0/0 4 2 [] 
-    30184 Base req 2 opt 0/0 4 2 [] 
-    30320  req 2 opt 0/0 4 2 [] 
-    30332  req 2 opt 0/0 4 2 [] 
-## 7387 aixbtoft-0d37af9d-dvn-mint delegate ('0xb8d39dd8aba3cc66eda686ea6a773dc08f257c1e', 'Safe 3') owner ('0xb8d39dd8aba3cc66eda686ea6a773dc08f257c1e', 'Safe 3')
-    30184 Base req 4 opt 0/0 4 4 [] 
-## 7387 contract-250c2d14-dvn-mint delegate ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3') owner ('0x8faacdc65de5d78975df4f9dc4b6548979ceb23a', 'timelock')
-    30168 Solana req 3 opt 0/0 5 3 [] 
-    30370 Plume req 3 opt 0/0 5 3 [] 
-## 7387 fiattokenmintburnoftadapter-eb53dcd0-dvn-mint delegate ('0xcf3783abaf4a11da1382f0c49748fa87a1b6b739', 'plain key') owner ('0xcf3783abaf4a11da1382f0c49748fa87a1b6b739', 'plain key')
-    30106 Avalanche req 4 opt 0/0 6 4 [] 
-    30109 Polygon req 4 opt 0/0 6 4 [] 
-    30110 Arbitrum req 4 opt 0/0 6 4 [] 
-    30184 Base req 4 opt 0/0 6 4 [] 
-    30417  req 4 opt 0/0 6 4 [] 
-## 7387 moroft-cbb8f1bd-dvn-mint delegate ('0x1fe04bc15cf2c5a2d41a0b3a96725596676eba1e', 'Safe 5') owner ('0x1fe04bc15cf2c5a2d41a0b3a96725596676eba1e', 'Safe 5')
-    30110 Arbitrum req 4 opt 0/0 6 4 [] 
-    30184 Base req 4 opt 0/0 6 4 [] 
-## 7387 myoft-bf59dbc1-dvn-mint delegate ('0x9a1f4408252d524419c2d8ccb4845e47799c1376', 'plain key') owner ('0x9a1f4408252d524419c2d8ccb4845e47799c1376', 'plain key')
-    30102 BNB Chain req 3 opt 0/0 3 3 [] 
-    30168 Solana req 3 opt 0/0 3 3 [] 
-    30184 Base req 3 opt 0/0 3 3 [] 
-    30416  req 2 opt 0/0 2 2 [] 
-## 7387 ofttoken-84eaac1b-dvn-mint delegate ('0xcc3eb2fff2e1ac23c1bcb253e18e2df2773e284a', 'Safe 2') owner ('0xcc3eb2fff2e1ac23c1bcb253e18e2df2773e284a', 'Safe 2')
-    30381  req 2 opt 0/0 3 2 [] 
-## 7387 remotecatoft-d3e53499-dvn-mint delegate ('0xb21fd2a619c1c94c00b07f5214d6a30d6d313724', 'plain key') owner ('0xb21fd2a619c1c94c00b07f5214d6a30d6d313724', 'plain key')
-    30339  req 2 opt 0/0 3 2 [] 
-## 7387 sensay-82a605d6-dvn-mint delegate ('0xf80aa0272dab45e54b1dc2b4473c589a0aade92a', 'plain key') owner ('0xf80aa0272dab45e54b1dc2b4473c589a0aade92a', 'plain key')
-    30110 Arbitrum req 4 opt 0/0 6 4 [] 
-    30184 Base req 4 opt 0/0 6 4 [] 
-## 7387 silenciooft-7fa16ced-dvn-mint delegate ('0x809e9fa94c4b39a2cb24691c9a69853fee4146bb', 'Safe 3') owner ('0x809e9fa94c4b39a2cb24691c9a69853fee4146bb', 'Safe 3')
-    30168 Solana library 0x1ccbf0db9c192d969de57e25b3ff09a25bb1d862 None None [] 
-    30184 Base req 3 opt 0/0 4 3 [] 
-    30302  req 3 opt 0/0 4 3 [] 
-## 7387 somniaoft-1b0f6590-dvn-mint delegate ('0x4da3f7bcb159480c9ce6357a35cc220459c2ca69', 'Safe 3') owner ('0x4da3f7bcb159480c9ce6357a35cc220459c2ca69', 'Safe 3')
-    30102 BNB Chain req 3 opt 0/0 4 3 [] 
-    30184 Base req 3 opt 0/0 4 3 [] 
-    30380  req 3 opt 0/0 4 3 [] 
-## 7387 vana-7ff7fa94-dvn-mint delegate ('0xddf71a6ddf3fcabbba4d607b57f0f6fc0265bb84', 'Safe 3') owner ('0xddf71a6ddf3fcabbba4d607b57f0f6fc0265bb84', 'Safe 3')
-    30102 BNB Chain req 4 opt 0/0 6 4 [] 
-    30106 Avalanche req 4 opt 0/0 6 4 [] 
-    30109 Polygon req 4 opt 0/0 6 4 [] 
-    30110 Arbitrum req 4 opt 0/0 6 4 [] 
-    30111 Optimism req 4 opt 0/0 6 4 [] 
-    30184 Base req 4 opt 0/0 6 4 [] 
-    30330  req 4 opt 0/0 6 4 [] 
-## 7387 zerogravityoft-4b948d64-dvn-mint delegate ('0x7a0cceb3b172ec11eaff88715ef7246a1abbb4d2', 'plain key') owner ('0x7a0cceb3b172ec11eaff88715ef7246a1abbb4d2', 'plain key')
-    30102 BNB Chain req 2 opt 0/0 3 2 [] 
-    30388  req 2 opt 0/0 3 2 [] 
-## 7400 aspidalimiteroftadapterupgradeable-012eade4-dvn-mint delegate ('0xec852538b5b6a62390fee1432756a61834b7d79a', 'Safe 3') owner ('0xec852538b5b6a62390fee1432756a61834b7d79a', 'Safe 3')
-    30102 BNB Chain req 4 opt 0/0 6 4 [] 
-    30110 Arbitrum req 4 opt 0/0 6 4 [] 
-    30111 Optimism req 4 opt 0/0 6 4 [] 
-    30184 Base req 4 opt 0/0 6 4 [] 
-    30243  req 1 opt 0/0 2 1 [] 
-## 7400 bboft-d459eced-dvn-mint delegate ('0x681a12a2e496fbe469092d7ad029ff3b8cefaafb', 'plain key') owner ('0x681a12a2e496fbe469092d7ad029ff3b8cefaafb', 'plain key')
-    30293  req 2 opt 0/0 4 2 [] 
-## 7400 contract-6330a14f-dvn-mint delegate ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3') owner ('0x8faacdc65de5d78975df4f9dc4b6548979ceb23a', 'timelock')
-    30168 Solana req 3 opt 0/0 5 3 [] 
-    30370 Plume req 3 opt 0/0 5 3 [] 
-## 7400 kolz-288741b4-dvn-mint delegate ('0xb45b6024d8e40d47d5da103f4c900c0ad17484de', 'plain key') owner ('0xb45b6024d8e40d47d5da103f4c900c0ad17484de', 'plain key')
-    30184 Base req 4 opt 0/0 6 4 [] 
-## 7400 layerzerocustomoft-2da17faf-dvn-mint delegate ('0x4e88e72bd81c7ea394cb410296d99987c3a242fe', 'Safe 2') owner ('0x4e88e72bd81c7ea394cb410296d99987c3a242fe', 'Safe 2')
-    30102 BNB Chain req 1 opt 2/5 4 3 [] 
-    30110 Arbitrum req 1 opt 2/5 4 3 [] 
-    30183  req 1 opt 2/5 4 3 ['0x8ddf05f9a5c488b4973897e278b58895bf87cb24'] 
-    30184 Base req 1 opt 2/5 4 3 ['0x8ddf05f9a5c488b4973897e278b58895bf87cb24'] 
-    30217  req 1 opt 2/5 4 3 ['0x8ddf05f9a5c488b4973897e278b58895bf87cb24'] 
-    30243  req 1 opt 2/5 4 3 ['0x8ddf05f9a5c488b4973897e278b58895bf87cb24', '0xce5b47fa5139fc5f3c8c5f4c278ad5f56a7b2016'] 
-    30274  req 1 opt 2/3 4 3 ['0x8ddf05f9a5c488b4973897e278b58895bf87cb24'] 
-    30303  req 1 opt 1/1 4 2 [] 
-## 7400 mpro-d88611a6-dvn-mint delegate ('0x03a1b656565e7c20aa4fadd4338f5fa73585a62b', 'plain key') owner ('0x03a1b656565e7c20aa4fadd4338f5fa73585a62b', 'plain key')
-    30184 Base req 4 opt 0/0 6 4 [] 
-## 7400 myoft-c20d9413-dvn-mint delegate ('0x592e0d5f382e83406eadc6532a559a457aae7d3b', 'Safe 4') owner ('0x592e0d5f382e83406eadc6532a559a457aae7d3b', 'Safe 4')
-    30102 BNB Chain req 3 opt 0/0 3 3 [] 
-## 7400 nestshareoft-3aca44e0-dvn-mint delegate ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3') owner ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3')
-    30168 Solana req 3 opt 0/0 5 3 [] 
-    30370 Plume req 3 opt 0/0 5 3 [] 
-## 7400 nestshareoft-a6734a73-dvn-mint delegate ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3') owner ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3')
-    30168 Solana req 3 opt 0/0 5 3 [] 
-    30370 Plume req 3 opt 0/0 5 3 [] 
-## 7400 oadapter-ffa10065-dvn-mint delegate ('0x5f0bc72fb5952b2f3f2e11404398ed507b25841f', 'Safe 3') owner ('0x5f0bc72fb5952b2f3f2e11404398ed507b25841f', 'Safe 3')
-    30110 Arbitrum req 3 opt 0/0 4 3 [] 
-## 7400 shareoft-9b74d3bd-dvn-mint delegate ('0xa74a3589072a3031bf1bfe0d14619a72328f0aef', 'timelock') owner ('0xa74a3589072a3031bf1bfe0d14619a72328f0aef', 'timelock')
-    30110 Arbitrum req 3 opt 1/2 5 4 [] 
-    30367  req 3 opt 1/2 5 4 [] 
-## 7400 wxtz-c9b53ab2-dvn-mint delegate ('0xc22d21612462d01e4a855973609ee9ac6183b195', 'Safe 2') owner ('0xc22d21612462d01e4a855973609ee9ac6183b195', 'Safe 2')
-    30102 BNB Chain req 2 opt 0/0 4 2 [] 
-    30110 Arbitrum req 2 opt 0/0 4 2 [] 
-    30184 Base req 2 opt 0/0 4 2 [] 
-    30292  req 2 opt 0/0 3 2 [] 
-## 7400 xusdoftupgradeable-ec2af1c8-dvn-mint delegate ('0xbcfc599bcf30063b5d371a95af7b17c07b95c178', 'timelock') owner ('0xbcfc599bcf30063b5d371a95af7b17c07b95c178', 'timelock')
-    30398  req 2 opt 2/3 5 4 [] 
-## 7400 y2k-06903ae1-dvn-mint delegate ('0x6a0511a260535f97dee4058eba66ed1268066a2b', 'plain key') owner ('0x6a0511a260535f97dee4058eba66ed1268066a2b', 'plain key')
-    30168 Solana req 1 opt 0/0 2 1 [] 
-## 7407 multichainlayerzerotellerwithmultiassetsupport-16424edf-dvn-mint delegate ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3') owner ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3')
-    30318 Plume first chain req 1 opt 0/0 2 1 [] on
-    30370 Plume req 3 opt 0/0 4 3 [] on
-## 7407 oftburnmint-d0c3a7d0-dvn-mint delegate ('0xd93826bb299765c87d13aeba2a7e5d9b27a03956', 'plain key') owner ('0x0000000000000000000000000000000000000000', 'none')
-    30168 Solana req 2 opt 0/0 3 2 [] 
-    30322  req 2 opt 0/0 3 2 [] 
-## 7407 oftburnselfmint-e0f9483d-dvn-mint delegate ('0x3f09aa24004082a1fa799517a6cb32233cb387fe', 'plain key') owner ('0x0000000000000000000000000000000000000000', 'none')
-    30109 Polygon req 2 opt 1/3 4 3 [] 
-    30110 Arbitrum req 2 opt 1/3 4 3 [] 
-    30168 Solana req 2 opt 1/3 4 3 [] 
-    30184 Base req 2 opt 1/3 4 3 [] 
-## 7420 evavault-dbecd077-dvn-mint delegate ('0xc672cb223c11c7db2c99ce739629a4366ecab8ff', 'Safe 2') owner ('0xc672cb223c11c7db2c99ce739629a4366ecab8ff', 'Safe 2')
-    30106 Avalanche req 2 opt 0/0 3 2 [] 
-    30110 Arbitrum req 2 opt 0/0 3 2 [] 
-    30183  req 2 opt 0/0 3 2 [] 
-    30184 Base req 2 opt 0/0 3 2 [] 
-    30332  req 4 opt 0/0 6 4 [] 
-    30367  req 2 opt 0/0 3 2 [] 
-## 7420 goatoft-5d7909f9-dvn-mint delegate ('0x01663c7f4bd52da2c00ea6fbb55a004b2aa3a43d', 'Safe 3') owner ('0x01663c7f4bd52da2c00ea6fbb55a004b2aa3a43d', 'Safe 3')
-    30361  req 2 opt 0/0 2 2 ['0x2c4679e3c6aa4fa64b07b50aab635508f9298e2d', '0x812ed64482f9080a6174b86042214c211cfc7c41'] 
-## 7420 multichainlayerzerotellerwithmultiassetsupport-d65d39c8-dvn-mint delegate ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3') owner ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3')
-    30318 Plume first chain req 1 opt 0/0 2 1 [] on
-    30370 Plume req 3 opt 0/0 4 3 [] on
-## 7420 winterstelth-ea9a89b0-dvn-mint delegate ('0xd73e844755b3d09db80a277adca00f9b4b2833e5', 'plain key') owner ('0xd73e844755b3d09db80a277adca00f9b4b2833e5', 'plain key')
-    30106 Avalanche req 2 opt 0/0 3 2 [] 
-    30183  req 2 opt 0/0 3 2 [] 
-    30184 Base req 2 opt 0/0 3 2 [] 
-    30332  req 2 opt 0/0 3 2 [] 
-    30367  req 2 opt 0/0 3 2 [] 
-## 7421 beldex-6ad12e76-dvn-mint delegate ('0x5be316030e6d1fae8e364c49256720bf69059d30', 'Safe 2') owner ('0x5be316030e6d1fae8e364c49256720bf69059d30', 'Safe 2')
-    30102 BNB Chain req 3 opt 0/0 3 3 [] 
-## 7421 degenoft-fee29384-dvn-mint delegate ('0x2448e6487c3603860cf48f0a82f8ab944b761e9b', 'plain key') owner ('0x2448e6487c3603860cf48f0a82f8ab944b761e9b', 'plain key')
-    30110 Arbitrum req 3 opt 0/0 4 3 [] 
-    30168 Solana req 2 opt 0/0 3 2 [] 
-    30184 Base req 3 opt 0/0 4 3 [] 
-    30267  req 3 opt 0/0 4 3 [] 
-    30416  req 3 opt 0/0 4 3 [] 
-## 7421 fartokenoft-f9fa60ef-dvn-mint delegate ('0x59d8e70a74ebed2247814c648b79dac507ae7ba8', 'plain key') owner ('0x59d8e70a74ebed2247814c648b79dac507ae7ba8', 'plain key')
-    30102 BNB Chain req 4 opt 0/0 6 4 [] 
-    30109 Polygon req 4 opt 0/0 6 4 [] 
-    30168 Solana req 4 opt 0/0 6 4 [] 
-## 7421 flowmintburnoftadapter-c1b45896-dvn-mint delegate ('0xe975e6acd49c1870c4c4e9dff07c75f3b0cfbf8a', 'Safe 2') owner ('0xe975e6acd49c1870c4c4e9dff07c75f3b0cfbf8a', 'Safe 2')
-    30336  req 3 opt 0/0 4 3 [] 
-## 7421 katoftupgradeable-8f051ca7-dvn-mint delegate ('0xd0673f989bc3ba9314d0aaf28bfc84e99b7898cc', 'Safe 3') owner ('0xd0673f989bc3ba9314d0aaf28bfc84e99b7898cc', 'Safe 3')
-    30184 Base req 2 opt 3/4 7 5 [] 
-    30375  req 2 opt 3/4 7 5 [] 
-## 7421 kyotoken-b8f28c60-dvn-mint delegate ('0x0ab8fd29aad54e70c38e9ed916e8bc2815671f87', 'plain key') owner ('0x977c9dbf3f0af5ebbe00e2cf64a9f483fecde737', 'timelock')
-    30102 BNB Chain req 4 opt 0/0 5 4 [] 
-    30340  req 4 opt 0/0 5 4 [] 
-## 7421 myoft-0a9e3dde-dvn-mint delegate ('0xfb1fd7048522299d64db0c88c59412e54ccd60c2', 'Safe 1') owner ('0xfb1fd7048522299d64db0c88c59412e54ccd60c2', 'Safe 1')
-    30168 Solana req 3 opt 0/0 5 3 [] 
-## 7421 myoft-911eb8e7-dvn-mint delegate ('0x1d28456f4b846dc625f30c820a58da60e08b7760', 'plain key') owner ('0x0d3ef4e46ee6223ad7d97d95cb89d7fda8804f03', 'plain key')
-    30359  req 3 opt 0/0 5 3 [] 
-## 7421 nestvaultoft-ec593cf6-dvn-mint delegate ('0xa08a0dc480bd60d1d56c8eec6c722125eafea982', 'Safe 3') owner ('0x8faacdc65de5d78975df4f9dc4b6548979ceb23a', 'timelock')
-    30370 Plume req 3 opt 0/0 5 3 [] 
-## 7421 stonebtclayerzeroadapter-3f690f43-dvn-mint delegate ('0xc1364ad857462e1b60609d9e56b5e24c5c21a312', 'plain key') owner ('0xc1364ad857462e1b60609d9e56b5e24c5c21a312', 'plain key')
-    30102 BNB Chain req 1 opt 0/0 2 1 [] 
-    30214  req 1 opt 0/0 2 1 [] 
-    30279  req 1 opt 0/0 2 1 [] 
-    30280  req 2 opt 0/0 4 2 [] 
-    30303  req 1 opt 0/0 2 1 [] 
-    30318 Plume first chain req 1 opt 0/0 2 1 [] 
-    30329  req 2 opt 0/0 4 2 [] 
-    30362  req 2 opt 0/0 4 2 [] 
-    30367  req 2 opt 0/0 3 2 [] 
-## 7421 usduc-ecedb6f8-dvn-mint delegate ('0x059ff336130bf4160301ed1275189bdca5581733', 'Safe 2') owner ('0x059ff336130bf4160301ed1275189bdca5581733', 'Safe 2')
-    30168 Solana req 1 opt 1/2 3 2 [] 
-    30184 Base req 1 opt 1/2 3 2 [] 
-## 7421 xavier-69b1ac63-dvn-mint delegate ('0xab315111f5cc2d069ff3421a1d632317b962d600', 'Safe 1') owner ('0x8f7e5f0d9d6376575e4ef32cfad93da0a98b698c', 'plain key')
-    30168 Solana req 1 opt 1/2 3 2 [] 
+endpoint ids 190
+== abr0migration-d450db31-dvn-mint 26740000 CARD: ['recovers four keys'] peers 10
+   4 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   4 30106 avalanche conf 12 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   4 30109 polygon conf 512 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   4 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   4 30111 optimism conf 20 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   4 30125 celo conf 5 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   4 30168 solana conf 32 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   4 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   4 30320 unichain conf 5 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   4 30332 sonic conf 5 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+== agoramintburnoftadapter-9cab7ede-dvn-mint 26700000 CARD: ['derives seven of those keys'] peers 4
+   7 30106 avalanche conf 15 req [('0x373a6e5c', 1), ('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 0 []
+   7 30184 base conf 15 req [('0x373a6e5c', 1), ('0x38027580', 2), ('0x38654142', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   7 30375 katana conf 20 req [('0x373a6e5c', 1), ('0x38027580', 2), ('0x38654142', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   7 30390 monad conf 15 req [('0x373a6e5c', 1), ('0x38027580', 2), ('0x38654142', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== aidoftadapter-1ba86bb1-dvn-mint 26738500 CARD: ['derives six of those keys'] peers 3
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== aixbtoft-0d37af9d-dvn-mint 26740000 CARD: ['recovers four keys'] peers 1
+   4 30184 base conf 15 req [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+== allooftupgradeable-8408d45b-dvn-mint 26738500 CARD: ['recovers three keys'] peers 2
+   3 30102 bsc conf 20 req [('0x373a6e5c', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+   3 30184 base conf 10 req [('0x373a6e5c', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+== apufftokenmain-2be056e5-dvn-mint 26738500 CARD: ['recovers six keys'] peers 1
+   6 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== aspidalimiteroftadapterupgradeable-012eade4-dvn-mint 26740000 CARD: ['recovers six keys'] peers 5
+   2 30243 blast conf 5 req [('0x589dedbd', 2)] opt 0 []
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30111 optimism conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== avalonmintable-5c8d0c48-dvn-mint 26738500 CARD: ['recovers five keys'] peers 5
+   5 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30150 klaytn conf 30 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30266 merlin conf 30 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30314 bitlayer conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30362 bera conf 30 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== basedmintburnoftadapter-876e7f2f-dvn-mint 26738500 CARD: ['derives three of those keys'] peers 2
+   3 30102 bsc conf 20 req [('0x06559ee3', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+   3 30367 hyperliquid conf 1 req [('0x06559ee3', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+== bboft-d459eced-dvn-mint 26740000 CARD: ['recovers four keys'] peers 1
+   4 30293 bouncebit conf 64 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+== beldex-6ad12e76-dvn-mint 26740000 CARD: ['recovers three keys'] peers 1
+   3 30102 bsc conf 20 req [('0x373a6e5c', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+== bitwayoft-3a63de35-dvn-mint 26738500 CARD: ['recovers six keys'] peers 1
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== bridgedfp-d34a99bc-dvn-mint 26738500 CARD: ['recovers three keys'] peers 3
+   3 30416 robinhood conf 5 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== bridgedgensyntokenmintburnoftadapter-44a39b6b-dvn-mint 26700000 CARD: ['derives five of those keys'] peers 2
+   5 30184 base conf 10 req [('0x3a4636e9', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   5 30412 gensyn conf 20 req [('0x3a4636e9', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== carvtoken-c08cd264-dvn-mint 26738500 CARD: ['recovers three keys'] peers 2
+   3 30110 arbitrum conf 10 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30168 solana conf 10 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== clear-5200f539-dvn-mint 26738500 CARD: ['recovers six keys'] peers 1
+   6 30181 mantle conf 2 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== contract-193313ea-dvn-mint 26738500 CARD: ['derives six of those keys'] peers 6
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30109 polygon conf 120 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30183 linea conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30332 sonic conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== contract-1ad89e03-dvn-mint 26738500 CARD: ['recovers six keys'] peers 1
+   6 30378 sui conf 5 req [('0x589dedbd', 2), ('0xa59ba433', 1), ('0xc9ca319f', 3)] opt 0 []
+== contract-250c2d14-dvn-mint 26740000 CARD: ['recovers five keys'] peers 2
+   5 30168 solana conf 32 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30370 plumephoenix conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== contract-6330a14f-dvn-mint 26740000 CARD: ['recovers five keys'] peers 2
+   5 30168 solana conf 32 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30370 plumephoenix conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== contract-cc9a7620-dvn-share-mint 26738500 CARD: ['recovers six keys'] peers 2
+   6 30111 optimism conf 64 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30214 scroll conf 64 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== cornoft-44f49ff0-dvn-mint 26738500 CARD: ['recovers four keys'] peers 4
+   4 30110 arbitrum conf 20 req [('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   4 30168 solana conf 32 req [('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   4 30184 base conf 10 req [('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   4 30331 mp1 conf 5 req [('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== cryptocurrencyoft-78d11e37-dvn-mint 26738500 CARD: ['recovers six keys'] peers 1
+   6 30168 solana conf 32 req [('0x3b0531eb', 1), ('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 1 [('0x241c66a9', 1), ('0x373a6e5c', 1)]
+== cyclenetworkoft-5845684b-dvn-mint 26738500 CARD: ['recovers two keys'] peers 1
+   2 30102 bsc conf 20 req [('0x589dedbd', 2)] opt 0 []
+== debttokenwithlz-1958853a-dvn-mint 26738500 CARD: ['recovers five keys'] peers 8
+   4 30102 bsc conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 1 [('0x38027580', 2), ('0x3b0531eb', 1), ('0x771d10d0', None), ('0x8fafae7d', 2), ('0xa4fe5a5b', 1), ('0xc9ca319f', 3), ('0xd56e4eab', 2)]
+   4 30110 arbitrum conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 1 [('0x38027580', 2), ('0x3b0531eb', 1), ('0x8fafae7d', 2), ('0xa4fe5a5b', 1), ('0xc9ca319f', 3), ('0xd56e4eab', 2)]
+   4 30184 base conf 10 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 1 [('0x38027580', 2), ('0x8fafae7d', 2), ('0xa4fe5a5b', 1), ('0xc9ca319f', 3), ('0xd56e4eab', 2)]
+   4 30274 xlayer conf 225000 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 1 [('0x38027580', 2), ('0x3b0531eb', 1), ('0xa4fe5a5b', 1)]
+   4 30329 hemi conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 1 [('0x38027580', 2), ('0x8fafae7d', 2), ('0xa4fe5a5b', 1)]
+   4 30332 sonic conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 1 [('0x38027580', 2), ('0x8fafae7d', 2), ('0xa4fe5a5b', 1), ('0xc9ca319f', 3)]
+   4 30420 tron conf 5 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 1 [('0x38027580', 2), ('0x3b0531eb', 1), ('0xa4fe5a5b', 1)]
+   5 30378 sui conf 15 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 1 [('0x38027580', 2), ('0xc9ca319f', 3)]
+== degenoft-fee29384-dvn-mint 26740000 CARD: ['recovers four keys'] peers 5
+   3 30168 solana conf 32 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   4 30110 arbitrum conf 20 req [('0x373a6e5c', 1), ('0x38027580', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   4 30184 base conf 10 req [('0x373a6e5c', 1), ('0x38027580', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   4 30267 degen conf 21 req [('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   4 30416 robinhood conf 20 req [('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== derive-b1d1eae6-dvn-mint 26738500 CARD: ['recovers five keys'] peers 5
+   5 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   5 30111 optimism conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   5 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   5 30367 hyperliquid conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   5 30416 robinhood conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+== embervaultmintburnoftadapter-c6507ef1-dvn-mint 26738500 CARD: ['recovers four keys'] peers 1
+   4 30407 pharos conf 2 req [('0x373a6e5c', 1), ('0x3a4636e9', 1), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== empyreal-39d5313c-dvn-mint 26738500 CARD: ['recovers six keys'] peers 0
+== enzobtcoftadapter-aa0d2224-dvn-mint 26738500 CARD: ['derives two of those keys'] peers 13
+   2 30370 plumephoenix conf 5 req [('0x589dedbd', 2)] opt 0 []
+   3 30184 base conf 10 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30280 sei conf 86400 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30322 morph conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30329 hemi conf 3600 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30332 sonic conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30333 rootstock conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30340 soneium conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30361 goat conf 4 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30362 bera conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   4 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   4 30153 coredao conf 21 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   4 30290 taiko conf 5 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+== europoft-de1a8a3f-dvn-mint 26700000 CARD: ['derives four of those keys'] peers 3
+   3 30106 avalanche conf 5 req [] opt 3 [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)]
+   3 30109 polygon conf 512 req [] opt 3 [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)]
+   3 30168 solana conf 32 req [] opt 3 [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)]
+== evavault-501ebf66-dvn-share-mint 26588000 CARD: [] peers 7
+   3 30106 avalanche conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30110 arbitrum conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30183 linea conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30184 base conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30367 hyperliquid conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30416 robinhood conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30332 sonic conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== evavault-741bd193-dvn-share-mint 26588000 CARD: [] peers 7
+   3 30106 avalanche conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30110 arbitrum conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30183 linea conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30184 base conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30367 hyperliquid conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30416 robinhood conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30332 sonic conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== evavault-dbecd077-dvn-mint 26740000 CARD: ['recovers three keys'] peers 6
+   3 30106 avalanche conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30110 arbitrum conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30183 linea conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30184 base conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30367 hyperliquid conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30332 sonic conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== fartokenoft-f9fa60ef-dvn-mint 26740000 CARD: ['recovers six keys'] peers 3
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30109 polygon conf 120 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30168 solana conf 32 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== fbtc-7aad7a95-dvn-mint 26738500 CARD: ['recovers three keys'] peers 9
+   3 30108 aptos conf 30000 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30325 movement conf 30000 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30150 klaytn conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30280 sei conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30290 taiko conf 43200 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30333 rootstock conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30362 bera conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30369 nibiru conf 129600 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30370 plumephoenix conf 20 req [('0x589dedbd', 2), ('0x8fafae7d', 2), ('0xa59ba433', 1)] opt 0 []
+== fiattokenmintburnoftadapter-eb53dcd0-dvn-mint 26740000 CARD: ['recovers six keys'] peers 5
+   6 30106 avalanche conf 12 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30109 polygon conf 120 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30417 arc conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== flowmintburnoftadapter-c1b45896-dvn-mint 26740000 CARD: ['recovers four keys'] peers 1
+   4 30336 flow conf 20 req [('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== fraxoftmintableadapterupgradeable-566a6442-dvn-mint 26738500 CARD: ['derives eight of those keys'] peers 1
+   8 30255 fraxtal conf 5 req [('0x38027580', 2), ('0x38654142', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== fraxoftmintableadapterupgradeable-7311cea9-dvn-mint 26738500 CARD: ['derives eight of those keys'] peers 1
+   8 30255 fraxtal conf 5 req [('0x38027580', 2), ('0x38654142', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== fraxoftmintableadapterupgradeable-9033bad7-dvn-mint 26740000 CARD: [] peers 0
+== ft-5dd1a7a3-dvn-mint 26738500 CARD: ['recovers six keys'] peers 5
+   5 30102 bsc conf 20 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 2 [('0x373a6e5c', 1), ('0x38027580', 2), ('0xa59ba433', 1)]
+   5 30106 avalanche conf 12 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 2 [('0x373a6e5c', 1), ('0x38027580', 2), ('0xa59ba433', 1)]
+   5 30184 base conf 10 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 2 [('0x373a6e5c', 1), ('0x38027580', 2), ('0xa59ba433', 1)]
+   5 30332 sonic conf 20 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 2 [('0x373a6e5c', 1), ('0x38027580', 2), ('0xa59ba433', 1)]
+   5 30390 monad conf 4 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 2 [('0x373a6e5c', 1), ('0x38027580', 2), ('0xa59ba433', 1)]
+== fxrpoft-ce6170ea-dvn-mint 26738500 CARD: ['recovers six keys'] peers 6
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30295 flare conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30367 hyperliquid conf 3 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30375 katana conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30390 monad conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== gaiboftadapter-f3a42b2b-dvn-mint 26738500 CARD: ['derives six of those keys'] peers 1
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== gbpa-bbe6aab0-dvn-mint 26738500 CARD: ['recovers four keys'] peers 4
+   4 30168 solana conf 32 req [('0x373a6e5c', 1), ('0x3a4636e9', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+   4 30184 base conf 15 req [('0x373a6e5c', 1), ('0x3a4636e9', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+   4 30410 tempo conf 20 req [('0x373a6e5c', 1), ('0x3a4636e9', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+   4 30417 arc conf 6 req [('0x373a6e5c', 1), ('0x3a4636e9', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+== goatoft-5d7909f9-dvn-mint 26740000 CARD: ['recovers those two keys'] peers 1
+   198 30361 goat conf 20 req [('0x2c4679e3', None), ('0x812ed644', None)] opt 0 []
+== heraoft-a2c2c937-dvn-mint 26738500 CARD: ['recovers six keys'] peers 0
+== hextrustusdv2-7a486f80-dvn-mint 26738500 CARD: ['recovers two keys'] peers 1
+   2 30295 flare conf 20 req [('0x589dedbd', 2)] opt 0 []
+== hextrustusdv2-f8750b54-dvn-mint 26738500 CARD: ['recovers two keys'] peers 1
+   2 30295 flare conf 20 req [('0x589dedbd', 2)] opt 0 []
+== in-token-61fac5f0-dvn-mint 26738500 CARD: ['recovers six keys'] peers 1
+   6 30102 bsc conf 20 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 2 [('0x15fadad8', 1), ('0x3a4636e9', 1), ('0x771d10d0', None), ('0xa59ba433', 1)]
+== irysoft-50f41f58-dvn-mint 26738500 CARD: ['recovers four keys'] peers 2
+   4 30408 irys conf 12 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== island-157a6df6-dvn-mint 26738500 CARD: ['recovers three keys'] peers 3
+   3 30168 solana conf 32 req [('0x06559ee3', 1), ('0x589dedbd', 2)] opt 0 []
+   3 30184 base conf 10 req [('0x06559ee3', 1), ('0x589dedbd', 2)] opt 0 []
+   3 30367 hyperliquid conf 1 req [('0x06559ee3', 1), ('0x589dedbd', 2)] opt 0 []
+== katoftupgradeable-8f051ca7-dvn-mint 26740000 CARD: ['recovers seven keys'] peers 2
+   7 30184 base conf 240 req [('0x373a6e5c', 1), ('0xa59ba433', 1)] opt 3 [('0x38027580', 2), ('0x38654142', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)]
+   7 30375 katana conf 240 req [('0x373a6e5c', 1), ('0xa59ba433', 1)] opt 3 [('0x38027580', 2), ('0x38654142', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)]
+== kite-118b70df-dvn-mint 26738500 CARD: ['recovers five keys'] peers 3
+   5 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30106 avalanche conf 12 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30367 hyperliquid conf 15 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== kolz-288741b4-dvn-mint 26740000 CARD: ['recovers six keys'] peers 1
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== kyotoken-b8f28c60-dvn-mint 26740000 CARD: ['recovers five keys'] peers 2
+   5 30102 bsc conf 20 req [('0x06559ee3', 1), ('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   5 30340 soneium conf 20 req [('0x06559ee3', 1), ('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== latokenmintable-0fc2a55d-dvn-mint 26738500 CARD: ['recovers eight keys'] peers 6
+   7 30168 solana conf 32 req [('0x589dedbd', 2), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 2 [('0x06559ee3', 1), ('0x38027580', 2), ('0x3a4636e9', 1)]
+   12 30102 bsc conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 7 [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0x38027580', 2), ('0x3a4636e9', 1), ('0x58dff862', 1), ('0x6e70fcdc', 2), ('0x7518f30b', 1), ('0xa4fe5a5b', 1), ('0xc9ca319f', 3), ('0xe2e558c8', 1), ('0xe552485d', 1)]
+   12 30109 polygon conf 512 req [('0x589dedbd', 2), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 7 [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0x38027580', 2), ('0x3a4636e9', 1), ('0x58249a2e', 1), ('0x6e70fcdc', 2), ('0x7518f30b', 1), ('0xa4fe5a5b', 1), ('0xc9ca319f', 3), ('0xe2e558c8', 1), ('0xe552485d', 1)]
+   12 30110 arbitrum conf 4608 req [('0x589dedbd', 2), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 7 [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0x38027580', 2), ('0x3a4636e9', 1), ('0x3b0531eb', 1), ('0x58249a2e', 1), ('0x58dff862', 1), ('0x6e70fcdc', 2), ('0xa4fe5a5b', 1), ('0xc9ca319f', 3), ('0xe2e558c8', 1)]
+   12 30111 optimism conf 576 req [('0x589dedbd', 2), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 7 [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0x38027580', 2), ('0x3a4636e9', 1), ('0x3b0531eb', 1), ('0x58249a2e', 1), ('0x58dff862', 1), ('0x6e70fcdc', 2), ('0xa4fe5a5b', 1), ('0xc9ca319f', 3), ('0xe2e558c8', 1)]
+   12 30184 base conf 576 req [('0x589dedbd', 2), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 7 [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0x38027580', 2), ('0x3a4636e9', 1), ('0x58249a2e', 1), ('0x58dff862', 1), ('0x7518f30b', 1), ('0xa4fe5a5b', 1), ('0xc9ca319f', 3), ('0xcc9da5b1', 1), ('0xe552485d', 1)]
+== layerzerocustomoft-2da17faf-dvn-mint 26740000 CARD: ['recovers four keys'] peers 8
+   4 30102 bsc conf 15 req [('0x589dedbd', 2)] opt 2 [('0x06559ee3', 1), ('0x0ae4e6a9', 1), ('0x276e6b11', 1), ('0x38027580', 2), ('0x38179d3b', 1)]
+   4 30110 arbitrum conf 15 req [('0x589dedbd', 2)] opt 2 [('0x06559ee3', 1), ('0x0ae4e6a9', 1), ('0x276e6b11', 1), ('0x38027580', 2), ('0x38179d3b', 1)]
+   4 30183 linea conf 15 req [('0x589dedbd', 2)] opt 2 [('0x38027580', 2), ('0x7a23612f', 1), ('0x8ddf05f9', None), ('0x8fafae7d', 2), ('0xa59ba433', 1)]
+   4 30184 base conf 15 req [('0x589dedbd', 2)] opt 2 [('0x38027580', 2), ('0x7a23612f', 1), ('0x8ddf05f9', None), ('0x8fafae7d', 2), ('0x95729ea4', 1)]
+   4 30217 manta conf 15 req [('0x589dedbd', 2)] opt 2 [('0x38027580', 2), ('0x7a23612f', 1), ('0x8ddf05f9', None), ('0xa59ba433', 1), ('0xe552485d', 1)]
+   4 30243 blast conf 15 req [('0x589dedbd', 2)] opt 2 [('0x38027580', 2), ('0x7a23612f', 1), ('0x8ddf05f9', None), ('0xa59ba433', 1), ('0xce5b47fa', None)]
+   4 30303 zircuit conf 15 req [('0x589dedbd', 2)] opt 1 [('0x38027580', 2)]
+   5 30274 xlayer conf 15 req [('0x589dedbd', 2)] opt 2 [('0x38027580', 2), ('0x8ddf05f9', None), ('0xa59ba433', 1)]
+== layerzerotellerwithratelimiting-35dd2463-dvn-share-mint 26738500 CARD: ['recovers the signer keys'] peers 4
+   6 30110 arbitrum conf 64 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30111 optimism conf 64 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 64 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30214 scroll conf 64 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== layerzerotellerwithratelimiting-4de413a2-dvn-share-mint 26738500 CARD: ['recovers the signer keys'] peers 2
+   6 30111 optimism conf 64 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30214 scroll conf 64 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== layerzerotellerwithratelimiting-6ee3aacc-dvn-share-mint 26738500 CARD: ['recovers the signer keys'] peers 6
+   6 30110 arbitrum conf 64 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30111 optimism conf 64 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 64 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30214 scroll conf 64 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30331 mp1 conf 64 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30362 bera conf 64 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== layerzerotellerwithratelimiting-8ea0b382-dvn-share-mint 26738500 CARD: ['recovers the signer keys'] peers 2
+   6 30111 optimism conf 64 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30214 scroll conf 64 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== layerzerotellerwithratelimiting-9aa79c84-dvn-share-mint 26738500 CARD: ['recovers the signer keys'] peers 2
+   6 30111 optimism conf 64 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30214 scroll conf 64 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== layerzerotellerwithratelimiting-d445c65e-dvn-mint 26738500 CARD: ['recovers three keys'] peers 1
+   3 30362 bera conf 64 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== layerzerotoken-6985884c-dvn-mint 26738500 CARD: ['recovers six keys'] peers 1
+   6 33002 zerointerop conf 5 req [('0x589dedbd', 2), ('0xa59ba433', 1), ('0xc9ec2e72', 2), ('0xf9d2c091', 1)] opt 0 []
+== lendoperation-8733d688-dvn-mint 26738500 CARD: ['recovers six keys'] peers 7
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30109 polygon conf 120 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30183 linea conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30332 sonic conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   99 30370 plumephoenix conf 5 req [('0x747c7414', None)] opt 0 []
+== mavericktoken-7448c745-dvn-mint 26738500 CARD: ['recovers seven keys'] peers 0
+== messenger-ff2baba4-dvn-mint 26738500 CARD: [] peers 3
+   4 30416 robinhood conf 9000 req [('0x241c66a9', 1), ('0x589dedbd', 2), ('0xf9d2c091', 1)] opt 0 []
+   5 30102 bsc conf 70 req [('0x241c66a9', 1), ('0x589dedbd', 2), ('0xc61af570', 1), ('0xf9d2c091', 1)] opt 0 []
+   5 30367 hyperliquid conf 120 req [('0x241c66a9', 1), ('0x589dedbd', 2), ('0xc61af570', 1), ('0xf9d2c091', 1)] opt 0 []
+== midaslzmintburnoftadapter-01503b2d-dvn-mint 26700000 CARD: ['derives five of those keys'] peers 1
+   5 30390 monad conf 900 req [('0x373a6e5c', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== midaslzmintburnoftadapter-10d9f22f-dvn-mint 26700000 CARD: ['derives five of those keys'] peers 1
+   5 30390 monad conf 900 req [('0x373a6e5c', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== midaslzmintburnoftadapter-148c8639-dvn-mint 26700000 CARD: ['derives five of those keys'] peers 2
+   5 30383 plasma conf 1800 req [('0x373a6e5c', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   5 30390 monad conf 900 req [('0x373a6e5c', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== midaslzmintburnoftadapter-32b854a1-dvn-mint 26700000 CARD: ['derives five of those keys'] peers 1
+   5 30390 monad conf 900 req [('0x373a6e5c', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== midaslzmintburnoftadapter-4233cfcd-dvn-mint 26700000 CARD: ['derives five of those keys'] peers 1
+   5 30416 robinhood conf 12000 req [('0x373a6e5c', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== midaslzmintburnoftadapter-61ba1412-dvn-mint 26700000 CARD: ['derives six of those keys'] peers 1
+   6 30339 ink conf 8100 req [('0x373a6e5c', 1), ('0x38654142', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+== midaslzmintburnoftadapter-a54712d1-dvn-mint 26700000 CARD: ['derives five of those keys'] peers 5
+   5 30111 optimism conf 1000 req [('0x373a6e5c', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   5 30184 base conf 600 req [('0x373a6e5c', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   5 30416 robinhood conf 12000 req [('0x06559ee3', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30274 xlayer conf 4200 req [('0x373a6e5c', 1), ('0x38654142', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   6 30390 monad conf 900 req [('0x373a6e5c', 1), ('0x38654142', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+== midaslzmintburnoftadapter-b67f8106-dvn-mint 26700000 CARD: ['derives five of those keys'] peers 1
+   5 30390 monad conf 900 req [('0x373a6e5c', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== mintablelayerzeroadapter-319a3d45-dvn-mint 26738500 CARD: ['recovers seven keys'] peers 3
+   7 30102 bsc conf 50 req [('0x38027580', 2), ('0x3a4636e9', 1), ('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+   7 30274 xlayer conf 50 req [('0x38027580', 2), ('0x38654142', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   8 30390 monad conf 50 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1), ('0xc9ca319f', 3)] opt 0 []
+== moroft-cbb8f1bd-dvn-mint 26740000 CARD: ['recovers six keys'] peers 2
+   6 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== movetokenv2-3073f7aa-dvn-mint 26738500 CARD: ['recovers five keys'] peers 4
+   5 30106 avalanche conf 15 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   5 30184 base conf 15 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   5 30325 movement conf 75000 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   5 30367 hyperliquid conf 10 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+== mpendleoft-83e817e1-dvn-mint 26738500 CARD: ['recovers six keys'] peers 0
+== mpro-d88611a6-dvn-mint 26740000 CARD: ['recovers six keys'] peers 1
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== multichainlayerzerotellerwithmultiassetsupport-16424edf-dvn-mint 26740000 CARD: [] peers 2
+   2 30318 plume conf 15 req [('0x589dedbd', 2)] opt 0 []
+   4 30370 plumephoenix conf 5 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== multichainlayerzerotellerwithmultiassetsupport-d65d39c8-dvn-mint 26740000 CARD: ['recovers four keys'] peers 2
+   2 30318 plume conf 15 req [('0x589dedbd', 2)] opt 0 []
+   4 30370 plumephoenix conf 5 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== myoft-00007ac3-dvn-mint 26738500 CARD: ['recovers six keys'] peers 2
+   5 30102 bsc conf 20 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 2 [('0x373a6e5c', 1), ('0x38027580', 2), ('0xa59ba433', 1)]
+   5 30168 solana conf 32 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 2 [('0x373a6e5c', 1), ('0x38027580', 2), ('0xa59ba433', 1)]
+== myoft-0a9e3dde-dvn-mint 26740000 CARD: ['recovers five keys'] peers 1
+   5 30168 solana conf 32 req [('0x373a6e5c', 1), ('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+== myoft-3c2f61f2-dvn-mint 26738500 CARD: ['recovers six keys'] peers 3
+   5 30102 bsc conf 20 req [('0x373a6e5c', 1), ('0x589dedbd', 2)] opt 2 [('0x38027580', 2), ('0x58249a2e', 1), ('0x7e65bdd1', 1)]
+   5 30110 arbitrum conf 20 req [('0x373a6e5c', 1), ('0x589dedbd', 2)] opt 2 [('0x38027580', 2), ('0x58249a2e', 1), ('0x7e65bdd1', 1)]
+   5 30362 bera conf 20 req [('0x373a6e5c', 1), ('0x589dedbd', 2)] opt 2 [('0x38027580', 2), ('0x58249a2e', 1), ('0x7e65bdd1', 1)]
+== myoft-911eb8e7-dvn-mint 26740000 CARD: ['recovers five keys'] peers 1
+   5 30359 cronosevm conf 2 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+== myoft-bf59dbc1-dvn-mint 26740000 CARD: ['recovers three keys'] peers 4
+   2 30416 robinhood conf 20 req [('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+   3 30102 bsc conf 20 req [('0x373a6e5c', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+   3 30168 solana conf 32 req [('0x373a6e5c', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+   3 30184 base conf 10 req [('0x373a6e5c', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+== myoft-c20d9413-dvn-mint 26740000 CARD: ['recovers three keys'] peers 1
+   3 30102 bsc conf 20 req [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0x58249a2e', 1)] opt 0 []
+== myshell-f2c88757-dvn-mint 26738500 CARD: ['recovers six keys'] peers 1
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== nestshareoft-066d10e2-dvn-share-mint 26588000 CARD: [] peers 3
+   5 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30168 solana conf 32 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30370 plumephoenix conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== nestshareoft-1f37620a-dvn-share-mint 26588000 CARD: [] peers 4
+   5 30168 solana conf 32 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30184 base conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30370 plumephoenix conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== nestshareoft-3aca44e0-dvn-mint 26740000 CARD: ['recovers five keys'] peers 2
+   5 30168 solana conf 32 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30370 plumephoenix conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== nestshareoft-579c5f22-dvn-mint 26738500 CARD: ['recovers five keys'] peers 2
+   5 30168 solana conf 32 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30370 plumephoenix conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== nestshareoft-63810d7f-dvn-mint 26738500 CARD: ['derives five of those keys'] peers 2
+   5 30168 solana conf 32 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30370 plumephoenix conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== nestshareoft-6fec234e-dvn-share-mint 26588000 CARD: [] peers 2
+   5 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30370 plumephoenix conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== nestshareoft-a6734a73-dvn-mint 26740000 CARD: ['recovers five keys'] peers 2
+   5 30168 solana conf 32 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30370 plumephoenix conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== nestvaultoft-0342ee79-dvn-share-mint 26588000 CARD: [] peers 3
+   5 30168 solana conf 32 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30370 plumephoenix conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== nestvaultoft-5f35d1ce-dvn-share-mint 26588000 CARD: [] peers 2
+   5 30168 solana conf 32 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30370 plumephoenix conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== nestvaultoft-d258029c-dvn-share-mint 26588000 CARD: [] peers 3
+   5 30106 avalanche conf 12 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30168 solana conf 32 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   5 30370 plumephoenix conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== nestvaultoft-ec593cf6-dvn-mint 26740000 CARD: ['recovers five keys'] peers 1
+   5 30370 plumephoenix conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== nestvaultoft-f6aada00-dvn-share-mint 26588000 CARD: [] peers 1
+   5 30370 plumephoenix conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== oadapter-ffa10065-dvn-mint 26740000 CARD: ['recovers four keys'] peers 1
+   4 30110 arbitrum conf 20 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== oadapter-ffb20098-dvn-mint 26700000 CARD: ['derives four of those keys'] peers 1
+   4 30110 arbitrum conf 20 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== oadapter-ffc10029-dvn-mint 26738500 CARD: ['recovers four keys'] peers 2
+   4 30110 arbitrum conf 20 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   4 30184 base conf 20 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== oft-06ea695b-dvn-mint 26738500 CARD: ['recovers five keys'] peers 6
+   4 30102 bsc conf 15 req [('0x589dedbd', 2)] opt 2 [('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)]
+   4 30110 arbitrum conf 15 req [('0x589dedbd', 2)] opt 2 [('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)]
+   4 30111 optimism conf 15 req [('0x589dedbd', 2)] opt 2 [('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)]
+   4 30184 base conf 15 req [('0x589dedbd', 2)] opt 2 [('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)]
+   4 30329 hemi conf 15 req [('0x589dedbd', 2)] opt 2 [('0x38027580', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)]
+   4 30390 monad conf 15 req [('0x589dedbd', 2)] opt 2 [('0x8fafae7d', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)]
+== oft-0b6f3ea2-dvn-mint 26738500 CARD: ['recovers six keys'] peers 0
+== oftburnmint-d0c3a7d0-dvn-mint 26740000 CARD: ['recovers three keys'] peers 2
+   3 30168 solana conf 32 req [('0x231a5c32', 1), ('0x589dedbd', 2)] opt 0 []
+   3 30322 morph conf 101000 req [('0x231a5c32', 1), ('0x589dedbd', 2)] opt 0 []
+== oftburnselfmint-07104f96-dvn-mint 26738500 CARD: [] peers 0
+== oftburnselfmint-e0f9483d-dvn-mint 26740000 CARD: ['recovers four keys'] peers 4
+   4 30109 polygon conf 120 req [('0x589dedbd', 2), ('0xc61af570', 1)] opt 1 [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0xd56e4eab', 2)]
+   4 30110 arbitrum conf 20 req [('0x589dedbd', 2), ('0xc61af570', 1)] opt 1 [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0xd56e4eab', 2)]
+   4 30168 solana conf 32 req [('0x589dedbd', 2), ('0xc61af570', 1)] opt 1 [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0xd56e4eab', 2)]
+   4 30184 base conf 10 req [('0x589dedbd', 2), ('0xc61af570', 1)] opt 1 [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0xd56e4eab', 2)]
+== oftimplementation-bdf43eca-dvn-mint 26738500 CARD: ['recovers four keys'] peers 3
+   4 30168 solana conf 10 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   4 30280 sei conf 10 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   4 30367 hyperliquid conf 10 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== ofttoken-84eaac1b-dvn-mint 26740000 CARD: ['recovers three keys'] peers 1
+   3 30381 camp conf 20 req [('0x38027580', 2), ('0xa4fe5a5b', 1)] opt 0 []
+== oftv2-0b7f0e51-dvn-mint 26738500 CARD: ['recovers four keys'] peers 0
+== oftwrapper-147bde4f-dvn-mint 26700000 CARD: ['derives four of those keys'] peers 6
+   4 30110 arbitrum conf 40 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+   4 30168 solana conf 32 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+   4 30181 mantle conf 90 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+   4 30274 xlayer conf 168 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+   4 30339 ink conf 168 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+   4 30416 robinhood conf 40 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+== oftwrapper-a2c323fe-dvn-mint 26700000 CARD: ['derives four of those keys'] peers 7
+   4 30109 polygon conf 256 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+   4 30110 arbitrum conf 40 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+   4 30168 solana conf 32 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+   4 30274 xlayer conf 9000 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+   4 30339 ink conf 3000 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+   4 30396 stable conf 1 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+   4 30600 stellar conf 1 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+== oftwrapperupgradeable-d09ede55-dvn-mint 26700000 CARD: ['derives four of those keys'] peers 3
+   4 30168 solana conf 32 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+   4 30184 base conf 84 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+   4 30416 robinhood conf 40 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xb0b2ef16', 1)] opt 0 []
+== ondomintburnadapter-a6275720-dvn-mint 26700000 CARD: ['derives five of those keys'] peers 7
+   4 30600 stellar conf 80 req [('0x241c66a9', 1), ('0x589dedbd', 2), ('0xf9d2c091', 1)] opt 0 []
+   5 30102 bsc conf 70 req [('0x241c66a9', 1), ('0x589dedbd', 2), ('0xc61af570', 1), ('0xf9d2c091', 1)] opt 0 []
+   5 30110 arbitrum conf 3600 req [('0x241c66a9', 1), ('0x589dedbd', 2), ('0xc61af570', 1), ('0xf9d2c091', 1)] opt 0 []
+   5 30168 solana conf 32 req [('0x241c66a9', 1), ('0x589dedbd', 2), ('0xc61af570', 1), ('0xf9d2c091', 1)] opt 0 []
+   5 30181 mantle conf 375 req [('0x241c66a9', 1), ('0x589dedbd', 2), ('0xc61af570', 1), ('0xf9d2c091', 1)] opt 0 []
+   5 30280 sei conf 150 req [('0x241c66a9', 1), ('0x589dedbd', 2), ('0xc61af570', 1), ('0xf9d2c091', 1)] opt 0 []
+   5 30410 tempo conf 100 req [('0x241c66a9', 1), ('0x589dedbd', 2), ('0xc61af570', 1), ('0xf9d2c091', 1)] opt 0 []
+== opiniontoken-7977bf3e-dvn-mint 26738500 CARD: ['recovers five keys'] peers 1
+   5 30102 bsc conf 42 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 1 [('0x7e65bdd1', 1), ('0xa59ba433', 1)]
+== opportunityovault-a98b4a70-dvn-mint 26738500 CARD: ['recovers eight keys'] peers 1
+   8 30390 monad conf 4 req [('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xc9ca319f', 3)] opt 0 []
+== overlayertether-b17ee7d0-dvn-share-mint 26588000 CARD: [] peers 1
+   4 30184 base conf 15 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+== overlayertether-bfae8c85-dvn-share-mint 26733000 CARD: [] peers 1
+   4 30416 robinhood conf 15 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+== overlayertether-d4e1caf2-dvn-share-mint 26733000 CARD: ['forges the ECDSA signatures'] peers 2
+   4 30184 base conf 15 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   4 30416 robinhood conf 15 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+== pact-oft-9102a20f-dvn-mint 26738500 CARD: ['recovers four keys'] peers 1
+   4 30108 aptos conf 15 req [('0x373a6e5c', 1), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== peaqoft-1eef2089-dvn-mint 26738500 CARD: ['recovers three keys'] peers 4
+   3 30302 peaq conf 80 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   4 30102 bsc conf 20 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+   4 30184 base conf 15 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+   6 30168 solana conf 32 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== pieverseoft-0e63b9c2-dvn-mint 26738500 CARD: ['recovers four keys'] peers 1
+   4 30102 bsc conf 64 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+== prompttoken-28d38df6-dvn-mint 26738500 CARD: ['recovers three keys'] peers 2
+   3 30102 bsc conf 15 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   3 30184 base conf 15 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+== proxyoft-5c574153-dvn-mint 26700000 CARD: ['derives five of their keys'] peers 0
+== proxyoft-f37982e3-dvn-mint 26700000 CARD: ['derives five of their keys'] peers 0
+== pudgypenguinsoft-6418c0dd-dvn-mint 26738500 CARD: ['recovers five keys'] peers 5
+   5 30102 bsc conf 20 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 1 [('0x373a6e5c', 1), ('0x38027580', 2), ('0x58249a2e', 1)]
+   5 30168 solana conf 32 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 1 [('0x38027580', 2), ('0x58249a2e', 1)]
+   5 30324 abstract conf 20 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 1 [('0x06559ee3', 1), ('0x38027580', 2), ('0x58249a2e', 1)]
+   5 30367 hyperliquid conf 1 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 1 [('0x373a6e5c', 1), ('0x38027580', 2), ('0x58249a2e', 1)]
+   5 30416 robinhood conf 5 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 1 [('0x06559ee3', 1), ('0x58249a2e', 1)]
+== qorpotoken-22514ffb-dvn-mint 26738500 CARD: ['recovers six keys'] peers 1
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== ravetoken-17205fab-dvn-mint 26738500 CARD: ['recovers six keys'] peers 2
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== remintburnadapter-2bb40460-dvn-mint 26740000 CARD: [] peers 9
+   3 30102 bsc conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30106 avalanche conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30110 arbitrum conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30168 solana conf 32 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30184 base conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30339 ink conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30375 katana conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30383 plasma conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30410 tempo conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== remotecatoft-d3e53499-dvn-mint 26740000 CARD: ['recovers three keys'] peers 1
+   3 30339 ink conf 20 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+== river-da7ad9de-dvn-mint 26738500 CARD: ['recovers five keys'] peers 4
+   4 30102 bsc conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 1 [('0x38027580', 2), ('0x3b0531eb', 1), ('0x771d10d0', None), ('0x8fafae7d', 2), ('0xa4fe5a5b', 1), ('0xc9ca319f', 3), ('0xd56e4eab', 2)]
+   4 30184 base conf 10 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 1 [('0x38027580', 2), ('0x8fafae7d', 2), ('0xa4fe5a5b', 1), ('0xc9ca319f', 3), ('0xd56e4eab', 2)]
+   4 30367 hyperliquid conf 1 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 1 [('0x38027580', 2), ('0x3b0531eb', 1), ('0xa4fe5a5b', 1), ('0xc9ca319f', 3)]
+   5 30378 sui conf 15 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 1 [('0x38027580', 2), ('0xc9ca319f', 3)]
+== sensay-82a605d6-dvn-mint 26740000 CARD: ['recovers six keys'] peers 2
+   6 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== shareoft-9b74d3bd-dvn-mint 26740000 CARD: ['recovers five keys'] peers 2
+   5 30110 arbitrum conf 20 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 1 [('0x373a6e5c', 1), ('0x38027580', 2)]
+   5 30367 hyperliquid conf 20 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 1 [('0x373a6e5c', 1), ('0x38027580', 2)]
+== sifu-8dd09822-dvn-mint 26738500 CARD: ['recovers seven keys'] peers 0
+== silenciooft-7fa16ced-dvn-mint 26740000 CARD: ['recovers four keys'] peers 3
+   30168 solana lib 0x1ccbf0db no uln config
+   4 30184 base conf 10 req [('0x06559ee3', 1), ('0x38027580', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   4 30302 peaq conf 5 req [('0x06559ee3', 1), ('0x38027580', 2), ('0xa4fe5a5b', 1)] opt 0 []
+== skatetoken-61dbbbb5-dvn-mint 26738500 CARD: ['recovers six keys'] peers 3
+   6 30102 bsc conf 20 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 0 []
+   6 30110 arbitrum conf 20 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 0 []
+   6 30168 solana conf 32 req [('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 0 []
+== solvbtcadapter-b12979ff-dvn-mint 26700000 CARD: ['derives five of those keys'] peers 1
+   5 30500 starknet conf 20 req [('0x06559ee3', 1), ('0x373a6e5c', 1), ('0x58249a2e', 1), ('0x589dedbd', 2)] opt 0 []
+== solvbtcbbnadapter-94dabd84-dvn-mint 26738500 CARD: ['recovers three keys'] peers 0
+== somniaoft-1b0f6590-dvn-mint 26740000 CARD: ['recovers four keys'] peers 3
+   4 30102 bsc conf 10 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x58249a2e', 1)] opt 0 []
+   4 30184 base conf 20 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x58249a2e', 1)] opt 0 []
+   4 30380 somnia conf 15 req [('0x06559ee3', 1), ('0x38027580', 2), ('0x58249a2e', 1)] opt 0 []
+== stablecoinadapter-b9d852a3-dvn-mint 26738500 CARD: ['recovers four keys'] peers 7
+   4 30106 avalanche conf 12 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+   4 30109 polygon conf 512 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+   4 30110 arbitrum conf 20 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+   4 30111 optimism conf 20 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+   4 30125 celo conf 5 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+   4 30168 solana conf 32 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+   4 30184 base conf 10 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+== stablecoinmintburnoftadapter-d1ccc777-dvn-mint 26700000 CARD: ['derives six of those keys'] peers 4
+   5 30109 polygon conf 120 req [('0xa4fe5a5b', 1)] opt 3 [('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)]
+   5 30184 base conf 10 req [('0xa4fe5a5b', 1)] opt 3 [('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)]
+   5 30365 xdc conf 20 req [('0xa4fe5a5b', 1)] opt 3 [('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)]
+   5 30402 redbelly conf 2 req [('0xa4fe5a5b', 1)] opt 3 [('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)]
+== stabletokenv1oft-27f6c828-dvn-mint 26738500 CARD: ['recovers five keys'] peers 6
+   5 30102 bsc conf 10 req [('0x589dedbd', 2), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 0 []
+   5 30109 polygon conf 10 req [('0x589dedbd', 2), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 0 []
+   5 30110 arbitrum conf 10 req [('0x589dedbd', 2), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 0 []
+   5 30168 solana conf 10 req [('0x589dedbd', 2), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 0 []
+   5 30184 base conf 10 req [('0x589dedbd', 2), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 0 []
+   5 30417 arc conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== stonebtclayerzeroadapter-3f690f43-dvn-mint 26740000 CARD: ['recovers two keys'] peers 9
+   2 30102 bsc conf 20 req [('0x589dedbd', 2)] opt 0 []
+   2 30214 scroll conf 20 req [('0x589dedbd', 2)] opt 0 []
+   2 30279 bob conf 20 req [('0x589dedbd', 2)] opt 0 []
+   2 30303 zircuit conf 20 req [('0x589dedbd', 2)] opt 0 []
+   2 30318 plume conf 20 req [('0x589dedbd', 2)] opt 0 []
+   3 30367 hyperliquid conf 50 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   4 30280 sei conf 50 req [('0x589dedbd', 2), ('0x8fafae7d', 2)] opt 0 []
+   4 30329 hemi conf 50 req [('0x589dedbd', 2), ('0x8fafae7d', 2)] opt 0 []
+   4 30362 bera conf 50 req [('0x589dedbd', 2), ('0x8fafae7d', 2)] opt 0 []
+== synapseoftadapter-50000064-dvn-mint 26700000 CARD: ['derives three of those keys'] peers 1
+   3 30367 hyperliquid conf 100 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== telcoinbridge-6a7e6616-dvn-mint 26738500 CARD: ['derives five of those keys'] peers 3
+   5 30109 polygon conf 120 req [('0x373a6e5c', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 1 [('0xa59ba433', 1), ('0xc61af570', 1)]
+   5 30184 base conf 10 req [('0x373a6e5c', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 1 [('0xa59ba433', 1), ('0xc61af570', 1)]
+   6 30469 telcoin conf 5 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== telosoft-193f4a4a-dvn-mint 26738500 CARD: ['recovers six keys'] peers 0
+== token-2282c726-dvn-mint 26738500 CARD: ['recovers six keys'] peers 1
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== token-915424ac-dvn-mint 26738500 CARD: ['recovers six keys'] peers 2
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== tycoons-f954a83d-dvn-mint 26738500 CARD: ['recovers six keys'] peers 1
+   6 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== usdsmmintburnoftadapter-0afa4be6-dvn-mint 26738500 CARD: ['derives four of those keys'] peers 3
+   4 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   4 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+   4 30292 etherlink conf 5 req [('0x38027580', 2), ('0x589dedbd', 2)] opt 0 []
+== usduc-ecedb6f8-dvn-mint 26740000 CARD: ['recovers three keys'] peers 2
+   3 30168 solana conf 32 req [('0x589dedbd', 2)] opt 1 [('0x373a6e5c', 1), ('0xd56e4eab', 2)]
+   3 30184 base conf 10 req [('0x589dedbd', 2)] opt 1 [('0x373a6e5c', 1), ('0xd56e4eab', 2)]
+== usdz-a469b7ee-dvn-mint 26738500 CARD: ['recovers six keys'] peers 4
+   2 30217 manta conf 12 req [('0x589dedbd', 2)] opt 0 []
+   3 30243 blast conf 12 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   6 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== usnupgradeablehyperlane-da67b428-dvn-mint 26738500 CARD: ['recovers six keys'] peers 1
+   6 30165 zksync conf 15 req [('0x38027580', 2), ('0x38654142', 2), ('0x589dedbd', 2)] opt 0 []
+== vana-7ff7fa94-dvn-mint 26740000 CARD: ['recovers six keys'] peers 7
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30106 avalanche conf 12 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30109 polygon conf 120 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30110 arbitrum conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30111 optimism conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30330 islander conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== vatreniethereumoft-4cda244c-dvn-mint 26738500 CARD: ['recovers four keys'] peers 1
+   4 30109 polygon conf 512 req [('0x06559ee3', 1), ('0x38027580', 2), ('0xa4fe5a5b', 1)] opt 0 []
+== wfraxtokenoftupgradeable-04acaf8d-dvn-mint 26733000 CARD: [] peers 1
+   8 30255 fraxtal conf 5 req [('0x38027580', 2), ('0x38654142', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== wgc-oft-6bf7788e-dvn-mint 26738500 CARD: ['recovers seven keys'] peers 1
+   7 30106 avalanche conf 12 req [('0x373a6e5c', 1), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1), ('0xd56e4eab', 2)] opt 0 []
+== winterstelth-ea9a89b0-dvn-mint 26740000 CARD: ['recovers three keys'] peers 5
+   3 30106 avalanche conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30183 linea conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30184 base conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30332 sonic conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30367 hyperliquid conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== wolf-044fe338-dvn-mint 26738500 CARD: ['recovers two keys'] peers 2
+   2 30168 solana conf 10 req [('0x589dedbd', 2)] opt 0 []
+   3 30110 arbitrum conf 32 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== wrappederc20burnablebridgeupgradable-0a40e573-dvn-mint 26738500 CARD: ['recovers seven keys'] peers 0
+== wxrpmintburnoftadapter-01cacca4-dvn-mint 26700000 CARD: ['derives five of those keys'] peers 3
+   4 30111 optimism conf 20 req [('0xa4fe5a5b', 1)] opt 3 [('0x06559ee3', 1), ('0x38027580', 2), ('0x58249a2e', 1), ('0x589dedbd', 2), ('0xa59ba433', 1)]
+   4 30168 solana conf 32 req [('0xa4fe5a5b', 1)] opt 3 [('0x06559ee3', 1), ('0x38027580', 2), ('0x58249a2e', 1), ('0x589dedbd', 2), ('0xa59ba433', 1)]
+   4 30367 hyperliquid conf 1 req [('0xa4fe5a5b', 1)] opt 3 [('0x06559ee3', 1), ('0x38027580', 2), ('0x58249a2e', 1), ('0x589dedbd', 2), ('0xa59ba433', 1)]
+== wxtz-c9b53ab2-dvn-mint 26740000 CARD: ['recovers four keys'] peers 4
+   3 30292 etherlink conf 1 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   4 30102 bsc conf 20 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+   4 30110 arbitrum conf 20 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+   4 30184 base conf 10 req [('0x589dedbd', 2), ('0xd56e4eab', 2)] opt 0 []
+== xavier-69b1ac63-dvn-mint 26740000 CARD: ['recovers three keys'] peers 1
+   3 30168 solana conf 32 req [('0x589dedbd', 2)] opt 1 [('0x373a6e5c', 1), ('0xd56e4eab', 2)]
+== xusdoftupgradeable-ec2af1c8-dvn-mint 26740000 CARD: ['recovers five keys'] peers 1
+   5 30398 megaeth conf 300 req [('0x589dedbd', 2), ('0x8bd47cbd', 1)] opt 2 [('0x38027580', 2), ('0x394fe818', 1), ('0xa59ba433', 1)]
+== xvsproxyoftdest-888e3176-dvn-mint 26738500 CARD: [] peers 0
+== y2k-06903ae1-dvn-mint 26740000 CARD: ['recovers two keys'] peers 1
+   2 30168 solana conf 32 req [('0x589dedbd', 2)] opt 0 []
+== yusdmintburnoftadapter-af12b0ae-dvn-mint 26738500 CARD: ['derives six of those keys'] peers 7
+   6 30102 bsc conf 20 req [('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   6 30106 avalanche conf 20 req [('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   6 30110 arbitrum conf 20 req [('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   6 30184 base conf 20 req [('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   6 30375 katana conf 20 req [('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   6 30383 plasma conf 20 req [('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+   6 30390 monad conf 20 req [('0x373a6e5c', 1), ('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1)] opt 0 []
+== zerobase-fab99fcf-dvn-mint 26738500 CARD: ['recovers six keys'] peers 2
+   6 30102 bsc conf 20 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+   6 30184 base conf 10 req [('0x38027580', 2), ('0x589dedbd', 2), ('0xa4fe5a5b', 1), ('0xa59ba433', 1)] opt 0 []
+== zerogravityoft-4b948d64-dvn-mint 26740000 CARD: ['recovers three keys'] peers 2
+   3 30102 bsc conf 20 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+   3 30388 og conf 2 req [('0x589dedbd', 2), ('0xa59ba433', 1)] opt 0 []
+== zkptoken-e1be424f-dvn-mint 26738500 CARD: ['recovers three keys'] peers 2
+   3 30102 bsc conf 15 req [('0x373a6e5c', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
+   3 30184 base conf 15 req [('0x373a6e5c', 1), ('0x58249a2e', 1), ('0xa4fe5a5b', 1)] opt 0 []
