@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 1393257
   whose: operator
   basis: held
 activity:
@@ -249,6 +249,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the new 376 aEthWETH holding and $0.6M Aave debt match the balance, debt and test-run checks; whose operator follows from the owners' payments."
   claims: "568fb17e55f5254ae2a27743fcb6fa6b0d6fdfa5f0201a88ceeded3da139e152"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,393,257 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "9bb6b264f77d871517817ffa8367355c4a73b28eeff729e80398f33161ae8dfb"
 related: []
 ---
 
@@ -278,9 +284,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x017c6aadc908c7299717ad023d7dac36a626f8a8: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $1,393,257, of it $1,393,257 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 720 aEthwstETH ($1.4M), 376 aEthWETH ($0.6M). It owes $0.6M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 720 aEthwstETH ($1.4M), 376 aEthWETH ($0.6M). It owes $0.6M to Aave. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $2.0M of deposits against $0.6M of debt, so $1.4M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts, with their own smart accounts, paid in $4.0M and took out $2.4M. No other account paid in. So the money is read as the owners' own.
@@ -291,3 +297,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from mixed to operator: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

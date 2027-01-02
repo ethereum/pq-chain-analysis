@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 3
+  usd: 1162710
   whose: operator
   basis: held
 activity:
@@ -241,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: two forged owner keys meet the 2-of-3 threshold, the owners can swap in signer contracts, and whose is operator from the corrected whole-life reading."
   claims: "2d31f3a10d4eaa1e8092506f6da7b38eaff23cb98d3de0910526689bc9338e99"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $1,162,710 (was $3), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "58f686df1e98e4eef67ec98aab7e916f73acf5733b394797f9f50b6db2fdf4d3"
 related: []
 ---
 
@@ -270,9 +276,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xed7953111d1061c5b0ef1e3888dd05bcae7b216d: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $3
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $1,162,710, of it $1,162,707 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,162,685 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: owner 0xb9b471be paid in 1,125,000 USDC (check paid-by-owner). At the block's prices that is worth about $1.1M, about 97% of the $1.2M the Safe holds. So the balance is read as the owners' own.
 
@@ -280,3 +286,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

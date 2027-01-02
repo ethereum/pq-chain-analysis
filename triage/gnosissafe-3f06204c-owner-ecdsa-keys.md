@@ -269,7 +269,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 2,047.29 ETH + 4 priced tokens = $5,684,398
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: ETH $3.15M, USDC $2.00M, LINK $533k. `value.usd` doesn't count QNT $549k.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: ETH $3.15M, USDC $2.00M, LINK $533k. `value.usd` doesn't count QNT $551k. DefiLlama prices the tokens that our list lacks, for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. No owner was ever removed. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0xe9061aed ($20.0M), 0x28c6c062 ($13.5M), 0xdfd5293d ($4.0M). Nothing shows whose that is.
 
@@ -280,3 +280,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).

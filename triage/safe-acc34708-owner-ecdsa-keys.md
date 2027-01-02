@@ -277,7 +277,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,740,000: 0.00 ETH + 3 priced tokens = $161,989
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: syrupUSDT $162k. `value.usd` doesn't count cUSDO $1.94M.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: syrupUSDT $162k. `value.usd` doesn't count cUSDO $1.93M. The price is the vault's own rate, times the price of what it takes in.
 - Shared keys: one forgery of two keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0x96d32409 (safe-96d32409-owner-ecdsa-keys), $2.6M.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0xec0ba205 paid in $3.3M, and gave an owner most of its ETH before that owner ran the Safe. 0xd39dcc71, a wallet contract tied to the owners, paid in $1.3M; where that came from isn't read, so it doesn't count as theirs. No owner was ever removed. Of what it holds today, under 1% is shown to be the owners'. The rest came from other accounts, the most from 0xd39dcc71 ($1.0M), 0xb6949dba ($1.0M), 0x28c6c062 ($632k). Nothing shows whose that is.
@@ -289,3 +289,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).

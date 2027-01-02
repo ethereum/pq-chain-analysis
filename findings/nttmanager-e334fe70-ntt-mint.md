@@ -2,7 +2,7 @@
 id: nttmanager-e334fe70-ntt-mint
 format: 2
 title: "Forged Wormhole messages mint CTC without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "13 forged guardian keys mint CTC at will; the owner can add a second verifier once a post-quantum one exists."
 category: quantum-exposure
@@ -20,8 +20,8 @@ contract:
   proxy_of: "0xc037cb22c7b053dee9bbfc404ce9b8e55730a36a"
   copies: 1
   family:
-  upgradeable:
-  admin:
+  upgradeable: "yes"
+  admin: "0x4a8bd45a33883d2d157d8d0ac07aac7cf18bfb16"
 value:
   usd: 0
   whose:
@@ -101,7 +101,7 @@ checks:
   fn: "getPeer(uint16)((bytes32,uint8))"
   args: [59]
   is: ["0x0000000000000000000000006bd1fbf1e8147c444b4cb121914b02124f4dad4f", 18]
-  says: "a peer manager is set for Wormhole chain 59"
+  says: "a peer manager is set for Creditcoin"
   for: [what, notes]
 - id: "peer-transceiver"
   call: "0x6a6d32d59badba090a8796d211f515bccaac027c"
@@ -115,7 +115,7 @@ checks:
   fn: "getCurrentInboundCapacity(uint16)(uint256)"
   args: [59]
   is: 50000000000000000000000000
-  says: "what can arrive from Wormhole chain 59 now without waiting"
+  says: "what can arrive from Creditcoin now without waiting"
   for: [notes]
 - id: "queue-complete"
   source: "0xc037cb22c7b053dee9bbfc404ce9b8e55730a36a"
@@ -164,18 +164,70 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/0ab04ecf7f6394caea8867c180a180ed6105dad4/ntt-minters/NttMinters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: upgrade
+  source: "0xc037cb22c7b053dee9bbfc404ce9b8e55730a36a"
+  file: "src/NttManager/ManagerBase.sol"
+  lines: [331, 333]
+  has: "function upgrade( address newImplementation ) external onlyOwner {"
+  says: "the owner can upgrade the manager"
+  for: [upgradeable, admin, action, notes]
+- id: home
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/05a609d482d4cddd69e1b0a92a2290fe8f55e49e/minter-homes-7458/README.md"
+  says: "the manager on Creditcoin locks 1,001,325 WCTC and pays all of it out on a genuine message from here"
+  for: [what, notes]
+- id: own-verifier
+  call: "0xe334fe70a1049a9759d72676ce745ff7da7a04cb"
+  data: "0x203e4a9b000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0x4a8bd45a33883d2d157d8d0ac07aac7cf18bfb16"
+  is: "0x"
+  says: "the owner can add another transceiver, and one approval is enough"
+  for: [what, justification, notes]
+- id: own-verifier-other
+  call: "0xe334fe70a1049a9759d72676ce745ff7da7a04cb"
+  data: "0x203e4a9b000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "anyone else is refused"
+  for: [notes]
+- id: owner-list
+  call: "0x4a8bd45a33883d2d157d8d0ac07aac7cf18bfb16"
+  fn: "getOwners()(address[])"
+  is: ["0x9015dc600a83cc8c9c7dd4f57bc047afd20aed2c", "0x14752e5a568ec5e8c109180c1aef4cc3b0367283", "0x7b17116c5c56264a70b956fec54e3a3736e08af0", "0xefa1c8c9409efc3c46b3625e998860439998557d", "0x330e7b7f5af6a0d3778a8354e80b8c23976da935"]
+  says: "the owners of that Safe"
+  for: [what, notes]
+- id: owner-list-1
+  code: "0x9015dc600a83cc8c9c7dd4f57bc047afd20aed2c"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: owner-list-2
+  code: "0x14752e5a568ec5e8c109180c1aef4cc3b0367283"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: owner-list-3
+  code: "0x7b17116c5c56264a70b956fec54e3a3736e08af0"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CTC: 13 of 19 guardians on its one route, run mints the supply again; a 3-of-5 Safe can add a verifier or upgrade; Creditcoin pays out the 1.0M it locks"
+  claims: "91c1dc91dc57645dd31d71689e9a802ac85b0a127cb3073fc38a2f021f074e92"
 related: []
 ---
 
 ## What happens
 
-This Wormhole NTT manager mints CTC when a transfer from Wormhole chain 59 or another peer chain arrives. Wormhole accepts the message once 13 of its 19 guardians sign it with ECDSA keys. A quantum attacker who derives 13 of those keys mints CTC at will.
+This Wormhole NTT manager mints CTC on transfers from Creditcoin. One counts once 13 of Wormhole's 19 guardians sign it with ECDSA keys. With 13 of those keys, or three of the owner Safe, which can first add its own verifier, a quantum attacker mints at will and takes the 1 million CTC locked there.
 
 ## Evidence
 
@@ -187,9 +239,9 @@ This Wormhole NTT manager mints CTC when a transfer from Wormhole chain 59 or an
 
 ### Mechanism
 
-receiveMessage on the transceiver 0x6a6d32d5 calls parseAndVerifyVM on Wormhole's core bridge, which recovers each guardian signature with ecrecover (Messages.sol line 93) and needs 13 of the 19 guardians of set 8. The transceiver checks that the message comes from its peer transceiver for the chain and hands it to the manager; one approval meets the threshold, so the manager mints CTC in the same call (NttManager.sol line 640). The inbound limit from Wormhole chain 59 allows 50,000,000 CTC now; a transfer over it is queued, not refused, and anyone can complete it once the rate-limit window has passed.
+receiveMessage on the transceiver 0x6a6d32d5 calls parseAndVerifyVM on Wormhole's core bridge, which recovers each guardian signature with ecrecover (Messages.sol line 93) and needs 13 of the 19 guardians of set 8. The transceiver checks that the message comes from its peer transceiver for the chain and hands it to the manager; one approval meets the threshold, so the manager mints CTC in the same call (NttManager.sol line 640). The inbound limit from Creditcoin allows 50,000,000 CTC now; a transfer over it is queued, not refused, and anyone can complete it once the rate-limit window has passed.
 
-Who can change it: the owner, a Safe that needs three of five signatures, can add transceivers and raise the threshold, so that a forged Wormhole message alone no longer counts.
+Who can change it: the owner, a Safe that needs three of five signatures, can add transceivers and raise the threshold, so that a forged Wormhole message alone no longer counts. It can also upgrade the manager. So a shorter way in is three keys of that Safe (own-verifier).
 
 Rating: the fix is a second verifier that checks post-quantum signatures, once one exists ("A setting with nothing to switch to"): MEDIUM.
 
@@ -197,15 +249,17 @@ Rating: the fix is a second verifier that checks post-quantum signatures, once o
 
 - eth_getCode at block 26,740,000: 209 bytes
 - EIP-1967 implementation slot at block 26,740,000: 0xc037cb22c7b053dee9bbfc404ce9b8e55730a36a
-- EIP-1967 admin slot empty and no upgrade function in the implementation; upgradeable left empty
+- EIP-1967 admin slot empty; the manager's own upgrade(address) lets its owner upgrade it (upgrade)
 - Sourcify for 0xe334fe70a1049a9759d72676ce745ff7da7a04cb: verified, name ProxyForUpgradeable
 - Sourcify for 0xc037cb22c7b053dee9bbfc404ce9b8e55730a36a: verified, name NttManager
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the manager itself holds. What the minted tokens would sell for was not measured.
 - The run writes test-key addresses into the current guardian set's storage, standing in for an attacker who derived the guardians' keys. With one signature fewer than the quorum the delivery is refused ("no quorum").
-- Not run: the other peer chains.
+- Creditcoin is the only peer chain among Wormhole's ids 1 to 89.
+- Where forged CTC can go: its home contract on Creditcoin locks 1,001,325 WCTC and pays them out to whoever sends CTC home, with no further key (home, run on 2 January 2027). At market price that is about $73,000, which no feed here checks.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who read every route, the shorter way in and where forged tokens can go (#7458).
