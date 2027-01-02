@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 153
+  usd: 1740982
   whose: operator
   basis: held
 activity:
@@ -287,6 +287,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 Safe, three plain ECDSA owners; two test keys send all 1,662,492 spUSDT, refused with real owners and one key short; no module or guard; operator backed by owner and funder payments."
   claims: "f8bc3187c72a8616592acca6f7f6eea3eb4cd842da06a30f755c7ec829c1c672"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $1,740,982 (was $153), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "05c35cdfbdf6dc7cfdc3c547a36529dd47f36fb4a9cd1481c018cc00b2ebb4d5"
 related: []
 ---
 
@@ -315,9 +321,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xf087c8d712130ccae3ff73f0523a177f5733204e: verified, name SafeProxy
-- value at block 26,738,500: 0.10 ETH + 0 priced tokens = $153
+- value at block 26,738,500: 0.10 ETH + 0 priced tokens = $1,740,982, of it $1,740,828 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,740,828 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: owner 0x05925c77 paid in 960,000 USDT and 0x3c55c01d paid in 766,136 USDT (checks paid-by-owner and paid-by-funder). 0x3c55c01d also sent owner 0xf57545e7 ETH, and that owner runs the Safe. At the block's prices that is worth about $1.7M, about as much as the $1.7M the Safe holds. So the balance is read as the owners' own.
 
@@ -325,3 +331,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from payments by an account that funded an owner, by the census's test on #6632.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
