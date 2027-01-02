@@ -1,0 +1,48 @@
+No files changed, compilation skipped
+
+Ran 7 tests for test/CloseAll.t.sol:CloseAll
+[PASS] test_1eef2089() (gas: 1265431)
+Logs:
+  routes: 4
+  of them quote a send before: 4
+  all routes cleared by the owner: every send and every delivery is refused
+
+[PASS] test_44a39b6b() (gas: 813424)
+Logs:
+  routes: 2
+  of them quote a send before: 2
+  all routes cleared by the owner: every send and every delivery is refused
+
+[PASS] test_6418c0dd() (gas: 2010908)
+Logs:
+  routes: 5
+  of them quote a send before: 5
+  all routes cleared by the owner: every send and every delivery is refused
+
+[PASS] test_bdf43eca() (gas: 1012451)
+Logs:
+  routes: 3
+  of them quote a send before: 3
+  all routes cleared by the owner: every send and every delivery is refused
+
+[PASS] test_ce6170ea() (gas: 2540571)
+Logs:
+  routes: 6
+  of them quote a send before: 6
+  all routes cleared by the owner: every send and every delivery is refused
+
+[PASS] test_d34a99bc() (gas: 1072439)
+Logs:
+  routes: 3
+  of them quote a send before: 3
+  all routes cleared by the owner: every send and every delivery is refused
+
+[PASS] test_ffc10029() (gas: 702658)
+Logs:
+  routes: 2
+  of them quote a send before: 2
+  all routes cleared by the owner: every send and every delivery is refused
+
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 299.25s (299.25s CPU time)
+
+Ran 1 test suite in 299.33s (299.25s CPU time): 7 tests passed, 0 failed, 0 skipped (7 total tests)
