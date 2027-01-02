@@ -237,6 +237,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all re-runnable checks hold; the timelock's role grants, read apart, show the 2-of-3 Safe as its one executor, so the plain key can order the switch but not make it"
   claims: "ed4192cb837edca0cf90d3b9a54956db9dba6ac4608ab3e22c0e666d6291dfb9"
+- who: "skylenet:T-01a2d40e-d7d3-76cd-b131-a11c5328fac9, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all checks hold at block 26,740,000: four ECDSA verifiers (five keys) mint limUSD; the timelock's only executor is the 2-of-3 Safe, so the switch needs its two keys"
+  claims: "ed4192cb837edca0cf90d3b9a54956db9dba6ac4608ab3e22c0e666d6291dfb9"
 related: []
 ---
 
