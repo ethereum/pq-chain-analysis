@@ -3,8 +3,8 @@ id: contract-f0a5cebd-ccip-forged-mint
 format: 2
 title: "Forged CCIP messages from Wemix mint CROW on Ethereum"
 status: candidate
-severity: MEDIUM
-justification: "Forged CCIP signatures mint CROW at will; its router is fixed, and only CCIP's timelock can switch its off-ramps."
+severity: HIGH
+justification: "Forged CCIP signatures mint CROW at will; its router is fixed, so its own administration cannot switch the check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -197,7 +197,7 @@ The router calls ccipReceive with a message an off-ramp has executed; the receiv
 
 Who can change it: the owner, a plain key, can pause the receiver (the selector is there; not simulated). No function to change its router or upgrade it is known: the code is unverified, has no setRouter selector and is not a proxy. What the router delivers is CCIP's to change: its owner, CCIP's timelock 0x44835bbb, lists and drops the off-ramps (simulated for Wemix's). CROW's minter role is kept by a role contract this card did not read.
 
-Rating: one known operator's setting, the router's off-ramps, still switches what the receiver trusts, but nothing that checks post-quantum signatures exists to switch to: MEDIUM, as for the renounced LayerZero apps on defaults.
+Rating: nobody in the receiver's own administration can switch what it trusts. CCIP's router is shared infrastructure: its timelock's switch could be made, but it counts only from the day Chainlink says it will (census, 2027-01-02). HIGH.
 
 ### Checks
 
@@ -211,10 +211,10 @@ Rating: one known operator's setting, the router's off-ramps, still switches wha
 
 ### Questions
 
-- Only CCIP's timelock, through the router's off-ramps, can switch what this receiver trusts; does that count as a setting (MEDIUM), or is HIGH right for a receiver its own team cannot change?
 - Who holds CROW's minter role besides this receiver, and can the role contract's admin take it away?
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: filed for #6611; the receiver has no verified source, so the evidence is a fork run of a real delivery.
+- 2027-01-02: proposed MEDIUM for CCIP's off-ramp switch, then HIGH on the census's ruling (via the lead on #6611): a messaging layer's operator is shared infrastructure, not the receiver's administration.
