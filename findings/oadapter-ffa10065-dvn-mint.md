@@ -2,7 +2,7 @@
 id: oadapter-ffa10065-dvn-mint
 format: 2
 title: "Forged bridge messages mint USDai without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -142,18 +142,75 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/2f9f631f9cf05d60e754838b56c8a20a3165b80e/message-minters-below-8/MintersBelow5.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0x5f0bc72fb5952b2f3f2e11404398ed507b25841f"
+  fn: "getOwners()(address[])"
+  is: ["0xe982b3f68981efea221f5b4f843757ded2c0a69c", "0x986868c921075f31514015e6ecdbb4a6526579b2", "0xd1affe275f09cd11bfdf38f3c9b85c016f47b75e"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0xe982b3f68981efea221f5b4f843757ded2c0a69c"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0x986868c921075f31514015e6ecdbb4a6526579b2"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0xd1affe275f09cd11bfdf38f3c9b85c016f47b75e"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-module"
+  call: "0x5f0bc72fb5952b2f3f2e11404398ed507b25841f"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", 10]
+  is: [["0x719fb18e31287ab36771ab3038575253502e41ab"], "0x0000000000000000000000000000000000000001"]
+  says: "the Safe has one module, a Delay module"
+  for: [notes]
+- id: "module-member"
+  call: "0x719fb18e31287ab36771ab3038575253502e41ab"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", 10]
+  is: [["0xd12d9635c57c92d32ae389db4dc143bcbe57a6a4"], "0x0000000000000000000000000000000000000001"]
+  says: "one account may queue orders for the Safe there"
+  for: [notes]
+- id: "module-wait"
+  call: "0x719fb18e31287ab36771ab3038575253502e41ab"
+  fn: "txCooldown()(uint256)"
+  is: 604800
+  says: "a queued order waits seven days"
+  for: [notes]
+- id: "module-member-need"
+  call: "0xd12d9635c57c92d32ae389db4dc143bcbe57a6a4"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "that account is a Safe that needs three signatures"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c0d19c22cfabd35ff675bb13fdc56f8d733adbfb/minter-homes-2/README.md"
+  says: "on Arbitrum 630,547 USDai can come back, and the token there pays PYUSD for it one for one"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: USDai: three verifiers, four keys; a 3-of-3 Safe can switch them; its own _credit mints; on Arbitrum 630,547 can come back and be changed for PYUSD"
+  claims: "30db443fbbe89f7eb6e57eedb11cd027890bfa34071ceedf956318bcb485d604"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of USDai: it mints USDai when a message from Arbitrum says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints USDai at will.
+This contract is the LayerZero bridge of USDai: it mints USDai when a message from Arbitrum says so. It counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints USDai at will. Sent home to Arbitrum, they buy up to 630,547 PYUSD from the token.
 
 ## Evidence
 
@@ -182,8 +239,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- The adapter's rate limits apply to what is sent, not to what is minted: ten times today's supply is minted as well (home).
+- A shorter way in: three keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the four keys the verifiers need. Another Safe, 0xd12d9635 (3 of 5), can queue an order for it, which runs after seven days.
+- Where forged USDai can go: the token on Arbitrum gives PYUSD one for one to anyone. It accepts back no more than left for other chains, 630,547 USDai, and held 64.9 million PYUSD. That message is genuine, so no further key is needed (home, read on that chain on 1 January 2027).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the other ways in (#7392).

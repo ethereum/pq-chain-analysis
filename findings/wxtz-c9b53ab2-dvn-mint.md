@@ -2,7 +2,7 @@
 id: wxtz-c9b53ab2-dvn-mint
 format: 2
 title: "Forged bridge messages mint WXTZ without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -130,18 +130,59 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/2f9f631f9cf05d60e754838b56c8a20a3165b80e/message-minters-below-8/MintersBelow5.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0xc22d21612462d01e4a855973609ee9ac6183b195"
+  fn: "getOwners()(address[])"
+  is: ["0xda1adb91e621fe475dfa2c3160f6aa9bfc2be3c0", "0x19069fa7a2a7546d93c2a1397dde6afc85344472", "0xc3a9d37f723b06feb1df317b10e39dd2de699369", "0xc2dd6d8f219e63ce5add224d86f38ae9093efa9d", "0xf479e227ba8368d7894ae7b22f16af500218c09c"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0xda1adb91e621fe475dfa2c3160f6aa9bfc2be3c0"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0x19069fa7a2a7546d93c2a1397dde6afc85344472"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0xc3a9d37f723b06feb1df317b10e39dd2de699369"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-4"
+  code: "0xc2dd6d8f219e63ce5add224d86f38ae9093efa9d"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-5"
+  code: "0xf479e227ba8368d7894ae7b22f16af500218c09c"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c0d19c22cfabd35ff675bb13fdc56f8d733adbfb/minter-homes-2/README.md"
+  says: "on Etherlink 33,026 WXTZ can come back, and the contract there pays XTZ for it one for one"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: WXTZ: two verifiers, four keys; a 2-of-5 Safe can switch them; on Etherlink 33,026 can come back and be changed for XTZ"
+  claims: "82c575158d6e77d68a3b6c3bb2f4de2252164aadba68c94095f461da289c6ede"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of WXTZ: it mints WXTZ when a message from BNB Chain says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints WXTZ at will.
+This contract is the LayerZero bridge of WXTZ: it mints WXTZ when a message from BNB Chain says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints WXTZ at will. Sent home to Etherlink, they buy up to 33,026 XTZ from its contract.
 
 ## Evidence
 
@@ -170,8 +211,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- On Ethereum the mint has no cap; the check in the contract's own `_credit` works on Etherlink only.
+- A shorter way in: two keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the four keys the verifiers need.
+- Where forged WXTZ can go: the home contract on Etherlink gives XTZ one for one to anyone. It accepts back no more than left for other chains, 33,026 (WXTZ.sol line 116). That message is genuine, so no further key is needed (home, read on that chain on 1 January 2027).
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the other ways in (#7392).

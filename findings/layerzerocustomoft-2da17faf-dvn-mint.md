@@ -2,7 +2,7 @@
 id: layerzerocustomoft-2da17faf-dvn-mint
 format: 2
 title: "Forged bridge messages mint ZERO without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -154,18 +154,64 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/2f9f631f9cf05d60e754838b56c8a20a3165b80e/message-minters-below-8/MintersBelow5.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0x4e88e72bd81c7ea394cb410296d99987c3a242fe"
+  fn: "getOwners()(address[])"
+  is: ["0x71b87653c62ab9b5bc20a7e9404a4337cd594a42", "0x33a237fbfdbad57775169050c104261a3fbceafe", "0xe9105f4cf765f36d3ad4e11a378c9e7b873f3f18", "0xa8e39bbced0e29a07e07826bc61cc02d597236f2", "0xedf84618ded26b3d8e30a841948da5f2c3be25d0", "0x0f6e98a756a40dd050dc78959f45559f98d3289d"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0x71b87653c62ab9b5bc20a7e9404a4337cd594a42"
+  is: contract
+  says: "this owner is a contract, itself a Safe"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0x33a237fbfdbad57775169050c104261a3fbceafe"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0xe9105f4cf765f36d3ad4e11a378c9e7b873f3f18"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-4"
+  code: "0xa8e39bbced0e29a07e07826bc61cc02d597236f2"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-5"
+  code: "0xedf84618ded26b3d8e30a841948da5f2c3be25d0"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-6"
+  code: "0x0f6e98a756a40dd050dc78959f45559f98d3289d"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c0d19c22cfabd35ff675bb13fdc56f8d733adbfb/minter-homes-2/README.md"
+  says: "the contract on Linea locks 1.1 billion ZERO and pays all of it out on a genuine message from here"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ZERO: three verifiers, four keys; a 2-of-6 Safe can switch them; Linea pays out its 1.1B locked ZERO"
+  claims: "4cd928c9f1a5f6bec38b9b6804f8f9ca31cd5b3cb68194247d44e77b83bd87be"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of ZERO: it mints ZERO when a message from BNB Chain says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints ZERO at will.
+This contract is the LayerZero bridge of ZERO: it mints ZERO when a message from BNB Chain says so. It counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints ZERO at will. Sent home to Linea, they release the 1.1 billion ZERO locked there.
 
 ## Evidence
 
@@ -194,8 +240,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- The token's own code adds a blacklist and a pause, both set by the owner; the run passed both. It has no cap.
+- A shorter way in: two keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the four keys the verifiers need.
+- Where forged ZERO can go: its home contract on Linea locks 1.1 billion ZERO and pays out to whoever sends ZERO home. That message is genuine, so no further key is needed (home, read on that chain on 1 January 2027). So a forger takes the originals too, not only new tokens.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the other ways in (#7392).
