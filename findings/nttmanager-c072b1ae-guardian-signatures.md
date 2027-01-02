@@ -315,6 +315,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 24 checks re-ran ok at block 26,700,000: minting-mode manager mints on one Wormhole transceiver's guardian quorum; owner is governance 0x23fea551, which acts only on 13 of 19 guardians."
   claims: "ef740ea0a12956ba3151d7f1977192a9c7ac7a6bb58b6350b5c7e3466a97ee02"
+- who: "skylenet:T-01a2d3bb-dd68-74d8-a19a-3213183385f5, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at block 26,700,000: 13 of 19 guardian signatures mint 3.9M W and send it to Solana; the pinned Solana lock pays and only those guardians can change either end."
+  claims: "bab0b0798ad88661d1037682f9912d25a7999994173f16c746bb19df33908773"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-c072b1ae-rotate-signer-before-migrating
