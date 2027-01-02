@@ -1,0 +1,13 @@
+25-05-07 0x0e94a2a580d0 3000000 out [('USDS', 3000000, '0xa188ee')] in []
+25-05-07 0x51cf511af6ec 3322000 out [('USDS', 3322000, '0xa188ee')] in []
+25-12-24 0x31835c20b716 1854273 out [('USDS', 1854273, '0xa188ee')] in []
+26-01-24 0x8c93c2b3bd11 4417019 out [('USDS', 4417019, '0xa188ee')] in []
+26-11-15 0xf51fdd52a1bb 147000 out [('aEthUSDC', 352960, '0x000000'), ('cbBTC', 15, '0xb3973d'), ('USDS', 147000, '0xa188ee')] in [('USDC', 353000, '0x98c23e'), ('spcbBTC', 15, '0x000000'), ('variableDebtUSDS', 147000, '0x000000'), ('USDS', 147000, '0xc02ab1')]
+26-11-18 0x266b42aba7e1 500000 out [('cbBTC', 15, '0xb3973d'), ('USDS', 500000, '0xa188ee')] in [('spcbBTC', 15, '0x000000'), ('variableDebtUSDS', 500059, '0x000000'), ('USDS', 500000, '0xc02ab1')]
+26-11-20 0xb26b77a46879 500000 out [('cbBTC', 20, '0xb3973d'), ('USDS', 500000, '0xa188ee')] in [('spcbBTC', 20, '0x000000'), ('variableDebtUSDS', 500206, '0x000000'), ('USDS', 500000, '0xc02ab1')]
+26-11-22 0x22d4e94049b7 342335 out [('cbBTC', 18, '0xb3973d'), ('USDS', 342335, '0xa188ee'), ('USDC', 200000, '0x000000')] in [('spcbBTC', 18, '0x000000'), ('variableDebtUSDS', 342630, '0x000000'), ('USDS', 342335, '0xc02ab1')]
+26-11-28 0xe26498cd59a2 149944 out [('cbBTC', 5, '0xb3973d'), ('USDS', 149944, '0xa188ee'), ('USDC', 200000, '0x000000')] in [('USDC', 200056, '0x000000'), ('cbBTC', 0, '0x000000'), ('spcbBTC', 5, '0x000000'), ('variableDebtUSDS', 151204, '0x000000'), ('USDS', 149944, '0xc02ab1')]
+26-11-28 0x1a912c80af42 500000 out [('cbBTC', 24, '0xb3973d'), ('USDS', 500000, '0xa188ee')] in [('spcbBTC', 24, '0x000000'), ('variableDebtUSDS', 500003, '0x000000'), ('USDS', 500000, '0xc02ab1')]
+26-12-01 0xe573b89dce9f 550000 out [('cbBTC', 23, '0xb3973d'), ('USDS', 550000, '0xa188ee'), ('USDC', 50000, '0xf4dfcd')] in [('spcbBTC', 23, '0x000000'), ('variableDebtUSDS', 550746, '0x000000'), ('USDS', 550000, '0xc02ab1')]
+26-12-27 0x529931955c52 716826 out [('cbBTC', 10, '0xb3973d'), ('USDS', 716826, '0xa188ee')] in [('spcbBTC', 10, '0x000000'), ('variableDebtUSDS', 726012, '0x000000'), ('USDS', 716826, '0xc02ab1')]
+total 15999397 without an own outflow 0

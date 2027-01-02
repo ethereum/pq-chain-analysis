@@ -1,0 +1,4 @@
+26-10-09 0xa580b55cf123 100000 out [('USDS', 100000, '0xa188ee')] in []
+26-10-13 0x5beb4ca60b2e 680000 out [('USDS', 680000, '0xa188ee')] in []
+26-11-12 0xa98a6854edbb 150000 out [('USDS', 150000, '0xa188ee')] in []
+total 930000 without an own outflow 0
