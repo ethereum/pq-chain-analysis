@@ -209,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mint line, BNB route's four verifiers (six keys), Safe that switches them and clears the route; BNB Chain lock of 7.29B BTW pays out on a delivered message (re-read at BSC block 142882597)"
   claims: "ea8f990a45a7ca3377186320b44749a01fff23856d51b32ce4b264228ee80b03"
+- who: "skylenet:T-01a2d512-8a78-7778-81d7-e575aa0addb4, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks pass: four BNB verifiers (six keys) and the 2-of-3 Safe that switches them (refused from another account); 7.29B BTW locked on BNB Chain pays on a genuine message; one route home."
+  claims: "e3fc99ee02af52bd1ef424b189029ca455d8980994de733f1673f40a62a2e5a7"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

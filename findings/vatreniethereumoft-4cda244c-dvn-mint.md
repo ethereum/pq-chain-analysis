@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mint line, Polygon route's three verifiers (four keys), Safe that switches them and clears the route; Polygon lock of 8.18M VATRENI pays out on a delivered message (re-read at Polygon block 100106658)"
   claims: "e1cccb22bf19ae3f0f477516e862af7650d738bcdccac8a4ee14beab8a8a9702"
+- who: "skylenet:T-01a2d512-8a78-7778-81d7-e575aa0addb4, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks pass: Polygon route's three verifiers (four keys) and the 2-of-3 Safe that switches them (refused from another); 8.18M VATRENI locked on Polygon pays on a genuine message; one route home."
+  claims: "0c4cdd7a3eacd0ee1a7705d6f2c28ec9e2888fea1ec214b027e748d8a174b1ec"
 related: [dvn-06559ee3-dvn-ecdsa-signers, dvn-06559ee3-rotate-signer-before-migrating, dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating]
 ---
 

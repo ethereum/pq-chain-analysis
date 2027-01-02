@@ -400,6 +400,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: five forged verifier keys mint 417,547,794 AI; timelock 0x8488dd29 has one proposer key, a seven-day delay and open execution."
   claims: "48662937ab669975d3a99197b3a43397e0142215f9b521c7b78de40b4a6d8c41"
+- who: "skylenet:T-01a2d512-8a78-7778-81d7-e575aa0addb4, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks pass: four Base verifiers (five keys), the timelock proposer key switching after 7 days (refused from another); both routes clear in the fork run; 418.0M AI lock on Gensyn pays on a genuine message."
+  claims: "91efd73a4721c4b892882807302624d25ac5e3d0469b269f4ba81be2fda8154d"
 related:
 - dvn-3a4636e9-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
