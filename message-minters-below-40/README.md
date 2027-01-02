@@ -13,3 +13,9 @@ All 29 tests pass. Left out, for readings of their own:
 - soBTC `0x20ec4b17` and hlUSDC `0x3d3e1eca`: their runs revert.
 - PVE `0x5a8c37da`: the forged delivery reverts with `RateLimitExceeded()`.
 - The launch tokens of these ranks: they are filed separately.
+
+`helio-peers.md` is the output of `peerscan.py` (this folder) for HELIO `0xebd757a1`, which has no owner and the dead address as its delegate.
+- It reads every peer on Ethereum at the block.
+- On each EVM peer, it reads `token()`, the token's balance of the peer and `localSupply()`, on public RPCs on 2027-01-02.
+
+Its three peers (BNB Chain, Base, Robinhood) burn and mint.
