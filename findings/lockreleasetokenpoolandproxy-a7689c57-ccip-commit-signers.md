@@ -36,9 +36,9 @@ checks:
 - id: "payout"
   source: "0xa7689c57aa6d09d28244d3932f34176d853a660f"
   file: "src/v0.8/ccip/pools/LockReleaseTokenPoolAndProxy.sol"
-  line: 68
-  has: "getToken().safeTransfer(releaseOrMintIn.receiver, releaseOrMintIn.amount);"
-  says: "a delivered message pays the tokens out to its receiver"
+  line: 70
+  has: "_releaseOrMintLegacy(releaseOrMintIn);"
+  says: "a delivered message is passed on to the older pool, with the receiver and amount it names"
   for: [what, evidence-2, justification, whose, notes]
 - id: "validate"
   source: "0xa7689c57aa6d09d28244d3932f34176d853a660f"
@@ -209,6 +209,13 @@ checks:
   has: "if (!cfg.signers.contains(signer)) revert UnauthorizedSigner();"
   says: "each recovered signer must be a configured signer"
   for: [what, evidence-1, notes]
+- id: "older-pays"
+  source: "0x6ff6bf3bf8af2e419ddc7bf038afa5eb92b6cd7e"
+  file: "src/v0.8/ccip/pools/LockReleaseTokenPool.sol"
+  line: 87
+  has: "getToken().safeTransfer(receiver, amount);"
+  says: "the older pool sends its tokens to the receiver"
+  for: [what, evidence-2, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -221,6 +228,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-7 Safe owner, release 0.55 mwBETH from the 9-of-15 committee off-ramp, router and rate-limit setter calls, value $0 and checks re-read; code verified."
   claims: "ee7211dbcdb0427c0cb36bc36f6a8de61fafa5030c9d806d5da106c0fdb91f6a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 70 now reads `_releaseOrMintLegacy(releaseOrMintIn);`; getPreviousPool() is 0x6ff6bf3b; it holds 0.55 mwBETH; its line 87 safeTransfers to the receiver; the end-to-end `pays` check pays it."
+  claims: "1685210fc89db593954c5c748fbecd1c1d56ea1a05ebde51d5aa1b46ce39b86e"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -240,7 +253,7 @@ The older pool behind this one holds 0.55 mwBETH that back tokens on other chain
 
 ### Mechanism
 
-releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then pays the amount to the receiver. Off-ramp 0x408428bc (CCIP 2.0) asks one verifier for this chain, whose committee signs each message with ECDSA; the signatures are public in every message, so the signers' public keys are too. The release was simulated from that off-ramp for 0.55 mwBETH; from another account the same call reverts.
+releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then passes the message to the older pool 0x6ff6bf3b, which holds the tokens and pays the amount to the receiver. Off-ramp 0x408428bc (CCIP 2.0) asks one verifier for this chain, whose committee signs each message with ECDSA; the signatures are public in every message, so the signers' public keys are too. The release was simulated from that off-ramp for 0.55 mwBETH; from another account the same call reverts.
 
 Rated MEDIUM: the owner runs the pool and can point it at another router, so the fix is in its own administration's hands, but off-ramps that check a post-quantum signature have to exist first. Lowering the limits or removing the chains only slows or closes the pool and is no fix.
 
@@ -259,3 +272,4 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the amount, limits and owner re-read by a second script that sends a forged message through the off-ramp.
+- 2027-01-02: the source line cited is the one that runs, through the older pool (#7465).
