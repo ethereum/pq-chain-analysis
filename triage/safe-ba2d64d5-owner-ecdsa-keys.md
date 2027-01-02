@@ -2,7 +2,7 @@
 id: safe-ba2d64d5-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-8 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -23,8 +23,8 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 322631
-  whose: mixed
+  usd: 1340723
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -243,19 +243,17 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: bridge-senders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/59ce707ce98f768eb1533d9a0cb1818643ed981b/safe-owner-payments/bridge-senders/README.md"
+  says: "how the Safe's own money left through its owners and came back"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "skylenet:T-01a2c9f8-16c3-73b2-89dd-15ecfb06dc61, DeepSeek"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: 2-of-8 Safe, eight plain ECDSA owners; two test keys send all 973,600 spUSDC, refused with real owners and with one key short; no modules, no guard; swapOwner is a Safe self-call, so the owners can swap in post-quantum signer contracts in place; mixed whose reading stated under Checks."
-  claims: "3209a7d0abc92121a706d4d4098258943a5962a65222377f959bac79cea4bf3d"
+reviews: []
 related: []
 ---
 
@@ -285,14 +283,19 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xba2d64d5ec847dd3ce9c0d0abe134ef7cc56b17d: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 5 priced tokens = $322,631
+- value at block 26,738,500: 0.00 ETH + 5 priced tokens = $1,340,723, of it $1,018,092 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,018,012 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the Safe's deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $462k and took out $303k. Other accounts left $2.3M, the largest 0x64f80d81 with $1.3M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: open. Read from an index of the chain up to block 26,738,500, not re-run here. The owners paid in $462k, but it was the Safe's own money coming back: it had left through them for the Safe's own address on Plasma and Linea (bridge-senders). Without it, the owners' share is 0% by each of three counts. Other accounts left $2.3M, the largest 0x64f80d81 with $1.3M, and nothing shows whose that is.
+
+### Questions
+
+- Whose money is it? Whose is 0x64f80d81, which paid in the most ($1.3M)? No owner is shown to have paid in money of his own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2027-01-02: `whose` open again and the card back to a candidate: the senders behind the owners' payments were read on the other chains (#6677). `value.usd` now counts deposits.

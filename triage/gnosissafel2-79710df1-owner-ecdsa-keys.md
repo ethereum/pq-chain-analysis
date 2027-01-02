@@ -2,7 +2,7 @@
 id: gnosissafel2-79710df1-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 11882607
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -232,7 +232,7 @@ checks:
   to: "0x5e76bf6bc737456f1270e507bd59247ab652726c"
   ok: true
   says: "0x700479d9 sent owner 0x5e76bf6b 0.01 ETH"
-  for: [whose, notes]
+  for: [notes]
 - id: owner-had-none
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: "getEthBalance(address)(uint256)"
@@ -240,7 +240,7 @@ checks:
   is: 0
   at: 26046832
   says: "the block before, that owner held no ETH"
-  for: [whose, notes]
+  for: [notes]
 - id: owner-had
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: "getEthBalance(address)(uint256)"
@@ -248,13 +248,13 @@ checks:
   is: 6417722775986834
   at: 26102542
   says: "the block before its only run of this Safe, it held 0.0064 ETH"
-  for: [whose, notes]
+  for: [notes]
 - id: owner-runs
   tx: "0x89bf127279ea81c3987d6216d4f15ef834b2ae8f1fe3c40bb7116b2eafd710a8"
   to: "0x79710df1525dc71a8fb83959c230250da5979ac7"
   ok: true
   says: "owner 0x5e76bf6b then ran this Safe, its only run"
-  for: [whose, notes]
+  for: [notes]
 - id: a-1
   logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -264,7 +264,7 @@ checks:
   min: 1
   has: "00000000000000000000000000000000000000000000000000000482cc8c35e9"
   says: "route A: 0x700479d9 sent 0x73a3a3e8 4,959,824 USDT"
-  for: [whose, notes]
+  for: [notes]
 - id: a-2
   logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -274,7 +274,7 @@ checks:
   min: 1
   has: "00000000000000000000000000000000000000000000000000000482d28216e9"
   says: "route A: it passed 4,959,924 USDT to 0x4911fd00"
-  for: [whose, notes]
+  for: [notes]
 - id: a-3
   logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -284,7 +284,7 @@ checks:
   min: 1
   has: "0000000000000000000000000000000000000000000419d7a667ffaec22e82e7"
   says: "route A: swapped, 4,957,740 DAI reached the Safe"
-  for: [whose, notes]
+  for: [notes]
 - id: b-1
   logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -293,7 +293,7 @@ checks:
   to: 25787044
   count: 4
   says: "route B: 0x700479d9 sent 0x410656c2 3,985,349 USDT in four payments"
-  for: [whose, notes]
+  for: [notes]
 - id: b-2
   logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -303,7 +303,7 @@ checks:
   min: 1
   has: "0000000000000000000000000000000000000000000000000000039fef45722f"
   says: "route B: it passed 3,985,449 USDT to 0x4911fd00"
-  for: [whose, notes]
+  for: [notes]
 - id: b-3
   logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -313,7 +313,7 @@ checks:
   min: 1
   has: "000000000000000000000000000000000000000000034b945d9bd2e581027400"
   says: "route B: swapped, 3,983,692 DAI reached the Safe"
-  for: [whose, notes]
+  for: [notes]
 - id: c-1
   logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -323,7 +323,7 @@ checks:
   min: 1
   has: "000000000000000000000000000000000000000000000000000004830515b0a5"
   says: "route C: 0x700479d9 sent 0x0d51cc64 4,960,773 USDT"
-  for: [whose, notes]
+  for: [notes]
 - id: c-2
   logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -332,7 +332,7 @@ checks:
   to: 26046976
   count: 2
   says: "route C: it passed 4,960,773 USDT to owner 0x5e76bf6b"
-  for: [whose, notes]
+  for: [notes]
 - id: c-3
   logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -341,7 +341,7 @@ checks:
   to: 26047012
   count: 3
   says: "route C: swapped, 59 WBTC went to 0x4911fd00"
-  for: [whose, notes]
+  for: [notes]
 - id: c-4
   logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -351,7 +351,7 @@ checks:
   min: 1
   has: "00000000000000000000000000000000000000000000d39eb30ed25d85908a87"
   says: "route C: 11.97 of those WBTC, swapped, reached the Safe as 999,347 DAI"
-  for: [whose, notes]
+  for: [notes]
 - id: c-5
   logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -361,7 +361,7 @@ checks:
   min: 1
   has: "000000000000000000000000000000000000000000000000000000011a25b44a"
   says: "route C: 47.34 WBTC went to owner 0x9786fb60"
-  for: [whose, notes]
+  for: [notes]
 - id: c-6
   logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -371,7 +371,7 @@ checks:
   min: 1
   has: "000000000000000000000000000000000000000000000000000003af7c374497"
   says: "route C: swapped, that owner sent back 4,052,238 USDT"
-  for: [whose, notes]
+  for: [notes]
 - id: c-7
   logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -381,7 +381,7 @@ checks:
   min: 1
   has: "0000000000000000000000000000000000000000000359c9668b65d66c6cf836"
   says: "route C: swapped, 4,050,783 DAI reached the Safe"
-  for: [whose, notes]
+  for: [notes]
 - id: pays-direct
   logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -391,7 +391,7 @@ checks:
   min: 1
   has: "00000000000000000000000000000000000000000001a3b5337c4cbbfc03b12e"
   says: "0x700479d9 also paid 1,982,014 DAI straight into the Safe"
-  for: [whose, notes]
+  for: [notes]
 - id: owner-pays
   logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -401,32 +401,18 @@ checks:
   min: 1
   has: "000000000000000000000000000000000000000000019499bdd8fcb1020b552b"
   says: "owner 0x9786fb60 paid 1,910,672 DAI into the Safe"
-  for: [whose, notes]
+  for: [notes]
+- id: bridge-senders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/59ce707ce98f768eb1533d9a0cb1818643ed981b/safe-owner-payments/bridge-senders/README.md"
+  says: "the senders behind the money that reached the owners' funder from other chains"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 GnosisSafeL2, three plain ECDSA owners; two test keys send all 11,884,149 DAI, refused with real owners or one key short; no modules or guard; swapOwner is a self-call; mixed whose reading in Checks."
-  claims: "e75e244518749320ab0753138cfeb0a25e7265a577536c2691d61f3a9afbb316"
-- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Safe slot 0 names GnosisSafeL2 0x3e5c...; its GnosisSafe.sol lines 145-301 match the cited code; 2-of-3 ECDSA owners, two test keys move all 11,884,149 DAI, refused with real owners; no modules or guard"
-  claims: "3b1f39a30de3c2a7948c62730e7e1df0f9ec2db3616b20c0dd37f06a09b482f2"
-- who: "CPerezz:census-01a28342-ConfirmA, Claude"
-  date: 2027-01-01
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The false 'all the ETH it had' is gone. owner-had-none (0 ETH at 26,046,832) and owner-had (0.0064 ETH at 26,102,542) match my reads; it is all 0x700479d9's plus 1e-10 dust. Nothing else changed."
-  claims: "f6197b62a66a2eee12cc15c5ac4e02b12f1963cec9dc3a30e4200b78454ab076"
+reviews: []
 related: []
 ---
 
@@ -460,9 +446,14 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: DAI worth $11,882,604, ETH worth $3.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: Etherscan's full lists up to block 26,738,500, replayed in order, not re-run here beyond the checks. All $17.9M came from owners, or from 0x700479d9. Owner 0x5e76bf6b had no ETH before 0x700479d9 sent it some, and all it held at its only run here, dust aside, came from there (funds-owner to owner-runs). $14.0M of it reached the Safe through 0x4911fd00 by three routes (a-1 to c-7). At every account on the way, all that moved on was 0x700479d9's, in proportion and with the newest first. $3.9M came straight from it and an owner (pays-direct, owner-pays). None had just come from another plain account: it came out of contracts or from an account with 1.5 million transactions, which serves many. So the money is read as the owners' own.
+- Whose money: open. All of the $17.9M paid in came from owners or from 0x700479d9, which funded owner 0x5e76bf6b (funds-owner to owner-runs); $14.0M of it went through 0x4911fd00 by three routes (a-1 to c-7). But every large payment that reached 0x700479d9 and owner 0x9786fb60 came out of a contract that delivers swaps from other chains (bridge-senders). THORChain names one sender, a Tron account nothing ties to an owner; the others aren't known. So none of it is shown to be the owners': 0% by each of three counts.
+
+### Questions
+
+- Whose money is it? Who sent the swaps that THORChain and the other services paid out to 0x700479d9 and 0x9786fb60? If it was an owner, the money is the owners' own.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2027-01-01: `whose` from mixed to operator: the payments through 0x4911fd00 traced to 0x700479d9, with a check for each step (#6921).
+- 2027-01-02: `whose` open again and the card back to a candidate: the senders behind the owners' payments were read on the other chains (#6677).
