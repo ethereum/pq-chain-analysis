@@ -231,6 +231,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: limUSD: four verifiers, five keys; a two-day timelock can switch them, and one plain key can order it; Hyperliquid pays out its 318,037 limUSD"
   claims: "720758946e5469bbf77fe180a4045e395b9a5f625e9cd8b52ec40fe96f14e627"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all re-runnable checks hold; the timelock's role grants, read apart, show the 2-of-3 Safe as its one executor, so the plain key can order the switch but not make it"
+  claims: "ed4192cb837edca0cf90d3b9a54956db9dba6ac4608ab3e22c0e666d6291dfb9"
 related: []
 ---
 
