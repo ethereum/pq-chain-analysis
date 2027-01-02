@@ -3,8 +3,8 @@ id: contract-65d3eb6a-dac-certificate
 format: 2
 title: "MOON's Nova gateway mints on states a forged data committee can confirm"
 status: confirmed
-severity: MEDIUM
-justification: "Forged committee, poster and validator keys mint MOON; the only fix is Nova's owner changing the rollup."
+severity: HIGH
+justification: "Forged committee, poster and validator keys mint MOON; neither the gateway nor the MOON token has an owner to fix it."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Ask Arbitrum's DAO to change Nova's rollup, inbox or outbox so no batch rests on committee keys; the gateway cannot change."
+action: "Ask Arbitrum's DAO to change Nova's rollup, inbox or outbox so no batch rests on committee keys; nothing of MOON's can change."
 evidence_level: executed
 checks:
 - id: "finalize"
@@ -91,6 +91,30 @@ checks:
   is: "0x0000000000000000000000000000000000000000"
   says: "whose ownership is renounced: nobody can upgrade the gateway"
   for: [justification, evidence-3, notes]
+- id: "token-trusts-gateway"
+  call: "0xb2490e357980ce57bf5745e181e537a64eb367b1"
+  fn: "gateway()(address)"
+  is: "0x65d3eb6a9b654ac7290de059b612dc78bf0adb50"
+  says: "the MOON token mints for this gateway"
+  for: [justification, action, notes]
+- id: "token-no-owner"
+  call: "0xb2490e357980ce57bf5745e181e537a64eb367b1"
+  fn: "owner()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the token has no owner"
+  for: [justification, action, notes]
+- id: "token-beacon"
+  storage: "0xb2490e357980ce57bf5745e181e537a64eb367b1"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x000000000000000000000000bc0904ff1745b2af0ebdb3d5d2ec2f53fb95bc5b"
+  says: "its code comes from beacon 0xbc0904ff"
+  for: [justification, action, notes]
+- id: "beacon-no-owner"
+  call: "0xbc0904ff1745b2af0ebdb3d5d2ec2f53fb95bc5b"
+  fn: "owner()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "and that beacon has no owner: nobody can change the token's code"
+  for: [justification, action, notes]
 - id: "das-rule"
   source: "0x98a58adab0f8a66a1bf4544d804bc0475dff32c7"
   file: "src/bridge/SequencerInbox.sol"
@@ -328,6 +352,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,740,000: the gateway's finalizeInboundTransfer and bridgeMint selectors, its renounced owner and proxy admin, Nova's keysets and whitelist, and the fork run hold."
   claims: "4e2a659d895a449d58436f499cfc5c7591f7c492ab668d22c790a07cf2714df3"
+- who: "skylenet:T-01a2d520-71d4-76e0-8a35-948bbfd0084c, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,740,000: the gateway, its proxy admin, the MOON token and its beacon have no owner, Nova's keysets and whitelist hold, and the fork run mints the supply."
+  claims: "b54a7d630aa27435b2f45af23c48890d3ebd2b85ae64c71ac1f5752e1e8daacc"
 related: ["rollupadminlogic-e7e8ccc7-dac-certificate"]
 ---
 
@@ -347,7 +377,9 @@ This gateway mints MOON on Ethereum when a withdrawal from Arbitrum Nova is exec
 
 The gateway finalizes a withdrawal that Nova's bridge delivers from its L2 gateway and mints MOON (bridgeMint); the bridge delivers it when Nova's outbox proves it against a root the rollup confirmed. How a false state gets confirmed is on rollupadminlogic-e7e8ccc7-dac-certificate: PQ-6, a BLS12-381 aggregate certificate checked with a pairing (8 keys, 7 signatures; a second keyset 6, 5), posted with the batch poster's key (SequencerInbox 339, 624) and confirmed with a listed validator's key; a dispute's last step needs the data (OneStepProverHostIo 146). The guards and setters at the block are read there: setValidKeyset and invalidateKeysetHash are onlyRollupOwner (rollup.owner() = UpgradeExecutor 0x3fffbada); the whitelist is on (10 validators: 6 contracts, 4 plain, 3 unsigned); the confirm period is 45,818 blocks; the Security Council Safe (9 of 12) and the DAO's L1 timelock (3-day delay) hold EXECUTOR_ROLE on the UpgradeExecutor; no wait or veto stops the path. It takes all three: poster key 0x0c5911d5, 7 of 8 committee BLS keys, and validator key 0xdfb23dfe.
 
-Who can change it: nobody can upgrade the gateway (its proxy admin 0x74811f8e has no owner, and the gateway's own owner() is 0; initialize is already done). The only fix is Nova's owner changing the rollup, inbox or outbox: the UpgradeExecutor can unregister the committee keysets (simulated) or upgrade them. One administration can act: MEDIUM.
+Who can change it: nobody on MOON's side. The gateway's proxy admin 0x74811f8e has no owner, and the gateway's own owner() is 0 (initialize is already done); the MOON token that trusts it has no owner either, and neither does its beacon 0xbc0904ff, so no one can take the mint right away or change either contract. Nova's owner, Arbitrum's upgrade executor acting for the Security Council or the DAO's L1 timelock, can unregister the committee keysets (simulated) or change the rollup, inbox or outbox, but Nova is shared infrastructure to this gateway.
+
+Rating: no administration of MOON's own can act, and a shared-infrastructure setting is not a fix: HIGH.
 
 ### Checks
 
@@ -355,6 +387,7 @@ Who can change it: nobody can upgrade the gateway (its proxy admin 0x74811f8e ha
 - Sourcify for 0x65d3eb6a: verified, TransparentUpgradeableProxy.
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0; MOON is not in tools/tokens.json, so it is $0.
 - The gateway's owner() is 0; its initialize reverts ALREADY_INIT; MOON's bridgeMint reverts for anyone but the gateway.
+- MOON's gateway() is this gateway, its owner() is 0, its beacon 0xbc0904ff has no owner.
 - The poster key has sent over 381,000 transactions; of the 4 plain validator keys, 3 have never signed; the path uses 0xdfb23dfe.
 - The run writes a confirmed root into Nova's outbox, standing in for a confirmed false state; the forger gets the whole L1 MOON supply and the bridge's ETH.
 
@@ -362,4 +395,5 @@ Who can change it: nobody can upgrade the gateway (its proxy admin 0x74811f8e ha
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: filed for #6611 on the census's ruling, beside the rollup's card.
-- 2027-01-02: confirmed for #7484; the gateway, MOON and Nova's administration read; PQ-6 kept.
+- 2027-01-02: MEDIUM in #7462; HIGH on the census's correction (step 3: a shared-infrastructure setting is not a fix).
+- 2027-01-02: confirmed for #7484 at HIGH; the gateway, MOON, its beacon and Nova's administration read; PQ-6 kept.
