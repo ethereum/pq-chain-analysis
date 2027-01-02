@@ -2,7 +2,7 @@
 id: dumperc20-df8ef8fe-dvn-mint
 format: 2
 title: "Forged bridge messages mint DUMP without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xae0b6f63a4cb6e1319c7f1265e831d4cbc44210f"
 value:
   usd: 3
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -102,14 +102,14 @@ checks:
   args: ["0xdf8ef8fef6fa5489d097652dedfb6617ce28a0d6"]
   is: "0x7a93016fbc3cbdaded02d4f45373f6e74b117c2d"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000df8ef8fef6fa5489d097652dedfb6617ce28a0d6000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075e80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x7a93016fbc3cbdaded02d4f45373f6e74b117c2d"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000df8ef8fef6fa5489d097652dedfb6617ce28a0d6000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075e80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
@@ -121,7 +121,7 @@ checks:
   code: "0x7a93016fbc3cbdaded02d4f45373f6e74b117c2d"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-sent"
   nonce: "0x7a93016fbc3cbdaded02d4f45373f6e74b117c2d"
   min: 12
@@ -141,18 +141,49 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/8e809afa1e9fe08fabf05bcc14b68134f6ae5072/message-minters-below-24/MintersBelow24.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: run-switch
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b8b12176d532662c8950763748dd767f9fe10742/minter-homes-7507/run.txt"
+  says: "the run on a fork: that account names itself the only verifier, and a message it invented mints"
+  for: [what, justification, notes]
+- id: run-switch-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b8b12176d532662c8950763748dd767f9fe10742/minter-homes-7507/M7507.t.sol"
+  says: "the test that made it"
+  for: [notes]
+- id: home
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b8b12176d532662c8950763748dd767f9fe10742/minter-homes-7507/README.md"
+  says: "every route's verifiers, and what the other chains' ends mint or lock"
+  for: [notes]
+- id: dividends
+  call: "0xdf8ef8fef6fa5489d097652dedfb6617ce28a0d6"
+  fn: "dividends()(address)"
+  is: "0xbe24af486ae81e5c37317997ff169902b93bcc2d"
+  says: "the contract that pays dividends to holders"
+  for: [notes]
+- id: whose
+  source: "0xdf8ef8fef6fa5489d097652dedfb6617ce28a0d6"
+  file: "contracts/Token.sol"
+  line: 274
+  has: "sendFunds(marketingWallet, toMarketing);"
+  says: "the ETH from the token's trading tax goes to the team's wallets"
+  for: [whose, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DUMP: one route, four verifiers, six keys; the plain key 0x7a93016f may switch them and the run mints with it alone; the $3 is trading tax; Base locks nothing"
+  claims: "88b0b92ed5ed15761e2be748f66d714b3c857c0b602f797244641504654ca9fb"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of DUMP: it mints DUMP when a message from Base says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys mints DUMP at will.
+This contract is the LayerZero bridge of DUMP: it mints DUMP when a message from Base says so. The message counts once four verifiers have signed it with ECDSA keys. With six keys, or just the plain key 0x7a93016f, which can first switch the verifiers, a quantum attacker mints DUMP at will.
 
 ## Evidence
 
@@ -178,11 +209,15 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - owner() at block 26,740,000: 0xae0b6f63a4cb6e1319c7f1265e831d4cbc44210f
 - Sourcify for 0xdf8ef8fef6fa5489d097652dedfb6617ce28a0d6: verified, name DumpERC20
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $3
+- Whose: the $3 is ETH left from the trading tax, which the contract pays to the wallets its team sets (whose).
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Every route was read: none asks for fewer than six keys (home). Not run: the other routes.
+- Where forged DUMP can go: On Base the other end mints too and locks none (home). The contract's dividends go through 0xbe24af48, which held no ETH at the block (dividends, home).
+- Another way in: 0x7a93016f alone can name other verifiers and have any message mint (switch, run-switch), and is ECDSA too. That is fewer than the six keys the verifiers need.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the other way in, every route and where the forged tokens can go (#7507).
