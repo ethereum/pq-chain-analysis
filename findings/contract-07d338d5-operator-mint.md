@@ -23,8 +23,8 @@ contract:
   upgradeable: null
   admin: null
 value:
-  usd: 13672491
-  whose: users
+  usd: 0
+  whose:
   basis: escrow
 activity:
   txs_90d: null
@@ -312,6 +312,10 @@ checks:
   says: the token service itself no longer holds the role
   for:
   - notes
+- id: liquidity
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-homes/locked-originals/liquidity.md"
+  says: "what the market on Stellar held for it on 2 January 2027"
+  for: [what, notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -330,7 +334,7 @@ related:
 
 ## What happens
 
-Axelar's token service mints SHX when the gateway has approved a message its operators signed with ECDSA. A quantum attacker who derives enough operator keys can mint SHX, send it to Stellar as an ordinary transfer and be paid from the SHX locked there. No flow limit is set.
+Axelar's token service mints SHX on messages its operators sign with ECDSA. A quantum attacker with enough operator keys mints SHX, sends it to Stellar and is paid from the 5.19 billion SHX locked there: $14.4 million at a price no feed checks, far more than the market there could pay.
 
 ## Evidence
 
@@ -349,15 +353,16 @@ AxelarGateway.execute validates a batch with AxelarAuthWeighted, which recovers 
 - eth_getCode at block 26,700,000: 1,065 bytes
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation replaces only the auth module's operator set: five test keys of weight 1 with a threshold of 3. The real set is not that size; its size and threshold are on the auth module's card. Every contract runs its real code.
-- value.usd: the 4,914,748,832 SHX that Axelar's hub lets back from Ethereum, which backs what users hold there, at DefiLlama's $0.00278193 at the block. Stellar and the hub were read on 2027-01-01. Ethereum's supply: 4,865,175,900 SHX.
-- Could be done, and is no fix: Axelar's token service on Stellar can be paused by its owner (GCSCY52O) and can stop trusting Ethereum or limit SHX through its operator (GDTNGWJR), each 2 of 3 Ed25519 keys, pre-quantum too. The admin of Axelar's hub (axelar1kctsh) can freeze Ethereum. None has acted. Each would leave SHX on Ethereum with no way home.
+- What is at stake: 5,193,435,372 SHX on Stellar, $14.4 million at DefiLlama's $0.00278193 at the block. Axelar's hub lets 4,914,748,832 of it back from Ethereum. No feed here prices SHX, so `value.usd` is $0. Stellar's market for SHX held about $0.1 million (liquidity), so nobody could sell it at that price. No flow limit is set.
+- Could be done, and is no fix: Axelar's token service on Stellar can be paused by its owner (GCSCY52O) and can stop trusting Ethereum or limit SHX through its operator (GDTNGWJR), each 2 of 3 Ed25519 keys, pre-quantum too. The admin of Axelar's hub (axelar1kctsh) can freeze Ethereum. None has acted.
 - Stellar's rules were read from Axelar's source at 6bcf034c, not matched to the deployed 2.1.1. No payout was run there; a real one left the lock on 2027-01-01.
-- The verifier itself has a card (axelarauthweighted-3d3c73e9); this entry covers a contract that mints behind it.
-- Rated CRITICAL: the originals locked on Stellar are pooled value that forged units redeem, and nobody outside the forged keys can fix the check (the census, #7302). The only fix is an upgrade by Axelar's governance, whose proposals arrive in batches the forgeable operators sign. The set has 32 operators and at least 19 must sign. The token has no owner: its minters are this manager and the zero address, and its deployer keeps no role. The token service can set a flow limit, which only closes the route.
+- The verifier has its own card, axelarauthweighted-3d3c73e9.
+- Rated CRITICAL: the originals locked on Stellar are pooled value that forged units redeem, and nobody outside the forged keys can fix the check (the census, #7302). The only fix is an upgrade by Axelar's governance, whose proposals arrive in batches the forgeable operators sign. At least 19 of its 32 operators must sign. The token has no owner: its minters are this manager and the zero address, and its deployer keeps no role. The token service can set a flow limit, which only closes the route.
 
 ### History
 
 - 2027-01-01: HIGH to CRITICAL (step 3): the forged SHX redeems originals locked on Stellar; value.usd counts them (#7302).
+- 2027-01-02: `value.usd` to $0: no feed here prices SHX; the front gives the locked amount (#7302).
 - 2026-12-27: confirmed HIGH by siriusthemaster:reader-5584 (Grok), moved from triage/ (#5584).
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the forged batch run through the full route.

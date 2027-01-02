@@ -23,8 +23,8 @@ contract:
   upgradeable: "yes"
   admin: "0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf"
 value:
-  usd: 6766010
-  whose: users
+  usd: 0
+  whose:
   basis: escrow
 activity:
   txs_90d:
@@ -297,6 +297,10 @@ checks:
   - evidence-3
   - justification
   - notes
+- id: liquidity
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-homes/locked-originals/liquidity.md"
+  says: "what the market on Solana held for it on 2 January 2027"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -328,7 +332,7 @@ related:
 
 ## What happens
 
-This manager mints W on a message that 13 of Wormhole's 19 guardians sign with ECDSA. A quantum attacker who derives 13 keys can mint W, send it to Solana as an ordinary transfer and be paid from the W locked there.
+This manager mints W on a message that 13 of Wormhole's 19 guardians sign with ECDSA. A quantum attacker with 13 keys mints W, sends it to Solana and is paid from the 1.167 billion W locked there: $7.4 million at a price no feed checks, far more than the market there could pay.
 
 ## Evidence
 
@@ -346,7 +350,7 @@ The core bridge's address is fixed in the transceiver. The owner can add another
 
 ### Checks
 
-- value.usd: the 1,066,113,714 W users hold on Ethereum, at DefiLlama's $0.00634642 at the block. Solana's lock holds more, part of it for W on other chains.
+- What is at stake: 1,167,196,644 W on Solana, $7.4 million at DefiLlama's $0.00634642 at the block. Part of it backs W on other chains than Ethereum. No feed here prices W, so `value.usd` is $0. Solana's pools for W held about $0.15 million (liquidity), so nobody could sell it at that price.
 - The runs replace only the keys of guardian set 8, by 19 test keys. Every contract runs its real code. The call in the checks stays under both daily limits; the fork test moves the whole supply, with a day's wait on each side.
 - Who could stop it: only the same guardians. The owner and pauser here, and the owner and upgrade authority of Solana's manager, act on messages they sign. Only its sender can cancel a transfer waiting to leave.
 - Solana was read on 2027-01-01. Its payout code was read from Wormhole's source, not matched to the deployed program. No payout was run there; a real one left the lock before.
@@ -356,6 +360,7 @@ The core bridge's address is fixed in the transceiver. The owner can add another
 ### History
 
 - 2027-01-01: HIGH to CRITICAL (step 3): the forged W redeems originals locked on Solana; value.usd counts them, and the mint is run (#7302).
+- 2027-01-02: `value.usd` to $0: no feed here prices W; the front gives the locked amount (#7302).
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader: the owner's transceiver and upgrade gates read at the block (only the owner's calls pass); MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation plus the owner's transceiver change).
 - 2026-12-26: MEDIUM to HIGH (the owner's census session, 2026-12-26): the owner acts only on what 13 of the 19 guardians sign.
