@@ -1,0 +1,31 @@
+Compiling 1 files with Solc 0.8.39
+Solc 0.8.39 finished in 611.01ms
+Compiler run successful!
+
+Ran 1 test for test/HyperlaneMinters.t.sol:HyperlaneMinters
+[PASS] test_bbde7efb() (gas: 1517741)
+Logs:
+  supply, whole tokens: 143745587
+  aggregation ISM: 0xB94e8E80cF43429fB0857037c4d6DE6f3BE77458
+  modules: 2
+  modules needed: 2
+  module type: 4
+  validators: 3
+  threshold: 2
+  module type: 6
+  delivery refused: 0x
+  one signature short: refused
+  aggregation ISM: 0xB94e8E80cF43429fB0857037c4d6DE6f3BE77458
+  modules: 2
+  modules needed: 2
+  module type: 4
+  validators: 3
+  threshold: 2
+  module type: 6
+  forger got, whole tokens: 143745587
+  RAW GOT: 143745587305573981799682876
+  supply grew, raw: 143745587305573981799682876
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 153.25ms (142.01ms CPU time)
+
+Ran 1 test suite in 153.64ms (153.25ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
