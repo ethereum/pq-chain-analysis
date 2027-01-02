@@ -328,6 +328,39 @@ checks:
   is: "0x000000000000000000000000052b73d934e9412045bf731574463fd026d74645"
   says: "the rollup runs that code"
   for: [whose, notes]
+- id: token-code-admin
+  storage: "0x1789e0043623282d5dcc7f213d703c6d8bafbb04"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x0000000000000000000000000ccbf317edf1f960fe49b659b6d17cbc596dfada"
+  says: "this contract may replace the code of LINEA"
+  for: [what, notes]
+- id: token-code-owner
+  call: "0x0ccbf317edf1f960fe49b659b6d17cbc596dfada"
+  fn: "owner()(address)"
+  is: "0x892bb7eed71efb060ab90140e7825d8127991dd3"
+  says: "and the Safe owns that contract"
+  for: [what, notes]
+- id: token-code-name
+  call: "0x1789e0043623282d5dcc7f213d703c6d8bafbb04"
+  fn: "name()(string)"
+  is: "Linea"
+  says: "the token's name"
+  for: [what, notes]
+- id: token-code-supply
+  call: "0x1789e0043623282d5dcc7f213d703c6d8bafbb04"
+  fn: "totalSupply()(uint256)"
+  is: 71593816498833170312930582115
+  at: 26740000
+  says: "how many LINEA there are"
+  for: [notes]
+- id: token-code-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c39599b59f80282f3c6f8a38dd689b0c9ccd0af9/token-controllers/code/run.txt"
+  says: "the run on a fork: new code gives the attacker 10 billion LINEA; one key fewer does nothing"
+  for: [what, notes]
+- id: token-code-read
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c39599b59f80282f3c6f8a38dd689b0c9ccd0af9/token-controllers/code/README.md"
+  says: "the supply, its price at the block's time, and the path"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -352,7 +385,7 @@ related: [linearollup-d19d4b5d-snark-proof-release, linearollup-d19d4b5d-blob-kz
 
 ## What happens
 
-This Safe is the admin of Linea's rollup contract, which holds users' ETH and speaks for the token bridge. It obeys five of its nine owners, eight of them ECDSA keys. A quantum attacker who derives five gives himself roles that send out the ETH and the tokens, at once. Nobody else can stop it.
+This Safe runs Linea's rollup contract, which holds users' ETH and speaks for the token bridge, and can replace the LINEA token's code. It obeys five of its nine owners, eight of them ECDSA keys. Five forged keys send out the ETH and the tokens, and make up LINEA, at once. Nobody else can stop it.
 
 ## Evidence
 
@@ -379,6 +412,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - The owner that is a Safe needs one of its four keys. The run doesn't use it.
 - A second Safe, 0xb8f5524d (3 of 5), can order an upgrade in a timelock with no delay, but only this Safe can run it there.
 - Other contracts' money in `value.usd`: Linea's token bridge 0x051f1d88 ($9.1M, also on tokenbridge-051f1d88-snark-proof-release). That run is at block 26,741,037.
+- The Safe also owns the contract that may replace LINEA's code. In the run the new code gives the attacker 10 billion LINEA, and the real code then lets him send them (token-code-run). There are 71.6 billion on Ethereum, $118.1M at DefiLlama's price for the block's time, $0.00165: a ceiling for what holders lose, and not counted.
 
 ### History
 
@@ -386,3 +420,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: the two roles that the run uses are named and checked (#209).
 - 2027-01-01: the run now covers the other escrows that the same keys open (#209). `value.usd` from 30,744,519 to 39,870,728. The rating stands.
 - 2027-01-01: checks that show whose money it is, after the census's reading (#7187).
+- 2027-01-02: names the LINEA token, whose code the same keys replace (#7194).

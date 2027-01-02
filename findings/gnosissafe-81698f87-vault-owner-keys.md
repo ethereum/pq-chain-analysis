@@ -524,6 +524,39 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/6f09f0a66e0eb9d665699314b25c107ded38bf2a/multisig-power/fork/hidden-permissions.txt"
   says: "the run on a fork: the same three keys sign for both Safes and take the tokens; with two, both refuse"
   for: [evidence-3, notes]
+- id: token-code-admin
+  storage: "0xbbfc8683c8fe8cf73777fede7ab9574935fea0a4"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x000000000000000000000000fcfbfa1911ef1cd79bb1ce9e8a3823a16676e907"
+  says: "this contract may replace the code of earnETH"
+  for: [what, notes]
+- id: token-code-owner
+  call: "0xfcfbfa1911ef1cd79bb1ce9e8a3823a16676e907"
+  fn: "owner()(address)"
+  is: "0x81698f87c6482bf1ce9bfcfc0f103c4a0adf0af0"
+  says: "and the Safe owns that contract"
+  for: [what, notes]
+- id: token-code-name
+  call: "0xbbfc8683c8fe8cf73777fede7ab9574935fea0a4"
+  fn: "name()(string)"
+  is: "Lido Earn ETH"
+  says: "the token's name"
+  for: [what, notes]
+- id: token-code-supply
+  call: "0xbbfc8683c8fe8cf73777fede7ab9574935fea0a4"
+  fn: "totalSupply()(uint256)"
+  is: 87302967366791078018295
+  at: 26740000
+  says: "how many earnETH there are"
+  for: [notes]
+- id: token-code-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c39599b59f80282f3c6f8a38dd689b0c9ccd0af9/token-controllers/code/run.txt"
+  says: "the run on a fork: new code gives the attacker 10 billion earnETH; one key fewer does nothing"
+  for: [what, notes]
+- id: token-code-read
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c39599b59f80282f3c6f8a38dd689b0c9ccd0af9/token-controllers/code/README.md"
+  says: "the supply, its price at the block's time, and the path"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -554,7 +587,7 @@ related: [safe-eb1cafbc-admin-owner-keys, safe-abe20d26-admin-owner-keys, safe-0
 
 ## What happens
 
-This Safe can replace the code of Mellow's vaults, among them stRATEGY and the vaults behind Lido Earn. It obeys five of its eight ECDSA keys. A quantum attacker who derives them installs code of their own, with no wait, and takes about $76 million of depositors' money.
+This Safe can replace the code of Mellow's vaults, among them stRATEGY and those behind Lido Earn, and of the token earnETH. It obeys five of its eight ECDSA keys. A quantum attacker who derives them installs code of their own, with no wait, and takes about $76 million of depositors' money.
 
 ## Evidence
 
@@ -586,6 +619,7 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - What the vaults hold of each other's shares isn't counted.
 - The other role holders of the vaults weren't read to the end.
 - Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Six of the eight owner keys have sent transactions of their own. Owner 1 shows its public key in a signature for this Safe (check owner-1-seen). No signature of owner 8 was found, and five keys are enough.
+- The same keys replace the code of earnETH, the share of Lido Earn ETH, at once (token-code-run). The run only makes up earnETH and sells none. Its 87,303 shares were worth $137.9M at DefiLlama's price for the block's time, $1,579.95: a ceiling for what holders lose, and not counted.
 
 ### History
 
@@ -593,3 +627,4 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - 2026-12-31: the upgrade admins of all 19 contracts checked (#6803).
 - 2026-12-31: owner 1's signature named, the sentence on owner 8 narrowed (#6815)
 - 2026-12-31: names the shorter route of three other keys to the stRATEGY vault (#209)
+- 2027-01-02: names earnETH, whose code the same keys replace (#7194).
