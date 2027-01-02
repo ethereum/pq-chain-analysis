@@ -2,7 +2,7 @@
 id: gnosissafe-971b4533-owner-ecdsa-keys
 format: 2
 title: "Six forged owner keys can empty this 6-of-10 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -280,7 +280,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ac-5df6-745c-addc-55cae3f229e9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getThreshold 6 and ten owners with no code or a 7702 delegation, ecrecover in checkNSignatures and the override run sending all 912 ETH settle it; reading gives owners 35-68%"
+  claims: "c1b3500364b1e619853c0a45919f7c00842c72281dd3825e63482a4655d91921"
 related: []
 ---
 

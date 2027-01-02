@@ -2,7 +2,7 @@
 id: safe-6c5ee07c-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-6 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -245,7 +245,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ac-5df6-745c-addc-55cae3f229e9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getThreshold 3, five code-less owners and one Ambire account, ecrecover in checkNSignatures and the run sending all 1,000 ETH settle it; reading gives owners about 97%"
+  claims: "fde31a3029632d0c11c2323fa4e7ee4d48c97b558a16d48e99fe647b36878345"
 related: []
 ---
 
@@ -280,7 +286,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: ETH $1.54M. `value.usd` doesn't count ADX $54k. That price is DefiLlama's for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xfde6d730 paid in $1.5M; the owners took out nothing. No owner was ever removed. Of what it holds today, about 97% is the owners' by three ways of counting. The rest came from other accounts, the most from ; nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xfde6d730 paid in $1.5M; the owners took out nothing. No owner was ever removed. Of what it holds today, about 97% is the owners' by three ways of counting. The rest came from other accounts, the most from 0xf87c1ff2 ($54k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
