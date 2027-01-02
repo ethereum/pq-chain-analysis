@@ -1,0 +1,68 @@
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 8.70s
+Compiler run successful!
+
+Ran 5 tests for test/Apostro.t.sol:Apostro
+[PASS] test_eth_core() (gas: 3056863)
+Logs:
+  vault: 0x0D2BbA9593b9477aA7171de303Fb48b2BCd36d29
+  it reports, in whole tokens: 0
+  wait, in hours: 48
+  with the Safe's real owners the two signatures are refused
+  with one key it is refused
+  a stranger's call is refused
+  before the wait is over the new market is refused
+  the attacker holds, smallest units: 658623571457013772
+  the attacker holds, whole tokens: 0
+
+[PASS] test_frontier() (gas: 5571597)
+Logs:
+  vault: 0xed9278c5188f37670b33ef3B00729E38260cd5D5
+  it reports, in whole tokens: 9240167
+  wait, in hours: 48
+  with the Safe's real owners the two signatures are refused
+  with one key it is refused
+  a stranger's call is refused
+  before the wait is over the new market is refused
+  the attacker holds, smallest units: 36808
+  the attacker holds, whole tokens: 0
+
+[PASS] test_resolv() (gas: 2071182)
+Logs:
+  vault: 0x214B47C50057eFaa7adc1B1C2608C3751Cd77D78
+  it reports, in whole tokens: 6072056
+  wait, in hours: 72
+  with the Safe's real owners the two signatures are refused
+  with one key it is refused
+  a stranger's call is refused
+  before the wait is over the new market is refused
+  the attacker holds, smallest units: 0
+  the attacker holds, whole tokens: 0
+
+[PASS] test_usdc_core() (gas: 4112652)
+Logs:
+  vault: 0xFf5b00730ba463994Fe0dbF574c538Da258bc2CA
+  it reports, in whole tokens: 350573
+  wait, in hours: 48
+  with the Safe's real owners the two signatures are refused
+  with one key it is refused
+  a stranger's call is refused
+  before the wait is over the new market is refused
+  the attacker holds, smallest units: 1661813
+  the attacker holds, whole tokens: 1
+
+[PASS] test_usde() (gas: 1667764)
+Logs:
+  vault: 0x4EDfaB296F8Eb15aC0907CF9eCb7079b1679Da57
+  it reports, in whole tokens: 57320
+  wait, in hours: 72
+  with the Safe's real owners the two signatures are refused
+  with one key it is refused
+  a stranger's call is refused
+  before the wait is over the new market is refused
+  the attacker holds, smallest units: 11144130720311046131024
+  the attacker holds, whole tokens: 11144
+
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 74.20ms (65.31ms CPU time)
+
+Ran 1 test suite in 76.90ms (74.20ms CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
