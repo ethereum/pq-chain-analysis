@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint line, the route's required verifiers and quorums, the setter that switches them (and refuses others), and the pinned fork run, which mints and refuses one verifier short, all re-read"
   claims: "a05efd61a17705587802d8424abe3333005755460ae9fa4fec9fedb3052cacad"
+- who: "skylenet:T-01a2d4b2-f5fe-76cb-8faa-c5b343e9113e, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mint line, Solana route's one verifier (two keys), owner key that switches it and clears the route; Arbitrum lock of 100.0B WOLF pays out on a delivered message (re-read at Arbitrum block 538853201)"
+  claims: "0b8ab4cf50e407f7af608380f57c6b4c5ea27a17521d65ce7a1ca66e78743f5c"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating]
 ---
 

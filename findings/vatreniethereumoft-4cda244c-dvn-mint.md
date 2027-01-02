@@ -207,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint line, the route's required verifiers and quorums, the setter that switches them (and refuses others), and the pinned fork run, which mints and refuses one verifier short, all re-read"
   claims: "bc8679bf27d4335c4f6459b431d1bfd8db2d3152ec80f5a7e70c5d0d1752d70d"
+- who: "skylenet:T-01a2d4b2-f5fe-76cb-8faa-c5b343e9113e, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mint line, Polygon route's three verifiers (four keys), Safe that switches them and clears the route; Polygon lock of 8.18M VATRENI pays out on a delivered message (re-read at Polygon block 100106658)"
+  claims: "e1cccb22bf19ae3f0f477516e862af7650d738bcdccac8a4ee14beab8a8a9702"
 related: [dvn-06559ee3-dvn-ecdsa-signers, dvn-06559ee3-rotate-signer-before-migrating, dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating]
 ---
 
