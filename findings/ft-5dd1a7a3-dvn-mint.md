@@ -108,14 +108,14 @@ checks:
   args: ["0x5dd1a7a369e8273371d2dbf9d83356057088082c"]
   is: "0x22246a9183ce2ce6e2c2a9973f94aea91435017c"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000005dd1a7a369e8273371d2dbf9d83356057088082c000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000767c0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000003000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
   from: "0x22246a9183ce2ce6e2c2a9973f94aea91435017c"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch-other
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000005dd1a7a369e8273371d2dbf9d83356057088082c000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000767c0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000003000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
@@ -128,13 +128,13 @@ checks:
   fn: "getThreshold()(uint256)"
   is: 3
   says: "that account is a Safe that needs three of its owners"
-  for: [notes]
+  for: [what, notes]
 - id: safe-owners
   call: "0x22246a9183ce2ce6e2c2a9973f94aea91435017c"
   fn: "getOwners()(address[])"
   is: ["0xf9e5af16243041ce3141284d225cafc0fc749a10", "0xb7b543337539219a5a1326acb71dba8bba408bc8", "0x3c42749709bf354b3ae0db29fd2dd88089b21b4e", "0x09e2b49280f1879172b2c3345d08896921707881", "0xd0ca88388d1732594d611535314e9b6745396f5a"]
   says: "the Safe's 5 owners"
-  for: [notes]
+  for: [what, notes]
 - id: safe-used
   call: "0x22246a9183ce2ce6e2c2a9973f94aea91435017c"
   fn: "nonce()(uint256)"
@@ -149,6 +149,52 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/Minters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: peer-base
+  call: "0x5dd1a7a369e8273371d2dbf9d83356057088082c"
+  fn: "peers(uint32)(bytes32)"
+  args: [30184]
+  is: "0x0000000000000000000000005dd1a7a369e8273371d2dbf9d83356057088082c"
+  says: "a sender is set for Base, so its messages are accepted"
+  for: [what, notes]
+- id: verifiers-base
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000005dd1a7a369e8273371d2dbf9d83356057088082c00000000000000000000000000000000000000000000000000000000000075e8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000003000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  says: "a message from Base counts with two required verifiers and two of three others"
+  for: [what, justification, notes]
+- id: quorum-a59ba433
+  call: "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: run-cheapest
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/keys.txt"
+  says: "the run on a fork with the fewest keys: five mint, and one verifier short is refused"
+  for: [what, justification, notes]
+- id: run-cheapest-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/Cheapest.t.sol"
+  says: "the test that made it"
+  for: [notes]
+- id: routes
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/routes.txt"
+  says: "every LayerZero route into it at the block, with its verifiers and the keys each needs"
+  for: [what, notes]
+- id: delegate-owner-1
+  code: "0xf9e5af16243041ce3141284d225cafc0fc749a10"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: delegate-owner-3
+  code: "0x3c42749709bf354b3ae0db29fd2dd88089b21b4e"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: delegate-owner-4
+  code: "0x09e2b49280f1879172b2c3345d08896921707881"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -162,12 +208,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint line, the route's required verifiers and quorums, the setter that switches them (and refuses others), and the pinned fork run, which mints and refuses one verifier short, all re-read"
   claims: "06174d2a7cbe8ff1113109754293289fc9f26a4e237869c3cb3af43bfa223a0c"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 5 inbound routes are identical: min 5 keys (2 required + 2 of 3 optional); delegate Safe 3-of-5 has three plain keys, switch works, stranger refused. Run: 5 mint, one short refused."
+  claims: "d302c21b3dcf27d0b31f380fe9330fb2aab6ea73e4db1c44a81b35ef530596f8"
 related: [dvn-373a6e5c-dvn-ecdsa-signers, dvn-373a6e5c-rotate-signer-before-migrating, dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-FT is a LayerZero token: it mints FT when a message from Sonic says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys can double the supply with one message, at every holder's expense.
+FT is minted on LayerZero messages from other chains. One from Base counts once four verifiers sign it with ECDSA keys; no other route needs fewer. With five of those keys, or three of the Safe that can first switch the verifiers, a quantum attacker mints FT at will, at every holder's expense.
 
 ## Evidence
 
@@ -195,10 +247,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted 497,119,494 FT; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Not run: a pause by the team.
+- Fewest keys: five, through Base, with 0x589dedbd, 0xa4fe5a5b, 0x373a6e5c, 0xa59ba433 (run-cheapest). The account that can switch the verifiers needs three, fewer than that (switch).
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
 - 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. The sentence on the other routes was dropped: no check reads them.
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).
