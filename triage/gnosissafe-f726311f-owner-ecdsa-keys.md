@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0xf726311f85d45a7fecffbc94bd8508a0a39958c6"
   name: "GnosisSafe"
-  project:
+  project: apostro
   label:
   code: verified
   code_url: https://etherscan.io/address/0xf726311f85d45a7fecffbc94bd8508a0a39958c6#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1383
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -231,6 +231,47 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/051de587b0ab9f9f1426e62d636b087b163929cf/safe-cards/whose/group-b1.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
+- id: fees-1
+  call: "0xed9278c5188f37670b33ef3b00729e38260cd5d5"
+  fn: "feeRecipient()(address)"
+  is: "0xf726311f85d45a7fecffbc94bd8508a0a39958c6"
+  says: "the vault Apostro USDC Frontier pays its fees, in new shares, to this Safe"
+  for: [whose, notes]
+- id: fees-2
+  call: "0x214b47c50057efaa7adc1b1c2608c3751cd77d78"
+  fn: "feeRecipient()(address)"
+  is: "0xf726311f85d45a7fecffbc94bd8508a0a39958c6"
+  says: "the vault Apostro Resolv USDC pays its fees, in new shares, to this Safe"
+  for: [whose, notes]
+- id: fees-3
+  call: "0xff5b00730ba463994fe0dbf574c538da258bc2ca"
+  fn: "feeRecipient()(address)"
+  is: "0xf726311f85d45a7fecffbc94bd8508a0a39958c6"
+  says: "the vault Apostro USDC Core pays its fees, in new shares, to this Safe"
+  for: [whose, notes]
+- id: fees-only
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e134c7635e33b124547b3a906d3eeccac6175331/money-owners/apostro-fees.md"
+  says: "no deposit into those vaults was ever made for this Safe, so its shares are fees"
+  for: [whose, notes]
+- id: vault-owner
+  call: "0xed9278c5188f37670b33ef3b00729e38260cd5d5"
+  fn: "owner()(address)"
+  is: "0xf726311f85d45a7fecffbc94bd8508a0a39958c6"
+  says: "it also owns that vault"
+  for: [project, notes]
+- id: vault-name
+  call: "0xed9278c5188f37670b33ef3b00729e38260cd5d5"
+  fn: "name()(string)"
+  is: "Apostro USDC Frontier"
+  says: "the vault's name on chain names the team, Apostro"
+  for: [project, notes]
+- id: redeemable
+  call: "0xed9278c5188f37670b33ef3b00729e38260cd5d5"
+  fn: "maxRedeem(address)(uint256)"
+  args: ["0xf726311f85d45a7fecffbc94bd8508a0a39958c6"]
+  is: 45338317
+  says: "of its 3.96 billion shares there, 45 could be redeemed at the block"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-02
@@ -269,13 +310,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 0.00 ETH + 3 priced tokens = $1,383
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDC $1k. `value.usd` doesn't count apfUSDC $3.21M, aprUSDC $1.74M, apcUSDC $76k. Those prices are the vault's own rate, times the price of what it takes in.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDC $1k. `value.usd` doesn't count apfUSDC $3.21M, aprUSDC $1.74M, apcUSDC $76k. Those prices are the vault's own rate, times the price of what it takes in. Of the largest, almost nothing could be redeemed at the block (redeemable).
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x182a1ecc paid in $3k; the owners took out $3.3M. No owner was ever removed. Of what it holds today, under 1% is shown to be the owners'. The rest came from other accounts, the most from 0xe1a36271 ($43k), 0x6025f799 ($5k). Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: three vaults of Apostro pay this Safe their fees in new shares (fees-1 to fees-3), and nobody ever deposited there for it (fees-only). Those shares are nearly all it holds, so it is the operator's. It also owns the vaults; what that lets it do with their money was not read here. Who paid in is in the table (who-paid).
 
 ### History
 
