@@ -2,7 +2,7 @@
 id: token-71b3eb45-dvn-mint
 format: 2
 title: "Forged bridge messages mint PTS without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -90,14 +90,14 @@ checks:
   args: ["0x71b3eb452e46193fb7248799156b4e5ea1a2cfda"]
   is: "0x79ef5c65b293538a58157bdcd30deba5a4e38a28"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f9000000000000000000000000071b3eb452e46193fb7248799156b4e5ea1a2cfda000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075e80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x79ef5c65b293538a58157bdcd30deba5a4e38a28"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f9000000000000000000000000071b3eb452e46193fb7248799156b4e5ea1a2cfda000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075e80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000000"
@@ -109,7 +109,7 @@ checks:
   code: "0x79ef5c65b293538a58157bdcd30deba5a4e38a28"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-sent"
   nonce: "0x79ef5c65b293538a58157bdcd30deba5a4e38a28"
   min: 42
@@ -129,24 +129,38 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/963f04ce006a3995fa8ced7d0811f05012ddec5b/message-minters-below-22/MintersBelow22.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "run-switch"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/126e8524541c0181464b75871d6a8e07a419fcb7/minter-routes-7496/run.txt"
+  says: "the run on a fork: that key names another verifier, which mints; a stranger may not"
+  for: [what, evidence-3, justification, notes]
+- id: "run-switch-test"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/126e8524541c0181464b75871d6a8e07a419fcb7/minter-routes-7496/Min7496.t.sol"
+  says: "the test that made it"
+  for: [evidence-3, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One route (Base): two verifiers, four keys; the plain-key delegate, also the owner, switches them, run on a fork, and a stranger is refused. Base locks none."
+  claims: "06f21a9462696bef9e692077816bc7930c0ff943798461ac14849bfd0f657f6f"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of PTS: it mints PTS when a message from Base says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints PTS at will.
+This LayerZero bridge mints PTS when a message from Base says so. Four forged verifier keys are enough, or one forged key of the account that can switch the verifiers first. Either way a quantum attacker mints PTS at will.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x71b3eb452e46193fb7248799156b4e5ea1a2cfda#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Base through once two verifiers have signed it.
-- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/963f04ce006a3995fa8ced7d0811f05012ddec5b/message-minters-below-22/run-1.txt), test keys in the verifiers' place mint 9,973,107 PTS, the whole supply here again; one verifier short, the message is refused.
+- [One plain key](https://etherscan.io/address/0x79ef5c65b293538a58157bdcd30deba5a4e38a28) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Base through once two have signed it.
+- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/126e8524541c0181464b75871d6a8e07a419fcb7/minter-routes-7496/run.txt), that key names another verifier, which mints 10,000 PTS. Test keys in the verifiers' place [mint too](https://github.com/ethereum/pq-chain-analysis/blob/963f04ce006a3995fa8ced7d0811f05012ddec5b/message-minters-below-22/run-1.txt); one verifier short, the message is refused.
 
 ## Reviewer notes
 
@@ -154,7 +168,7 @@ This contract is the LayerZero bridge of PTS: it mints PTS when a message from B
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-A sender is set for one chain, Base. Who can change it: 0x79ef5c65, a plain account that has sent 42 transactions, sets the verifiers.
+Routes and the fewest keys each needs: Base: two verifiers, four keys. Who can change it: 0x79ef5c65, a plain account that has sent 42 transactions, sets the verifiers.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -168,9 +182,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Runs: Base (run) and the switch (run-switch). Not run: a pause by the team.
+- Where forged PTS can go: no contract on the other chains was found to lock any, so a forger gets new tokens only.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the other way in, the weakest route and where forged tokens can go (#7496).

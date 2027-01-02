@@ -2,7 +2,7 @@
 id: blastupoft-901a0209-dvn-mint
 format: 2
 title: "Forged bridge messages mint BLASTUP without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -84,14 +84,14 @@ checks:
   args: ["0x901a020915bc3577d85d29f68024b4c5e240b8cd"]
   is: "0x0141a079703d3c4b8f89a0268c1e4901492f14c2"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000901a020915bc3577d85d29f68024b4c5e240b8cd000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076230000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x0141a079703d3c4b8f89a0268c1e4901492f14c2"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000901a020915bc3577d85d29f68024b4c5e240b8cd000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076230000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
@@ -104,7 +104,7 @@ checks:
   is: "delegation"
   target: "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
   says: "that account is a key with an EIP-7702 delegation"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-sent"
   nonce: "0x0141a079703d3c4b8f89a0268c1e4901492f14c2"
   min: 108
@@ -124,24 +124,38 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/963f04ce006a3995fa8ced7d0811f05012ddec5b/message-minters-below-22/MintersBelow22.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "run-switch"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/126e8524541c0181464b75871d6a8e07a419fcb7/minter-routes-7496/run.txt"
+  says: "the run on a fork: that key names another verifier, which mints; a stranger may not"
+  for: [what, evidence-3, justification, notes]
+- id: "run-switch-test"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/126e8524541c0181464b75871d6a8e07a419fcb7/minter-routes-7496/Min7496.t.sol"
+  says: "the test that made it"
+  for: [evidence-3, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One route (Blast): one verifier, two keys; the delegate is a 7702 account whose key switches it, run on a fork. Blast locks 39.4M, but the executor refuses that chain at the block, and the notes say so."
+  claims: "7ea71ee8bc6c4c59dad39f3c03909d36d1f1eb6e633c0734224b6315989d21ac"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of BLASTUP: it mints BLASTUP when a message from Blast says so. The message counts once one verifier has signed it with two ECDSA keys. A quantum attacker who recovers two keys mints BLASTUP at will.
+This LayerZero bridge mints BLASTUP when a message from Blast says so. Two forged verifier keys are enough, or one forged key of the account that can switch the verifiers first. Either way a quantum attacker mints BLASTUP at will.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x901a020915bc3577d85d29f68024b4c5e240b8cd#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Blast through once one verifier has signed it.
-- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/963f04ce006a3995fa8ced7d0811f05012ddec5b/message-minters-below-22/run-1.txt), test keys in the verifiers' place mint 32,637,878 BLASTUP, the whole supply here again; one verifier short, the message is refused.
+- [One plain key](https://etherscan.io/address/0x0141a079703d3c4b8f89a0268c1e4901492f14c2) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Blast through once one has signed it.
+- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/126e8524541c0181464b75871d6a8e07a419fcb7/minter-routes-7496/run.txt), that key names another verifier, which mints 10,000 BLASTUP. Test keys in the verifiers' place [mint too](https://github.com/ethereum/pq-chain-analysis/blob/963f04ce006a3995fa8ced7d0811f05012ddec5b/message-minters-below-22/run-1.txt); one verifier short, the message is refused.
 
 ## Reviewer notes
 
@@ -149,7 +163,7 @@ This contract is the LayerZero bridge of BLASTUP: it mints BLASTUP when a messag
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-A sender is set for one chain, Blast. Who can change it: 0x0141a079, a key with an EIP-7702 delegation that has sent 108 transactions, sets the verifiers.
+Routes and the fewest keys each needs: Blast: one verifier, two keys. Who can change it: 0x0141a079, a key with an EIP-7702 delegation that has sent 108 transactions, sets the verifiers.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -163,9 +177,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Runs: Blast (run) and the switch (run-switch). Not run: a pause by the team.
+- Where forged BLASTUP can go: the contract on Blast locks 39,434,553 BLASTUP, but at the block LayerZero's executor refused to carry a message there (Executor_EidNotSupported), so they can't be sent home unless the verifiers' setter names another executor.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the other way in, the weakest route and where forged tokens can go (#7496).
