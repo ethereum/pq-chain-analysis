@@ -239,6 +239,69 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e33bb63c8dfc13220aad2c2c45f211180ba7b9e6/safe-cards/whose/group-n3.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
+- id: morpho-1
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "position(bytes32,address)(uint256,uint128,uint128)"
+  args: ["0x9c28c8fa039a8df548a7f27adf062d751b0f2e9b9131931810535543adb23291", "0xef9992928d07e887b8837a0a0b5764bad06008e4"]
+  is: [11336584678377230067, 0, 0]
+  says: "it lent 11,780,040 USDC there, by its shares and the market's totals"
+  for: [what, notes]
+- id: morpho-1-market
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "market(bytes32)(uint128,uint128,uint128,uint128,uint128,uint128)"
+  args: ["0x9c28c8fa039a8df548a7f27adf062d751b0f2e9b9131931810535543adb23291"]
+  is: [15253897435653, 14679669680772271702, 12585528631430, 12048643746850309487, 1798576139, 0]
+  says: "that market's totals, in USDC"
+  for: [what, notes]
+- id: morpho-1-run
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  data: "0x5c2bea49000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000038eeb52f0771140d10c4e9a9a72349a329fe8a6a000000000000000000000000ff1487bda8049a536f912e41e27b82a8a3845862000000000000000000000000870ac11d48b15db9a138cf899d20f13f79ba00bc0000000000000000000000000000000000000000000000000bef55718ad600000000000000000000000000000000000000000000000000000000026ca820a5da0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ef9992928d07e887b8837a0a0b5764bad06008e40000000000000000000000009999999999999999999999999999999999999999"
+  from: "0xef9992928d07e887b8837a0a0b5764bad06008e4"
+  is: "0x0000000000000000000000000000000000000000000000000000026ca820a5da00000000000000000000000000000000000000000000000023999a86977578a0"
+  says: "a call from the Safe sends 2,665,700 USDC of it to a stranger"
+  for: [notes]
+- id: morpho-2
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "position(bytes32,address)(uint256,uint128,uint128)"
+  args: ["0xe23380494e365453f72f736f2d941959ae945773eb67a06cf4f538c7c4201264", "0xef9992928d07e887b8837a0a0b5764bad06008e4"]
+  is: [9316627353528675252063071964780, 0, 0]
+  says: "it lent 9,921,481 apxUSD there, by its shares and the market's totals"
+  for: [notes]
+- id: morpho-2-market
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "market(bytes32)(uint128,uint128,uint128,uint128,uint128,uint128)"
+  args: ["0xe23380494e365453f72f736f2d941959ae945773eb67a06cf4f538c7c4201264"]
+  is: [17523779755386317486311252, 16455458811783632212983467658234, 15324931314217969109052068, 14267474567329022992108047145115, 1798584143, 0]
+  says: "that market's totals, in apxUSD"
+  for: [notes]
+- id: morpho-2-run
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  data: "0x5c2bea4900000000000000000000000098a878b1cd98131b271883b390f68d2c9067466500000000000000000000000038eeb52f0771140d10c4e9a9a72349a329fe8a6a000000000000000000000000770661ee520ff9f7d8facadc4eff885739bd8872000000000000000000000000870ac11d48b15db9a138cf899d20f13f79ba00bc0000000000000000000000000000000000000000000000000bef55718ad6000000000000000000000000000000000000000000000001d1289cef9d07e75b2c040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ef9992928d07e887b8837a0a0b5764bad06008e40000000000000000000000009999999999999999999999999999999999999999"
+  from: "0xef9992928d07e887b8837a0a0b5764bad06008e4"
+  is: "0x00000000000000000000000000000000000000000001d1289cef9d07e75b2c04000000000000000000000000000000000000001a08d0472d8518074ad2082de3"
+  says: "a call from the Safe sends 2,196,650 apxUSD of it to a stranger"
+  for: [notes]
+- id: morpho-3
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "position(bytes32,address)(uint256,uint128,uint128)"
+  args: ["0x41b12bac98fdc74ffeb513771b0bd341a14733f57072f7236cf3730af06d7fa2", "0xef9992928d07e887b8837a0a0b5764bad06008e4"]
+  is: [309996503537540027, 0, 0]
+  says: "it lent 318,256 USDC there, by its shares and the market's totals"
+  for: [notes]
+- id: morpho-3-market
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "market(bytes32)(uint128,uint128,uint128,uint128,uint128,uint128)"
+  args: ["0x41b12bac98fdc74ffeb513771b0bd341a14733f57072f7236cf3730af06d7fa2"]
+  is: [381356514994, 371459762595791823, 168094197350, 163323291277304187, 1798553651, 0]
+  says: "that market's totals, in USDC"
+  for: [notes]
+- id: morpho-3-run
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  data: "0x5c2bea49000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000bd373c9d3d8976a4fecc504a93c768bbe8c3227c000000000000000000000000fcc6676c57e70daa29478cc6633122d135cd5a6f000000000000000000000000870ac11d48b15db9a138cf899d20f13f79ba00bc0000000000000000000000000000000000000000000000000cb2bba6f17b8000000000000000000000000000000000000000000000000000000000319ab6985e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ef9992928d07e887b8837a0a0b5764bad06008e40000000000000000000000009999999999999999999999999999999999999999"
+  from: "0xef9992928d07e887b8837a0a0b5764bad06008e4"
+  is: "0x000000000000000000000000000000000000000000000000000000319ab6985e00000000000000000000000000000000000000000000000002e13b7fb05dd3f3"
+  says: "a call from the Safe sends 213,049 USDC of it to a stranger"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-02
@@ -251,7 +314,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that three of its six owners sign. All six owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 2,552,005 ApyxapxUSD.
+This Safe runs any transaction that three of its six owners sign. All six owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 2,552,005 ApyxapxUSD. It has also lent 11,780,040 USDC on Morpho.
 
 ## Evidence
 
@@ -278,6 +341,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,740,000: 0.00 ETH + 1 priced token = $0
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: . `value.usd` doesn't count ApyxapxUSD $2.64M.
+- On Morpho, which that reading and `value.usd` leave out, the Safe also has 11,780,040 USDC lent, 2,665,700 of them free to withdraw at the block (morpho-1); 9,921,481 apxUSD lent, 2,196,650 of them free to withdraw at the block (morpho-2); 318,256 USDC lent, 213,049 of them free to withdraw at the block (morpho-3); and 3 smaller positions. The forged keys can take these too.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. No owner was ever removed. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0x56250e7d ($12.7M). Nothing shows whose that is.
 
