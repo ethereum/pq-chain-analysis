@@ -4,7 +4,7 @@ Block 26,740,000 (30 December 2026, 02:00 UTC). By parithosh:01a25a43-beea, 2027
 
 The Lagoon vault `0xccae58287955fb468f8a7c8b345a976cf6e12e6e` is a fund in ETH. It names the Safe `0xcb39fdd05d9477778ae2aaf457655815fbb9b8e7` as the keeper of its money. That Safe has one owner, the Safe `0x93f96d0775e3d915228bab5e91f5ef09262847aa`, which needs two of its three keys.
 
-**Where the money is.** 5,402 ETH-worth of deposits reached the keeper Safe and 299 went back. It unwrapped the WETH and sent the ETH to the Lighter exchange, `0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7`, where it has account 769651. The Safe itself holds almost nothing. The vault's last report, of 13 December 2026, is 4,967 ETH: $7.6M at the block's ETH price ($1,539.49).
+**Where the money is.** Deposits of 5,404.5 WETH reached the keeper Safe and 299 WETH went back. It unwrapped the WETH and sent the ETH to the Lighter exchange, `0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7`, where it has account 769651. The Safe itself holds almost nothing. The vault's last report, of 13 December 2026, is 4,967 ETH: $7.6M at the block's ETH price ($1,539.49).
 
 **What was run** (`LagoonLighter.t.sol`, output in `run.txt`). With two test keys in the owners' places:
 
