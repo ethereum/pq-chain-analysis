@@ -2,7 +2,7 @@
 id: safeproxy-9f96687b-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -239,6 +239,12 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: horizon-debt
+  call: "0xae05cd22df81871bc7cc2a04becfb516bfe332c8"
+  data: "0xbf92857c0000000000000000000000009f96687b31d09a3277529fd99e513bc3b9d1f93c"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  says: "the Safe owes nothing on Aave Horizon, where its aHorRwaRLUSD is lent: the second word, its debt, is 0"
+  for: [notes]
 - id: who-paid
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/b3c8fbee3932e4cbc0f4983f7e0ea1b4dab0d369/safe-cards/whose/group-c1.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
@@ -249,7 +255,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d592-9ddf-7270-a375-b35fc7fe4528, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-4 Safe 1.5.0, four keyless owners; taken/refused/one-short move all 1,798,034 aHorRwaRLUSD only with three test keys; horizon-debt reads no debt; who-paid gives owners 99.9%"
+  claims: "1a9c0d2651fb74cb68d4cd7ca9558d6302daaece9f55977a71674c555f70cf58"
 related: []
 ---
 
@@ -280,10 +292,12 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x9f96687b31d09a3277529fd99e513bc3b9d1f93c: verified, name SafeProxy
 - value at block 26,740,000: 0.00 ETH + 3 priced tokens = $411,914
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: XAUt $412k. `value.usd` doesn't count aHorRwaRLUSD $1.80M. That price is DefiLlama's for the time of block 26,740,000 (2026-12-30 02:00 UTC).
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: XAUt $412k. `value.usd` doesn't count aHorRwaRLUSD $1.80M, RLUSD lent on Aave Horizon at 1:1, which our tool doesn't read; nothing is owed there (check horizon-debt). That price is DefiLlama's for the time of block 26,740,000 (2026-12-30 02:00 UTC).
+- Compound v3, Liquity v1, Maker, Uniswap v3 and v4, Aave v4: no position. The receipts of its own transactions name only Aave Horizon and a rewards distributor.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $11.1M and took out $6.2M, 0xa4a1ae64 the most. No owner was ever removed. Other accounts left $1k, under 1%. So the money is read as the owners' own.
 
 ### History
 
 - 2027-01-02: filed for #6610, from a search of the Safes with version 1.5.0's short proxy.
+- 2027-01-02: confirmed for #7515. The rating stands.
