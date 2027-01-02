@@ -1,5 +1,5 @@
 import re
-src=open('/home/user/workspace/repo/.amp/in/orb-backup/m79/read.py').read();exec(src[:src.index("R={r['f']")])
+src=open('read.py').read();exec(src[:src.index("R={r['f']")])
 b=26740000
 def raw(m,p):
     r=json.load(urllib.request.urlopen(urllib.request.Request(U,json.dumps(dict(jsonrpc='2.0',id=1,method=m,params=p)).encode(),{'content-type':'application/json'}),timeout=60));return r.get('result') or r.get('error',{}).get('message','')[:90]
