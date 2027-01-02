@@ -316,6 +316,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-5 Safe with five ECDSA owners, no module or guard, ecrecover checks membership only, three test keys move the sfrxUSD and WBTC while the real owners refuse; IQ's own supply script and parithosh's counts back operator."
   claims: "1c0be8201a2a3480107418a224e61f1ebf1d33bfc0d4dadfb91f1563383d6c2a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify --value equals the file; the Aave v4 reads match the text (1,091,092 frxUSD supplied, no debt, Safe can withdraw, stranger reverts); whose stays operator (own deposits); nothing else changed."
+  claims: "08d00e72573575f8c6edfaf479442c46dba42165fa1239125596888d9cb7bdeb"
 related: []
 ---
 
