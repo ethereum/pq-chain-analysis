@@ -1,0 +1,42 @@
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 1.98s
+Compiler run successful!
+
+Ran 4 tests for test/Five7467.t.sol:Five7467
+[PASS] test_switch_assdaq() (gas: 683272)
+Logs:
+  transceivers that must approve: 1
+  before it is listed, the new transceiver is refused
+  a stranger may not list it
+  may list it: 0x4C5baA21F4160476e2006daF016E2959c1476F0d
+  its code, bytes: 0
+  transceivers that must approve, after: 1
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_keke() (gas: 682992)
+Logs:
+  transceivers that must approve: 1
+  before it is listed, the new transceiver is refused
+  a stranger may not list it
+  may list it: 0x0E3022086C58126E1EF9E6078ba7F843b3547CdE
+  its code, bytes: 0
+  transceivers that must approve, after: 1
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_naxi() (gas: 423854)
+Logs:
+  may set the verifiers: 0xa08A0Dc480BD60d1d56C8Eec6c722125eAfEa982
+  its code, bytes: 171
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_wnibi() (gas: 400434)
+Logs:
+  may set the verifiers: 0xfc73D5808061164415cF72bbF53014373Dd7F63b
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 86.80s (143.42s CPU time)
+
+Ran 1 test suite in 86.85s (86.80s CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
