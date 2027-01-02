@@ -451,8 +451,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0xe39cd9b36b9a86a8227ec3f5159b610bf2a30e69: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 4 priced tokens = $38,816
@@ -462,7 +460,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Spark counts $1.1M of deposits against $0.5M of debt, so $0.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 
-- Whose money: the fund's depositors'. The fund last reported 1,583 ETH, more than the Safe's own readable holdings net of debt, so all of it belongs to the share holders. Another Safe, with none of these owners, has 81.0% of the shares. The operator's accounts have 0.84%: 0.53% in a Safe of theirs and 0.31% in fees. Two more accounts, 0.91%, had one small payment from a co-owner of that Safe, which alone doesn't tie them (fund-holders).
+- Whose money: the fund's depositors'. The fund last reported 1,583 ETH, more than the Safe's own readable holdings net of debt, so all of it belongs to the share holders. Another Safe, with none of these owners, has 81.0% of the shares. The operator's accounts have 0.84%: 0.53% in a Safe of theirs and 0.31% in fees. **This is close to the 1% line.** Two more accounts hold 0.91%; with them it would be 1.75%, and the value mixed. They don't count: one of them only got 0.0116 ETH from a co-owner of that Safe, not its first money, and passed shares to the other (fund-holders; ruling in #6921).
 
 ### History
 
