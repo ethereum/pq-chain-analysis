@@ -2,7 +2,7 @@
 id: wisetelecomnodesdiamond-7e1ebe1d-ccip-forged-mint
 format: 2
 title: "Forged CCIP messages mint wtnUSDT shares without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signer keys mint shares at will; the router is fixed, so only the master's upgrade can change the check."
 category: quantum-exposure
@@ -20,8 +20,8 @@ contract:
   proxy_of:
   copies: 3
   family: '0x66af7b80ad82b28fa38169c114eca97f1a55a3947ccaa68367eda0abe463a6c1'
-  upgradeable:
-  admin:
+  upgradeable: "yes"
+  admin: "0x5625d44b10f4232a8cf2aee7f79318b60567681d"
 value:
   usd: 1395
   whose: users
@@ -166,7 +166,7 @@ checks:
   fn: "getThreshold()(uint256)"
   is: 2
   says: "the master is a Safe that needs two signatures"
-  for: [notes]
+  for: [what, notes]
 - id: "master-owners"
   call: "0x5625d44b10f4232a8cf2aee7f79318b60567681d"
   fn: "getOwners()(address[])"
@@ -179,7 +179,7 @@ checks:
   from: "0x5625d44b10f4232a8cf2aee7f79318b60567681d"
   is: "0x"
   says: "called by the master, the vault queues another facet for its receiving function"
-  for: [justification, action, notes, upgradeable, admin]
+  for: [what, justification, action, notes, upgradeable, admin]
 - id: "upgrade-other"
   call: "0x7e1ebe1d25367c6d3bc0aa72a1f00fc5320a05d7"
   data: "0x2d350a0685572ffb00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dead"
@@ -193,7 +193,7 @@ checks:
   line: 21
   has: "uint256 internal constant SELECTOR_CHANGE_DELAY = 3 days;"
   says: "a queued facet takes effect after three days"
-  for: [notes]
+  for: [what, notes]
 - id: "usd-token"
   call: "0x7e1ebe1d25367c6d3bc0aa72a1f00fc5320a05d7"
   fn: "USD_TOKEN()(address)"
@@ -265,18 +265,39 @@ checks:
   is: 0
   says: "the master holds no shares"
   for: [whose, notes]
+- id: "master-owner-1"
+  code: "0x434df135fe3b2c58d3bdf16f61d8675a22a4333f"
+  is: "empty"
+  says: "this owner is a plain key"
+  for: [what, notes]
+- id: "master-owner-2"
+  code: "0x2f5170deea823099d75f200ae0524b30c3701881"
+  is: "empty"
+  says: "this owner is a plain key"
+  for: [what, notes]
+- id: "master-owner-3"
+  code: "0xae2c0c6ead34b8e9156b146be8b724cdb80ba7e1"
+  is: "empty"
+  says: "this owner is a plain key"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The router is fixed and the Arbitrum peer open; the mint call passes from the router only. The master Safe, two of three plain keys, can replace the receiving code after three days. 1,396 USDT is below the holders' buffer."
+  claims: "7e9b65b654e3997bc6de54676015dd246ab866bcea0b53c1a671325cda065c1d"
 related: ["wisetelecomnodesdiamond-7e1eff43-ccip-forged-mint"]
 ---
 
 ## What happens
 
-This vault mints wtnUSDT shares when a CCIP message from Arbitrum says so, on the word of CCIP's router. The router takes a message once six of its sixteen signer keys sign its commit report and one sender key sends it. A quantum attacker who recovers those keys mints any amount to itself.
+This vault mints wtnUSDT shares when a CCIP message from Arbitrum says so. Forged keys of six of CCIP's sixteen signers and one sender are enough, or two keys of the Safe that can replace the receiving code, which takes three days. Either way a quantum attacker mints any amount to itself.
 
 ## Evidence
 
@@ -305,8 +326,10 @@ Rating: the fix is an upgrade by the vault's own master, once a check of post-qu
 - `value.usd` is what the vault itself holds. The simulated call minted 45,318 wtnUSDT; what they would redeem for was not measured.
 - Not run: forging the commit report itself, and the router's other off-ramps for Arbitrum.
 - `whose` is users: the 1,396.59 USDT is less than the buffer the code keeps for holders (two weeks of interest at 20% on 45,318 shares, 347.65, plus 2,483.77 cashed), so nothing is above it for the worker to sweep, and neither the worker nor the master holds shares or is owed interest.
+- Another way in: two keys of the master Safe, whose three owners are plain keys, can queue a facet of their own, and it runs after three days (upgrade, upgrade-delay).
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: filed for #6611 by hand from wisetelecomnodesdiamond-7e1eff43-ccip-forged-mint, which tools/copies.py could not copy (the symbol differs).
+- 2027-01-02: confirmed by a second reader, who added the other way in (#7495).
