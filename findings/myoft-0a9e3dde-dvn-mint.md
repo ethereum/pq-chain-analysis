@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MD: three verifiers, five keys; a 1-of-2 Safe can switch them; the run mints the supply again; the Solana end locks originals for what is minted here"
   claims: "2a477da189283c5caa5d23b3d27edf7b05553d4c441247f1af7ef65f0c6369dc"
+- who: "skylenet:T-01a2d574-8f2e-76a5-99cd-7219541d6875, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front names one key of the owner Safe 0xfb1fd704 (1 of 2, no module or guard); owner key sent 14 transactions; switch passes, another refused; three verifiers give five keys; the one-key run mints."
+  claims: "3c1e134ecddc59df3d9c5e6fc59d476d619144846d59594815d64f4994c10c9e"
 related: []
 ---
 
