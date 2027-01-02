@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 10500722
-  whose: mixed
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -289,7 +289,7 @@ checks:
   from: 24303530
   to: 24303530
   count: 1
-  says: "0x37305b1c, no owner, paid in 4,417,019 USDC, its largest payment"
+  says: "4,417,019 USDC came in from 0x37305b1c, where Sky's exchange keeps its USDC"
   for: [notes, whose]
 - id: holds-note-1
   call: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
@@ -298,6 +298,20 @@ checks:
   is: 293377327
   says: "the Safe holds 2.93 cbBTC"
   for: [notes]
+- id: own-usds
+  logs: "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000005f4cfc9da95909d976b502de496bc3bacdfcb0a0", "0x000000000000000000000000a188eec8f81263234da3622a406892f3d630f98c"]
+  from: 24303530
+  to: 24303530
+  count: 1
+  has: "00000000000000000000000000000000000000000003a757114a87b778a4f000"
+  says: "in the same block the Safe paid as much USDS into that exchange"
+  for: [whose, notes]
+- id: who-paid
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2150c124747c797f2230eca89d520442f202c459/safe-owner-payments/psm-returns/README.md"
+  says: "the twelve payments, and the owners' share of what the Safe holds without them"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -340,18 +354,15 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- owner() and admin() at block 26,738,500: no answer
-- Sourcify for 0x5f4cfc9da95909d976b502de496bc3bacdfcb0a0: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 5 priced tokens = $10,500,722, of it $9,634,446 on deposit, net of debt
-- An owner that is itself a Safe is not needed for the attack: the plain keys are enough. Its own owners have to swap their keys too, or the owners replace it.
+- The plain keys are enough for the attack. The owners of the Safe among them have to swap their keys too.
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 185 spcbBTC ($8.9M), 2,161 spwstETH ($4.2M), 723,805 USDC ($0.7M), 2.93 cbBTC ($0.1M). It owes $3.4M to Spark. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Spark counts $13.0M of deposits against $3.4M of debt, so $9.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. 0xf4dfcd61, one of the six keys of the owner Safe 0x237a398c, left $4.2M more than it took out. A key inside an owner Safe counts as an owner (census ruling on #6881), and this one uses its money in lending pools and swaps itself. 0x37305b1c left $9.7M, and nothing ties it to an owner. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. 0xf4dfcd61, one of the six keys of the owner Safe 0x237a398c, left $4.2M more than it took out. A key inside an owner Safe counts as an owner (census ruling on #6881), and this one uses its money in lending pools and swaps itself. What came from 0x37305b1c, $16.0M in twelve payments, is the Safe's own USDS turned into USDC at Sky's exchange, one to one in the same transaction (other-pays, own-usds). Of what the Safe holds, the owners' side put in 99.8% or more by each of three counts (who-paid). So the money is read as the owners' own.
 
 ### History
 
@@ -361,3 +372,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: `whose` set to mixed: a key inside an owner Safe counts as an owner (#6881).
 - 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
+- 2027-01-02: `whose` from mixed to operator: what came from 0x37305b1c is the Safe's own USDS (the census on #7436).

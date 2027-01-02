@@ -277,8 +277,15 @@ checks:
   fn: "getUserAccountData(address)(uint256,uint256,uint256,uint256,uint256,uint256)"
   args: ["0x1365004ba353c7b171e4d4a163af32870018b175"]
   is: [199318900147729, 88926804759935, 72521504359725, 8499, 8100, 1905174323764013044]
-  says: "Aave counts $2.0M of this Safe's deposits and $0.9M of its debt"
+  says: "Aave counts $2.0M of this Safe's deposits as collateral and $0.9M of its debt"
   for: [what, justification, notes]
+- id: usdc-aave
+  call: "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x1365004ba353c7b171e4d4a163af32870018b175"]
+  is: 870957201202
+  says: "the Safe also has 870,957 USDC on deposit at Aave"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -324,13 +331,12 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xff51a5898e281db6dfc7855790607438df2ca44b
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x1365004ba353c7b171e4d4a163af32870018b175: verified, name GnosisSafeProxy
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
 - value at block 26,738,500: 3.26 ETH + 2 priced tokens = $1,984,273, of it $1,977,601 on deposit, net of debt
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
 - `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
-- Aave counts $2.0M of deposits against $0.9M of debt, so $1.1M there is the Safe's own.
+- Aave counts $2.0M of its deposits as collateral, against $0.9M of debt. It also has 870,957 aEthUSDC there that isn't collateral (usdc-aave). So about $2.0M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. One owner, 0xd80946b3, paid in $2.9M; a swap in block 26,559,299 sent it $59,000 of that back, as aEthWBTC. No other account paid in more than dust. Private accounts had sent that owner $3.8M, the last of it 175 days before its first payment here. So the money is read as the owners' own.
 
@@ -341,3 +347,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` changed from mixed to operator: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: read and confirmed for #6709: a check for the module's seven-day wait; the money note says what went back to the owner.
 - 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
+- 2027-01-02: the notes name its USDC deposit at Aave (the census on #7439).
