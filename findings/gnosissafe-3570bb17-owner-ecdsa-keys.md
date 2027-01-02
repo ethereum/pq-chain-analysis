@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 27
+  usd: 1914339
   whose: mixed
   basis: held
 activity:
@@ -307,6 +307,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.6586/0.7624/0.4095 = 65.9, 76.2, 40.9%); untied 24-59% under all three, so mixed holds; other-accounts $34.6M equals 33.5+1.1; nothing else changed."
   claims: "56c1547a6c5752a9586a657413b11c0eb916bc1d4d2a3746fba868f33682c583"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,914,339 equals the value tool's figure at the block (was $27 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "7b87f259b97a9e02533a3bdab56ddf8927b64b5740f94049ea27bc54437b47b3"
 related: []
 ---
 
@@ -336,9 +342,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x3570bb17176ddb7e3f644576fd78eac0003e6f93: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.02 ETH + 1 priced token = $27
+- value at block 26,738,500: 0.02 ETH + 1 priced token = $1,914,339, of it $1,914,312 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,459,942 aEthUSDT ($1.5M), 455,933 aEthUSDC ($0.5M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,459,942 aEthUSDT ($1.5M), 455,933 aEthUSDC ($0.5M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. 0x9e9c84b0 left $34.4M, and it was an owner before. Other accounts left $34.6M, the largest 0x21525b13 with $33.5M, and nothing shows whose that is. Of what it holds now, 65.9%, 76.2% and 40.9% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). So part is the owners' own and part isn't shown to be.
 
@@ -349,3 +355,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` kept: 0xa9457a9e left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).
 - 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

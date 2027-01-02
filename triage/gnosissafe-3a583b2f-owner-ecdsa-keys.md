@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 5163030
+  usd: 8219997
   whose:
   basis: held
 activity:
@@ -357,14 +357,12 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x3a583b2f552c8eb81e6fc1baa04362930e716232: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 1,113.07 ETH + 5 priced tokens = $5,163,030
+- value at block 26,738,500: 1,113.07 ETH + 5 priced tokens = $8,219,997, of it $3,056,967 on deposit, net of debt
 - Delay module 0x1efa8c5c: another Safe (1 of 3) can queue any transaction. It waits 56 days, in which the Safe can skip it.
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,356,426 USDC ($3.4M), 2,928,233 steakUSDC ($3.1M), 1,113 ETH ($1.7M), 397,542 EKUBO ($0.4M), 32,796 ENS ($90k), 33.95 wstETH ($65k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,356,426 USDC ($3.4M), 2,928,233 steakUSDC ($3.1M), 1,113 ETH ($1.7M), 397,542 EKUBO ($0.4M), 32,796 ENS ($90k), 33.95 wstETH ($65k). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Who paid in, over its whole life, from Etherscan's lists, not re-run here: 0xae2d4617 $6.0M, an account that has sent 1.9 million transactions and names no owner. $3.4M of USDC came through Circle's cross-chain transfer, and the messages name one sender on Starknet, 0x057278d8…a182. 0xae09159c only relayed the largest of them. Owner 0x5bc0d5cb paid in 395,806 USDC and 178,542 EKUBO after the Safe had sent him 6,675,800 STRK and 220,602 EKUBO, worth more. So nothing shows that any of it is the owners' own.
 
@@ -378,3 +376,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` left open again: a cross-chain mint had been counted for the account that relayed it, and the owner had returned the Safe's own money (#6716).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

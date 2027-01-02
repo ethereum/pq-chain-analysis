@@ -277,7 +277,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,740,000: 0.00 ETH + 2 priced tokens = $5,176,849
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: apxUSD $5.18M. `value.usd` doesn't count PT-STRCx-25FEB2027 $31.91M, STRCx $19.28M.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: apxUSD $5.18M. `value.usd` doesn't count PT-STRCx-25FEB2027 $31.94M, STRCx $19.25M. DefiLlama prices the tokens that our list lacks, for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x3695b8a5 paid in $5.0M; the owners took out $23.7M. One former owner counts as owner. By how withdrawals are counted, 16 to 22% of today's money traces to that owner. But the owners took out more than they paid in, and $1.0M of it had reached him within the week before. The most came from 0x5f7a4c11 ($49.7M). Nothing shows whose that is.
 
@@ -288,3 +288,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).

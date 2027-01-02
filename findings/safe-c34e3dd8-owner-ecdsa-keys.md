@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 800
+  usd: 4179662
   whose: mixed
   basis: held
 activity:
@@ -370,6 +370,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: three of four ECDSA owners, no guard; three test keys move 1,683 spwstETH, two are refused; whole life read: 0x67ff5c42's part isn't shown to be the owners', so mixed"
   claims: "a43330e08c9c4af4237037757e53c82f577f78fc145d5a9f8483d67c44ee32ce"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $4,179,662 (was $800), equal to the file: $4,178,862 net deposits; only value, its words and a History line changed; the action's selector fits the singleton."
+  claims: "941888ce410942d2f559a1db4eeef76c71370b28fcb6cc9c9ade0847695f799f"
 related: []
 ---
 
@@ -399,9 +405,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0xc34e3dd8205fe9b8b60875c0c848b1f82e80b57c: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.52 ETH + 2 priced tokens = $800
+- value at block 26,738,500: 0.52 ETH + 2 priced tokens = $4,179,662, of it $4,178,862 on deposit, net of debt
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $6,468,964 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Spark counts $6.5M of deposits against $2.3M of debt, so $4.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions. 0x8a626a3e paid in 2,249 rETH, and it gave an owner its first ETH before that owner ran the Safe (checks paid-by-funder, funded, owner-ran), so that part is read as the owners'. 0x67ff5c42, not an owner, paid in 1,314 wstETH, and 1,304 more that it passed through two owners (checks paid-by-other, passed-through). No check shows that part to be the owners'. The owners' own payments are not counted: most of that money had come out of the Safe before. So `whose` is mixed.
@@ -411,3 +417,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who corrected `whose` from operator to mixed and replaced its evidence, by the census's rulings there.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 134273
+  usd: 2590542
   whose: users
   basis: held
 activity:
@@ -356,10 +356,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xc868bfb240ed207449afe71d2ecc781d5e10c85c: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 4 priced tokens = $134,273
+- value at block 26,738,500: 0.00 ETH + 4 priced tokens = $2,590,542, of it $2,456,269 on deposit, net of debt
 - Roles module 0xaf6b7c0c: two of the owners and two more keys can each make the calls its roles allow. What they allow was not read, so nothing here says how much can be taken that way.
 - The module keeps obeying those keys when the owners change, so it has to be disabled too. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,456,269 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: users'. The vault 0x07ed467a counts 1,690.3 ETH and keeps it in this Safe. By Etherscan's list of its transfers, the largest holder of its shares has 33% and the next eight have 1.5 to 11% each. The account that gets the vault's fees has 0.13%, and the Safe's six owners have none worth counting, so the team's part is under 1%.
 
@@ -369,3 +369,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: `whose` back to open: the owners' part is under 1% (#6715).
 - 2027-01-01: a Lagoon vault names this Safe as its custody, and its team holds under 1% of the shares, so `whose` is the users; the title and the front say it (#6610).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

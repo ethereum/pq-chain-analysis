@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 3312636
   whose: users
   basis: held
 activity:
@@ -339,9 +339,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x24d2486f5b2c2c225b6be8b4f72d46349cbf4458: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $0
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $3,312,636, of it $3,312,636 on deposit, net of debt
 - No module is enabled. A guard is set, YieldNest's SafeGuard, but it is switched off at the block. When it is on, it lets only listed calls through. It adds no key that moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $6,471,492 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $6.5M of deposits against $3.1M of debt, so $3.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: users'. The Safe is the custody of the strategy 0x115b5064, which counts 3,366.7 wstETH, as much as the Safe has at Aave. YieldNest's vault ynETHx, 0x657d9aba, holds 99.98% of the strategy's shares. By Etherscan's list of its transfers, ynETHx's largest holders are a Safe, 0x44ac1031, with 43% and the lender Morpho with 26%. The four owners of 0x44ac1031 are none of this Safe's five (holder-owners), and none of the five holds a share of ynETHx.
@@ -350,3 +350,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2027-01-01: a YieldNest strategy names this Safe as its custody, so `whose` is the users; the title and the front say it (#6610).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

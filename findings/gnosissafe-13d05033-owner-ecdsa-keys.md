@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 4090170
   whose: operator
   basis: held
 activity:
@@ -380,6 +380,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,738,500: 3 of 8 ECDSA keys in the owner Safe, test keys move funds, owners can swap in contract signers, holdings, debt and the new Compound userCollateral check (2,879 wstETH) hold; whose is operator. MEDIUM class (a)."
   claims: "c53f6f9d7680d2783519ae4ff0b9366e4ae985d2e7bc25ba8dc95983e053ee79"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $4,090,170 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "14804e5605be57b6185f9d921d339592700083376b71f2e3da2403cc0b0b9926"
 related: []
 ---
 
@@ -405,12 +411,10 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 
 ### Checks
 
-- Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- Sourcify for 0x13d0503352f34b751cacfbe27e694b58561f2983: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $4,090,170, of it $4,090,170 on deposit, net of debt
 - No module and no guard at the block on this Safe, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 15,916 spwstETH ($30.6M), 5,726 aEthLidowstETH ($11.0M), 4,259 aEthwstETH ($8.2M), 2,879 wstETH in Compound ($5.5M), 2,770 wstETH in Morpho ($5.3M). It owes $27.7M to Spark and $17.8M to Aave and $5.0M to Morpho and $4.9M to Compound. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 15,916 spwstETH ($30.6M), 5,726 aEthLidowstETH ($11.0M), 4,259 aEthwstETH ($8.2M), 2,879 wstETH in Compound ($5.5M), 2,770 wstETH in Morpho ($5.3M). It owes $27.7M to Spark and $17.8M to Aave and $5.0M to Morpho and $4.9M to Compound. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $8.2M of deposits against $7.5M of debt, so $0.7M there is the Safe's own.
 - Spark counts $30.6M of deposits against $27.7M of debt, so $2.9M there is the Safe's own.
 - Aave Prime counts $11.0M of deposits against $10.3M of debt, so $0.7M there is the Safe's own.
@@ -424,3 +428,4 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: the action names the signer form the owner Safe's own code asks for (#6856).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

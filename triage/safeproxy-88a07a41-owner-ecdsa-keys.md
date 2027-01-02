@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 10889209
+  usd: 25888623
   whose:
   basis: held
 activity:
@@ -301,9 +301,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x88a07a416afe30e69952642573b086d69e753ff9: verified, name SafeProxy
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $10,889,209
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $25,888,623, of it $14,999,414 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $14,999,414 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. No owner paid in. Others left $27.9M: 0xf9850ad2 $27.9M. Nothing shows whose that is.
 
@@ -315,3 +315,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: who paid in read; `whose` stays open (#6881).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

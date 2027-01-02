@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 5978890
+  usd: 12379293
   whose:
   basis: held
 activity:
@@ -303,9 +303,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x67959227cd09d25fa4e43baff0dca9e36e028cfc: verified, name GnosisSafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 10 priced tokens = $5,978,890
+- value at block 26,738,500: 0.00 ETH + 10 priced tokens = $12,379,293, of it $6,400,403 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,403 aEthLidowstETH ($2.7M), 1,291 wstETH ($2.5M), 1,538 stETH ($2.4M), 705 aEthwstETH ($1.4M), 742 aEthWETH ($1.1M), 1,123,098 USDC ($1.1M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,403 aEthLidowstETH ($2.7M), 1,291 wstETH ($2.5M), 1,538 stETH ($2.4M), 705 aEthwstETH ($1.4M), 742 aEthWETH ($1.1M), 1,123,098 USDC ($1.1M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners' accounts paid in $10.4M and took out $12.1M, $3.7M of it in OETH. So the owners' side has nothing left. Other accounts left $4.5M, and nothing shows whose that is. The rest of what the Safe holds is what the pooled money earned.
 
@@ -320,3 +320,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` figures counted again by full address and with about 280 tokens (#6709); `mixed` holds.
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` left open and the card back to a candidate: the first count had missed tokens the Safe paid back (OETH), and the owners' side has nothing left (#6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
