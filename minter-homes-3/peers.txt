@@ -1,0 +1,8 @@
+16424edf 30318 plume 0x16424edf code NO token NO approval NO holds None supply None native NO minterBurner False peer back NO owner NO
+16424edf 30370 plumephoenix 0x16424edf code 14127 token None approval None holds None supply None native 0 minterBurner None peer back 16424edf021697e34b800e1d98857536b0f2287b owner a08a0dc480bd60d1d56c8eec6c722125eafea982
+d0c3a7d0 30168 solana 28c6dfac1d4cf1ac4a2ee6ac885e3f1f5e880000ee1cfc51018cab6a7fd019db not EVM
+d0c3a7d0 30322 morph 0xcb25602a code 834 token 0x4cf5920df52f5b1f246e2e38e1786ae1cf03ecf5 approval 0 holds 0 supply 17582443 native 0 minterBurner None peer back d0c3a7d0d90adffddf97ed25d0e430e9b2e0b162 owner 
+e0f9483d 30168 solana 3c4b7cbb52ecb1b867ce1eeddb1a2b8f7c7bf57252834dd983e4af561767b50a not EVM
+e0f9483d 30109 polygon 0xf004f8c2 code 858 token 0x74d9423a2886618522f7c992edf647ea707a38eb approval 1 holds 0 supply 26107 native 0 minterBurner None peer back e0f9483de044b8e0c069a8561bdb580778854143 owner 
+e0f9483d 30110 arbitrum 0xe2afe265 code 858 token 0x2990ab255869807a7656f4e1f109682ae52e0db1 approval 1 holds 0 supply 0 native 0 minterBurner None peer back e0f9483de044b8e0c069a8561bdb580778854143 owner 
+e0f9483d 30184 base 0x91222d95 code 858 token 0x5e63e9c06c3f2c779ef29a8071f94f5a724eb5e4 approval 1 holds 0 supply 610177 native 0 minterBurner None peer back e0f9483de044b8e0c069a8561bdb580778854143 owner 
