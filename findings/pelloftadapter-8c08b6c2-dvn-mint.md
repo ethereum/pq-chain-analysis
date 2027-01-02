@@ -201,26 +201,26 @@ checks:
   args: ["0x8c08b6c290ca205d11b88b456ecb2ecd183ee530"]
   is: "0x35e010ce360087dd36df8433374ece0858b63606"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000008c08b6c290ca205d11b88b456ecb2ecd183ee530000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x35e010ce360087dd36df8433374ece0858b63606"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000008c08b6c290ca205d11b88b456ecb2ecd183ee530000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x1111111111111111111111111111111111111111"
   reverts: true
   says: "from another account it refuses"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-key"
   code: "0x35e010ce360087dd36df8433374ece0858b63606"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-sent"
   nonce: "0x35e010ce360087dd36df8433374ece0858b63606"
   min: 25
@@ -305,19 +305,19 @@ reviews:
   date: 2027-01-02
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: CoreDAO and Bitlayer are the weakest routes: one verifier, two keys (BNB Chain and Arbitrum two verifiers, four keys); the delegate plain key 0x35e010ce switches them, fewer than two."
-  claims: "ce9b91b5ebc0561af9c8d1591af49314391c0f37badfcc97056e3e4462d9cc73"
+  note: "tools/verify_card.py, another model, from --prepare: CoreDAO and Bitlayer need two verifier keys (one verifier), or one forged key of the delegate 0x35e010ce, a plain key, which can switch the verifiers first; the flow limit is 2.1M PELL per six hours."
+  claims: "d7ba82f203b728d2fd483739ad609c883aac210525a1c2526600ef23e1ecef21"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of PELL: it mints PELL when a message from CoreDAO or Bitlayer says so. One verifier signs with two ECDSA keys; from BNB Chain or Arbitrum two sign with four. A quantum attacker who recovers two keys mints up to 2,100,000 PELL every six hours, the flow limit.
+This LayerZero bridge mints PELL when a message from CoreDAO or Bitlayer says so. Two forged verifier keys on either route are enough, or one forged key of the delegate 0x35e010ce, a plain key, which can switch the verifiers first. They mint up to 2,100,000 PELL every six hours, the flow limit.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0xa6c00c534f2d92cdd30bee48797d7a7096a71289#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from CoreDAO or Bitlayer through once one verifier has signed it; a message from BNB Chain needs two.
+- [One plain key](https://etherscan.io/address/0x35e010ce360087dd36df8433374ece0858b63606) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from CoreDAO or Bitlayer through once one verifier has signed it; a message from BNB Chain needs two.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt) on the BNB Chain route, test keys in the verifiers' place mint 45,801 PELL, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -326,11 +326,11 @@ This contract is the LayerZero bridge of PELL: it mints PELL when a message from
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The adapter then checks the sender it has on file for that chain and mints at PellOFTAdapter.sol line 65.
 
-Its own `_credit` adds each mint to the epoch's inflow (line 64), which may not pass the flow limit, 2,100,000 PELL per six hours, beyond what flowed out in the same epoch; none is used at the block. The owner sets the limit.
+Its own `_credit` adds each mint to the epoch's inflow (line 64), which may not pass the flow limit, 2,100,000 PELL per six hours, beyond what flowed out that epoch; none is used at the block. The owner sets the limit.
 
-Peers are set for 5 chains; the run uses BNB Chain. From CoreDAO or Bitlayer one verifier must sign, two keys in all; from Mantle two must sign, three keys; from BNB Chain or Arbitrum two must sign, four keys. Who can change it: 0x35e010ce, a plain account that has sent 25 transactions, sets the verifiers; its owner 0xc094d6f9, a Safe that needs 3 of its 5 owners, sets the flow limit, the senders and the delegate.
+Peers are set for 5 chains; the run uses BNB Chain. From CoreDAO or Bitlayer one verifier must sign, two keys in all; from Mantle two must sign, three keys; from BNB Chain or Arbitrum two must sign, four keys. Who can change it: 0x35e010ce, a plain account, sets the verifiers; its owner 0xc094d6f9, a Safe that needs 3 of its 5 owners, sets the flow limit, senders and delegate.
 
-A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the two keys the verifiers need.
+A shorter way in: the account's own key can name other verifiers at once (switch). That is fewer than the two keys the verifiers need.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -342,11 +342,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Etherscan for 0x8c08b6c290ca205d11b88b456ecb2ecd183ee530: verified, name TransparentUpgradeableProxy
 - Sourcify for 0xa6c00c534f2d92cdd30bee48797d7a7096a71289: verified, name PellOFTAdapter
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
-- `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
+- `value.usd` is what the contract holds; the run minted the supply again, not measured.
 - Refused in the run: the same message with one verifier missing.
 - Routes read at block 26,740,000: CoreDAO and Bitlayer need one verifier (two keys); Mantle two (three); BNB Chain and Arbitrum two (four).
-- Guards: the flow limit is 2,100,000 PELL per six hours, set by the owner (flow-setter); the owner Safe needs 3 of 5. PELL's mint needs the adapter's role (mint-role).
-- Where forged PELL can go: nowhere found that pays out something else. BNB Chain, Arbitrum, CoreDAO and Bitlayer mint and burn and hold none; the Mantle peer has no code (home).
+- Fewest keys: two, through CoreDAO or Bitlayer (verifiers-coredao, quorum-589dedbd); the delegate 0x35e010ce needs one key, fewer than that (delegate, switch).
+- Guards: the flow limit is 2,100,000 PELL per six hours, set by the owner (flow-setter); owner Safe 3 of 5. PELL's mint needs the adapter's role (mint-role).
+- Where forged PELL can go: nowhere that pays out something else; BNB Chain, Arbitrum, CoreDAO and Bitlayer mint and burn and hold none; the Mantle peer has no code (home).
 
 ### History
 
@@ -354,3 +355,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: confirmed by a second reader, who added the owner Safe, the flow limit's setter and where forged PELL can go (#7428).
 - 2027-01-02: every open route read; the card now names CoreDAO and Bitlayer, whose one verifier needs two keys, the fewest (#7428).
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).

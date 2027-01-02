@@ -182,32 +182,32 @@ checks:
   args: ["0x0000006238e3c7797ae71827da303560bae1b125"]
   is: "0xaaaaafeed42dfc6384249758271bef2e8324b125"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000000000006238e3c7797ae71827da303560bae1b125000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759d0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000030000000000000000000000003a4636e9ab975d28d3af808b4e1c9fd936374e30000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000000"
   from: "0xaaaaafeed42dfc6384249758271bef2e8324b125"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000000000006238e3c7797ae71827da303560bae1b125000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759d0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000030000000000000000000000003a4636e9ab975d28d3af808b4e1c9fd936374e30000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x1111111111111111111111111111111111111111"
   reverts: true
   says: "from another account it refuses"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-code"
   code: "0xaaaaafeed42dfc6384249758271bef2e8324b125"
   is: "contract"
   says: "that account is a contract"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-threshold"
   call: "0xaaaaafeed42dfc6384249758271bef2e8324b125"
   fn: "getThreshold()(uint256)"
   is: 3
   says: "it is a Safe that needs 3 of its 5 owners"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "owner"
   call: "0x0000006238e3c7797ae71827da303560bae1b125"
   fn: "owner()(address)"
@@ -227,32 +227,32 @@ checks:
   fn: "getOwners()(address[])"
   is: ["0x8fca0e7c4f0ba24463b14bf505ef65f34d29834d", "0xcfeb5d122df5c93d356f69242a93056fb6109eed", "0x59f69dfa4f69112caa69855baec671ce701896ab", "0xa1506fd8ae623e5003160fe52db008985b69bf30", "0x2416fd64366565cd2c31526289957a56b7cb53b5"]
   says: "the owners of that Safe"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-owner-1"
   code: "0x8fca0e7c4f0ba24463b14bf505ef65f34d29834d"
   is: "empty"
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-2"
   code: "0xcfeb5d122df5c93d356f69242a93056fb6109eed"
   is: "empty"
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-3"
   code: "0x59f69dfa4f69112caa69855baec671ce701896ab"
   is: "empty"
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-4"
   code: "0xa1506fd8ae623e5003160fe52db008985b69bf30"
   is: "empty"
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-5"
   code: "0x2416fd64366565cd2c31526289957a56b7cb53b5"
   is: "empty"
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "pause-rule"
   source: "0x55540408f327636c7e16994fd10ee5b46c0825d1"
   file: "src/BRS.sol"
@@ -301,19 +301,19 @@ reviews:
   date: 2027-01-02
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every open route needs three verifiers (four keys); the delegate Safe 0xaaaaafee needs 3 of 5 owners, three keys, fewer than the four the front names; pause blocks the mint."
-  claims: "e8b9e63c85e3612a6bed4f79f33c9177e80142050cf8beafe2ed0d7e62a721b3"
+  note: "tools/verify_card.py, another model, from --prepare: All five routes need three verifiers (four keys); the front also names the delegate Safe's three keys, which can switch the verifiers first; pause blocks the mint."
+  claims: "002a2d07631f64d9699672789c857893561215116b61bc23e57139c4ef968835"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of BRS: it mints BRS when a message from Polygon says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints BRS at will.
+This contract is the LayerZero bridge of BRS: it mints BRS when a message from Polygon says so. Three forged verifier keys on the route from Polygon are enough, or three keys of the delegate Safe 0xaaaaafee, which can switch the verifiers first. Either way a quantum attacker mints BRS at will.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x55540408f327636c7e16994fd10ee5b46c0825d1#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Polygon through once three verifiers have signed it.
+- [Three keys of the Safe](https://etherscan.io/address/0xaaaaafeed42dfc6384249758271bef2e8324b125) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Polygon through once three verifiers have signed it.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt), test keys in the verifiers' place mint 356 BRS, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -322,9 +322,9 @@ This contract is the LayerZero bridge of BRS: it mints BRS when a message from P
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFTUpgradeable.sol line 94.
 
-Peers are set for 5 chains; the run uses Polygon. Who can change it: 0xaaaaafee, a Safe that needs 3 of 5 owners, sets the verifiers; its five owners are plain keys (delegate-owners, delegate-owner-1 to 5).
+Peers are set for 5 chains; the run uses Polygon. Who can change it: 0xaaaaafee, a Safe that needs 3 of 5 owners, sets the verifiers; its five owners are plain keys.
 
-A shorter way in: three keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the four keys the verifiers need.
+A shorter way in: three keys of that Safe can name other verifiers at once (switch). That is fewer than the four keys the verifiers need.
 
 The bridge mint is the library's `_credit` (OFTUpgradeable.sol line 94), which mints through `_update`; `_update` blocks minting while paused (pause-rule). The owner holds PAUSER_ROLE and can pause (pauser) and unpause (unpause-rule); at the block the token is not paused (paused). The daily limits and per-mint bounds apply only to its attested mints (limit-rule), not to the bridge.
 
@@ -339,11 +339,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Sourcify for 0x0000006238e3c7797ae71827da303560bae1b125: verified, name ERC1967Proxy
 - Sourcify for 0x55540408f327636c7e16994fd10ee5b46c0825d1: verified, name BRS
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
-- `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
+- `value.usd` is what the contract holds; the run minted the supply again, not measured.
 - Refused in the run: the same message with one verifier missing.
 - Routes read at block 26,740,000: Polygon, Optimism, Solana, Base and Stellar each need three verifiers (four keys).
-- Guards: no cap or rate limit on the bridge mint; the owner can pause it (pause-rule, pauser), and it is not paused at the block (paused).
-- Where forged BRS can go: nowhere found that pays out something else. Polygon, Optimism and Base mint; Solana mints; Stellar was not read (home).
+- Fewest keys: four, through Polygon (verifiers, quorum-3a4636e9, quorum-589dedbd, quorum-a4fe5a5b); the delegate Safe 0xaaaaafee needs three keys, fewer than that (delegate, switch).
+- Guards: no cap or rate limit on the bridge mint; the owner can pause it (pause-rule, pauser); it is not paused (paused).
+- Where forged BRS can go: nowhere that pays out something else; Polygon, Optimism, Base and Solana mint; Stellar was not read (home).
 
 ### History
 
@@ -351,3 +352,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: confirmed by a second reader, who added the Safe's owners, the pause and limit guards and where forged BRS can go (#7428).
 - 2027-01-02: every open route read; the named route needs the fewest keys (#7428).
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).

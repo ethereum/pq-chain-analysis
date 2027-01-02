@@ -117,32 +117,32 @@ checks:
   args: ["0xd86800d5b021f5d79350c2f742bbb1ecc010bf82"]
   is: "0x1840cc7c454d299cf97071a11b4354420c276a11"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d86800d5b021f5d79350c2f742bbb1ecc010bf82000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076bc0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003c00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x1840cc7c454d299cf97071a11b4354420c276a11"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d86800d5b021f5d79350c2f742bbb1ecc010bf82000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076bc0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003c00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x1111111111111111111111111111111111111111"
   reverts: true
   says: "from another account it refuses"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-code"
   code: "0x1840cc7c454d299cf97071a11b4354420c276a11"
   is: "contract"
   says: "that account is a contract"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-threshold"
   call: "0x1840cc7c454d299cf97071a11b4354420c276a11"
   fn: "getThreshold()(uint256)"
   is: 2
   says: "it is a Safe that needs 2 of its 4 owners"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "owner"
   call: "0xd86800d5b021f5d79350c2f742bbb1ecc010bf82"
   fn: "owner()(address)"
@@ -162,27 +162,27 @@ checks:
   fn: "getOwners()(address[])"
   is: ["0xd0eb56d451e971832d24bd512118b2539f03cd5d", "0x01887756748f9c528cc595b0c12fc6ed14098cc6", "0xd13153fef729b90124ddba38cec0c46965bc10fd", "0x130fdaf0e513f7dbe207113c224ce64e1c4e8940"]
   says: "the owners of that Safe"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-owner-1"
   code: "0xd0eb56d451e971832d24bd512118b2539f03cd5d"
   is: "empty"
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-2"
   code: "0x01887756748f9c528cc595b0c12fc6ed14098cc6"
   is: "empty"
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-3"
   code: "0xd13153fef729b90124ddba38cec0c46965bc10fd"
   is: "empty"
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-4"
   code: "0x130fdaf0e513f7dbe207113c224ce64e1c4e8940"
   is: "empty"
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "rate-setter"
   source: "0xd86800d5b021f5d79350c2f742bbb1ecc010bf82"
   file: "src/oft/PumperOFT.sol"
@@ -211,19 +211,19 @@ reviews:
   date: 2027-01-02
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Stable is the only route; three verifiers need five keys; the delegate Safe 0x1840cc7c needs 2 of 4 owners, two keys, fewer than five; its limits are 1,000,000 PUMPER a day, owner-set."
-  claims: "0b5e0375447ae0c4d8fd09358e869703b24eba025f60eb1098fe8f055939df34"
+  note: "tools/verify_card.py, another model, from --prepare: Stable needs five verifier keys (three verifiers), or two keys of the delegate Safe 0x1840cc7c, which can switch the verifiers first; its limits are 1,000,000 PUMPER a day, owner-set."
+  claims: "49d08186f2fe3c4377ea0acc1a04a48dd83165543a565773903da2ac3f76b0aa"
 related: []
 ---
 
 ## What happens
 
-This LayerZero bridge mints PUMPER when a message from Stable says so. Three verifiers sign with five ECDSA keys. Whoever recovers five keys mints up to 1,000,000 PUMPER a day; sent home to Stable, they release the 99,230,821 locked there, 1,000,000 a day.
+This LayerZero bridge mints PUMPER when a message from Stable says so. Five forged verifier keys on the route from Stable are enough, or two keys of the delegate Safe 0x1840cc7c, which can switch the verifiers first. Sent home to Stable, they release the 99,230,821 locked there, 1,000,000 a day.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0xd86800d5b021f5d79350c2f742bbb1ecc010bf82#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Stable through once three verifiers have signed it.
+- [Two keys of the Safe](https://etherscan.io/address/0x1840cc7c454d299cf97071a11b4354420c276a11) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Stable through once three verifiers have signed it.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt), test keys in the verifiers' place mint 650,000 PUMPER, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -251,6 +251,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Routes read at block 26,740,000: Stable is the only chain with a sender; its three verifiers need five keys.
+- Fewest keys: five, through Stable (verifiers, quorum-38027580, quorum-589dedbd, quorum-a59ba433); the delegate Safe 0x1840cc7c needs two keys, fewer than that (delegate, switch).
 - Guards: the inbound limit and the rate limit are 1,000,000 PUMPER a day each, set by the owner (rate-setter, inbound-setter); the owner Safe needs 2 of 4.
 - Where forged PUMPER can go: its lockbox on Stable holds 99,230,821 PUMPER and pays out up to 1,000,000 a day to whoever sends PUMPER home (home); the owner can lower that limit.
 
@@ -260,3 +261,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: confirmed by a second reader, who added the Safe's owners, the limit setters and where forged PUMPER can go (#7428).
 - 2027-01-02: every open route read; the named route needs the fewest keys (#7428).
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).

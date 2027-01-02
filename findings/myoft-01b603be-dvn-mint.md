@@ -156,32 +156,32 @@ checks:
   args: ["0x01b603be3d545f096015741e6503440282bf45fb"]
   is: "0x3ddce9188192516ec62f7ace14644a64b87330cb"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f9000000000000000000000000001b603be3d545f096015741e6503440282bf45fb000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x3ddce9188192516ec62f7ace14644a64b87330cb"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f9000000000000000000000000001b603be3d545f096015741e6503440282bf45fb000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x1111111111111111111111111111111111111111"
   reverts: true
   says: "from another account it refuses"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-code"
   code: "0x3ddce9188192516ec62f7ace14644a64b87330cb"
   is: "contract"
   says: "that account is a contract"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-threshold"
   call: "0x3ddce9188192516ec62f7ace14644a64b87330cb"
   fn: "getThreshold()(uint256)"
   is: 2
   says: "it is a Safe that needs 2 of its 3 owners"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "owner"
   call: "0x01b603be3d545f096015741e6503440282bf45fb"
   fn: "owner()(address)"
@@ -201,22 +201,22 @@ checks:
   fn: "getOwners()(address[])"
   is: ["0x9f5cc2fdd076abd7cfb62f06d1bfdbbc79ac8096", "0xa78c937844b27bec024f042dcbe5b85d2b7344f6", "0x31f4f9db93781d7027c798fb25e20accc5ff66ef"]
   says: "the owners of that Safe"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-owner-1"
   code: "0x9f5cc2fdd076abd7cfb62f06d1bfdbbc79ac8096"
   is: "empty"
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-2"
   code: "0xa78c937844b27bec024f042dcbe5b85d2b7344f6"
   is: "empty"
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-3"
   code: "0x31f4f9db93781d7027c798fb25e20accc5ff66ef"
   is: "empty"
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "only-oft"
   source: "0x01b603be3d545f096015741e6503440282bf45fb"
   file: "contracts/MyOFT.sol"
@@ -238,19 +238,19 @@ reviews:
   date: 2027-01-02
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Solana, Base and Rootstock are the weaker routes: two verifiers, three keys (Arbitrum two verifiers, four keys); the delegate Safe 0x3ddce918 needs 2 of 3 owners, fewer than three."
-  claims: "828a32bd57e436cf2697df882d1e57c2c097a6e2b2dd52127d0732aa1089d638"
+  note: "tools/verify_card.py, another model, from --prepare: Solana, Base and Rootstock need three verifier keys, or two keys of the delegate Safe 0x3ddce918, which can switch the verifiers first; Arbitrum needs four; sending RIF home releases 9,603.08 RIF."
+  claims: "5bc641c3b5dd04820361cc967b5f8795999abaeb708960b675d98a7123a177a5"
 related: []
 ---
 
 ## What happens
 
-This LayerZero bridge mints RIF when a message from Solana, Base or Rootstock says so. Two verifiers sign with three ECDSA keys; a message from Arbitrum needs four. Whoever recovers three keys mints RIF at will; sent home to Rootstock, they release the 9,603 RIF locked there.
+This LayerZero bridge mints RIF when a message from Solana, Base or Rootstock says so. Three forged verifier keys on the route from any are enough, or two keys of the delegate Safe 0x3ddce918, which can switch the verifiers first. Sent home to Rootstock, they release the 9,603 RIF locked there.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x01b603be3d545f096015741e6503440282bf45fb#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Solana, Base or Rootstock through once two verifiers have signed it; a message from Arbitrum needs four.
+- [Two keys of the Safe](https://etherscan.io/address/0x3ddce9188192516ec62f7ace14644a64b87330cb) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Solana, Base or Rootstock through once two have signed it; from Arbitrum four.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt) on the Arbitrum route, test keys in the verifiers' place mint 8,739 RIF, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -278,6 +278,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Routes read at block 26,740,000: Solana, Base and Rootstock need two verifiers (three keys); Arbitrum two (four).
+- Fewest keys: three, through Solana, Base or Rootstock (verifiers-solana, quorum-589dedbd, quorum-a59ba433); the delegate Safe 0x3ddce918 needs two keys, fewer than that (delegate, switch).
 - Guards: no cap, pause or rate limit on the bridge mint (only-oft).
 - Where forged RIF can go: its lockbox on Rootstock locks 9,603.08 RIF and pays them to whoever sends RIF home (home). Arbitrum, Base and Solana mint.
 
@@ -287,3 +288,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: confirmed by a second reader, who added the Safe's owners, the mint guards and where forged RIF can go (#7428).
 - 2027-01-02: every open route read; the card now names Solana, Base and Rootstock, whose two verifiers need three keys, the fewest (#7428).
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).

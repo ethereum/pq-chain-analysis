@@ -122,26 +122,26 @@ checks:
   args: ["0xd58826d2c0babf1a60d8b508160b52e9c19aff07"]
   is: "0x4739fefa6949fcb90f56a9d6defb3e8d3fd282f6"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d58826d2c0babf1a60d8b508160b52e9c19aff07000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x4739fefa6949fcb90f56a9d6defb3e8d3fd282f6"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d58826d2c0babf1a60d8b508160b52e9c19aff07000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x1111111111111111111111111111111111111111"
   reverts: true
   says: "from another account it refuses"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-key"
   code: "0x4739fefa6949fcb90f56a9d6defb3e8d3fd282f6"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-sent"
   nonce: "0x4739fefa6949fcb90f56a9d6defb3e8d3fd282f6"
   min: 253
@@ -209,19 +209,19 @@ reviews:
   date: 2027-01-02
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Blast is the weaker route: two verifiers, three keys (BNB Chain four verifiers, six keys); the delegate plain key 0x4739fefa switches them, fewer than three; mint has no cap or pause."
-  claims: "b559be23a0c37565f95473566e33f698adbc10d92ed96bc057851593cc912832"
+  note: "tools/verify_card.py, another model, from --prepare: Blast needs two verifier keys (three), or one key of the delegate 0x4739fefa, a plain key, which can switch the verifiers first; BNB Chain needs four verifiers; the quote home is shut."
+  claims: "b3fc01e12256b27544c13aea219d8d08cbe2e75b9b3773cfd4f31aef77e659ce"
 related: []
 ---
 
 ## What happens
 
-This LayerZero bridge mints CYBRO when a message from Blast or BNB Chain says so. From Blast two verifiers sign with three ECDSA keys; from BNB Chain four sign with six. Whoever recovers three keys mints CYBRO at will. On Blast the lockbox holds 337,337,882 CYBRO, but the route home is shut today.
+This LayerZero bridge mints CYBRO when a message from Blast or BNB Chain says so. Two forged verifier keys on the Blast route are enough, or one key of the delegate 0x4739fefa, a plain key, which can switch the verifiers first. On Blast the lockbox holds 337,337,882 CYBRO; the route home is shut.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0xd58826d2c0babf1a60d8b508160b52e9c19aff07#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Blast through once two verifiers have signed it; a message from BNB Chain needs four.
+- [One plain key](https://etherscan.io/address/0x4739fefa6949fcb90f56a9d6defb3e8d3fd282f6) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Blast through once two verifiers have signed it; a message from BNB Chain needs four.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt) on the BNB Chain route, test keys in the verifiers' place mint 707,325 CYBRO, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -249,6 +249,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Routes read at block 26,740,000: Blast needs two verifiers (three keys); BNB Chain four (six).
+- Fewest keys: three, through Blast (verifiers-blast, quorum-589dedbd, quorum-a59ba433); the delegate 0x4739fefa needs one key, fewer than that (delegate, switch).
 - Guards: no cap, pause or rate limit on the bridge mint (only-oft).
 - Where forged CYBRO can go: the lockbox on Blast locks 337,337,882 CYBRO and pays them to whoever sends CYBRO home, but the quote to send them home is refused today (Executor_EidNotSupported 30243); LayerZero's executor can serve Blast again (home). On BNB Chain the other end mints.
 
@@ -258,3 +259,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: confirmed by a second reader, who added the owner Safe, the mint guards and where forged CYBRO can go (#7428).
 - 2027-01-02: every open route read; the card now names Blast, whose two verifiers need three keys, the fewest (#7428).
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).

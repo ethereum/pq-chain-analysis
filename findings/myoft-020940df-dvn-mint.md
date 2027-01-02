@@ -242,26 +242,26 @@ checks:
   args: ["0x020940df9f5e77338a094d55b5b5914122a804a5"]
   is: "0xc5b6087971e3ef813f41535471a019c0dc279cc8"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000020940df9f5e77338a094d55b5b5914122a804a5000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000000000000000000000000000000000000000000200000000000000000000000006559ee34d85a88317bf0bfe307444116c631b6700000000000000000000000058249a2ec05c1978bf21df1f5ec1847e42455cf4"
   from: "0xc5b6087971e3ef813f41535471a019c0dc279cc8"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000020940df9f5e77338a094d55b5b5914122a804a5000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000000000000000000000000000000000000000000200000000000000000000000006559ee34d85a88317bf0bfe307444116c631b6700000000000000000000000058249a2ec05c1978bf21df1f5ec1847e42455cf4"
   from: "0x1111111111111111111111111111111111111111"
   reverts: true
   says: "from another account it refuses"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-key"
   code: "0xc5b6087971e3ef813f41535471a019c0dc279cc8"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-sent"
   nonce: "0xc5b6087971e3ef813f41535471a019c0dc279cc8"
   min: 207
@@ -291,13 +291,26 @@ checks:
   min: 73
   says: "transactions the owner has sent"
   for: [notes]
-- id: "only-oft"
+- id: "credit-rule"
   source: "0x020940df9f5e77338a094d55b5b5914122a804a5"
-  file: "contracts/MyOFT.sol"
-  line: 14
-  has: "contract MyOFT is OFT {"
-  says: "the token only extends OFT"
+  file: "@layerzerolabs/oft-evm/contracts/OFT.sol"
+  lines: [78, 88]
+  has: "function _credit("
+  says: "the library's credit function mints with no cap or pause"
   for: [notes]
+- id: "no-pause"
+  selector: "0x020940df9f5e77338a094d55b5b5914122a804a5"
+  fn: "pause()"
+  absent: true
+  says: "the token's code has no pause function"
+  for: [notes]
+- id: "no-unpause"
+  selector: "0x020940df9f5e77338a094d55b5b5914122a804a5"
+  fn: "unpause()"
+  absent: true
+  says: "the token has no unpause function"
+  for: [notes]
+
 - id: "home"
   ref: "https://github.com/skylenet/pq-chain-analysis/blob/d01a8ffd56b17bedf1bb54ef3d8485d392e35589/minter-homes-7411/README.md"
   says: "on BNB Chain, Avalanche, Polygon, Arbitrum, Base, Sonic, Redbelly and Solana the other end is the token itself and mints; nothing is locked"
@@ -312,19 +325,19 @@ reviews:
   date: 2027-01-02
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All eight routes need two required and one optional verifier, four keys; the delegate plain key 0xc5b60879 (owner 0xeb11c67e) switches them alone, fewer than four; mint has no cap."
-  claims: "4591a50a610ea344c821afda61ccfd2c75face53b2ba975781a732fce964cd89"
+  note: "tools/verify_card.py, another model, from --prepare: All eight routes need four verifier keys (three verifiers), or one forged key of the delegate 0xc5b60879, a plain key, which can switch the verifiers first; mint has no cap."
+  claims: "5de9fcb6f26f63112167a982b25b6a61772adfdc6d39b10fcc863f1d15b07da4"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of RBNT: it mints RBNT when a message from BNB Chain says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints RBNT at will.
+This contract mints RBNT when a message from BNB Chain says so. Four forged verifier keys on the route from BNB Chain are enough, or one forged key of the delegate 0xc5b60879, a plain key, which can switch the verifiers first. A quantum attacker mints RBNT at will.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x020940df9f5e77338a094d55b5b5914122a804a5#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from BNB Chain through once three verifiers have signed it.
+- [One plain key](https://etherscan.io/address/0xc5b6087971e3ef813f41535471a019c0dc279cc8) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from BNB Chain through once three verifiers have signed it.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt), test keys in the verifiers' place mint 50,889 RBNT, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -337,7 +350,7 @@ Peers are set for 8 chains; the run uses BNB Chain. Who can change it: 0xc5b6087
 
 A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the four keys the verifiers need.
 
-The bridge mint is the library's `_credit` (OFT.sol line 85); the token only extends OFT (line 14) and adds no cap, pause or rate limit.
+The bridge mint is the library's `_credit` (OFT.sol lines 78 to 88), which mints the amount with no cap or pause of its own (credit-rule); the token's code has no pause function (no-pause, no-unpause).
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -352,7 +365,8 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Routes read at block 26,740,000: BNB Chain, Avalanche, Polygon, Arbitrum, Solana, Base, Sonic and Redbelly each need three verifiers (four keys).
-- Guards: no cap, pause or rate limit on the bridge mint (only-oft).
+- Fewest keys: four, through BNB Chain (verifiers, quorum-373a6e5c, quorum-589dedbd, quorum-06559ee3); the delegate 0xc5b60879 needs one key, fewer than that (delegate, switch).
+- Guards: no cap or pause on the bridge mint (credit-rule, no-pause, no-unpause).
 - Where forged RBNT can go: nowhere found that pays out something else. Every other end is the token itself and mints (home).
 
 ### History
@@ -361,3 +375,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: confirmed by a second reader, who added the owner key, the mint guards and where forged RBNT can go (#7428).
 - 2027-01-02: every open route read; the named route needs the fewest keys (#7428).
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).

@@ -150,32 +150,32 @@ checks:
   args: ["0x11a72d2a88468c09f1bb63fc729d8649e84275a9"]
   is: "0x0a3036a69a78f819fe811f4dbf500db7e7b749d4"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f9000000000000000000000000011a72d2a88468c09f1bb63fc729d8649e84275a9000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x0a3036a69a78f819fe811f4dbf500db7e7b749d4"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f9000000000000000000000000011a72d2a88468c09f1bb63fc729d8649e84275a9000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x1111111111111111111111111111111111111111"
   reverts: true
   says: "from another account it refuses"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-code"
   code: "0x0a3036a69a78f819fe811f4dbf500db7e7b749d4"
   is: "contract"
   says: "that account is a contract"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-threshold"
   call: "0x0a3036a69a78f819fe811f4dbf500db7e7b749d4"
   fn: "getThreshold()(uint256)"
   is: 2
   says: "it is a Safe that needs 2 of its 2 owners"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "owner"
   call: "0x11a72d2a88468c09f1bb63fc729d8649e84275a9"
   fn: "owner()(address)"
@@ -195,17 +195,17 @@ checks:
   fn: "getOwners()(address[])"
   is: ["0x85a6d3e50f7a2ceb05aabfd69b6faa4b94526360", "0xc863a62fec96ab6879947b41ca5fff4de1f72228"]
   says: "the owners of that Safe"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-owner-1"
   code: "0x85a6d3e50f7a2ceb05aabfd69b6faa4b94526360"
   is: "empty"
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "delegate-owner-2"
   code: "0xc863a62fec96ab6879947b41ca5fff4de1f72228"
   is: "empty"
   says: "this owner is a plain ECDSA key"
-  for: [notes]
+  for: [what, notes]
 - id: "rate-setter"
   source: "0x11a72d2a88468c09f1bb63fc729d8649e84275a9"
   file: "contracts/XDCOFT.sol"
@@ -227,19 +227,19 @@ reviews:
   date: 2027-01-02
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All four routes (Arbitrum, Solana, Base, XDC) need two verifiers and three keys; the delegate Safe 0x0a3036a6 needs 2 of 2 owners, two keys, fewer than three; no cap or pause on the mint."
-  claims: "278207f5b69a84bcf2a828791d9cacf4b149dedbb1001e3ea2d4fb9ea1189e8f"
+  note: "tools/verify_card.py, another model, from --prepare: All four routes need three verifier keys (two verifiers), or two keys of the delegate Safe 0x0a3036a6, which can switch the verifiers first; no cap or pause on the mint."
+  claims: "2cdc65b7b68024b7e96c04e74bce7aa41fb9bdc65c534eb4676f15dd1e7535ab"
 related: []
 ---
 
 ## What happens
 
-This LayerZero bridge mints XDC when a message from Arbitrum says so. Two verifiers sign with three ECDSA keys. Whoever recovers three keys mints XDC at will; sent home to XDC, they release the 17,851 XDC locked there.
+This LayerZero bridge mints XDC when a message from Arbitrum says so. Three forged verifier keys on the route from Arbitrum are enough, or two keys of the delegate Safe 0x0a3036a6, which can switch the verifiers first. Sent home to XDC, they release the 17,851 XDC locked there.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x11a72d2a88468c09f1bb63fc729d8649e84275a9#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Arbitrum through once two verifiers have signed it.
+- [Two keys of the Safe](https://etherscan.io/address/0x0a3036a69a78f819fe811f4dbf500db7e7b749d4) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Arbitrum through once two verifiers have signed it.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt), test keys in the verifiers' place mint 5,875 XDC, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -267,6 +267,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Routes read at block 26,740,000: Arbitrum, Solana, Base and XDC each need two verifiers (three keys).
+- Fewest keys: three, through Arbitrum (verifiers, quorum-589dedbd, quorum-a59ba433); the delegate Safe 0x0a3036a6 needs two keys, fewer than that (delegate, switch).
 - Guards: no cap, pause or rate limit on the bridge mint (rate-setter).
 - Where forged XDC can go: its lockbox on XDC locks 17,851.70 XDC (native) and pays it to whoever sends XDC home (home). Arbitrum, Base and Solana mint.
 
@@ -276,3 +277,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: confirmed by a second reader, who added the Safe's owners, the mint guards and where forged XDC can go (#7428).
 - 2027-01-02: every open route read; the named route needs the fewest keys (#7428).
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).

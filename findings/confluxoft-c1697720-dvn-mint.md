@@ -142,26 +142,26 @@ checks:
   args: ["0xc16977205c53cd854136031bd2128f75d6ff63c9"]
   is: "0x6646194a17071a07c707f661af4014999270fb7f"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000c16977205c53cd854136031bd2128f75d6ff63c9000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075c60000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000200000000000000000000000053bc8c65bcc9850247b1586389d59744bd28fe6a000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d"
   from: "0x6646194a17071a07c707f661af4014999270fb7f"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000c16977205c53cd854136031bd2128f75d6ff63c9000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075c60000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000200000000000000000000000053bc8c65bcc9850247b1586389d59744bd28fe6a000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d"
   from: "0x1111111111111111111111111111111111111111"
   reverts: true
   says: "from another account it refuses"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-key"
   code: "0x6646194a17071a07c707f661af4014999270fb7f"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-sent"
   nonce: "0x6646194a17071a07c707f661af4014999270fb7f"
   min: 40
@@ -187,13 +187,26 @@ checks:
   is: "ConfluxOFT"
   says: "the token's name on chain"
   for: [name]
-- id: "only-oft"
+- id: "credit-rule"
   source: "0xc16977205c53cd854136031bd2128f75d6ff63c9"
-  file: "contracts/MUPOFT.sol"
-  line: 7
-  has: "contract MUPOFT is OFT {"
-  says: "the token only extends OFT"
+  file: "@layerzerolabs/oft-evm/contracts/OFT.sol"
+  lines: [78, 88]
+  has: "function _credit("
+  says: "the library's credit function mints with no cap or pause"
   for: [notes]
+- id: "no-pause"
+  selector: "0xc16977205c53cd854136031bd2128f75d6ff63c9"
+  fn: "pause()"
+  absent: true
+  says: "the token's code has no pause function"
+  for: [notes]
+- id: "no-unpause"
+  selector: "0xc16977205c53cd854136031bd2128f75d6ff63c9"
+  fn: "unpause()"
+  absent: true
+  says: "the token has no unpause function"
+  for: [notes]
+
 - id: "home"
   ref: "https://github.com/skylenet/pq-chain-analysis/blob/d01a8ffd56b17bedf1bb54ef3d8485d392e35589/minter-homes-7411/README.md"
   says: "on Conflux the lockbox holds 760,039.26 CFX and pays them to whoever sends $CFX home; Kaia and Hyperliquid mint"
@@ -208,19 +221,19 @@ reviews:
   date: 2027-01-02
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All three routes need two required and one optional verifier, three keys; the delegate plain key 0x6646194a switches them alone, fewer than three; mint has no cap or pause."
-  claims: "e1280b9784d07974011e1425360105b88bf7c453a271ce4891412a4a3538a28b"
+  note: "tools/verify_card.py, another model, from --prepare: All three routes need three verifier keys; the front also names one forged key of the delegate 0x6646194a, a plain key, which can switch the verifiers first; mint has no cap or pause."
+  claims: "983910b65a99f2383e231162c849f9396a18efbc06be2492b845bd7f583d7b12"
 related: []
 ---
 
 ## What happens
 
-This LayerZero bridge mints $CFX when a message from Kaia says so. Three verifiers sign with three ECDSA keys. Whoever recovers three keys mints $CFX at will; sent home to Conflux, they release the 760,039 CFX locked there.
+This LayerZero bridge mints $CFX when a message from Kaia says so. Three forged verifier keys on the route from Kaia are enough, or one forged key of the delegate 0x6646194a, a plain key, which can switch the verifiers first. Sent home to Conflux, they release the 760,039 CFX locked there.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0xc16977205c53cd854136031bd2128f75d6ff63c9#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Kaia through once three verifiers have signed it.
+- [One plain key](https://etherscan.io/address/0x6646194a17071a07c707f661af4014999270fb7f) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Kaia through once three verifiers have signed it.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt), test keys in the verifiers' place mint 848 $CFX, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -233,7 +246,7 @@ Peers are set for 3 chains; the run uses Kaia. Who can change it: 0x6646194a, a 
 
 A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the three keys the verifiers need.
 
-The bridge mint is the library's `_credit` (OFT.sol line 85); the token only extends OFT (line 7) and adds no cap, pause or rate limit.
+The bridge mint is the library's `_credit` (OFT.sol lines 78 to 88), which mints the amount with no cap or pause of its own (credit-rule); the token's code has no pause function (no-pause, no-unpause).
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -248,7 +261,8 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Routes read at block 26,740,000: Kaia, Conflux and HyperEVM each need three verifiers (three keys).
-- Guards: no cap, pause or rate limit on the bridge mint (only-oft).
+- Fewest keys: three, through Kaia (verifiers, quorum-53bc8c65, quorum-a4fe5a5b, quorum-373a6e5c); the delegate 0x6646194a needs one key, fewer than that (delegate, switch).
+- Guards: no cap or pause on the bridge mint (credit-rule, no-pause, no-unpause).
 - Where forged $CFX can go: its lockbox on Conflux locks 760,039.26 CFX and pays them to whoever sends $CFX home (home).
 
 ### History
@@ -257,3 +271,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-02: confirmed by a second reader, who added the name check, the mint guards and where forged $CFX can go (#7428).
 - 2027-01-02: every open route read; the named route needs the fewest keys (#7428).
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).
