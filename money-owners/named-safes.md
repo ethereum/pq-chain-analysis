@@ -62,3 +62,12 @@ The verified source of Seed Club's token [CLUB](https://etherscan.io/address/0xb
 ## Apostro's vault owner: `0xf726311f85d45a7fecffbc94bd8508a0a39958c6`
 
 DefiLlama's [list of curators, line 225](https://github.com/DefiLlama/DefiLlama-Adapters/blob/main/registries/curators.js#L225) names it as an owner of vaults that Apostro curates. That is a third party's list, a lead only.
+
+## Six more, read on 2027-01-02
+
+- **Decentraland's DAO** names `0xc3bfc8c27e69ade0b852de1524ae1e9d2019303c` as its "DAO Treasury Mandate Multisig", "Holding the DAO Treasury assets under the treasury management strategy approved by the DAO Council" ([docs, line 58](https://github.com/decentraland/docs/blob/367e80788aae4f8ce3b2081adfc966038cbd1af6/player/dao/mission-vision-and-roles.md)). Its own [list of wallets](https://github.com/Decentraland-DAO/transparency/blob/14a9edc887cbb8112925580c2c0704602702bee8/src/entities/Wallets.ts) has it too. So the money is the DAO's.
+- **Cartesi** names `0x60247492f1538ed4520e61ae41ca2a8447592ff5` as "Cartesi Multisig", the account that receives the CTSI of its honeypot contest ([docs, line 29](https://github.com/cartesi/docs/blob/bbc957c45a4ca9fc9d18b2262661dca89b291729/fraud-proofs/references/deployments.md)). It doesn't say whose the rest of the money is.
+- **Sky** names `0x42ad911c75d25e21727e45eca2a9d999d5a7f94c` as `PULLUP_LABS_WALLET`, under "ECOSYSTEM ACTORS", in the code of its [vote of 10 May 2023, line 78](https://github.com/sky-ecosystem/spells-mainnet/blob/6ab3130b2e4e8cbbfde56dd6735288d8ebf08cee/archive/2023-05-10-DssSpell/DssSpell.sol). Sky's votes paid that team there for its work.
+- **Aave** names `0xaa2461f0f0a3de5feaf3273eae16def861cf594e` as `AHAB_SAFE` in its [address book, line 18](https://github.com/aave-dao/aave-address-book/blob/61cf64d5a9b6896f754ae36ae762e1d66499b9eb/src/ts/MiscInk.ts).
+- **Nara** names `0xab05c0db9d26e96a9dcedcafca23341316f6fe6f` as "Investments", beside its "ReserveFund" ([config.json, line 6](https://github.com/Nara-Network/nara-squid/blob/0629d69caadb65a4cedfd023582d56f0d0048fd1/src/config.json)).
+- **DeFi Saver's `0x6e7c1e40420de8d2d03b643c42419e7568895cbc` and Silo's `0xdff2aea378e41632e45306a6de26a7e0fd93ab07`** are named only by DefiLlama's adapters, a third party, so they name no team on a card.
