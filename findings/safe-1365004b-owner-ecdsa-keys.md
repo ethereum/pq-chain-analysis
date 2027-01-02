@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 6672
+  usd: 1984273
   whose: operator
   basis: held
 activity:
@@ -277,8 +277,15 @@ checks:
   fn: "getUserAccountData(address)(uint256,uint256,uint256,uint256,uint256,uint256)"
   args: ["0x1365004ba353c7b171e4d4a163af32870018b175"]
   is: [199318900147729, 88926804759935, 72521504359725, 8499, 8100, 1905174323764013044]
-  says: "Aave counts $2.0M of this Safe's deposits and $0.9M of its debt"
+  says: "Aave counts $2.0M of this Safe's deposits as collateral and $0.9M of its debt"
   for: [what, justification, notes]
+- id: usdc-aave
+  call: "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x1365004ba353c7b171e4d4a163af32870018b175"]
+  is: 870957201202
+  says: "the Safe also has 870,957 USDC on deposit at Aave"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -292,6 +299,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send 10.41 aEthWBTC at the block and the real Safe refuses it; the module's executor waits seven days in the registry."
   claims: "3415af99272cac5c2147795530f0b1c612b3555b1e65efb09e7c5cf3c7fd8616"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,984,273 equals the tool's figure (verify --value, deposits net of debt); Aave deposits $2.86M less $0.89M debt is $1.98M; changed text matches; nothing else changed."
+  claims: "1e419c6c7fd38d79862c382c28e9e049ec77ccf8f7c33f719ead8e06348c840a"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The notes now name the 870,957 aEthUSDC (usdc-aave, ok) and say about $2.0M is the Safe's own, matching $2.86M less $0.89M and the tool's $1,984,273; nothing else changed."
+  claims: "89cf6ee9bf553e10470808335c00b1d4e982e14ebc75a106f2b5b4c5b85d7cb0"
 related: []
 ---
 
@@ -318,13 +337,12 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xff51a5898e281db6dfc7855790607438df2ca44b
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x1365004ba353c7b171e4d4a163af32870018b175: verified, name GnosisSafeProxy
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
-- value at block 26,738,500: 3.26 ETH + 2 priced tokens = $6,672
+- value at block 26,738,500: 3.26 ETH + 2 priced tokens = $1,984,273, of it $1,977,601 on deposit, net of debt
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,863,904 at the block, by those protocols' own prices, before the debt against them.
-- Aave counts $2.0M of deposits against $0.9M of debt, so $1.1M there is the Safe's own.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
+- Aave counts $2.0M of its deposits as collateral, against $0.9M of debt. It also has 870,957 aEthUSDC there that isn't collateral (usdc-aave). So about $2.0M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. One owner, 0xd80946b3, paid in $2.9M; a swap in block 26,559,299 sent it $59,000 of that back, as aEthWBTC. No other account paid in more than dust. Private accounts had sent that owner $3.8M, the last of it 175 days before its first payment here. So the money is read as the owners' own.
 
@@ -334,3 +352,5 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from mixed to operator: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: read and confirmed for #6709: a check for the module's seven-day wait; the money note says what went back to the owner.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
+- 2027-01-02: the notes name its USDC deposit at Aave (the census on #7439).

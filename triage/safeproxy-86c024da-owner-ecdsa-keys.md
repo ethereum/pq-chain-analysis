@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2078797
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -235,7 +235,33 @@ checks:
 - id: who-paid
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/036c5b53486671f72f3f26f3d39234f403a451bc/safe-cards/whose/group-46d3-5.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
-  for: [whose, notes]
+  for: [notes]
+- id: mint
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xab8530f87dc9b59234c4623bf917212bb2536d647574c8e7e5da92c2ede0c9f8"
+  topics: ["0x000000000000000000000000fd78ee919681417d192449715b2594ab58f5d002", "0x00000000000000000000000025ba6894d2ec3853424ecc86ae71ad293b3147d0"]
+  from: 26376689
+  to: 26376689
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000003b5ceb32949"
+  says: "the owner 0x25ba6894's USDC was minted to it by 0xfd78ee91, Circle's CCTP TokenMinterV2 (a bridge), 4,079,391.81 USDC"
+  for: [notes]
+- id: src-tm2
+  source: "0xfd78ee919681417d192449715b2594ab58f5d002"
+  file: src/v2/TokenMinterV2.sol
+  line: 32
+  has: "contract TokenMinterV2 is ITokenMinterV2, TokenMinter"
+  says: "the minter 0xfd78ee91 is Circle's CCTP TokenMinterV2, a bridge contract"
+  for: [notes]
+- id: cctp-msg
+  logs: "0x81d40f21f12a8f0e3252bccb954d722d4c464b64"
+  topic: "0xff48c13eda96b1cceacc6b9edeedc9e9db9d6226afbc30146b720c19d3addb1c"
+  from: 26376689
+  to: 26376689
+  min: 1
+  has: "00000000000000000000000025ba6894d2ec3853424ecc86ae71ad293b3147d0000000000000000000000000000000000000000000000000000003b5ceb329490000000000000000000000001231deb6f5749ef6ce6943a275a1d3e7486f4eae"
+  says: "the mint repeats a CCTP message from Arbitrum (domain 3) whose message sender is 0x1231deb6, LI.FI's diamond, with mint recipient 0x25ba6894"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
@@ -272,8 +298,14 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: USDC $2.1M; $2.1M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x25ba6894 paid in $2.1M; the owners took out nothing. No owner was ever removed. No other account left money here. So the money is read as the owners' own.
+- Whose money: open. Read from Etherscan's lists to block 26,740,000 (who-paid): the owner 0x25ba6894 paid in $2.1M, the owners took out nothing, no owner was ever removed, and no other account left money here. Its USDC was minted over Circle's CCTP (TokenMinterV2 0xfd78ee91, check mint; check cctp-msg), not bought, and the owner burned it on Arbitrum (block 522,643,008) through LI.FI's diamond 0x1231deb6. The owner put 3,213.4 ZEC into Hyperliquid, not USDC, and sold it for the 4,079,391.81 USDC it withdrew; that ZEC came from four Zcash addresses nothing ties to the owner, through single-use hops. So the owners' shown share is about 0%.
+- Hyperliquid read (parithosh, #7324): 0x25ba6894 never paid Hyperliquid's Deposit Bridge 2 in USDC; its only payment out before the burn is 11.11 USDC to 0xa95d9c1f, credited as 10.91 USDC. Its Hyperliquid account got four transfers of UZEC (Unit's bridged Zcash) from 0x54cd8962, $4,118,482 on arrival (3,213.4 ZEC: 1,149.24, 500.00, 1,014.17 and 550.00 on 11-06 and 11-07), all to the one Zcash address Unit issued it; its fills are TWAP sells of that token (last 2,000 seen). The two looked-up Zcash addresses each got one payment hours before and passed it on. To re-run: `POST https://api.hyperliquid.xyz/info` with `{"type":"userNonFundingLedgerUpdates","user":"0x25ba6894d2ec3853424ecc86ae71ad293b3147d0","startTime":0}`; `https://api.hyperunit.xyz/operations/0x25ba6894d2ec3853424ecc86ae71ad293b3147d0`.
+
+### Questions
+
+- Whose money: whose are the four Zcash senders, and where did they get the ZEC?
 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of 243 Safes of $2M to $5M without a card.
+- 2027-01-01: `whose` left open and the card back to a candidate: the ZEC behind the owner's USDC came from four Zcash addresses nothing ties to the owner, through single-use hops (the census, #7324).

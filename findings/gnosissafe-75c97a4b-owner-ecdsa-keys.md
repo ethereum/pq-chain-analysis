@@ -23,8 +23,8 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
-  whose: operator
+  usd: 823343
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -251,6 +251,10 @@ checks:
   ok: true
   says: "owner 0xc58f53df paid 2,999 ETH into the Safe with this transaction"
   for: [whose, notes]
+- id: bridge-senders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b5384d05d3e6ac89e169eeed7aaef2f1ce9d591e/safe-owner-payments/bridge-senders/README.md"
+  says: "the $1.9M that came out of a privacy pool, and the owner's share without it"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -264,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 307 aEthWETH, refused without it; whole life read: only the owner paid in, latest from a privacy pool's relay"
   claims: "710952693b69f485a0ba2d2d1b0f2c01d356b7bb49f6cede6665bc30227a5524"
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1-of-1 Safe with a plain-key owner (threshold, owners, owner-1); test-key run sends 307 aEthWETH, real owner refused (GS026); swap-run and module-off back the fix"
+  claims: "7f407ac32ce6c8393656f1858f2dba94ee13e6658aa44e366ea0e6125b231f02"
 related: []
 ---
 
@@ -289,19 +299,18 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x75c97a4b805f1ea755321664e0a4465739886101: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $0
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $823,343, all of it on deposit, net of debt
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,882,084 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the Safe's deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $1.9M of deposits against $1.1M of debt, so $0.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $15.7M at Aave's prices at the block, of which $13.9M went back out. The 2,999 ETH cited left again at block 22,785,949; later payments replaced it, the last 1,259 ETH that the owner had withdrawn to its own account from a privacy pool's relay. So the balance is read as the owner's own.
+- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $15.7M at Aave's prices at the block, of which $13.9M went back out. The 2,999 ETH cited left again at block 22,785,949; later payments replaced it, the last 1,259 ETH that the owner had withdrawn to its own account from a privacy pool's relay. The pool hides who put that in, and the owner's account never paid into it (bridge-senders). Without it, the owner's share is 60%, 55% and 60% by three counts. So part is the owner's own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is. `whose` stands.
+- 2027-01-02: `whose` from operator to mixed: the payers behind the owner's money were read again (#6677). `value.usd` now counts deposits.

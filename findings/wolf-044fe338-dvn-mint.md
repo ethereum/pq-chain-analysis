@@ -25,12 +25,12 @@ contract:
 value:
   usd: 0
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Require a verifier that checks post-quantum signatures on every route, once one exists."
+action: "Close the route to Arbitrum before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: mint
@@ -90,14 +90,14 @@ checks:
   args: ["0x044fe33895cb7c6e4566da8e24420c1110933a63"]
   is: "0x9e6bbd2204ef8df16b5e6db01d13f8a339f82d55"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000044fe33895cb7c6e4566da8e24420c1110933a63000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075d80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x9e6bbd2204ef8df16b5e6db01d13f8a339f82d55"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch-other
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000044fe33895cb7c6e4566da8e24420c1110933a63000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075d80000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
@@ -109,7 +109,7 @@ checks:
   code: "0x9e6bbd2204ef8df16b5e6db01d13f8a339f82d55"
   is: empty
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, notes]
 - id: delegate-sent
   nonce: "0x9e6bbd2204ef8df16b5e6db01d13f8a339f82d55"
   min: 292
@@ -123,6 +123,44 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/Minters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: home-peer
+  call: "0x044fe33895cb7c6e4566da8e24420c1110933a63"
+  fn: "peers(uint32)(bytes32)"
+  args: [30110]
+  is: "0x0000000000000000000000000829b87d4f8b4c347a0643248d3017d7bc7fa0b0"
+  says: "the contract on Arbitrum that this one sends WOLF to"
+  for: [what, notes]
+- id: home-lock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b6a6c92faf061e5c8959f110eb22309222d81196/minter-homes-lock/README.md"
+  says: "the contract on Arbitrum locks 100.0 billion WOLF and pays it out on a genuine message from here"
+  for: [what, action, notes]
+- id: route-owner
+  call: "0x044fe33895cb7c6e4566da8e24420c1110933a63"
+  fn: "owner()(address)"
+  is: "0x9e6bbd2204ef8df16b5e6db01d13f8a339f82d55"
+  says: "this account sets which contract on each chain counts"
+  for: [action, notes]
+- id: route-close
+  call: "0x044fe33895cb7c6e4566da8e24420c1110933a63"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9e6bbd2204ef8df16b5e6db01d13f8a339f82d55"
+  is: "0x"
+  says: "called by that account, it clears the route to Arbitrum"
+  for: [action, notes]
+- id: route-close-other
+  call: "0x044fe33895cb7c6e4566da8e24420c1110933a63"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it refuses"
+  for: [notes]
+- id: route-closed
+  source: "0x044fe33895cb7c6e4566da8e24420c1110933a63"
+  file: "@layerzerolabs/oapp-evm/contracts/oapp/OAppCore.sol"
+  line: 69
+  has: 'if (peer == bytes32(0)) revert NoPeer(_eid);'
+  says: "with no contract set for a chain, nothing is sent there or accepted from there"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -136,12 +174,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint line, the route's required verifiers and quorums, the setter that switches them (and refuses others), and the pinned fork run, which mints and refuses one verifier short, all re-read"
   claims: "a05efd61a17705587802d8424abe3333005755460ae9fa4fec9fedb3052cacad"
+- who: "skylenet:T-01a2d4b2-f5fe-76cb-8faa-c5b343e9113e, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mint line, Solana route's one verifier (two keys), owner key that switches it and clears the route; Arbitrum lock of 100.0B WOLF pays out on a delivered message (re-read at Arbitrum block 538853201)"
+  claims: "0b8ab4cf50e407f7af608380f57c6b4c5ea27a17521d65ce7a1ca66e78743f5c"
+- who: "skylenet:T-01a2d512-8a78-7778-81d7-e575aa0addb4, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks pass: Solana route's one verifier (two keys) and the owner key that switches it (refused from another); 100.0B WOLF locked on Arbitrum pays on a genuine message; one route home."
+  claims: "930e13105db8039c8f1a081d2e4e2ec00db09bcdd8086912ace5911cd4d21a5c"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-WOLF is a LayerZero token: it mints WOLF when a message from Solana says so. The message counts once one verifier has signed it with ECDSA keys. A quantum attacker who recovers two keys can double the supply with one message, at every holder's expense.
+WOLF is a LayerZero token, minted on messages from Solana. One counts once one verifier signs it with ECDSA keys. With two keys, or the owner's one key, which can first switch the verifiers, a quantum attacker mints WOLF at will, sends it home to Arbitrum, and takes the 100.0 billion locked there.
 
 ## Evidence
 
@@ -170,9 +220,14 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 73,187,083,261 WOLF; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- Where forged WOLF can go: the contract on Arbitrum locks 100.0 billion WOLF and pays them out when WOLF is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
+- What it is worth: about $387 million at a market price that no feed here checks, and nobody could sell it at that price: no market was found on that chain. `value.usd` leaves it out, because our price list has no feed for it.
+- Closing the route: 0x9e6bbd22 can clear it in one call (route-owner, route-close). Honest WOLF can't go home either until it is reopened.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
 - 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. The sentence on the other routes was dropped: no check reads them.
+- 2027-01-02: names the WOLF locked on Arbitrum that forged WOLF takes, and the route its team can close (#7391).
+- 2027-01-02: the front counts the fewest forged keys by either path, the verifiers' or those that can switch them (#7194).

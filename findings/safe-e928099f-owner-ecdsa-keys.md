@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 2800191
+  usd: 23101978
   whose: mixed
   basis: held
 activity:
@@ -293,6 +293,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sentence matches through-owners/shares.tsv (1.0/1.0/0.6259; 0.6226/0.6216/0.6226 if taken-out money returns first); 37.8% untied in that reading, so mixed holds; new holdings re-read."
   claims: "52030890cf97f1ec7a9b25910f724aa5ed648846473d58ed2f7fa71c1f1513d5"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $23,101,978 (was $2,800,191), equal to the file: $20,301,787 net deposits; only value, its words and a History line changed; the action's selector fits the singleton."
+  claims: "36575171aa1a07509109abd59c42e2743e21e6789e60f242c19082911c87e456"
 related: []
 ---
 
@@ -317,11 +323,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### Checks
 
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- Sourcify for 0xe928099fc939af47f8658b4bc50d961364d29c1d: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $2,800,191
+- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $23,101,978, of it $20,301,787 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $20,301,800 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Lender and pool positions, read at block 26,738,500 by read-only calls (#6709): no supply or debt on the 14 Aave v4 Spokes of its four hubs, Aave v2 or v3, Spark, Compound v3 USDC or WETH, Liquity v1 or Maker, and no Liquity v2, Fluid or Uniswap v3 or v4 position NFT. Its own 18 transactions name it in events of the Steakhouse ETH vault, Euler's vault connector and three Euler vaults, two Aave tokens and Merkl's distributor: it holds no Steakhouse or Euler shares and has no Euler loan.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. The owners' accounts paid in $66.8M and took out $44.0M. $11.0M of what they paid in had come to an owner within a week before from 0x48b53733, which gave no owner most of its ETH apart from that money, so nothing shows whose that part is (checks came-from-outside, passed-on). No other account paid in. Of what it holds now, 100%, 100% and 62.6% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). If money an owner had taken out counts as coming back first, it is 62.2% to 62.3% in all three. So part is the owners' own (check paid-by-owner) and part isn't shown to be.
@@ -332,3 +337,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` changed from open to operator: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: `whose` from operator to mixed: part of what an owner paid in was others' money passing through (#6921).
 - 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands. The front names its senPYUSDV2 and wstETH too.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

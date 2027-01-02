@@ -23,8 +23,8 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 15331
-  whose: operator
+  usd: 12041181
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -300,6 +300,10 @@ checks:
   is: 684660235812935714568
   says: "the Safe holds 685 kpkwstETH"
   for: [what, notes]
+- id: bridge-senders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/59ce707ce98f768eb1533d9a0cb1818643ed981b/safe-owner-payments/bridge-senders/README.md"
+  says: "who sent the $2.0M an owner brought from Arbitrum, and the owners' share without it"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -313,6 +317,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 38 checks re-ran ok: 6-of-10 Safe, ten plain keys; the owners paid in all but about $2k of the outside money."
   claims: "5132f2251938a4791eb99b4f69c3b4ca634f533120b282e103c28737778a019d"
+- who: "skylenet:T-01a2d429-d68c-7129-a179-f179f9a76da9, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 38 checks re-ran ok, the record link opened: 6-of-10 Safe, ten plain keys; whose mixed at 64%, 67% and 64% without the untied $2.0M; value $12,041,181 with deposits."
+  claims: "9da4d4774630e42e7b00e70d44a3e5860def4e7a0c51cbcb74c5c5d50cf18272"
 related: []
 ---
 
@@ -342,14 +352,15 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x5ef87dec00a19d2b47ee0073d869f7d7feff26ef: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 10.00 ETH + 1 priced token = $15,331
+- value at block 26,738,500: 10.00 ETH + 1 priced token = $12,041,181, of it $12,025,850 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 6,004,296 aEthUSDC ($6.0M), 4,581,976 sGho ($4.7M), 685 kpkwstETH ($1.3M), 795 kpkWETH ($1.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 6,004,296 aEthUSDC ($6.0M), 4,581,976 sGho ($4.7M), 685 kpkwstETH ($1.3M), 795 kpkWETH ($1.2M). `value.usd` counts ETH, the tokens our tool prices and deposits in Aave and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $8.1M and took out $5k. Outsiders paid in about $2k. The lending pools 0xe7146f53, 0x05a81127 and 0x4d56c9cb sent $5.6M, which is the Safe's own: it had their deposit shares and gave them back. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $8.1M and took out $5k. Owner 0x6724ee57 had brought $2.0M of it from Arbitrum, where two accounts used once had just passed it to him; nothing ties them to an owner (bridge-senders). Outsiders paid in about $2k. The lending pools 0xe7146f53, 0x05a81127 and 0x4d56c9cb sent $5.6M, which is the Safe's own: it had their deposit shares and gave them back. Without the $2.0M, the owners' share of what the Safe holds is 64%, 67% and 64% by three counts. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` set to operator from a reading of who paid in; what lending pools paid back isn't outside money (#6881).
+- 2027-01-02: `whose` from operator to mixed: the sender of $2.0M was read on Arbitrum (#6677). `value.usd` now counts deposits.

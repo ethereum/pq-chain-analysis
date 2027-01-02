@@ -4,7 +4,7 @@ format: 2
 title: "One forged owner key can empty this 1-of-4 Safe"
 status: candidate
 severity: MEDIUM
-justification: "One forged owner key moves all it holds; its owners can swap in post-quantum signer contracts."
+justification: "One forged owner key moves all but its blocked USDT; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -230,7 +230,7 @@ checks:
   args: ["0xb3b8c329f91873d54d06296c830199560487bf40"]
   is: true
   says: "Tether has blocked this address, so its USDT cannot move"
-  for: [notes]
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -243,7 +243,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that one of its four owners signs. All four owners are ECDSA keys. A quantum attacker who derives one of them can take all it holds, above all 60.73 WBTC.
+This Safe runs any transaction that one of its four owners signs. All four owners are ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 60.73 WBTC, except its USDT, which Tether has blocked.
 
 ## Evidence
 
@@ -281,3 +281,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-01: the front now says that the blocked USDT can't be taken.

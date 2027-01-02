@@ -3,8 +3,8 @@ id: stablecoinadapter-b9d852a3-dvn-mint
 format: 2
 title: "A forged message could mint SBC once its minter role returns"
 status: confirmed
-severity: MEDIUM
-justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
+severity: LOW
+justification: "SBC took away its right to mint; only the token's admin can give it back, and then forged signatures mint again."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Require a verifier that checks post-quantum signatures on every route, once one exists."
+action: "Never give this bridge back the right to mint SBC, unless its verifiers check post-quantum signatures first."
 evidence_level: executed
 checks:
 - id: mint
@@ -84,14 +84,14 @@ checks:
   args: ["0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6", "0xb9d852a3f9b3a82e243faab0272604102a111e1a"]
   is: false
   says: "the adapter no longer holds SBC's minter role"
-  for: [what, notes]
+  for: [action, justification, what, notes]
 - id: mint-refused
   call: "0xf9fb20b8e097904f0ab7d12e9dbee88f2dcd0f16"
   data: "0x40c10f1900000000000000000000000000000000000000000000000000000000c0ffee770000000000000000000000000000000000000000000000000000000000000001"
   from: "0xb9d852a3f9b3a82e243faab0272604102a111e1a"
   reverts: true
   says: "so SBC refuses the adapter's mint today"
-  for: [what, notes]
+  for: [evidence-3, justification, what, notes]
 - id: role-admin
   call: "0xf9fb20b8e097904f0ab7d12e9dbee88f2dcd0f16"
   fn: "getRoleAdmin(bytes32)(bytes32)"
@@ -105,19 +105,19 @@ checks:
   args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0xb180f98037a63a3dca66b6b4ddbf250265b65110"]
   is: true
   says: "0xb180f980 holds SBC's default admin role"
-  for: [what, action, notes]
+  for: [justification, what, action, notes]
 - id: admin-key
   code: "0xb180f98037a63a3dca66b6b4ddbf250265b65110"
   is: "empty"
   says: "0xb180f980 is a plain key"
-  for: [notes]
+  for: [what, notes]
 - id: regrant
   call: "0xf9fb20b8e097904f0ab7d12e9dbee88f2dcd0f16"
   data: "0x2f2ff15d9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6000000000000000000000000b9d852a3f9b3a82e243faab0272604102a111e1a"
   from: "0xb180f98037a63a3dca66b6b4ddbf250265b65110"
   is: "0x"
   says: "called by that admin, SBC grants the adapter its minter role again"
-  for: [what, notes]
+  for: [justification, what, notes]
 - id: regrant-other
   call: "0xf9fb20b8e097904f0ab7d12e9dbee88f2dcd0f16"
   data: "0x2f2ff15d9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6000000000000000000000000b9d852a3f9b3a82e243faab0272604102a111e1a"
@@ -143,14 +143,14 @@ checks:
   args: ["0xb9d852a3f9b3a82e243faab0272604102a111e1a"]
   is: "0x5c3cd52996a93e19badd02af73987874a8a5553c"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000b9d852a3f9b3a82e243faab0272604102a111e1a000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075d800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x5c3cd52996a93e19badd02af73987874a8a5553c"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch-other
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000b9d852a3f9b3a82e243faab0272604102a111e1a000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075d800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc0000000000000000000000000000000000000000000000000000000000000000"
@@ -162,7 +162,7 @@ checks:
   code: "0x5c3cd52996a93e19badd02af73987874a8a5553c"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, notes]
 - id: delegate-sent
   nonce: "0x5c3cd52996a93e19badd02af73987874a8a5553c"
   min: 2
@@ -188,18 +188,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SBC refuses its mint today and one plain key can grant the role again; no other contract has it (I read every grant), so shut isn't shown to strand nobody: MEDIUM as if open."
   claims: "01a6adae6a2b20f1c5eedd83ae9d50e07f0c6ced6836f63d35508ee395ef2597"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 7 routes need 4 keys; mint-refused true (role revoked at 26,608,597); only admin 0xb180f980 holds default admin, regrant passes from it, reverts from others; History records MEDIUM to LOW."
+  claims: "f62a30497d007d87cbf57a50130254dab2645a5303668cb6792fa183e8585bee"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-This LayerZero bridge of SBC mints SBC when a message from Solana says so. SBC took away its right to mint, but the token's admin can give it back in one call. Then a message counts once two verifiers sign it with ECDSA keys, and a quantum attacker who recovers four keys can double the supply.
+This LayerZero bridge minted SBC on messages from Solana. SBC took away its right to mint, so every message fails. If the token's admin, a plain key, gives it back, four forged verifier keys mint SBC at will, or one: the plain key 0x5c3cd529, which can first switch the verifiers.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0xb9d852a3f9b3a82e243faab0272604102a111e1a#code) mints whatever amount a delivered message states.
 - [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Solana through once two verifiers have signed it.
-- In [a simulation](https://github.com/skylenet/pq-chain-analysis/blob/83774bbe4061f3cac10d96d36759e2bb1b53a8a7/message-minters-below/run-4.txt), the token's admin grants the minter role back and test keys in the verifiers' place mint 524,107 SBC. Before, the supply was 524,107.
+- The adapter's mint is refused today. In [a simulation](https://github.com/skylenet/pq-chain-analysis/blob/83774bbe4061f3cac10d96d36759e2bb1b53a8a7/message-minters-below/run-4.txt), the token's admin grants the minter role back and test keys in the verifiers' place mint 524,107 SBC. Before, the supply was 524,107.
 
 ## Reviewer notes
 
@@ -209,7 +215,7 @@ The LayerZero endpoint delivers a message once the receive library has the appro
 
 Who can change it: 0x5c3cd529, a plain account, sets the verifiers. It has sent 2 transactions.
 
-Rating: the route is shut today, but the token's admin can reopen it with one call, and no check here shows that keeping it shut strands nobody on another chain, so it is rated as open: one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
+Rating: LOW, by the census's ruling of 1 January 2027 on a mint right that was revoked but can be granted again (#7194). The path is dormant: every message fails today (mint-refused), and one known account, SBC's admin 0xb180f980, can open it (regrant).
 
 ### Checks
 
@@ -228,3 +234,4 @@ Rating: the route is shut today, but the token's admin can reopen it with one ca
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2026-12-31: confirmed by a second reader, outside its finder's sessions (#7094).
+- 2027-01-02: MEDIUM to LOW: its mint right was already revoked at the block, and only one known admin can grant it again (the census's ruling on #7194). The front also names the one key that can switch the verifiers.

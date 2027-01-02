@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 1709702
+  usd: 6158488
   whose:
   basis: held
 activity:
@@ -302,9 +302,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x6ee72a8a7923bd134c9655aed0b08d1a17b35a8c: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 4 priced tokens = $1,709,702
+- value at block 26,738,500: 0.00 ETH + 4 priced tokens = $6,158,488, of it $4,448,786 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,420,646 aEthUSDC ($2.4M), 748,005 senPYUSDmain ($1.5M), 1,512,186 cUSDCv3 ($1.5M), 1,489,695 RLUSD/USDC-gauge ($1.5M), 1,371,060 DAI ($1.4M), 498,004 senRLUSDv2 ($0.5M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,420,646 aEthUSDC ($2.4M), 748,005 senPYUSDmain ($1.5M), 1,512,186 cUSDCv3 ($1.5M), 1,489,695 RLUSD/USDC-gauge ($1.5M), 1,371,060 DAI ($1.4M), 498,004 senRLUSDv2 ($0.5M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -315,3 +315,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2910823
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -243,7 +243,11 @@ checks:
 - id: who-paid
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c7e7d199fee57707267209896f2a9cf67ee63f48/safe-cards/whose/group-46d3-4.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
-  for: [whose, notes]
+  for: [notes]
+- id: bridge-senders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/59ce707ce98f768eb1533d9a0cb1818643ed981b/safe-owner-payments/bridge-senders/README.md"
+  says: "who deposited the owner's AAVE on Polygon, and the owners' share without it"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
@@ -281,8 +285,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: AAVE $2.9M; $2.9M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x3a3693c9 paid in $3.9M; the owners took out nothing. No owner was ever removed. Of what it holds today, 11 to 32% is the owners' by three ways of counting. The rest came from other accounts, the most from 0xf8191d98 ($1.8M), 0x66be97a1 ($162k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: open. Read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (who-paid). Owner 0x3a3693c9 paid in $3.9M; the owners took out nothing. The AAVE he paid in had been deposited to him on Polygon hours before by 0x8036e34d, a plain account nothing ties to an owner (bridge-senders). Without it, the owners' share of what the Safe holds is 0.1%, 1.0% and 0.1% by three counts. The rest came from other accounts, the most from 0xf8191d98 ($1.8M).
+
+### Questions
+
+- Whose money is it? Whose is 0x8036e34d, which deposited the AAVE for owner 0x3a3693c9 on Polygon? And whose are 0xf8191d98 and 0x66be97a1?
 
 ### History
 
 - 2027-01-01: filed for #6610, from the list of 243 Safes of $2M to $5M without a card.
+- 2027-01-02: `whose` open again and the card back to a candidate: the senders behind the owners' payments were read on the other chains (#6677).

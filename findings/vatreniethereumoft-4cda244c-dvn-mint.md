@@ -18,19 +18,19 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x4cda244c7e93045c88f86e6ec571c223bec2fc70#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 5
+  family: '0x9153c8a50b7ea03a381dc518889dfb697e7388dad3ebb50fa77e1227a5343f6b'
   upgradeable: "no"
   admin: "0xccd67dfcfd442b937b15afac48c40a154a211900"
 value:
   usd: 0
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Require a verifier that checks post-quantum signatures on every route, once one exists."
+action: "Close the route to Polygon before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: mint
@@ -102,14 +102,14 @@ checks:
   args: ["0x4cda244c7e93045c88f86e6ec571c223bec2fc70"]
   is: "0xccd67dfcfd442b937b15afac48c40a154a211900"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000004cda244c7e93045c88f86e6ec571c223bec2fc70000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759d00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000300000000000000000000000006559ee34d85a88317bf0bfe307444116c631b67000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000000"
   from: "0xccd67dfcfd442b937b15afac48c40a154a211900"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, justification, action]
 - id: switch-other
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000004cda244c7e93045c88f86e6ec571c223bec2fc70000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759d00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000300000000000000000000000006559ee34d85a88317bf0bfe307444116c631b67000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000000"
@@ -122,13 +122,13 @@ checks:
   fn: "getThreshold()(uint256)"
   is: 2
   says: "that account is a Safe that needs two of its owners"
-  for: [notes]
+  for: [what, notes]
 - id: safe-owners
   call: "0xccd67dfcfd442b937b15afac48c40a154a211900"
   fn: "getOwners()(address[])"
   is: ["0xd7ebad8602aaf0369e3d3d655fe3c5072e6ac29c", "0x13c22f9810bb01fab9417d1df5cf21ebbf11b67b", "0xbf3c0a8c6d172b3af59786de11d303aea3c7e915"]
   says: "the Safe's 3 owners"
-  for: [notes]
+  for: [what, notes]
 - id: safe-used
   call: "0xccd67dfcfd442b937b15afac48c40a154a211900"
   fn: "nonce()(uint256)"
@@ -153,6 +153,47 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/Minters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: home-lock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b6a6c92faf061e5c8959f110eb22309222d81196/minter-homes-lock/README.md"
+  says: "the contract on Polygon locks 8.18 million VATRENI and pays it out on a genuine message from here"
+  for: [what, action, notes]
+- id: route-owner
+  call: "0x4cda244c7e93045c88f86e6ec571c223bec2fc70"
+  fn: "owner()(address)"
+  is: "0xccd67dfcfd442b937b15afac48c40a154a211900"
+  says: "this account sets which contract on each chain counts"
+  for: [action, notes]
+- id: route-close
+  call: "0x4cda244c7e93045c88f86e6ec571c223bec2fc70"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759d0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xccd67dfcfd442b937b15afac48c40a154a211900"
+  is: "0x"
+  says: "called by that account, it clears the route to Polygon"
+  for: [action, notes]
+- id: route-close-other
+  call: "0x4cda244c7e93045c88f86e6ec571c223bec2fc70"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759d0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it refuses"
+  for: [notes]
+- id: route-closed
+  source: "0x4cda244c7e93045c88f86e6ec571c223bec2fc70"
+  file: "@layerzerolabs/oapp-evm/contracts/oapp/OAppCore.sol"
+  line: 69
+  has: 'if (peer == bytes32(0)) revert NoPeer(_eid);'
+  says: "with no contract set for a chain, nothing is sent there or accepted from there"
+  for: [action, notes]
+- id: delegate-owner-1
+  code: "0xd7ebad8602aaf0369e3d3d655fe3c5072e6ac29c"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: delegate-owner-2
+  code: "0x13c22f9810bb01fab9417d1df5cf21ebbf11b67b"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -166,12 +207,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint line, the route's required verifiers and quorums, the setter that switches them (and refuses others), and the pinned fork run, which mints and refuses one verifier short, all re-read"
   claims: "bc8679bf27d4335c4f6459b431d1bfd8db2d3152ec80f5a7e70c5d0d1752d70d"
+- who: "skylenet:T-01a2d4b2-f5fe-76cb-8faa-c5b343e9113e, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mint line, Polygon route's three verifiers (four keys), Safe that switches them and clears the route; Polygon lock of 8.18M VATRENI pays out on a delivered message (re-read at Polygon block 100106658)"
+  claims: "e1cccb22bf19ae3f0f477516e862af7650d738bcdccac8a4ee14beab8a8a9702"
+- who: "skylenet:T-01a2d512-8a78-7778-81d7-e575aa0addb4, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks pass: Polygon route's three verifiers (four keys) and the 2-of-3 Safe that switches them (refused from another); 8.18M VATRENI locked on Polygon pays on a genuine message; one route home."
+  claims: "0c4cdd7a3eacd0ee1a7705d6f2c28ec9e2888fea1ec214b027e748d8a174b1ec"
 related: [dvn-06559ee3-dvn-ecdsa-signers, dvn-06559ee3-rotate-signer-before-migrating, dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-VATRENI is a LayerZero token: it mints VATRENI when a message from Polygon says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys can double the supply with one message, at every holder's expense.
+VATRENI is a LayerZero token, minted on messages from Polygon. One counts once three verifiers sign it with ECDSA keys. With four keys, or two of the Safe that can first switch the verifiers, a quantum attacker mints VATRENI at will, sends it home to Polygon, and takes the 8.18 million locked there.
 
 ## Evidence
 
@@ -200,9 +253,14 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 4,002,696 VATRENI; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- Where forged VATRENI can go: the contract on Polygon locks 8.18 million VATRENI and pays them out when VATRENI is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
+- What it is worth: about $6.6 million at a market price that no feed here checks, and nobody could sell it at that price: the liquidity found on that chain was under $200. `value.usd` leaves it out, because our price list has no feed for it.
+- Closing the route: 0xccd67dfc can clear it in one call (route-owner, route-close). Honest VATRENI can't go home either until it is reopened.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
 - 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. The sentence on the other routes was dropped: no check reads them.
+- 2027-01-02: names the VATRENI locked on Polygon that forged VATRENI takes, and the route its team can close (#7391).
+- 2027-01-02: the front counts the fewest forged keys by either path, the verifiers' or those that can switch them (#7194).

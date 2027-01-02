@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 22422716
+  usd: 43021638
   whose:
   basis: held
 activity:
@@ -319,9 +319,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x1676d23711186076fa74aa53511dda750a1f0d9a: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 8 priced tokens = $22,422,716
+- value at block 26,738,500: 0.00 ETH + 8 priced tokens = $43,021,638, of it $20,598,922 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 22,281 spwstETH ($42.8M), 11,435,147 ciUSDCv3 ($11.4M), 5,749 wstETH ($11.0M), 9,069,237 syrupUSDG ($9.3M), 2,262,424 senPYUSDmain ($4.6M), 1,756,989 syrupUSDC ($2.1M). It owes $26.7M to Spark. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 22,281 spwstETH ($42.8M), 11,435,147 ciUSDCv3 ($11.4M), 5,749 wstETH ($11.0M), 9,069,237 syrupUSDG ($9.3M), 2,262,424 senPYUSDmain ($4.6M), 1,756,989 syrupUSDC ($2.1M). It owes $26.7M to Spark. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Spark counts $42.8M of deposits against $26.7M of debt, so $16.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 
@@ -333,3 +333,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

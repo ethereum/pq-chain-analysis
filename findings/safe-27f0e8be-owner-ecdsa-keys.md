@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 132309
+  usd: 2492747
   whose: mixed
   basis: held
 activity:
@@ -285,6 +285,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 32 checks re-run ok: 2-of-4 Safe (two plain keys, two contract wallets), 1 validator (300.45 ETH) with credentials to the Safe, exit run, 1,773 aEthwstETH and Aave debt backed."
   claims: "d05fb43e596a3bfbe228423237541e9bc46885caacbdf111a51b63212c405746"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $2,492,747 equals the tool's figure (verify --value, deposits net of debt); Aave $3.4M of deposits less $1.0M debt is $2.4M, as the card says; changed text matches; nothing else changed."
+  claims: "4d272351adc921edab0943e927f1b486dbd58c497ccd12783219ce68f2ac8edb"
 related: []
 ---
 
@@ -314,9 +320,8 @@ What the beacon chain does with the order follows from its spec and wasn't run.
 
 - `value.usd` doesn't count the 300.45 ETH in validators (census ruling on #209, 2026-12-31).
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xff51a5898e281db6dfc7855790607438df2ca44b
-- Sourcify for 0x27f0e8beccfa594f4b08c24226ce75c535b900ea: verified, name Proxy
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
-- value at block 26,738,500: 86.30 ETH + 3 priced tokens = $132,309
+- value at block 26,738,500: 86.30 ETH + 3 priced tokens = $2,492,747, of it $2,360,438 on deposit, net of debt
 - The owners that are contract wallets are not needed for the attack: the plain keys are enough. Who controls them was not read; they have to change their own keys too, or the owners replace them.
 - No module and no guard at the block, so no other key set moves the money.
 - Aave counts $3.4M of deposits against $1.0M of debt, so $2.4M there is the Safe's own.
@@ -329,3 +334,4 @@ What the beacon chain does with the order follows from its spec and wasn't run.
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the validators' stake added (#6709).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
