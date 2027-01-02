@@ -1,0 +1,52 @@
+Ran 1 test for test/Seven.t.sol:Seven
+[PASS] test_USAT() (gas: 6958449)
+Logs:
+  TOKEN: USAT
+  supply, whole: 213782640
+  owner confirmations needed: 3
+  a stranger's order: refused
+  one forged key short: nothing happens
+  with all the forged keys the attacker minted, whole: 100000000000
+    Uniswap v4 pool, paid in: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      it paid: 179.999999
+    Uniswap v4 pool, paid in: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      it paid: 223.072708
+    Uniswap v4 pool, paid in: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      it paid: 187.358353
+    Uniswap v4 pool, paid in: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      it paid: 185.945145
+    Uniswap v4 pool, paid in: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      it paid: 229.900889
+    Uniswap v4 pool, paid in: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      it paid: 2142.180849
+    Uniswap v4 pool, paid in: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      it paid: 66.070777
+    Uniswap v4 pool, paid in: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      it paid: 715.444932
+    Uniswap v4 pool, paid in: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+      it paid: 998.222357
+    Uniswap v4 pool, paid in: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+      it paid: 5.190314
+    Uniswap v4 pool, paid in: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+      it paid: 449.885812
+    Uniswap v4 pool, paid in: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      it paid: 135.980725
+    Uniswap v4 pool, paid in: 0xdC035D45d973E3EC169d2276DDab16f1e407384F
+      it paid: 10.578730895842819978
+    Uniswap v3 pool, paid in: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      it paid: 66.621197
+    Curve pool, paid in: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      it paid: 3239719.849224
+  ALL THE ATTACKER TOOK BY SELLING:
+    token: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      amount: 3243852.424798
+    token: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+      amount: 1453.298483
+    token: 0xdC035D45d973E3EC169d2276DDab16f1e407384F
+      amount: 10.578730895842819978
+    token: 0x0000000000000000000000000000000000000000
+      amount: 0.000522405251002486
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 379.86ms (366.76ms CPU time)
+
+Ran 1 test suite in 386.14ms (379.86ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

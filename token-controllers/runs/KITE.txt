@@ -1,0 +1,25 @@
+Ran 1 test for test/Seven.t.sol:Seven
+[PASS] test_KITE() (gas: 2921384)
+Logs:
+  TOKEN: KITE
+  supply, whole: 9765375577
+  owner signatures needed: 4
+  the same call from a stranger: refused
+  test keys that are not owners: refused
+  one forged key short: refused
+  with all the forged keys: done at once
+  the Safe is now the only verifier of messages from BNB Chain
+  the attacker minted, whole: 10000000000000
+    Uniswap v4 pool, paid in: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+      it paid: 229727.068886
+  ALL THE ATTACKER TOOK BY SELLING:
+    token: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+      amount: 229727.199710
+    token: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      amount: 0.054431
+    token: 0x0000000000000000000000000000000000000000
+      amount: 0.000858533374213015
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 126.52ms (111.58ms CPU time)
+
+Ran 1 test suite in 132.85ms (126.52ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
