@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Move holders to a token whose verifiers can switch to post-quantum ones; nobody can change this token's verifiers."
+action: "Move holders to a new token, or ask LayerZero to add a post-quantum verifier to its default optional set once one exists."
 evidence_level: executed
 checks:
 - id: "mint"
@@ -95,8 +95,21 @@ checks:
   call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
   data: "0x39e3f938000000000000000000000000c53ac24320e3a54c7211e4993c8095078a0cb3cf0000000000000000000000000000000000000000000000000000000000007596"
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000000000000000000000000000000000000000000000"
-  says: "these verifiers are the app's own setting, not LayerZero's default, so a change of the default does not reach it"
+  says: "the app's own setting names its required verifiers; a count of 0 leaves its optional verifiers to LayerZero's default"
   for: [justification, action, notes]
+- id: "uln-default"
+  source: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  file: "contracts/uln/UlnBase.sol"
+  line: 100
+  has: "if (customConfig.optionalDVNCount == DEFAULT) {"
+  says: "the library uses its default for a part the app left at 0"
+  for: [action, notes]
+- id: "lib-owner"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  fn: "owner()(address)"
+  is: "0xbe010a7e3686fdf65e93344ab664d065a0b02478"
+  says: "the library's owner, who sets its defaults: shared infrastructure, not the app's administration"
+  for: [action, notes]
 - id: "run"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/67e6cbe6f4574a4bfe01c57a2a70042be5c5c2af/message-minters-below-31/run-1.txt"
   says: "the run on a fork: minted with test keys, and refused with one verifier missing"
@@ -134,9 +147,9 @@ This contract is the LayerZero bridge of WGC: it mints WGC when a message from B
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-Peers are set for 35 chains; the run uses BNB Chain. Who can change it: nobody. Its owner is 0x0 and no delegate is set at the endpoint, so nobody can call setConfig, setReceiveLibrary or setDelegate. The receive library and its verifiers are the app's own setting, so a change of LayerZero's default does not reach it.
+Peers are set for 35 chains; the run uses BNB Chain. Who can change it: nobody on the app's side. Its owner is 0x0 and no delegate is set at the endpoint, so nobody can call setConfig, setReceiveLibrary or setDelegate. The receive library and its required verifiers are its own setting; its optional verifiers follow LayerZero's default, which the library's owner 0xbe010a7e could extend with a post-quantum verifier once one exists.
 
-Rating: a forged mint creates new units, so the loss falls on holders by dilution and on whoever buys the minted tokens. Nothing in the token's administration can change the verifiers, and the only fix is a new token holders move to: HIGH. The verifiers' own admins are outside the token's administration, which is no fix.
+Rating: a forged mint creates new units, so the loss falls on holders by dilution and on whoever buys the minted tokens. Nothing in the token's administration can change the verifiers. LayerZero's default is shared infrastructure, not the token's administration, so it is no fix (census, 2027-01-02): HIGH.
 
 ### Checks
 
@@ -155,6 +168,7 @@ Rating: a forged mint creates new units, so the loss falls on holders by dilutio
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: HIGH, step 3: a shared-infrastructure setting is not a fix (census, 2027-01-02).
 - 2027-01-02: peers on other chains read for the home-lockbox rule (#7524): no EVM peer read escrows the token; five peers are a question.
 
 ### Questions
