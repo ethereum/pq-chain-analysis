@@ -1,7 +1,7 @@
 ---
-id: pangeaoft-9d7e01f6-dvn-mint
+id: pangeaoft-1fdd264f-dvn-mint
 format: 2
-title: "Forged bridge messages mint WOJAK without backing"
+title: "Forged bridge messages mint CRYPTOBROS without backing"
 status: candidate
 severity: HIGH
 justification: "Forged verifier keys mint at will and dilute holders; the launch factory pinned the verifiers for good."
@@ -11,17 +11,17 @@ study:
 as_of: 2026-12-30
 block: 26740000
 contract:
-  address: "0x9d7e01f6f4dcfbe3df783d18326e4d1fd8be16ea"
+  address: "0x1fdd264fdd03aae558904d74f5ea3106be3c76ea"
   name: "PangeaOFT"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x9d7e01f6f4dcfbe3df783d18326e4d1fd8be16ea#code
+  code_url: https://etherscan.io/address/0x1fdd264fdd03aae558904d74f5ea3106be3c76ea#code
   proxy_of:
   copies: 1
   family:
   upgradeable: "no"
-  admin: "0x6784eeb6d868070f64aaa7d29fab46b951852a14"
+  admin: "0xc4ffa4d0611c7a1c7036394aa3bf1a3dac7485d9"
 value:
   usd: 0
   whose:
@@ -34,41 +34,41 @@ action: "Move holders to a token whose verifiers can switch to post-quantum ones
 evidence_level: executed
 checks:
 - id: "mint"
-  source: "0x9d7e01f6f4dcfbe3df783d18326e4d1fd8be16ea"
+  source: "0x1fdd264fdd03aae558904d74f5ea3106be3c76ea"
   file: "lib/layerzero/oft-evm/contracts/OFT.sol"
   line: 85
   has: "_mint(_to, _amountLD);"
   says: "a delivered transfer mints the amount the message states"
   for: [what, evidence-1]
 - id: "symbol"
-  call: "0x9d7e01f6f4dcfbe3df783d18326e4d1fd8be16ea"
+  call: "0x1fdd264fdd03aae558904d74f5ea3106be3c76ea"
   fn: "symbol()(string)"
-  is: "WOJAK"
+  is: "CRYPTOBROS"
   says: "the token's symbol"
   for: [what]
 - id: "supply"
-  call: "0x9d7e01f6f4dcfbe3df783d18326e4d1fd8be16ea"
+  call: "0x1fdd264fdd03aae558904d74f5ea3106be3c76ea"
   fn: "totalSupply()(uint256)"
-  is: 1054691883817456957
-  says: "the supply here is 1,054,691,883 WOJAK"
+  is: 1007071838632481000
+  says: "the supply here is 1,007,071,838 CRYPTOBROS"
   for: [evidence-3, notes]
 - id: "peer"
-  call: "0x9d7e01f6f4dcfbe3df783d18326e4d1fd8be16ea"
+  call: "0x1fdd264fdd03aae558904d74f5ea3106be3c76ea"
   fn: "peers(uint32)(bytes32)"
   args: [30102]
-  is: "0x00000000000000000000000060ef0f1f27aabe653eab60d4bbd9eb61cbc3b6ea"
+  is: "0x0000000000000000000000001be3f5ac4ae5dc2b0e5d8830e9b6b281cde346ea"
   says: "a sender is set for BNB Chain, so its messages are accepted"
   for: [what, notes]
 - id: "library"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   fn: "getReceiveLibrary(address,uint32)(address,bool)"
-  args: ["0x9d7e01f6f4dcfbe3df783d18326e4d1fd8be16ea", 30102]
+  args: ["0x1fdd264fdd03aae558904d74f5ea3106be3c76ea", 30102]
   is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
   says: "the library that decides whether a message from BNB Chain counts"
   for: [evidence-2, notes]
 - id: "verifiers"
   call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
-  data: "0x43ea4fa90000000000000000000000009d7e01f6f4dcfbe3df783d18326e4d1fd8be16ea0000000000000000000000000000000000000000000000000000000000007596"
+  data: "0x43ea4fa90000000000000000000000001fdd264fdd03aae558904d74f5ea3106be3c76ea0000000000000000000000000000000000000000000000000000000000007596"
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000005fa03555f186e53a644405817e1beac894bd6562000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
   says: "a message from BNB Chain counts with 0 required verifiers, and two of 5 optional"
   for: [what, evidence-2, justification]
@@ -105,7 +105,7 @@ checks:
 - id: "delegate"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   fn: "delegates(address)(address)"
-  args: ["0x9d7e01f6f4dcfbe3df783d18326e4d1fd8be16ea"]
+  args: ["0x1fdd264fdd03aae558904d74f5ea3106be3c76ea"]
   is: "0x1d583e6ea4aa7c5e167a7e69b07b83dd5b813f53"
   says: "the endpoint lets the launch factory, its delegate, set the verifiers"
   for: [justification, notes]
@@ -117,39 +117,39 @@ checks:
   says: "the factory's source says it pins each route at launch and the LaunchOwner cannot change the delegate"
   for: [justification, action, notes]
 - id: "owner"
-  call: "0x9d7e01f6f4dcfbe3df783d18326e4d1fd8be16ea"
+  call: "0x1fdd264fdd03aae558904d74f5ea3106be3c76ea"
   fn: "owner()(address)"
-  is: "0x6784eeb6d868070f64aaa7d29fab46b951852a14"
+  is: "0xc4ffa4d0611c7a1c7036394aa3bf1a3dac7485d9"
   says: "the token's owner is its LaunchOwner contract"
   for: [justification, notes]
 - id: "owner-no-delegate"
-  bytecode: "0x6784eeb6d868070f64aaa7d29fab46b951852a14"
+  bytecode: "0xc4ffa4d0611c7a1c7036394aa3bf1a3dac7485d9"
   has: "ca5eb5e1"
   absent: true
   says: "the LaunchOwner's code has no setDelegate selector, so it cannot name another delegate"
   for: [justification, notes]
 - id: "owner-sealed"
-  call: "0x6784eeb6d868070f64aaa7d29fab46b951852a14"
+  call: "0xc4ffa4d0611c7a1c7036394aa3bf1a3dac7485d9"
   fn: "sealed_()(bool)"
   is: true
   says: "its peers are sealed"
   for: [notes]
 - id: "local-supply"
-  call: "0x9d7e01f6f4dcfbe3df783d18326e4d1fd8be16ea"
+  call: "0x1fdd264fdd03aae558904d74f5ea3106be3c76ea"
   fn: "localSupply()(uint256)"
-  is: 852163876553158000
+  is: 1007071838632481000
   says: "the balances on Ethereum add up to this; totalSupply() is the figure the platform reports"
   for: [evidence-3, notes]
 - id: "run"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/0bf6b11ece9071d6a80c462778efcdeb1df52155/message-minters-below-26/run-1.txt"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9dc0683dc4fb79480f1d1c53f148d1fcb929926a/message-minters-below-39/run-1.txt"
   says: "the run on a fork: minted with test keys, and refused with one verifier missing"
   for: [what, evidence-3, justification, notes]
 - id: "run-test"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/0bf6b11ece9071d6a80c462778efcdeb1df52155/message-minters-below-26/MintersBelow26.t.sol"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9dc0683dc4fb79480f1d1c53f148d1fcb929926a/message-minters-below-39/MintersBelow39.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
 - id: peers-read
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/72282c222b6656bab11e50d8a8215a0849952a4a/minter-peer-escrow/peers.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9dc0683dc4fb79480f1d1c53f148d1fcb929926a/message-minters-below-39/peers.md"
   says: "on every EVM peer token() is the peer itself with a balance of 0; the Solana peer is not read"
   for: [notes]
 sources:
@@ -163,13 +163,13 @@ related: []
 
 ## What happens
 
-This contract is the LayerZero bridge of WOJAK: it mints WOJAK when a message from BNB Chain says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers two keys mints WOJAK at will.
+This contract is the LayerZero bridge of CRYPTOBROS: it mints CRYPTOBROS when a message from BNB Chain says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers two keys mints CRYPTOBROS at will.
 
 ## Evidence
 
-- [Its code](https://etherscan.io/address/0x9d7e01f6f4dcfbe3df783d18326e4d1fd8be16ea#code) mints whatever amount a delivered message states.
+- [Its code](https://etherscan.io/address/0x1fdd264fdd03aae558904d74f5ea3106be3c76ea#code) mints whatever amount a delivered message states.
 - [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from BNB Chain through once two verifiers have signed it.
-- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/0bf6b11ece9071d6a80c462778efcdeb1df52155/message-minters-below-26/run-1.txt), test keys in the verifiers' place mint 1,054,691,883 WOJAK; the balances on Ethereum add up to 852,163,876.
+- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/9dc0683dc4fb79480f1d1c53f148d1fcb929926a/message-minters-below-39/run-1.txt), test keys in the verifiers' place mint 1,007,071,838 CRYPTOBROS; the balances on Ethereum add up to 1,007,071,838.
 
 ## Reviewer notes
 
@@ -177,7 +177,7 @@ This contract is the LayerZero bridge of WOJAK: it mints WOJAK when a message fr
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-Peers are set for 4 chains; the run uses BNB Chain. Who can change it: nobody. The endpoint lets the delegate, the launch factory 0x1d583e6e, set the verifiers; its source says it pins each route at launch and cannot change one afterwards. The owner, a LaunchOwner contract 0x6784eeb6, has no setDelegate and its peers are sealed.
+Peers are set for 4 chains; the run uses BNB Chain. Who can change it: nobody. The endpoint lets the delegate, the launch factory 0x1d583e6e, set the verifiers; its source says it pins each route at launch and cannot change one afterwards. The owner, a LaunchOwner contract 0xc4ffa4d0, has no setDelegate and its peers are sealed.
 
 Rating: the token holds nothing; a forged mint creates new units, so the loss falls on holders by dilution and on whoever buys the minted tokens. Nothing in the token's administration can change the verifiers, and the only fix is a new token holders move to: HIGH, as for PANGEA (pangeaoft-6434e57e). The verifiers' own admins are outside the token's administration, which is no fix.
 
@@ -186,8 +186,8 @@ Rating: the token holds nothing; a forged mint creates new units, so the loss fa
 - eth_getCode at block 26,740,000: 12,900 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,740,000: 0x6784eeb6d868070f64aaa7d29fab46b951852a14
-- Sourcify for 0x9d7e01f6f4dcfbe3df783d18326e4d1fd8be16ea: verified, name PangeaOFT
+- owner() at block 26,740,000: 0xc4ffa4d0611c7a1c7036394aa3bf1a3dac7485d9
+- Sourcify for 0x1fdd264fdd03aae558904d74f5ea3106be3c76ea: verified, name PangeaOFT
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply the platform reports; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
