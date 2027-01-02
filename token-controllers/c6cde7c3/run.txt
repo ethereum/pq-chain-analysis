@@ -1,0 +1,46 @@
+No files changed, compilation skipped
+
+Ran 5 tests for test/Tether.t.sol:Tether
+[PASS] test_leo() (gas: 1143478)
+Logs:
+  owners: 6
+  keys needed: 3
+  all LEO before, whole tokens: 660000000
+  a stranger's call is refused, two keys do nothing, the third runs it
+  made-up LEO the attacker holds: 1000000000
+
+[PASS] test_lockout() (gas: 1393363)
+Logs:
+  owners: 6
+  keys needed: 3
+  three keys remove the other three owners, with no wait
+
+[PASS] test_usdt() (gas: 976199)
+Logs:
+  owners: 6
+  keys needed: 3
+  all USDT before, whole tokens: 80277818764
+  a stranger's call is refused, two keys do nothing, the third runs it
+  made-up USDT the attacker holds: 1000000000
+  all USDT after: 81277818764
+
+[PASS] test_usdt_replaced() (gas: 710952)
+Logs:
+  owners: 6
+  keys needed: 3
+  USDT of one holder before: 15163048323
+  a stranger's call is refused, two keys do nothing, the third runs it
+  once USDT is pointed at the attacker's contract, the same holder has: 0
+  and can send nothing
+
+[PASS] test_xaut() (gas: 564023)
+Logs:
+  owners: 6
+  keys needed: 3
+  all XAUt before, whole tokens: 827417
+  a stranger's call is refused, two keys do nothing, the third runs it
+  made-up XAUt the attacker holds: 1000000
+
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 33.30s (37.11s CPU time)
+
+Ran 1 test suite in 33.32s (33.30s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
