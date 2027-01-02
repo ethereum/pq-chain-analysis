@@ -2,7 +2,7 @@
 id: winterstelth-ea9a89b0-dvn-mint
 format: 2
 title: "Forged bridge messages mint WS without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -142,12 +142,81 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/2f9f631f9cf05d60e754838b56c8a20a3165b80e/message-minters-below-8/MintersBelow5.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "mint-any"
+  call: "0xea9a89b0ca8a321ec04ccbcca4f680461b5bd156"
+  data: "0x13137d65000000000000000000000000000000000000000000000000000000000000759a000000000000000000000000ea9a89b0ca8a321ec04ccbcca4f680461b5bd15600000000000000000000000000000000000000000000000000000000000f4240010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000c73790010000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000c7379001ffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1a44076050125825900e736c501f859c50fe728c"
+  is: "0x"
+  says: "a message for the most units it can state is accepted"
+  for: [what, justification, notes]
+- id: "redeem-rule"
+  source: "0x18cf2876ef6d0d8658fba0fe059febc0717be254"
+  file: "WinterStelth.sol"
+  line: 167
+  has: "require(MARKET.balanceOf(address(this)) >= expectedOutput, \"INSUFFICIENT BALANCE\");"
+  says: "a request is taken only as far as the vault has money in its lending market"
+  for: [notes]
+- id: "redeem-pot"
+  call: "0xea9a89b0ca8a321ec04ccbcca4f680461b5bd156"
+  fn: "realBacking()(uint256)"
+  is: 0
+  says: "the vault had no USDC, in the market or itself"
+  for: [notes]
+- id: "redeem-refused"
+  call: "0xea9a89b0ca8a321ec04ccbcca4f680461b5bd156"
+  data: "0xaa2f892d000000000000000000000000000000000000000000000000000000e8d4a51000"
+  from: "0x00000000000000000000000000000000c7379001"
+  override:
+    "0xea9a89b0ca8a321ec04ccbcca4f680461b5bd156":
+      stateDiff:
+        "0xebcf28a121d26c43513ace26bcb213ffffc1030c0a6f906c955a4a0f27ebf19c": "0x000000000000000000000000000000000000000000000000000000e8d4a51000"
+  reverts_with: "INSUFFICIENT BALANCE"
+  says: "a stranger with 1,000,000 WS asks for USDC and is refused"
+  for: [notes]
+- id: "admin-owner"
+  call: "0x02a64a57eb78523fa26aa1552906e02338de0a35"
+  fn: "owner()(address)"
+  is: "0x3e85eb8a90f909e84e01cc5b8a603a54effde8fd"
+  says: "a Safe owns the proxy admin, so it can replace the code"
+  for: [notes]
+- id: "admin-need"
+  call: "0x3e85eb8a90f909e84e01cc5b8a603a54effde8fd"
+  fn: "getThreshold()(uint256)"
+  is: 1
+  says: "that Safe needs one of its two owners"
+  for: [notes]
+- id: "admin-owners"
+  call: "0x3e85eb8a90f909e84e01cc5b8a603a54effde8fd"
+  fn: "getOwners()(address[])"
+  is: ["0xbe0ca442d6b7d81e0faa7dbfd09331019f893f89", "0xb3bfb32977cfd6200ab9537e3703e501d8381c9b"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "admin-owner-1"
+  code: "0xbe0ca442d6b7d81e0faa7dbfd09331019f893f89"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "admin-owner-2"
+  code: "0xb3bfb32977cfd6200ab9537e3703e501d8381c9b"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/56fa572f2295c0c4a1e99df8fedb11abf72c905a/minter-homes-7402/README.md"
+  says: "the redemption attempts, and what the other ends hold"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every re-runnable check holds: two verifiers of three keys; any amount minted; the vault has no USDC, so redeeming is refused today; one plain key can switch the verifiers"
+  claims: "7c1c661ae8e2141205013c47c6c196a0ef83215558744b05692c5e5fd0e6f759"
 related: []
 ---
 
@@ -169,6 +238,9 @@ The LayerZero endpoint delivers a message once the receive library has the appro
 
 Peers are set for 5 chains; the run uses Avalanche. Who can change it: 0xd73e8447, a plain account that has sent 54 transactions, sets the verifiers.
 
+- Where forged WS can go: nowhere today. Anyone may ask this contract for USDC, as far as the vault has money in its lending market (redeem-rule). It had none at the block (redeem-pot), and a request is refused (redeem-refused). If money is deposited again, forged WS can claim it. On the other chains the token burns and mints too, and none is locked (home).
+- A shorter way in: one ECDSA key is enough. 0xd73e8447 can name other verifiers at once (switch), and either owner of the Safe 0x3e85eb8a can replace this contract's code (admin-owner, admin-need). The verifiers need three.
+
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
 ### Checks
@@ -182,10 +254,10 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted as many as totalSupply() reports; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - The run's "supply grew" line reads the overridden totalSupply(), so it shows 0; the stranger's balance rose by 1,782 WS, which actualTotalSupply() counts.
-- Not read: how a holder turns WS into the vault's assets.
 - Not run: the other routes, and a pause by the team.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: how WS is redeemed, why that is refused today, the shorter ways in and the any-amount run added; confirmed for #7402.

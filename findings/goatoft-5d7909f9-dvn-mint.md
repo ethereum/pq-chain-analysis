@@ -2,7 +2,7 @@
 id: goatoft-5d7909f9-dvn-mint
 format: 2
 title: "Forged bridge messages mint GOATED without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -163,6 +163,20 @@ checks:
   is: "0x01663c7f4bd52da2c00ea6fbb55a004b2aa3a43d"
   says: "so is the second's"
   for: [notes]
+- id: "dvn-only-1"
+  logs: "0x2c4679e3c6aa4fa64b07b50aab635508f9298e2d"
+  topic: "0x7a6dd775b9b6aa6ebde6f0c51172ef328eb9658e095364751705f28234e7257c"
+  from: 25789062
+  count: 1
+  says: "the first verifier's allowed accounts were set once since it was created: no other one"
+  for: [what, evidence-2, notes]
+- id: "dvn-only-2"
+  logs: "0x812ed64482f9080a6174b86042214c211cfc7c41"
+  topic: "0x7a6dd775b9b6aa6ebde6f0c51172ef328eb9658e095364751705f28234e7257c"
+  from: 25789017
+  count: 1
+  says: "the second verifier's allowed accounts were set once since it was created: no other one"
+  for: [what, evidence-2, notes]
 - id: "run"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/f6487c7d7d29ed779818a080bcee8cf7670aeefb/message-minters-below-10/run-goated.txt"
   says: "the run on a fork: minted acting as the two allowed accounts, and refused with one of them, or a stranger"
@@ -171,18 +185,66 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/f6487c7d7d29ed779818a080bcee8cf7670aeefb/message-minters-below-10/MintersBelow7.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "mint-any"
+  call: "0x5d7909f951436d4e6974d841316057df3a622962"
+  data: "0x13137d6500000000000000000000000000000000000000000000000000000000000076990000000000000000000000005d7909f951436d4e6974d841316057df3a62296200000000000000000000000000000000000000000000000000000000000f4240010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000c73790010000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000c7379001ffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1a44076050125825900e736c501f859c50fe728c"
+  is: "0x"
+  says: "a message for the most units it can state is accepted"
+  for: [what, justification, notes]
+- id: "delegate-owners"
+  call: "0x01663c7f4bd52da2c00ea6fbb55a004b2aa3a43d"
+  fn: "getOwners()(address[])"
+  is: ["0xcb65a52db079d65701461124a71d77e0325a3235", "0xa8fd4af2015c2edf7908373e5b2627ce413676ed", "0xbe4f5e857630273443fd1c457688e173bf1b70dc", "0x0fd8c4e2deb0f685923275cb7d07c4cb91286f5d", "0x0a1bc13b477d80611f0f48ef67b3f88b671ad5a9"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0xcb65a52db079d65701461124a71d77e0325a3235"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0xa8fd4af2015c2edf7908373e5b2627ce413676ed"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0xbe4f5e857630273443fd1c457688e173bf1b70dc"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-4"
+  code: "0x0fd8c4e2deb0f685923275cb7d07c4cb91286f5d"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-5"
+  code: "0x0a1bc13b477d80611f0f48ef67b3f88b671ad5a9"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/56fa572f2295c0c4a1e99df8fedb11abf72c905a/minter-homes-7402/README.md"
+  says: "what the home contract on Goat locks and pays out, and that sending there works"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every re-runnable check holds: two OpenDVNs with one allowed plain key each, both owned by the token's 3-of-5 Safe, which is also the delegate; the home contract's lock is a written record"
+  claims: "f09a120f0750e2b4543cbd8b99cbcb78e6a1b3b55691b675efe1efd765609cfb"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of GOATED: it mints GOATED when a message from Goat says so. The message counts once two verifiers accept it, and each takes that from one allowed account with an ECDSA key. A quantum attacker who recovers those two keys mints GOATED at will.
+This bridge mints GOATED when a message from Goat says so. Two verifiers must accept it, each from one allowed account with an ECDSA key. A quantum attacker who recovers those two keys mints GOATED at will. Sent home to Goat, they release the 109.9 million GOATED locked there.
 
 ## Evidence
 
@@ -197,6 +259,9 @@ This contract is the LayerZero bridge of GOATED: it mints GOATED when a message 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFTUpgradeable.sol line 94. The route's two verifiers are OpenDVN contracts, not LayerZero's signer-set DVNs: each calls the library for any account its owner allowed (OpenDVN.sol line 113). One account is allowed on each, 0xabee8d6b and 0x4987a03d, both plain keys that have sent transactions.
 
 A sender is set for one chain, Goat. Who can change it: 0x01663c7f, a Safe that needs 3 of 5 owners, sets the verifiers, and it also owns both OpenDVN contracts, so it can replace the allowed accounts.
+
+- Where forged GOATED can go: its home contract on Goat locks 109.9 million GOATED and pays out to whoever sends GOATED home. That message is genuine, so no further key is needed (home, read on that chain on 2 January 2027).
+- A shorter way in: none found. The Safe that can name other verifiers, and other accounts on both of these, needs three ECDSA keys. The verifiers need two.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -216,3 +281,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: where forged GOATED goes, the Safe's owners and the any-amount run added; confirmed for #7402.
