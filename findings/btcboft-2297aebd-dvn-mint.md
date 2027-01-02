@@ -2,7 +2,7 @@
 id: btcboft-2297aebd-dvn-mint
 format: 2
 title: "Forged LayerZero messages mint BTC.b without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint BTC.b at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -102,20 +102,20 @@ checks:
   fn: "owner()(address)"
   is: "0xa36b7e7894acfaa6c35a8a0ec630b71a6b8a6d22"
   says: "its owner"
-  for: [justification, action, notes]
+  for: [what, evidence-2, justification, action, notes]
 - id: "owner-safe"
   call: "0xa36b7e7894acfaa6c35a8a0ec630b71a6b8a6d22"
   fn: "getThreshold()(uint256)"
   is: 2
   says: "a Safe that needs two signatures"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "switch"
   call: "0x2297aebd383787a160dd0d9f71508148769342e3"
   data: "0xcbed8b9c0000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000006a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0xa36b7e7894acfaa6c35a8a0ec630b71a6b8a6d22"
   is: "0x"
   says: "the owner can set the verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action, notes]
 - id: "switch-other"
   call: "0x2297aebd383787a160dd0d9f71508148769342e3"
   data: "0xcbed8b9c0000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000006a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
@@ -131,32 +131,72 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/935e7e3a862bf13cd43b7e0665218e4aa88f6601/lz1-minters/Lz1Minters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "routes"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/routes.txt"
+  says: "every chain with a trusted sender, the verifiers each needs and their keys"
+  for: [what, notes]
+- id: "routes-script"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/lz1routes.py"
+  says: "the script that read them"
+  for: [notes]
+- id: "owner-owners"
+  call: "0xa36b7e7894acfaa6c35a8a0ec630b71a6b8a6d22"
+  fn: "getOwners()(address[])"
+  is: ["0x01c28a1b29098175fd5c74f6dd9225b0853325fe", "0xbc1420cad002ed3d572d0ef4ce8218e27ccf9465", "0x73d4365fca757d2b3dd4b1b981e120b77ab18050", "0xba8fbe8ede29dccd189854532b890969f5adf9ed"]
+  says: "the Safe's four owners"
+  for: [justification, notes]
+- id: "owner-key-01c28a1b"
+  code: "0x01c28a1b29098175fd5c74f6dd9225b0853325fe"
+  is: "empty"
+  says: "an owner of the Safe, a plain key"
+  for: [justification, notes]
+- id: "owner-key-bc1420ca"
+  code: "0xbc1420cad002ed3d572d0ef4ce8218e27ccf9465"
+  is: "empty"
+  says: "an owner of the Safe, a plain key"
+  for: [justification, notes]
+- id: "owner-key-73d4365f"
+  code: "0x73d4365fca757d2b3dd4b1b981e120b77ab18050"
+  is: "empty"
+  says: "an owner of the Safe, a plain key"
+  for: [justification, notes]
+- id: "owner-key-ba8fbe8e"
+  code: "0xba8fbe8ede29dccd189854532b890969f5adf9ed"
+  is: "empty"
+  says: "an owner of the Safe, a plain key"
+  for: [justification, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d4de-1099-7567-8019-90e06b12b293, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mint at OFTWithFee.sol:40; Avalanche needs 3 DVNs, 5 keys, fewest of 8 routes (routes); Safe 2 of 4, all four owners codeless, passes setConfig, others revert; run minted 0.1116"
+  claims: "0b86151277300168fc468861a101cf77be258bfbeff8e02b7b94544b31de4680"
 related: []
 ---
 
 ## What happens
 
-This LayerZero v1 bridge mints BTC.b when a message from Avalanche says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints BTC.b at will.
+This LayerZero v1 bridge mints BTC.b when a message from Avalanche or another chain says so. Five forged verifier keys on that route are enough, or two forged keys of the owner's Safe, which can switch the verifiers first. Either way a quantum attacker mints BTC.b at will.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x2297aebd383787a160dd0d9f71508148769342e3#code) mints whatever amount a delivered transfer states.
-- [LayerZero's library](https://etherscan.io/address/0x245b6e8ffe9ea5fc301e32d16f66bd4c2123eefc#readContract) lets a message from Avalanche through once three verifiers have signed it.
+- [A Safe that needs two of 4 signatures](https://etherscan.io/address/0xa36b7e7894acfaa6c35a8a0ec630b71a6b8a6d22) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0x245b6e8ffe9ea5fc301e32d16f66bd4c2123eefc#readContract) lets a message from Avalanche through once three have signed it.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/935e7e3a862bf13cd43b7e0665218e4aa88f6601/lz1-minters/run-1.txt), test keys in the verifiers' place mint 0.1116 BTC.b, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The app is on LayerZero v1's endpoint 0x66a71dce with receive library version 5, ReceiveUln301 0x245b6e8f, which takes a packet once the app's DVNs verify it; the executor then calls commitVerification, which delivers it through the v1 endpoint. The app checks the sender it trusts for the chain, and its credit mints through the token (OFTWithFee.sol line 40). The route from Avalanche needs three verifiers: 0x38027580, 0x589dedbd, 0xa59ba433; together they need five keys. A failed credit would be stored by the non-blocking app rather than revert.
+The app is on LayerZero v1's endpoint 0x66a71dce with receive library version 5, ReceiveUln301 0x245b6e8f, which takes a packet once the app's DVNs verify it; the executor then calls commitVerification, which delivers it through the v1 endpoint. The app checks the sender it trusts for the chain, and its credit mints through the token (OFTWithFee.sol line 40). The route from Avalanche needs three verifiers: 0x38027580, 0x589dedbd, 0xa59ba433; together they need five keys. Trusted senders are set for eight chains: 101 needs four verifiers, six keys; 102, 106, 108, 109, 110, 111 and 153 need these three, five keys, the fewest. A failed credit would be stored by the non-blocking app rather than revert.
 
-Who can change it: the owner, a Safe that needs two of four signatures, sets the verifiers through the app's setConfig.
+Who can change it: the owner, a Safe that needs two of four signatures, sets the verifiers through the app's setConfig. That is two keys, fewer than the route's five (switch, refused from another account).
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -170,9 +210,10 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. What the minted tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: other routes, and a pause by the team.
+- Every LayerZero v1 chain id from 101 to 459 read for a trusted sender (routes): 101, 102, 106, 108, 109, 110, 111, 153. Runs: Avalanche (run). Not run: the other routes, which need as many keys or more, and a pause by the team.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by skylenet:T-01a2d4de-1099-7567-8019-90e06b12b293 (#7467): every open route read; the front names the owner's two keys, which can switch the verifiers first (#7194).

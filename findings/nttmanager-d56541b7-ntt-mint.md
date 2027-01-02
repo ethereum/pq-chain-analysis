@@ -2,7 +2,7 @@
 id: nttmanager-d56541b7-ntt-mint
 format: 2
 title: "Forged Wormhole messages mint QBIO without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "13 forged guardian keys mint QBIO at will; the owner can add a second verifier once a post-quantum one exists."
 category: quantum-exposure
@@ -129,12 +129,12 @@ checks:
   fn: "owner()(address)"
   is: "0x3ff51200c00fd178d57269f9c06b0cbacf400a36"
   says: "its owner"
-  for: [justification, action, notes]
+  for: [what, evidence-2, justification, action, notes]
 - id: "owner-key"
   code: "0x3ff51200c00fd178d57269f9c06b0cbacf400a36"
   is: "empty"
   says: "the owner is a plain key"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "owner-sent"
   nonce: "0x3ff51200c00fd178d57269f9c06b0cbacf400a36"
   min: 46
@@ -168,23 +168,47 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/0ab04ecf7f6394caea8867c180a180ed6105dad4/ntt-minters/NttMinters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "add-transceiver"
+  call: "0xd56541b73402519ffc6ca32596ed2a1179752184"
+  data: "0x203e4a9b000000000000000000000000c0ffee0000000000000000000000000000000077"
+  from: "0x3ff51200c00fd178d57269f9c06b0cbacf400a36"
+  is: "0x"
+  says: "the owner can add a transceiver of its own"
+  for: [what, evidence-2, justification, notes]
+- id: "add-transceiver-other"
+  call: "0xd56541b73402519ffc6ca32596ed2a1179752184"
+  data: "0x203e4a9b000000000000000000000000c0ffee0000000000000000000000000000000077"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "0x118cdaa70000000000000000000000001111111111111111111111111111111111111111"
+  says: "anyone else is refused"
+  for: [what, evidence-2, notes]
+- id: "peers"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/444c8390a291bb968f56ec389aaefb07a6f174ec/minter-routes-7467/README.md"
+  says: "the peers of each manager, read for every Wormhole chain id in use"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d4de-1099-7567-8019-90e06b12b293, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only peer is Solana, one transceiver, threshold 1, 13 of 19 guardians; plain-key owner's setTransceiver passes, others refused; fork run minted 398,397,763 QBIO"
+  claims: "bd3bc609d78414376cc60f2435d7e026e7bdd609bb30997210562dfb871b8860"
 related: []
 ---
 
 ## What happens
 
-This Wormhole NTT manager mints QBIO when a transfer from Solana or another peer chain arrives. Wormhole accepts the message once 13 of its 19 guardians sign it with ECDSA keys. A quantum attacker who derives 13 of those keys mints QBIO at will.
+This Wormhole NTT manager mints QBIO when a transfer from Solana arrives. Thirteen forged guardian keys are enough on every route, or one forged key of the owner, which can add a verifier of its own first. Either way a quantum attacker mints QBIO at will.
 
 ## Evidence
 
 - [The manager](https://etherscan.io/address/0xc595ae05b8f78b1af74e38c65189e6f7554f7dff#code) is in burning mode: it mints what a delivered transfer states.
-- Its only [transceiver](https://etherscan.io/address/0x7c0c6e331fe8b7368f1497d42f4f26c575f949e2#readContract) takes what the [Wormhole core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) verifies: 13 of 19 guardian signatures.
+- [One plain key](https://etherscan.io/address/0x3ff51200c00fd178d57269f9c06b0cbacf400a36) may add transceivers. As they stand, its only [transceiver](https://etherscan.io/address/0x7c0c6e331fe8b7368f1497d42f4f26c575f949e2#readContract) takes what the [Wormhole core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) verifies: 13 of 19 guardian signatures.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/0ab04ecf7f6394caea8867c180a180ed6105dad4/ntt-minters/run-1.txt), test guardian keys mint 398,397,763 QBIO, the whole supply here again; with 12 signatures, nothing.
 
 ## Reviewer notes
@@ -193,7 +217,7 @@ This Wormhole NTT manager mints QBIO when a transfer from Solana or another peer
 
 receiveMessage on the transceiver 0x7c0c6e33 calls parseAndVerifyVM on Wormhole's core bridge, which recovers each guardian signature with ecrecover (Messages.sol line 93) and needs 13 of the 19 guardians of set 8. The transceiver checks that the message comes from its peer transceiver for the chain and hands it to the manager; one approval meets the threshold, so the manager mints QBIO in the same call (NttManager.sol line 637). The inbound limit from Solana allows 430,000,000 QBIO now; a transfer over it is queued, not refused, and anyone can complete it once the rate-limit window has passed.
 
-Who can change it: the owner, a plain key that has sent 46 transactions, can add transceivers and raise the threshold, so that a forged Wormhole message alone no longer counts.
+Who can change it: the owner, a plain key that has sent 46 transactions, can add transceivers and raise the threshold, so that a forged Wormhole message alone no longer counts. It can also add a transceiver of its own (add-transceiver, refused from another account); with the threshold at one, that transceiver alone lets a transfer through, so one key can mint, fewer than the guardians' 13.
 
 Rating: the fix is a second verifier that checks post-quantum signatures, once one exists ("A setting with nothing to switch to"): MEDIUM.
 
@@ -207,9 +231,10 @@ Rating: the fix is a second verifier that checks post-quantum signatures, once o
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the manager itself holds. What the minted tokens would sell for was not measured.
 - The run writes test-key addresses into the current guardian set's storage, standing in for an attacker who derived the guardians' keys. With one signature fewer than the quorum the delivery is refused ("no quorum").
-- Not run: the other peer chains.
+- Peers read on the manager and its transceiver for Wormhole chain ids 1 to 79, 10001 to 10009 and 40001 to 40003: 1 only (peers). Every peer comes through the one transceiver and the same guardian set, so no route needs fewer than 13 keys. Not run: the other peer chains.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by skylenet:T-01a2d4de-1099-7567-8019-90e06b12b293 (#7467): every peer read; the front names the owner's one key, which can add a verifier of its own first (#7194).
