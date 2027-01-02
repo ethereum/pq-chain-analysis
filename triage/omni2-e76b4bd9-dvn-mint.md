@@ -3,8 +3,8 @@ id: omni2-e76b4bd9-dvn-mint
 format: 2
 title: "Forged LayerZero messages mint OMNI2.0 without backing"
 status: candidate
-severity: MEDIUM
-justification: "Forged verifier keys mint OMNI2.0 at will; its owner is gone, and only LayerZero's default can switch the verifiers."
+severity: HIGH
+justification: "Forged verifier keys mint OMNI2.0 at will; its owner is renounced, so its administration cannot switch the verifiers."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Set LayerZero v1's default verifiers to ones that check post-quantum signatures, once they exist; the app's owner is renounced."
+action: "Move holders to a token whose bridge can switch to post-quantum verifiers; this app's owner is renounced."
 evidence_level: executed
 checks:
 - id: "mint"
@@ -170,7 +170,7 @@ The app is on LayerZero v1's endpoint 0x66a71dce with receive library version 5,
 
 Who can change it: nobody on the app's side: its ownership is renounced and it set no verifiers of its own, so the route follows ReceiveUln301's default, which the library's owner 0xbe010a7e (a contract of 7,197 bytes) can change in one call.
 
-Rating: one known operator's setting still switches the verifiers, but none checks post-quantum signatures today: MEDIUM, as a setting with nothing to switch to.
+Rating: nobody in the app's own administration can switch the verifiers. LayerZero's default is shared infrastructure: its owner's setting could be made, but it counts only from the day LayerZero says it will (census, 2027-01-02). HIGH.
 
 ### Checks
 
@@ -184,11 +184,8 @@ Rating: one known operator's setting still switches the verifiers, but none chec
 - Refused in the run: the same message with one verifier missing.
 - Not run: other routes, and a pause by the team.
 
-### Questions
-
-- The app's own owner is renounced; only LayerZero's default, set by its library's owner for every app on it, can switch these verifiers. Does that count as a setting (MEDIUM), or is HIGH right?
-
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: HIGH on the census's ruling (via the lead on #6611): a messaging layer's operator is shared infrastructure, not the app's administration.
