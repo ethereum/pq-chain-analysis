@@ -308,6 +308,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every re-runnable check holds: paused, and a 3-of-6 Safe can unpause and switch the verifiers; with the pause lifted the recorded run mints with test keys"
   claims: "3ae1b6b239f3656a94fe3c1850decf1d57bc560ed7cc0d48a1a5ec8c69f820c4"
+- who: "skylenet:T-01a2d4de-20f4-7587-964c-4d45cb859238, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Paused teller: its 3-of-6 Safe owner unpauses and switches verifiers (3 keys); Plume's first chain route needs 2 keys (one verifier, quorum 2); the fork run mints unpaused and refuses without keys."
+  claims: "110fdab007d02a7786dc4f8f15b6d6803268f69e12fb3a4bc162fd3761eebdef"
 related: []
 ---
 

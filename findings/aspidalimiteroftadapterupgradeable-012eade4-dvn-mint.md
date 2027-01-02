@@ -280,6 +280,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: aETH: four verifiers, six keys; a 3-of-5 Safe can switch them and sets the 500 aETH limit; withdraw is open to anyone but had 0.0008 ETH to give"
   claims: "bf0ab674f5263b49bc5c426eb013a21063aac01c9d987df2e313219675089e78"
+- who: "skylenet:T-01a2d4de-20f4-7587-964c-4d45cb859238, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Blast's route needs two keys (one verifier, quorum 2); the 3-of-5 Safe that is delegate and owner switches verifiers; the fork run mints 100 aETH with two test keys and refuses without them."
+  claims: "270c939004a4b7aa76a5987418aba5b3f0d7ed6d8752434deeb27e1214fe46f9"
 related: []
 ---
 

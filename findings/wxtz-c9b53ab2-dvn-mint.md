@@ -219,6 +219,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: WXTZ: two verifiers, four keys; a 2-of-5 Safe can switch them; on Etherlink 33,026 can come back and be changed for XTZ"
   claims: "82c575158d6e77d68a3b6c3bb2f4de2252164aadba68c94095f461da289c6ede"
+- who: "skylenet:T-01a2d4de-20f4-7587-964c-4d45cb859238, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Etherlink's route needs three keys (two verifiers, quorums 2 and 1); the 2-of-5 Safe delegate switches verifiers; runs mint 1,000,000 WXTZ from the Safe or three test keys and refuse one short."
+  claims: "49ac34b936dfc7b237179cec8c415e5a69222022db8faf96dfe257cba48ed7d1"
 related: []
 ---
 

@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: DEGEN: three verifiers, four keys; the key 0x2448e648 can switch them; the run mints the supply again; Base locks only 15 DEGEN, Degen Chain not read"
   claims: "1a21963334d520773a0118f71cb8383d45f0913d4b6f9e2bac125c4caf7daf0e"
+- who: "skylenet:T-01a2d4de-20f4-7587-964c-4d45cb859238, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Solana's route needs three keys (two verifiers, quorums 2 and 1); the plain-key delegate 0x2448e648 switches verifiers; the fork run mints 1,000,000 DEGEN with three test keys and refuses one short."
+  claims: "edcfb7c07d478de9476ae2eff11f9188c1978ac02b0dedd5e546404f90e1e062"
 related: []
 ---
 

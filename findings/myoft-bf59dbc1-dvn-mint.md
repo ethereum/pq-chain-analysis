@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EDEL: three verifiers, three keys; the key 0x9a1f4408 can switch them; the run mints the supply again; Base's contract pays out its locked tokens"
   claims: "62ed314881f31afcdbaac698096f9e1c5441ca5be6c7d3af16b18ecdbff2b115"
+- who: "skylenet:T-01a2d4de-20f4-7587-964c-4d45cb859238, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Robinhood Chain's route needs two keys (two verifiers, quorum 1 each); plain-key delegate 0x9a1f4408 switches verifiers; runs mint 1,000,000 EDEL with one key or two test keys and refuse one short."
+  claims: "4ecb79afde33384724dd08ea4faf7b8714cdd73f70e73ae3bafcf049b10d768c"
 related: []
 ---
 
