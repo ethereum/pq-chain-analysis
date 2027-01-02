@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 3444286
   whose:
   basis: held
 activity:
@@ -319,9 +319,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x91cfac7b7957e66b6a1988d670c593e65d7d36cf: verified, name SafeProxy
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $0
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $3,444,286, of it $3,444,286 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $6,375,836 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $6.4M of deposits against $2.9M of debt, so $3.5M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 
@@ -332,3 +332,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

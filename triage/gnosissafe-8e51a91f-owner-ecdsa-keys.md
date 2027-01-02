@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 943
+  usd: 3542422
   whose:
   basis: held
 activity:
@@ -288,9 +288,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x8e51a91ffa872d2cb9651f5bf310d9c3357716c0: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 3 priced tokens = $943
+- value at block 26,738,500: 0.00 ETH + 3 priced tokens = $3,542,422, of it $3,541,479 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $4,557,210 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $4.6M of deposits against $1.0M of debt, so $3.5M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $10.6M and took out $13.0M. 0xf91dc62e, whose ETH was most of the ETH an owner ran the Safe with, left $2.2M. So the owners' side has nothing left. Other accounts left $13.0M, the largest 0x724c9851 with $4.3M, and nothing shows whose that is.
@@ -305,3 +305,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: `whose` left open and the card back to a candidate: the owners have nothing left in the Safe by what they paid in and took out (#6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
