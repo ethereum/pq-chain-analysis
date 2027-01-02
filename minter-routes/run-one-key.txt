@@ -1,0 +1,351 @@
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 50.51s
+Compiler run successful!
+
+Ran 42 tests for test/OneKey.t.sol:OneKey
+[PASS] test_06903ae1() (gas: 366578)
+Logs:
+  may set the verifiers: 0x6a0511a260535F97dEe4058ebA66ed1268066a2b
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_0a9e3dde() (gas: 370734)
+Logs:
+  may set the verifiers: 0xFb1Fd7048522299d64Db0c88c59412e54CCD60c2
+  its code, bytes: 171
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_0afa4be6() (gas: 460285)
+Logs:
+  may set the verifiers: 0x1Bb0B2666eDD827F74B558136fdbE69e4EcEc5Fd
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_147bde4f() (gas: 430927)
+Logs:
+  may set the verifiers: 0x3Af3e85f4f97De7AD0f000B724Fb77fE5ffc024B
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000
+  supply grew, raw: 1000000
+
+[PASS] test_17205fab() (gas: 422925)
+Logs:
+  may set the verifiers: 0x17f116AdbD4058869D5798aE3E9Fd1C39Bd4B9F5
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_1ba86bb1() (gas: 463633)
+Logs:
+  may set the verifiers: 0x3885be006eBA7A7F5D555B4F78F237536700D1b1
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_2282c726() (gas: 430140)
+Logs:
+  may set the verifiers: 0xe04b57152BeC6E59732119a6f9717CAC45bf5c0A
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000
+  supply grew, raw: 1000000
+
+[PASS] test_27f6c828() (gas: 415576)
+Logs:
+  may set the verifiers: 0xAF4fCE2984Fb307a368f3Ff01f900909956595C0
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_288741b4() (gas: 425297)
+Logs:
+  may set the verifiers: 0xb45b6024d8e40d47D5DA103F4c900C0aD17484dE
+  its code, bytes: 23
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_28d38df6() (gas: 396922)
+Logs:
+  may set the verifiers: 0xE970786571e5a74B31494E74Af7635fF0ba1C31d
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_2be056e5() (gas: 425077)
+Logs:
+  may set the verifiers: 0x661Fc5F28A783EA5486d0d171ABb3BB5F444b53e
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_319a3d45() (gas: 388223)
+Logs:
+  may set the verifiers: 0xc1364aD857462e1B60609D9e56b5E24C5c21a312
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_3f690f43() (gas: 372078)
+Logs:
+  may set the verifiers: 0xc1364aD857462e1B60609D9e56b5E24C5c21a312
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_4b948d64() (gas: 369257)
+Logs:
+  may set the verifiers: 0x7a0CCeb3B172ec11eaff88715eF7246a1abbb4D2
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_69b1ac63() (gas: 365178)
+Logs:
+  may set the verifiers: 0xab315111F5cC2D069Ff3421a1D632317B962D600
+  its code, bytes: 171
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_6bf7788e() (gas: 373012)
+Logs:
+  may set the verifiers: 0x200B7EFa13411528e313C6B988479168323DFD36
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000
+  supply grew, raw: 1000000
+
+[PASS] test_7a486f80() (gas: 407853)
+Logs:
+  may set the verifiers: 0x47345BB878501Cc204d6E7d13D74ce159f287C55
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000
+  supply grew, raw: 1000000
+
+[PASS] test_82a605d6() (gas: 424673)
+Logs:
+  may set the verifiers: 0xF80aa0272DAB45e54b1DC2b4473c589A0aAde92A
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_911eb8e7() (gas: 370040)
+Logs:
+  may set the verifiers: 0x1d28456F4b846dc625f30C820a58Da60e08B7760
+  its code, bytes: 23
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_915424ac() (gas: 454210)
+Logs:
+  may set the verifiers: 0x06C7d8111325D5080443e811499847b6115Ce0Bb
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_9cab7ede() (gas: 454793)
+Logs:
+  may set the verifiers: 0xaA953F6F7EEB5a2E461563B0D1102BfAf62dFC61
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000
+  supply grew, raw: 1000000
+
+[PASS] test_a2c323fe() (gas: 438794)
+Logs:
+  may set the verifiers: 0x3Af3e85f4f97De7AD0f000B724Fb77fE5ffc024B
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000
+  supply grew, raw: 1000000
+
+[PASS] test_a98b4a70() (gas: 374209)
+Logs:
+  may set the verifiers: 0x5C2Affd48B26CB604c555B158EECAa4F8ED30093
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_b8f28c60() (gas: 369893)
+Logs:
+  may set the verifiers: 0x0AB8FD29aAd54e70C38E9eD916e8Bc2815671F87
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[FAIL: AccessControl: account 0xb9d852a3f9b3a82e243faab0272604102a111e1a is missing role 0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6] test_b9d852a3() (block: 26738500) (gas: 405550)
+Logs:
+  may set the verifiers: 0x5C3cd52996a93E19BAdd02Af73987874a8a5553C
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+
+[PASS] test_bbe6aab0() (gas: 450376)
+Logs:
+  may set the verifiers: 0xbecf04E2348D00885C62d97D9629c99E581FE00f
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000
+  supply grew, raw: 1000000
+
+[PASS] test_c6507ef1() (gas: 423934)
+Logs:
+  may set the verifiers: 0xE9F9f43F89e4C375DBEB845477b35DBE3ccBe4c6
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000
+  supply grew, raw: 1000000
+
+[PASS] test_d09ede55() (gas: 462842)
+Logs:
+  may set the verifiers: 0x3Af3e85f4f97De7AD0f000B724Fb77fE5ffc024B
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_d0c3a7d0() (gas: 453497)
+Logs:
+  may set the verifiers: 0xd93826BB299765c87D13AeBa2A7E5d9B27A03956
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000
+  supply grew, raw: 1000000
+
+[PASS] test_d3e53499() (gas: 373370)
+Logs:
+  may set the verifiers: 0xb21Fd2a619C1c94c00B07F5214d6A30d6d313724
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_d445c65e() (gas: 405505)
+Logs:
+  may set the verifiers: 0xf8553c8552f906C19286F21711721E206EE4909E
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000
+  supply grew, raw: 1000000
+
+[PASS] test_d450db31() (gas: 392421)
+Logs:
+  may set the verifiers: 0x646c7089bfEca23C2278b3848daE78d7b5d8B74d
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_d459eced() (gas: 369871)
+Logs:
+  may set the verifiers: 0x681a12a2e496FBe469092D7aD029fF3B8cEFaaFb
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_d88611a6() (gas: 460689)
+Logs:
+  may set the verifiers: 0x03A1b656565E7c20aA4fadD4338f5Fa73585a62b
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_e0f9483d() (gas: 446824)
+Logs:
+  may set the verifiers: 0x3F09AA24004082A1FA799517a6cB32233CB387fe
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000
+  supply grew, raw: 1000000
+
+[PASS] test_ea9a89b0() (gas: 417308)
+Logs:
+  may set the verifiers: 0xD73E844755b3d09DB80a277adCa00F9B4B2833e5
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000
+  supply grew, raw: 0
+
+[PASS] test_eb53dcd0() (gas: 471115)
+Logs:
+  may set the verifiers: 0xCf3783ABaF4A11da1382F0c49748Fa87a1b6b739
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000
+  supply grew, raw: 1000000
+
+[PASS] test_f2c88757() (gas: 430793)
+Logs:
+  may set the verifiers: 0x6234E951F488784AECD82963e896EC896360e5Fa
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_f3a42b2b() (gas: 466869)
+Logs:
+  may set the verifiers: 0x5aAbbD895F7D173d2923Ee433B871c1507e67e9f
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_f8750b54() (gas: 402555)
+Logs:
+  may set the verifiers: 0xb8Ce31ad8bAD26e88Db17e68F695C64f67AD31EB
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_f954a83d() (gas: 424647)
+Logs:
+  may set the verifiers: 0xE752dd24ADc87395451AC6c7D906A89d9d195cfe
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+[PASS] test_f9fa60ef() (gas: 427101)
+Logs:
+  may set the verifiers: 0x59d8e70A74EbED2247814c648b79daC507ae7bA8
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  it got, raw: 1000000000000000000
+  supply grew, raw: 1000000000000000000
+
+Suite result: FAILED. 41 passed; 1 failed; 0 skipped; finished in 596.51s (596.50s CPU time)
+
+Ran 1 test suite in 596.76s (596.51s CPU time): 41 tests passed, 1 failed, 0 skipped (42 total tests)
+
+Failing tests:
+Encountered 1 failing test in test/OneKey.t.sol:OneKey
+[FAIL: AccessControl: account 0xb9d852a3f9b3a82e243faab0272604102a111e1a is missing role 0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6] test_b9d852a3() (block: 26738500) (gas: 405550)
+
+Encountered a total of 1 failing tests, 41 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 1 failed test
+Tip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger
