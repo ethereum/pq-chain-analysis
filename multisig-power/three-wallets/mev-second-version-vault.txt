@@ -1,0 +1,17 @@
+Ran 1 test for test/Owners.t.sol:OwnersV2
+[PASS] test_owner() (gas: 4057061)
+Logs:
+  owner signatures needed: 2
+  test keys that are not owners: refused
+  one forged key short: refused
+  longest wait, seconds: 259200
+  ----
+  vault, first digits of address: 2491417421
+  holds, whole tokens: 131508
+  moved from a real market, whole tokens: 117648
+  moved from a real market, whole tokens: 13464
+  ATTACKER TOOK, whole tokens: 131113
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 29.98s (29.82s CPU time)
+
+Ran 1 test suite in 29.99s (29.98s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

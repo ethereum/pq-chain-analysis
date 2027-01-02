@@ -1,0 +1,76 @@
+Ran 1 test for test/OwnersV1.t.sol:OwnersV1
+[PASS] test_owner_v1() (gas: 21913533)
+Logs:
+  owner signatures needed: 2
+  test keys that are not owners: refused
+  one forged key short: refused
+  longest wait, seconds: 259200
+  ----
+  vault: 0x1265a81d42d513Df40d0031f8f2e1346954d665a
+  holds, whole tokens: 8301630
+  no guardian
+  nothing could move
+  ----
+  vault: 0x28d24D4380B26A1Ef305Ad8D8DB258159E472F33
+  holds, whole tokens: 617173
+  its guardian, silent in this run, could have cancelled: 0x6e9d65eC80D69b1f508560Bc7aeA5003db1f7FB7
+  moved from a real market, whole tokens: 216916
+  ATTACKER TOOK, whole tokens: 216916
+  ----
+  vault: 0x34eCe536d2ae03192B06c0A67030D1Faf4c0Ba43
+  holds, whole tokens: 42713
+  no guardian
+  moved from a real market, whole tokens: 24090
+  ATTACKER TOOK, whole tokens: 24090
+  ----
+  vault: 0x5593bf07cB1aDa24462EF23240c530441BBAd3e8
+  holds, whole tokens: 3800
+  no guardian
+  moved from a real market, whole tokens: 2291
+  moved from a real market, whole tokens: 30
+  moved from a real market, whole tokens: 844
+  ATTACKER TOOK, whole tokens: 3165
+  ----
+  vault: 0x749794E985Af5a9A384B9cEe6D88DaB4CE1576A1
+  holds, whole tokens: 871461
+  its guardian, silent in this run, could have cancelled: 0x66Ed8855B47E0D6E6aDa3ADc9B14900e81dE4da1
+  moved from a real market, whole tokens: 0
+  moved from a real market, whole tokens: 0
+  moved from a real market, whole tokens: 0
+  ATTACKER TOOK, whole tokens: 0
+  ----
+  vault: 0x9a8bC3B04b7f3D87cfC09ba407dCED575f2d61D8
+  holds, whole tokens: 224
+  its guardian, silent in this run, could have cancelled: 0x777498D046d593F747Fd5884A73B3b9964479711
+  moved from a real market, whole tokens: 0
+  moved from a real market, whole tokens: 224
+  moved from a real market, whole tokens: 0
+  ATTACKER TOOK, whole tokens: 224
+  ----
+  vault: 0xd41830d88dfD08678b0B886E0122193d54b02Acc
+  holds, whole tokens: 14656
+  its guardian, silent in this run, could have cancelled: 0x6e9d65eC80D69b1f508560Bc7aeA5003db1f7FB7
+  moved from a real market, whole tokens: 14654
+  moved from a real market, whole tokens: 1
+  ATTACKER TOOK, whole tokens: 14656
+  ----
+  vault: 0xD50DA5F859811A91fD1876C9461fD39c23C747Ad
+  holds, whole tokens: 468502
+  its guardian, silent in this run, could have cancelled: 0x6e9d65eC80D69b1f508560Bc7aeA5003db1f7FB7
+  moved from a real market, whole tokens: 468485
+  moved from a real market, whole tokens: 8
+  ATTACKER TOOK, whole tokens: 468493
+  ----
+  vault: 0xd63070114470f685b75B74D60EEc7c1113d33a3D
+  holds, whole tokens: 1758039
+  its guardian, silent in this run, could have cancelled: 0x6e9d65eC80D69b1f508560Bc7aeA5003db1f7FB7
+  moved from a real market, whole tokens: 898413
+  moved from a real market, whole tokens: 128908
+  moved from a real market, whole tokens: 48
+  moved from a real market, whole tokens: 4267
+  moved from a real market, whole tokens: 249078
+  ATTACKER TOOK, whole tokens: 1280716
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 375.50s (375.48s CPU time)
+
+Ran 1 test suite in 375.57s (375.50s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

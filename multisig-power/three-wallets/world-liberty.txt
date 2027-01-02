@@ -1,0 +1,50 @@
+Ran 1 test for test/Wlfi.t.sol:Wlfi
+[PASS] test_all_at_once() (gas: 5636100)
+Logs:
+  owner signatures needed: 3
+  the Safe itself
+    address: 0x5be9a4959308A0D0c7bC0870E319314d8D957dBB
+    WLFI, whole: 17638158289
+    USD1, whole: 10039915
+  a Safe whose one owner is this Safe
+    address: 0x9E8F9A6EA64cBBA627749De83C32d2096ba0C787
+    WLFI, whole: 500000000
+    USD1, whole: 0
+  a Safe whose one owner is this Safe
+    address: 0x284cF133aa570F29DA0961BE897dbBb2a37962f8
+    WLFI, whole: 401963354
+    USD1, whole: 0
+  a Safe whose one owner is this Safe
+    address: 0xFef30c262676dE9AF5e5E9Ba999cF774000b14B4
+    WLFI, whole: 7154970754
+    USD1, whole: 0
+  a Safe whose one owner is this Safe
+    address: 0xEBf7497F4276610e57B7382C3b41E565E08bF394
+    WLFI, whole: 378310214
+    USD1, whole: 0
+  a Safe whose one owner is this Safe
+    address: 0x75ea96e5f51Feb4dbb8460c602A5aA3Ef8f4ef14
+    WLFI, whole: 0
+    USD1, whole: 365481
+  the vesting contract
+    address: 0x74B4f6A2E579D730aAcb9dD23cfbbAEb95029583
+    WLFI, whole: 46114208802
+    USD1, whole: 0
+  the staking contract
+    address: 0x196feE96efeAAd585483A6d950e70286B6851923
+    WLFI, whole: 498186276
+    USD1, whole: 1425000
+  the WLFI pool of CCIP
+    address: 0xc785D05961B3C537cAC11f1D496876a255F6D650
+    WLFI, whole: 1269060342
+    USD1, whole: 0
+  test keys that are not owners: refused
+  one forged key short: refused
+  all of it in one transaction, with no wait
+  ATTACKER TOOK, WLFI, whole: 73954858034
+  ATTACKER TOOK, USD1, whole: 11830396
+  left in the nine contracts, WLFI, whole: 0
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 86.96s (86.71s CPU time)
+
+Ran 1 test suite in 87.13s (86.96s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
