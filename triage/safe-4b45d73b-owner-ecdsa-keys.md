@@ -275,6 +275,40 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/3fc0226291193118c1c37c43da4e5b25d6fa5b66/safe-cards/whose/group-n2.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
+- id: aave4-supplied
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  fn: "getUserSuppliedAssets(uint256,address)(uint256)"
+  args: [12, "0x4b45d73b83686e69d08e61105fdb7f7b51f41bc1"]
+  is: 13837812349956466982846747
+  says: "the Safe has 13,837,812 frxUSD lent on Aave v4"
+  for: [what, notes]
+- id: aave4-asset
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  data: "0x77778db3000000000000000000000000000000000000000000000000000000000000000c"
+  is: "0x000000000000000000000000cacd6fd266af91b8aed52accc382b4e165586e29000000000000000000000000cca852bc40e560adc3b1cc58ca5b55638ce826c9000000000000000000000000000000000000000000000000000000000000000900000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000"
+  says: "that reserve is frxUSD: the reserve's first word names it"
+  for: [what, notes]
+- id: aave4-debt
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  fn: "getUserTotalDebt(uint256,address)(uint256)"
+  args: [12, "0x4b45d73b83686e69d08e61105fdb7f7b51f41bc1"]
+  is: 0
+  says: "the Safe owes nothing on that reserve"
+  for: [notes]
+- id: aave4-withdraw
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  data: "0x0ad58d2f000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000041a522386d9b95c0000000000000000000000000000004b45d73b83686e69d08e61105fdb7f7b51f41bc1"
+  from: "0x4b45d73b83686e69d08e61105fdb7f7b51f41bc1"
+  is: "0x000000000000000000000000000000000000000000040da5c01948e553d4f0d4000000000000000000000000000000000000000000041a522386d9b95c000000"
+  says: "the Safe can withdraw 4,960,000 frxUSD at the block; the rest is lent out"
+  for: [what, notes]
+- id: aave4-withdraw-stranger
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  data: "0x0ad58d2f000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000041a522386d9b95c0000000000000000000000000000004b45d73b83686e69d08e61105fdb7f7b51f41bc1"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can withdraw it for the Safe"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -287,7 +321,7 @@ related: [gnosissafe-e0d77552-owner-ecdsa-keys, gnosissafe-8306300f-owner-ecdsa-
 
 ## What happens
 
-This Safe runs any transaction that three of its six owners sign. All six owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, 2,499,339 sfrxUSD among it. Four of the same keys also open three more Safes.
+This Safe runs any transaction that three of its six owners sign. All six owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 13,837,812 frxUSD lent on Aave v4, 4.96 million at once, and 2,499,339 sfrxUSD. Four of these keys open three more Safes.
 
 ## Evidence
 
@@ -299,23 +333,19 @@ This Safe runs any transaction that three of its six owners sign. All six owners
 
 ### Mechanism
 
-execTransaction hashes the call with the Safe's nonce, has checkNSignatures count 3 valid owner approvals, then runs any call or delegatecall. An ordinary signature is recovered with ecrecover, and the address only has to be an owner; the owner's own account is never asked. A contract owner is asked through isValidSignature(bytes,bytes), but only when the submitter picks that form.
+execTransaction hashes the call with the Safe's nonce, has checkNSignatures count 3 valid owner approvals, then runs any call or delegatecall. An ordinary signature is recovered with ecrecover, and the address only has to be an owner. A contract owner can answer through isValidSignature(bytes,bytes).
 
 Rating: the owners can fix it in place by swapping each key for a contract that checks a post-quantum signature. MEDIUM.
 
 ### Checks
 
-- eth_getCode at block 26,740,000: 171 bytes
 - Safe proxy: slot 0 at block 26,740,000 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,740,000: no answer
 - Sourcify for 0x4b45d73b83686e69d08e61105fdb7f7b51f41bc1: verified, name GnosisSafeProxy
-- Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,740,000: 0.10 ETH + 1 priced token = $2,693
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: CRV $3k. `value.usd` doesn't count ffrxUSD(sfrxETH)-58 $4.38M, sfrxUSD $3.07M, KPKfrxUSD $1.61M, frxUSDUSDT $1.01M, ffrxUSD(sfrxUSD)-69 $625k, ffrxUSD(WFRAX)-68 $454k, sfrscrvUSD $200k. DefiLlama prices the tokens that our list lacks, for the time of block 26,740,000 (2026-12-30 02:00 UTC); a vault share is its rate times that price.
+- Lent on Aave v4, which our tool doesn't read: 13,837,812 frxUSD on reserve 12 of spoke 0x94e7a5dc, with nothing owed there (aave4-supplied, aave4-asset, aave4-debt). At the block the Safe could withdraw 4,960,000 of it at once, because borrowers had the rest, and a stranger none (aave4-withdraw, aave4-withdraw-stranger). `value.usd` leaves it out.
 - Shared keys: one forgery of four keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0xe0d77552 (gnosissafe-e0d77552-owner-ecdsa-keys); 0x8306300f (gnosissafe-8306300f-owner-ecdsa-keys); 0x56398b89, $1.5M.
-- The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0xb1748c79, a wallet contract tied to the owners, paid in $5.7M; where that came from isn't read, so it doesn't count as theirs. No owner was ever removed. By how withdrawals are counted, 32 to 48% of today's money would be tokens minted in transactions an owner sent. But no owner paid in, and what was given for those tokens isn't shown. It shares three owners with 0xb1748c79, which Frax's own code lists as its Comptrollers. Nothing shows whose the money is.
 
 ### Questions
@@ -326,3 +356,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
 - 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).
+- 2027-01-02: the front, a check and the notes name the 13,837,812 frxUSD it has lent on Aave v4, which the filing had missed (#7515).

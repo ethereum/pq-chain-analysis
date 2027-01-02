@@ -226,6 +226,40 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/368c9a00388d6734fc673bd23859b54980a4a1e4/safe-cards/whose/group-b2.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [notes]
+- id: aave4-supplied
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  fn: "getUserSuppliedAssets(uint256,address)(uint256)"
+  args: [8, "0x54eef34da49a78ca8fd6cb490db3dd08dfdec245"]
+  is: 502463611896
+  says: "the Safe has 502,463 USDT lent on Aave v4"
+  for: [what, notes]
+- id: aave4-asset
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  data: "0x77778db30000000000000000000000000000000000000000000000000000000000000008"
+  is: "0x000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000cca852bc40e560adc3b1cc58ca5b55638ce826c9000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000001"
+  says: "that reserve is USDT: the reserve's first word names it"
+  for: [what, notes]
+- id: aave4-debt
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  fn: "getUserTotalDebt(uint256,address)(uint256)"
+  args: [8, "0x54eef34da49a78ca8fd6cb490db3dd08dfdec245"]
+  is: 0
+  says: "the Safe owes nothing on that reserve"
+  for: [notes]
+- id: aave4-withdraw
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  data: "0x0ad58d2f000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000074fd2a43f800000000000000000000000054eef34da49a78ca8fd6cb490db3dd08dfdec245"
+  from: "0x54eef34da49a78ca8fd6cb490db3dd08dfdec245"
+  is: "0x000000000000000000000000000000000000000000000000000000723f3d5ff100000000000000000000000000000000000000000000000000000074fd2a43f8"
+  says: "the Safe itself can withdraw all 502,463 USDT"
+  for: [what, notes]
+- id: aave4-withdraw-stranger
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  data: "0x0ad58d2f000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000074fd2a43f800000000000000000000000054eef34da49a78ca8fd6cb490db3dd08dfdec245"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can withdraw it for the Safe"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-02
@@ -238,7 +272,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that two of its two owners sign. All two owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 560,804 aEthUSDC.
+This Safe runs any transaction that both its owners sign. Both are ECDSA keys. A quantum attacker who derives both can take all it holds, above all 560,804 aEthUSDC and 502,463 USDT it has lent on Aave v4.
 
 ## Evidence
 
@@ -265,6 +299,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,740,000: 171.17 ETH + 6 priced tokens = $1,377,844, of it $1,092,622 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: aEthUSDC $561k, aEthUSDT $532k, ETH $264k, CRV $15k, USDC $7k. `value.usd` doesn't count liquidUSD $503k, cUSDCv3 $20k, BUSD $20k. Those prices are DefiLlama's for the time of block 26,740,000 (2026-12-30 02:00 UTC).
+- Lent on Aave v4, which our tool doesn't read: 502,463 USDT on reserve 8 of spoke 0x94e7a5dc, with nothing owed there (aave4-supplied, aave4-asset, aave4-debt). The Safe can withdraw all of it and a stranger can't (aave4-withdraw, aave4-withdraw-stranger). `value.usd` leaves it out.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x95336f23 paid in $27k; the owners took out nothing. 0x6265aad8 paid in $43k, and gave an owner most of its ETH before that owner ran the Safe. 0xa28cfaed, a wallet contract tied to the owners, paid in $13k; where that came from isn't read, so it doesn't count as theirs. No owner was ever removed. Of what it holds today, about 1% is shown to be the owners'. The rest came from other accounts, the most from 0x5041ed75 ($1.7M), 0x4ca9a8d4 ($1.5M), 0xe8d488bc ($700k). Nothing shows whose that is.
 
@@ -275,3 +310,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: the front, a check and the notes name the 502,463 USDT it has lent on Aave v4, which the filing had missed (#7515).

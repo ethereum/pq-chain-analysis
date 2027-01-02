@@ -269,6 +269,40 @@ checks:
   has: "0000000000000000000000000000000000000000026c62ad77dc602dae000000"
   says: "750,000,000 IQ were minted to this Safe"
   for: [whose, notes]
+- id: aave4-supplied
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  fn: "getUserSuppliedAssets(uint256,address)(uint256)"
+  args: [12, "0x56398b89d53e8731bca8c1b06886cfb14bd6b654"]
+  is: 1091092362392750528359692
+  says: "the Safe has 1,091,092 frxUSD lent on Aave v4"
+  for: [what, notes]
+- id: aave4-asset
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  data: "0x77778db3000000000000000000000000000000000000000000000000000000000000000c"
+  is: "0x000000000000000000000000cacd6fd266af91b8aed52accc382b4e165586e29000000000000000000000000cca852bc40e560adc3b1cc58ca5b55638ce826c9000000000000000000000000000000000000000000000000000000000000000900000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000"
+  says: "that reserve is frxUSD: the reserve's first word names it"
+  for: [what, notes]
+- id: aave4-debt
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  fn: "getUserTotalDebt(uint256,address)(uint256)"
+  args: [12, "0x56398b89d53e8731bca8c1b06886cfb14bd6b654"]
+  is: 0
+  says: "the Safe owes nothing on that reserve"
+  for: [notes]
+- id: aave4-withdraw
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  data: "0x0ad58d2f000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000e70c3c48b51d483b6d0c00000000000000000000000056398b89d53e8731bca8c1b06886cfb14bd6b654"
+  from: "0x56398b89d53e8731bca8c1b06886cfb14bd6b654"
+  is: "0x00000000000000000000000000000000000000000000e4428a5aa11c8c2e784500000000000000000000000000000000000000000000e70c3c48b51d483b6d0c"
+  says: "the Safe itself can withdraw all 1,091,092 frxUSD"
+  for: [what, notes]
+- id: aave4-withdraw-stranger
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  data: "0x0ad58d2f000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000e70c3c48b51d483b6d0c00000000000000000000000056398b89d53e8731bca8c1b06886cfb14bd6b654"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can withdraw it for the Safe"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
@@ -282,12 +316,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-5 Safe with five ECDSA owners, no module or guard, ecrecover checks membership only, three test keys move the sfrxUSD and WBTC while the real owners refuse; IQ's own supply script and parithosh's counts back operator."
   claims: "1c0be8201a2a3480107418a224e61f1ebf1d33bfc0d4dadfb91f1563383d6c2a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify --value equals the file; the Aave v4 reads match the text (1,091,092 frxUSD supplied, no debt, Safe can withdraw, stranger reverts); whose stays operator (own deposits); nothing else changed."
+  claims: "08d00e72573575f8c6edfaf479442c46dba42165fa1239125596888d9cb7bdeb"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction that three of its five owners sign. All five owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 3,861,034 sfrxUSD and 30.35 WBTC.
+This Safe runs any transaction that three of its five owners sign. All five owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 3,861,034 sfrxUSD, 30.35 WBTC and 1,091,092 frxUSD it has lent on Aave v4.
 
 ## Evidence
 
@@ -310,7 +350,8 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 25.99 ETH + 4 priced tokens = $1,502,364, of it $1 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money. The card names no canceller, guardian or pause, so there is nothing of the kind for forged keys to remove.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: sfrxUSD $4.7M, WBTC $1.5M, IQ $323k, KRWQ $140k, KRWQfrxUS $84k, ETH $40k, frxUSD $36k; $6.9M in all. `value.usd` counts only ETH and the tokens our tool prices, so it leaves out sfrxUSD ($4.7M), IQ ($323k), KRWQ ($140k), KRWQfrxUS ($84k), frxUSD ($36k).
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: sfrxUSD $4.7M, WBTC $1.5M, IQ $323k, KRWQ $140k, KRWQfrxUS $84k, ETH $40k, frxUSD $36k; $6.9M in all, beside what it lends on Aave v4 (next point). `value.usd` counts only ETH and the tokens our tool prices, so it leaves out sfrxUSD ($4.7M), IQ ($323k), KRWQ ($140k), KRWQfrxUS ($84k), frxUSD ($36k).
+- Lent on Aave v4, which our tool doesn't read: 1,091,092 frxUSD on reserve 12 of spoke 0x94e7a5dc, with nothing owed there (aave4-supplied, aave4-asset, aave4-debt). The Safe can withdraw all of it and a stranger can't (aave4-withdraw, aave4-withdraw-stranger). `value.usd` leaves it out.
 - Whose money: IQ's own supply script names this Safe BrainDAO and takes its IQ balance out of IQ's circulating supply (check named). Parithosh's counts to block 26,740,000 (check counts): 2,753,317,671 IQ were minted to it; 0xaca39b18 paid in 30 WBTC, 4,051 sfrxETH, 18,065,811 FRAX and 3,273,980,206 IQ; exchange accounts paid the rest of its IQ. A project's own treasury or budget is its own money (the census on #6753), so the money is read as the operator's.
 - The simulation writes test keys into the owner list and changes nothing else.
 
@@ -319,3 +360,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2027-01-01: filed for #6610, from the list of Safes of $1M to $2M without a card.
 - 2027-01-01: `whose` is the operator: the project names this Safe as its own (#6610).
 - 2027-01-01: confirmed; owners, threshold and the run re-read at block 26,740,000, whose read from the project's own supply script and parithosh's counts.
+- 2027-01-02: the front, a check and the notes name the 1,091,092 frxUSD it has lent on Aave v4, which the filing had missed (#7515).
