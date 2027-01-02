@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Move holders to a token whose bridge can switch to post-quantum verifiers; this app's owner is renounced."
+action: "Ask LayerZero to set post-quantum default verifiers once they exist, or move holders to a new token; this app's owner is renounced."
 evidence_level: executed
 checks:
 - id: "mint"
