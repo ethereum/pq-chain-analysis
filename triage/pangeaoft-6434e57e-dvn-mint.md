@@ -3,8 +3,8 @@ id: pangeaoft-6434e57e-dvn-mint
 format: 2
 title: "Forged bridge messages mint PANGEA through verifiers pinned at launch"
 status: candidate
-severity: CRITICAL
-justification: "Forged verifier keys mint tokens at will, and nothing read here shows an account that can change the verifiers."
+severity: HIGH
+justification: "Forged verifier keys mint at will and dilute holders; nobody can change the verifiers, and no pool is held."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -24,7 +24,7 @@ contract:
   admin: "0x30e1e81772aa21a2e7924ea448062d52ff55d52c"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -175,9 +175,9 @@ PANGEA is a LayerZero token: it mints PANGEA when a message from Solana says so.
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85. On the route run, Solana, that takes no required verifier and two of five optional ones: 0x38027580, 0x589dedbd. Together they need four keys. Each verifier is a contract that recovers its own signers with ECDSA. totalSupply() returns a figure the platform reports; localSupply() is the sum of the balances here, which a mint moves.
 
-Who can change it: the endpoint lets the delegate, the launch factory 0x1d583e6e, set the verifiers; its source says it pins each route at launch and never calls the endpoint for that token again. The owner, a LaunchOwner contract 0x30e1e817, has no setDelegate and its peers are sealed. Nothing read here shows an account that can change the verifiers.
+Who can change it: the endpoint lets the delegate, the launch factory 0x1d583e6e, set the verifiers; its source says it pins each route at launch and never calls the endpoint for that token again. The owner, a LaunchOwner contract 0x30e1e817, has no setDelegate and its peers are sealed. So nobody can change the verifiers, as read from the chain.
 
-Rating: nobody who administers the token is shown able to change its verification, so it is rated as if nobody can ("Severity", step 4), and a forged message mints to one account: CRITICAL. The verifiers' own admins could act on their verifiers, but they are outside the token's administration, which is no fix ("A fix").
+Rating: the token holds nothing and releases no pooled funds; a forged mint creates new units, so the loss falls on holders by dilution and on whoever buys the minted tokens. What holders hold stays forgeable whatever each does with his own account, in a contract that cannot change, and the only fix is a new token that an issuer deploys and every holder moves to: HIGH. It would be CRITICAL only with a shown escrow or reserve that the forged mint can redeem, such as a lockbox on Solana holding real PANGEA; none is shown. The verifiers' own admins could act on their verifiers, but they are outside the token's administration, which is no fix ("A fix").
 
 ### Checks
 
@@ -191,11 +191,8 @@ Rating: nobody who administers the token is shown able to change its verificatio
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
 
-### Questions
-
-- The rating: CRITICAL rests on step 4, since nobody is shown able to change the verifiers. Is that the right row for a minter, whose forged mint dilutes holders while the contract itself holds nothing?
-
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26738500.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611, fifth batch); judgment, checks and run written.
+- 2027-01-02: re-rated from CRITICAL to HIGH by the census ruling on #7302 (2027-01-01), step 3: no pooled funds the contract holds or can release, and holders' own tokens stay forgeable in a contract that cannot change; `whose` set to users.

@@ -311,10 +311,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - An owner that is itself a Safe is not needed for the attack: the plain keys are enough. Its own owners have to swap their keys too, or the owners replace it.
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: TheDAO $6.28M. `value.usd` counts none of it: our tool has no price for it.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: 390,645 TheDAO ($6.00M). The price is DefiLlama's for the time of block 26,740,000 (2026-12-30 02:00 UTC). `value.usd` counts none of it: our tool has no price for it. It also holds 49.3 SAI and 18.8 DGD.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. One former owner counts as owner. The DAO fund's own website code lists this Safe as `ogCuratorsMultisig` among its treasury addresses (check named-by). The TheDAO tokens came from the fund's other Safe, 0x5256d6d9, listed beside it (check paid-by). So it is read as the fund's own treasury.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: what it holds outside our price list now has the number of tokens, and DefiLlama's price at the block's time (#7395).
