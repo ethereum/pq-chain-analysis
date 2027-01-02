@@ -17,3 +17,5 @@ Each token is a proxy, and the Safe owns the contract that may change its code. 
 **EIGEN.** The Safe `0x369e6f59` has two owners, and one is enough. The 9-of-13 Safe `0xfea47018` is one of them, so nine keys act at once. The other is the timelock `0xc06fd4f8`, whose orders come from the 3-of-5 Safe `0x461854d8`: three keys act after ten days. The run refuses the order one second before the wait ends. Who can stop it on the long way is on the card `gnosissafe-369e6f59-admin-owner-keys`.
 
 **bUSD0.** The contract holds 476,406,256 USD0, one for each bUSD0. The same Safe can already replace USD0's code, so these are not counted again.
+
+**FDUSD needs no new code.** Its Safe is also the token's owner, and `mint` is for the owner alone. In a run of its own, four test keys mint 10 billion FDUSD in one call (`test_fdusd_mint`). The owner can also pause the token and freeze accounts, so a thief who has the four keys first can stop anyone from using it.

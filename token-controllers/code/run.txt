@@ -53,6 +53,15 @@ Logs:
   made-up tokens the attacker holds: 10000000000
   with the real code back, he sends all of it on
 
+[PASS] test_fdusd_mint() (gas: 631932)
+Logs:
+  owners: 6
+  keys needed: 4
+  the real owners' Safe, one key fewer and a stranger are refused
+  all of it before, whole tokens: 187442599
+  made-up tokens the attacker holds: 10000000000
+  he sends all of it on
+
 [PASS] test_linea() (gas: 979184)
 Logs:
   the token's code: 0xe03F157dE67AC4b2A9a949D64d2A3C64Ffa1BC55
@@ -67,3 +76,5 @@ Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 132.79s (222.82s CP
 
 Ran 1 test suite in 132.92s (132.79s CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)
 exit 0
+
+test_fdusd_mint was added and run on its own after the other six, at the same block.
