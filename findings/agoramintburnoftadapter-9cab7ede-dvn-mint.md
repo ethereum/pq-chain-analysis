@@ -402,6 +402,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: 7 keys mint 6.24M AUSD (10% of 62.4M supply); value.usd 0 held, mint potential only in text; delegate sets verifiers; no post-quantum verifier exists"
   claims: "09251e1f63673d316dda9b6f314704218a6560d931d6b222c0e480e1166ea6bc"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4 routes re-read: minimum 7 keys, as the front says; delegate 0xaa953f6f is a plain key whose switch works, stranger reverts; run-one-key mints with that one key."
+  claims: "7009e1ec0f4a5eadb762826759c20ce43da0068784144e015f5920371508b4e5"
 related:
 - dvn-373a6e5c-dvn-ecdsa-signers
 - dvn-38027580-dvn-ecdsa-signers
