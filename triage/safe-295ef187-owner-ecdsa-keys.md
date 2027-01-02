@@ -2,7 +2,7 @@
 id: safe-295ef187-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-2 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -23,8 +23,8 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 21
-  whose: operator
+  usd: 1123254
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -218,13 +218,13 @@ checks:
   to: "0x0b45e56f425def6d12530059f4aaed36d2e921b5"
   ok: true
   says: "0x5c7be85b sent 0.01 ETH to owner 0x0b45e56f with this transaction"
-  for: [whose, notes]
+  for: [notes]
 - id: owner-ran-safe
   tx: "0x3f16e412ad372ee7be87529e307053ca85c8241e09f59c8da1d7eba8d4a471c0"
   to: "0x295ef187da4a920910a86c89bddf2dccd72ce369"
   ok: true
   says: "owner 0x0b45e56f ran a transaction of the Safe after that"
-  for: [whose, notes]
+  for: [notes]
 - id: paid-by-funder-1
   logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -234,7 +234,7 @@ checks:
   min: 1
   has: "000000000000000000000000000000000000000000000000000000e8d4a51000"
   says: "0x5c7be85b paid 1,000,000 USDT into the Safe"
-  for: [whose, notes]
+  for: [notes]
 - id: paid-by-funder-2
   logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -244,20 +244,18 @@ checks:
   min: 1
   has: "000000000000000000000000000000000000000000000000000000173a475080"
   says: "0x5c7be85b paid 99,762 USDT into the Safe"
-  for: [whose, notes]
+  for: [notes]
+- id: bridge-senders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/59ce707ce98f768eb1533d9a0cb1818643ed981b/safe-owner-payments/bridge-senders/README.md"
+  says: "the Tron account that sent the USDT, as LayerZero names it"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "skylenet:T-01a2c9f8-16c3-73b2-89dd-15ecfb06dc61, DeepSeek"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: 2-of-2 Safe, two plain ECDSA owners; two test keys send all 1,124,346 aEthUSDT, refused with real owners and with one key short; no modules, no guard; swapOwner is a Safe self-call, so the owners can swap in post-quantum signer contracts in place; operator whose backed by the funder's USDT payments, owner funding and owner-run Safe transaction."
-  claims: "b153488b543d48c66498d90c80b361cd3ed58f2c87d0669cf216e235ef93a5e4"
+reviews: []
 related: []
 ---
 
@@ -287,13 +285,18 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x295ef187da4a920910a86c89bddf2dccd72ce369: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.01 ETH + 1 priced token = $21
+- value at block 26,738,500: 0.01 ETH + 1 priced token = $1,123,254, of it $1,123,233 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,123,233 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the Safe's deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: 0x5c7be85b paid in 1,099,762 USDT (checks paid-by-funder). 0x5c7be85b also sent owner 0x0b45e56f ETH, and that owner runs the Safe. At the block's prices that is worth about $1.1M, about as much as the $1.1M the Safe holds. So the balance is read as the owners' own.
+- Whose money: open. 0x5c7be85b paid in 1,099,762 USDT (checks paid-by-funder) and sent owner 0x0b45e56f ETH before that owner ran the Safe. But the USDT had just reached 0x5c7be85b from another account on Tron (bridge-senders). So none of it is shown to be the owners': 0% by each of three counts.
+
+### Questions
+
+- Whose money is it? Whose is the Tron account 0xeef76aa9, which sent the USDT?
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from payments by an account that funded an owner, by the census's test on #6632.
+- 2027-01-02: `whose` open again and the card back to a candidate: the senders behind the owners' payments were read on the other chains (#6677). `value.usd` now counts deposits.
