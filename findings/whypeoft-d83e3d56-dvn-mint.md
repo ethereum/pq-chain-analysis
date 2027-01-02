@@ -2,7 +2,7 @@
 id: whypeoft-d83e3d56-dvn-mint
 format: 2
 title: "Forged bridge messages mint wHYPE without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xcd425f44758a08baab3c4908f3e3de5776e45d7a"
 value:
   usd: 1
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -136,18 +136,117 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/MintersBelow11.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "timelock-proposer"
+  call: "0xcd425f44758a08baab3c4908f3e3de5776e45d7a"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x2aca71020de61bb532008049e1bd41e451ae8adc"]
+  is: true
+  says: "the Safe 0x2aca7102 proposes what the timelock does"
+  for: [justification, notes]
+- id: "timelock-executor"
+  call: "0xcd425f44758a08baab3c4908f3e3de5776e45d7a"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x2aca71020de61bb532008049e1bd41e451ae8adc"]
+  is: true
+  says: "the same Safe executes what it scheduled"
+  for: [justification, notes]
+- id: "timelock-admin"
+  call: "0xcd425f44758a08baab3c4908f3e3de5776e45d7a"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x5f58e3a2316349923ce3780f8d587db2d72378aed66a8261c916544fa6846ca5", "0xcd425f44758a08baab3c4908f3e3de5776e45d7a"]
+  is: true
+  says: "the timelock administers its own roles"
+  for: [notes]
+- id: "timelock-safe-owners"
+  call: "0x2aca71020de61bb532008049e1bd41e451ae8adc"
+  fn: "getOwners()(address[])"
+  is: ["0xde3bf1fa3b3829342bc4356592bb7cf3baad8264", "0xe63794cf405678382764a4dec1e56c43b45605c9", "0x566e58ac0f2c4bcaf6de63760c56cc3f825c48f5", "0x84997ff27ef5d5e0a40a52aa06ddb7fcb35266ff", "0x5dfb8bc4830ccf60d469d546aec36531c97b96b5", "0xfa238cb37e58556b23ea45643ffe4da382162a53", "0x5c8c76f2e990f194462dc5f8a8c76ba16966ed42"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "timelock-safe-threshold"
+  call: "0x2aca71020de61bb532008049e1bd41e451ae8adc"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "it is a Safe that needs 4 of its 7 owners"
+  for: [notes]
+- id: "timelock-safe-owner-1"
+  code: "0xde3bf1fa3b3829342bc4356592bb7cf3baad8264"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "timelock-safe-owner-2"
+  code: "0xe63794cf405678382764a4dec1e56c43b45605c9"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "timelock-safe-owner-3"
+  code: "0x566e58ac0f2c4bcaf6de63760c56cc3f825c48f5"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "timelock-safe-owner-4"
+  code: "0x84997ff27ef5d5e0a40a52aa06ddb7fcb35266ff"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "timelock-safe-owner-5"
+  code: "0x5dfb8bc4830ccf60d469d546aec36531c97b96b5"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "timelock-safe-owner-6"
+  code: "0xfa238cb37e58556b23ea45643ffe4da382162a53"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "timelock-safe-owner-7"
+  code: "0x5c8c76f2e990f194462dc5f8a8c76ba16966ed42"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/d01a8ffd56b17bedf1bb54ef3d8485d392e35589/minter-homes-7411/README.md"
+  says: "on HyperEVM the lockbox holds 19,442.85 WHYPE and pays them to whoever sends wHYPE home"
+  for: [what, notes]
+- id: "only-oft"
+  source: "0xd83e3d560ba6f05094d9d8b3eb8aaea571d1864e"
+  file: "src/wHYPEOFT.sol"
+  line: 8
+  has: "contract wHYPEOFT is OFT {"
+  says: "the token only extends OFT"
+  for: [notes]
+- id: "usdt-tx"
+  tx: "0x7d2d89ed49f06984e4e9029fe6cf8c8195d971f48d9a4138823aceb023c8a6cd"
+  says: "a plain account sent 1 USDT to this contract"
+  for: [whose, notes]
+- id: "sender-key"
+  code: "0x635d792caf861a125118bda1bfac4a9e57d4b84e"
+  is: "empty"
+  says: "the sender is a plain key"
+  for: [whose, notes]
+- id: "sender-sent"
+  nonce: "0x635d792caf861a125118bda1bfac4a9e57d4b84e"
+  min: 286
+  says: "transactions the sender has sent"
+  for: [whose, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d444-df43-7447-9ae5-19ef0bb62391, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HyperEVM is the only route; three verifiers need four keys; the timelock's Safe needs 4 of 7 owners, the same four keys, with a two-day wait; sent home it releases 19,442.85 WHYPE."
+  claims: "860b053fd8cb466dedddfd8551996581a041032c460eff3959106ba4ab544ad7"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of wHYPE: it mints wHYPE when a message from HyperEVM says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints wHYPE at will.
+This LayerZero bridge mints wHYPE when a message from HyperEVM says so. Three verifiers sign with four ECDSA keys. Whoever recovers four keys mints wHYPE at will; sent home to HyperEVM, they release the 19,442.85 WHYPE locked there.
 
 ## Evidence
 
@@ -161,7 +260,11 @@ This contract is the LayerZero bridge of wHYPE: it mints wHYPE when a message fr
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-A sender is set for one chain, HyperEVM. Who can change it: 0xcd425f44, a timelock whose changes wait at least two days, sets the verifiers.
+A sender is set for one chain, HyperEVM. Who can change it: 0xcd425f44, a timelock whose changes wait at least two days, sets the verifiers; its proposer and executor is the Safe 0x2aca7102, which needs 4 of its 7 owners (timelock-proposer, timelock-executor, timelock-safe-threshold).
+
+A shorter way in: four keys of that Safe can name other verifiers at once (switch), the same number as the four keys the verifiers need, and a change waits two days.
+
+The bridge mint is the library's `_credit` (OFT.sol line 85); wHYPEOFT only extends OFT (line 8) and adds no cap, pause or rate limit.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -175,9 +278,14 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 1 priced token = $1
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Routes read at block 26,740,000: HyperEVM is the only chain with a sender; its three verifiers need four keys.
+- Whose money: the $1 is 1 USDT sent to this contract by the plain account 0x635d792c (usdt-tx, sender-key, sender-sent), which has no tie to the owner or the team. It is read as a user's.
+- Guards: no cap, pause or rate limit on the bridge mint (only-oft).
+- Where forged wHYPE can go: its lockbox on HyperEVM locks 19,442.85 WHYPE and pays them to whoever sends wHYPE home (home).
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the timelock's proposer and executor, the mint guards and where forged wHYPE can go (#7428).
+- 2027-01-02: every open route read; the named route needs the fewest keys (#7428).

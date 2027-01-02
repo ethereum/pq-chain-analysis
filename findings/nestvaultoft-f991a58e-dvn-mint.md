@@ -2,7 +2,7 @@
 id: nestvaultoft-f991a58e-dvn-mint
 format: 2
 title: "Forged bridge messages mint nACRDX without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -102,32 +102,32 @@ checks:
   args: ["0xf991a58e1cfd4ac26843c33e0eb2adf47d341f2b"]
   is: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000f991a58e1cfd4ac26843c33e0eb2adf47d341f2b000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076a20000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000f991a58e1cfd4ac26843c33e0eb2adf47d341f2b000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076a20000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x1111111111111111111111111111111111111111"
   reverts: true
   says: "from another account it refuses"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-code"
   code: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
   is: "contract"
   says: "that account is a contract"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-threshold"
   call: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
   fn: "getThreshold()(uint256)"
   is: 3
   says: "it is a Safe that needs 3 of its 6 owners"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "owner"
   call: "0xf991a58e1cfd4ac26843c33e0eb2adf47d341f2b"
   fn: "owner()(address)"
@@ -142,23 +142,141 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/MintersBelow11.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
+  fn: "getOwners()(address[])"
+  is: ["0xe57f85ddf8923ebf787d09e4d20968d266731199", "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3", "0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4", "0x8583383122c98985d50a49ddb8dd1e550ac49631", "0x635123a42549896177612eaa6f8218f752b03783", "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"]
+  says: "the owners of that Safe"
+  for: [what, evidence-2, notes]
+- id: "delegate-owner-1"
+  code: "0xe57f85ddf8923ebf787d09e4d20968d266731199"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: "delegate-owner-2"
+  code: "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: "delegate-owner-3"
+  code: "0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: "delegate-owner-4"
+  code: "0x8583383122c98985d50a49ddb8dd1e550ac49631"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: "delegate-owner-5"
+  code: "0x635123a42549896177612eaa6f8218f752b03783"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: "delegate-owner-6"
+  code: "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: "owner-delay"
+  call: "0x8faacdc65de5d78975df4f9dc4b6548979ceb23a"
+  fn: "getMinDelay()(uint256)"
+  is: 172800
+  says: "the owner is a timelock whose changes wait two days"
+  for: [notes]
+- id: "owner-proposer"
+  call: "0x8faacdc65de5d78975df4f9dc4b6548979ceb23a"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"]
+  is: true
+  says: "the delegate Safe proposes what the owner timelock does"
+  for: [notes]
+- id: "owner-executor-open"
+  call: "0x8faacdc65de5d78975df4f9dc4b6548979ceb23a"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x0000000000000000000000000000000000000000"]
+  is: true
+  says: "anyone may execute what the owner timelock scheduled"
+  for: [notes]
+- id: "owner-admin"
+  call: "0x8faacdc65de5d78975df4f9dc4b6548979ceb23a"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x8a8f1c32020c8c8a05e2ebd8860f3c8134f0b0e4"]
+  is: true
+  says: "its admin is the timelock 0x8a8f1c32"
+  for: [notes]
+- id: "owner-admin-delay"
+  call: "0x8a8f1c32020c8c8a05e2ebd8860f3c8134f0b0e4"
+  fn: "getMinDelay()(uint256)"
+  is: 604800
+  says: "that admin timelock waits seven days"
+  for: [notes]
+- id: "proxy-admin"
+  call: "0xc37a1c17f63a86bb6f54f3bf7f324a82936faba8"
+  fn: "owner()(address)"
+  is: "0x8faacdc65de5d78975df4f9dc4b6548979ceb23a"
+  says: "the proxy admin is owned by the owner timelock"
+  for: [notes]
+- id: "instant-rule"
+  source: "0x291b73aa9645b4bbdc61ca827d14557c2e61c39a"
+  file: "contracts/NestVaultCore.sol"
+  line: 342
+  has: "function instantRedeem(uint256 _shares, address _receiver, address _owner)"
+  says: "the vault's instant redemption entry point"
+  for: [notes]
+- id: "authority-open"
+  call: "0x3ac371896a1c17256df1d80eec498920418127a7"
+  fn: "canCall(address,address,bytes4)(bool)"
+  args: ["0x9999999999999999999999999999999999999999", "0xf991a58e1cfd4ac26843c33e0eb2adf47d341f2b", "0x77a84317"]
+  is: true
+  says: "the authority lets a caller with no role call instantRedeem"
+  for: [what, notes]
+- id: "redeem-test"
+  call: "0xf991a58e1cfd4ac26843c33e0eb2adf47d341f2b"
+  fn: "instantRedeem(uint256,address,address)(uint256,uint256)"
+  args: [1000000, "0x9999999999999999999999999999999999999999", "0x9999999999999999999999999999999999999999"]
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x2a3e301dbd45c143dfbb7b1ce1c55bf0bbf161cb":
+      stateDiff:
+        "0x77468996d19e0125117ef815b1f26c9be03907698e036a61b22eb60eaead74e9": "0x00000000000000000000000000000000000000000000000000000000000f4240"
+        "0xac9f7e7f7c4c478507f9631aabae3b682c6000bdaa7879a4a7d7b0bd8affcd54": "0x00000000000000000000000000000000000000000000000000000000000f4240"
+  is: [998152, 1499]
+  says: "one forged share redeems at once for 0.998152 USDC"
+  for: [what, notes]
+- id: "total-assets"
+  call: "0xf991a58e1cfd4ac26843c33e0eb2adf47d341f2b"
+  fn: "totalAssets()(uint256)"
+  is: 9915981
+  says: "the vault counts 9.92 USDC of assets"
+  for: [what, notes]
+- id: "home"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/d01a8ffd56b17bedf1bb54ef3d8485d392e35589/minter-homes-7411/README.md"
+  says: "on Plume the other end is the vault share contract and mints; nothing is locked"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d444-df43-7447-9ae5-19ef0bb62391, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Plume needs five verifier keys (three verifiers), or three keys of the delegate Safe 0xa08a0dc4, which can switch the verifiers first; forged nACRDX redeems at once for the vault's USDC."
+  claims: "9537091f231a3c7dc0461560deb12610fc63f02144d6050b56ae2744bb02c22b"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of nACRDX: it mints nACRDX when a message from Plume says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints nACRDX at will.
+This LayerZero bridge mints nACRDX when a message from Plume says so. Five forged verifier keys on the route from Plume are enough, or three keys of the delegate Safe 0xa08a0dc4, which can switch the verifiers first. Either way they redeem at once for the vault's USDC.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x291b73aa9645b4bbdc61ca827d14557c2e61c39a#code) mints vault shares for whatever amount a delivered message states, with no assets paid in.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Plume through once three verifiers have signed it.
+- [Three keys of the Safe](https://etherscan.io/address/0xa08a0dc480bd60d1d56c8eec6c722125eafea982) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Plume through once three verifiers have signed it.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt), test keys in the verifiers' place mint 9.919 nACRDX, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -167,7 +285,11 @@ This contract is the LayerZero bridge of nACRDX: it mints nACRDX when a message 
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The adapter then checks the sender it has on file for that chain, and its own `_credit` (NestVaultOFT.sol line 124, which replaces the library's) has the vault mint shares with no assets paid in.
 
-A sender is set for one chain, Plume. Who can change it: 0xa08a0dc4, a Safe that needs 3 of 6 owners, sets the verifiers.
+A sender is set for one chain, Plume. Who can change it: 0xa08a0dc4, a Safe that needs 3 of 6 owners, sets the verifiers; its six owners are plain keys (delegate-owners, delegate-owner-1 to 6). The owner is the timelock 0x8faacdc6 (two days), whose proposer is the same Safe and whose executor is open (owner-proposer, owner-executor-open); its admin is the seven-day timelock 0x8a8f1c32 (owner-admin, owner-admin-delay), and the proxy admin 0xc37a1c17 is owned by the owner timelock (proxy-admin).
+
+A shorter way in: three keys of that Safe can name other verifiers at once (switch). That is fewer than the five keys the verifiers need.
+
+No cap, pause or rate limit. The vault's authority lets a holder of forged shares call `instantRedeem` (authority-open), and one share redeems at once for 0.998152 USDC (redeem-test); the vault counts 9.92 USDC of assets (total-assets).
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -179,11 +301,15 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Etherscan for 0xf991a58e1cfd4ac26843c33e0eb2adf47d341f2b: verified, name TransparentUpgradeableProxy
 - Etherscan for 0x291b73aa9645b4bbdc61ca827d14557c2e61c39a: verified, name NestVaultOFT
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
-- `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
+- `value.usd` is what the contract holds; the run minted the supply again, not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Fewest keys: five, through Plume (verifiers, quorum-38027580, quorum-589dedbd, quorum-a59ba433); the delegate Safe 0xa08a0dc4 needs three keys, fewer than that (delegate, switch).
+- Guards: no cap, pause or rate limit on the bridge mint; the vault's authority lets a holder of forged shares call `instantRedeem` (authority-open).
+- Where forged nACRDX can go: redeemed at once in its own vault for the USDC it holds (redeem-test, total-assets); on Plume the other end mints (home).
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the owner timelock's roles, the mint guards and the vault's instant redemption (#7428).
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).

@@ -2,7 +2,7 @@
 id: gametokensecurev2-2a7f6a31-dvn-mint
 format: 2
 title: "Forged bridge messages mint BORNE without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -72,6 +72,26 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   says: "a message from Avalanche counts with two required verifiers, no optional one"
   for: [what, evidence-2, justification]
+- id: "peer-abstract"
+  call: "0x2a7f6a311cf835ebb16b7e954b8aacbb61ea149e"
+  fn: "peers(uint32)(bytes32)"
+  args: [30324]
+  is: "0x000000000000000000000000cfd7cfeacc783a0d48ce076922b9d87aab2c4c1b"
+  says: "a sender is set for Abstract, so its messages are accepted"
+  for: [notes]
+- id: "library-abstract"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0x2a7f6a311cf835ebb16b7e954b8aacbb61ea149e", 30324]
+  is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
+  says: "the library that decides whether a message from Abstract counts"
+  for: [notes]
+- id: "verifiers-abstract"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000002a7f6a311cf835ebb16b7e954b8aacbb61ea149e0000000000000000000000000000000000000000000000000000000000007674"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
+  says: "a message from Abstract counts with 2 required verifiers, no optional one"
+  for: [notes]
 - id: "quorum-589dedbd"
   call: "0x589dedbd617e0cbcb916a9223f4d1300c294236b"
   fn: "quorum()(uint64)"
@@ -90,26 +110,26 @@ checks:
   args: ["0x2a7f6a311cf835ebb16b7e954b8aacbb61ea149e"]
   is: "0xa4b5162a8d7f16aec595a4a3c173b0f9f752565c"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000002a7f6a311cf835ebb16b7e954b8aacbb61ea149e000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0xa4b5162a8d7f16aec595a4a3c173b0f9f752565c"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f900000000000000000000000002a7f6a311cf835ebb16b7e954b8aacbb61ea149e000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x1111111111111111111111111111111111111111"
   reverts: true
   says: "from another account it refuses"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-key"
   code: "0xa4b5162a8d7f16aec595a4a3c173b0f9f752565c"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-sent"
   nonce: "0xa4b5162a8d7f16aec595a4a3c173b0f9f752565c"
   min: 17
@@ -129,23 +149,53 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/MintersBelow11.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "cap-rule"
+  source: "0x2a7f6a311cf835ebb16b7e954b8aacbb61ea149e"
+  file: "src/GameTokenSecureV2.sol"
+  line: 74
+  has: "function mint(address to, uint256 amount) external onlyOwner whenNotPaused {"
+  says: "its supply cap and pause gate its own mint, not the bridge credit"
+  for: [notes]
+- id: "pause-rule"
+  source: "0x2a7f6a311cf835ebb16b7e954b8aacbb61ea149e"
+  file: "src/GameTokenSecureV2.sol"
+  line: 152
+  has: "function pause() external onlyOwner {"
+  says: "the owner can pause its own mint and claims"
+  for: [notes]
+- id: "paused"
+  call: "0x2a7f6a311cf835ebb16b7e954b8aacbb61ea149e"
+  fn: "paused()(bool)"
+  is: false
+  says: "the token is not paused at the block"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/d01a8ffd56b17bedf1bb54ef3d8485d392e35589/minter-homes-7411/README.md"
+  says: "on Avalanche and Abstract the other end is the token itself and mints; nothing is locked"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d444-df43-7447-9ae5-19ef0bb62391, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Avalanche and Abstract need two verifier keys (three), or one forged key of the delegate 0xa4b5162a, a plain key, which can switch the verifiers first; its cap and pause gate only its own mints."
+  claims: "ba01ad4ca1418f61682690b6402be515697604a4d1be2ff01cd2b2db531d5e45"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of BORNE: it mints BORNE when a message from Avalanche says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints BORNE at will.
+This contract mints BORNE when a message from Avalanche says so. Two forged verifier keys on the route from Avalanche are enough, or one forged key of the delegate 0xa4b5162a, a plain key, which can switch the verifiers first. Either way a quantum attacker mints BORNE at will.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x2a7f6a311cf835ebb16b7e954b8aacbb61ea149e#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Avalanche through once two verifiers have signed it.
+- [One plain key](https://etherscan.io/address/0xa4b5162a8d7f16aec595a4a3c173b0f9f752565c) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Avalanche through once two verifiers have signed it.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt), test keys in the verifiers' place mint 74,957 BORNE, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -154,7 +204,11 @@ This contract is the LayerZero bridge of BORNE: it mints BORNE when a message fr
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-Peers are set for 2 chains; the run uses Avalanche. Who can change it: 0xa4b5162a, a plain account that has sent 17 transactions, sets the verifiers.
+Peers are set for 2 chains; the run uses Avalanche. Who can change it: 0xa4b5162a, a plain account that has sent 17 transactions, sets the verifiers and is also the owner.
+
+A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the three keys the verifiers need.
+
+The bridge mint is the library's `_credit` (OFT.sol line 85). Its immutable supply cap and its pause gate only its own `mint`, `mintToSelf` and `claim` (cap-rule, pause-rule), not the bridge mint. At the block it is not paused (paused).
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -168,9 +222,15 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Routes read at block 26,740,000: Avalanche and Abstract each need two verifiers (three keys).
+- Fewest keys: three, through Avalanche (verifiers, quorum-589dedbd, quorum-a59ba433); the delegate 0xa4b5162a needs one key, fewer than that (delegate, switch).
+- Guards: no cap, pause or rate limit on the bridge mint; the token's own cap and pause gate its own mint and claims (cap-rule, pause-rule).
+- Where forged BORNE can go: nowhere found that pays out something else. Avalanche and Abstract both mint (home).
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the mint guards and where forged BORNE can go (#7428).
+- 2027-01-02: every open route read; the named route needs the fewest keys (#7428).
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).

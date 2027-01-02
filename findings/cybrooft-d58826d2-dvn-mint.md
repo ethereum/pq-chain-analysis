@@ -2,7 +2,7 @@
 id: cybrooft-d58826d2-dvn-mint
 format: 2
 title: "Forged bridge messages mint CYBRO without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -52,26 +52,46 @@ checks:
   is: 707325839340000000000000
   says: "the supply here is 707,325 CYBRO"
   for: [evidence-3, notes]
+- id: "peer-blast"
+  call: "0xd58826d2c0babf1a60d8b508160b52e9c19aff07"
+  fn: "peers(uint32)(bytes32)"
+  args: [30243]
+  is: "0x0000000000000000000000007bb6cac7e47e8149c4ef62b759ee8b2e56c0304f"
+  says: "a sender is set for Blast, so its messages are accepted"
+  for: [what, notes]
 - id: "peer"
   call: "0xd58826d2c0babf1a60d8b508160b52e9c19aff07"
   fn: "peers(uint32)(bytes32)"
   args: [30102]
   is: "0x000000000000000000000000a9972b1fac35fdd8cbdbaa315a002b2ad91d2ad6"
   says: "a sender is set for BNB Chain, so its messages are accepted"
-  for: [what, notes]
+  for: [notes]
+- id: "library-blast"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0xd58826d2c0babf1a60d8b508160b52e9c19aff07", 30243]
+  is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", true]
+  says: "the library that decides whether a message from Blast counts"
+  for: [evidence-2, notes]
 - id: "library"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   fn: "getReceiveLibrary(address,uint32)(address,bool)"
   args: ["0xd58826d2c0babf1a60d8b508160b52e9c19aff07", 30102]
   is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", true]
   says: "the library that decides whether a message from BNB Chain counts"
-  for: [evidence-2, notes]
+  for: [notes]
+- id: "verifiers-blast"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000d58826d2c0babf1a60d8b508160b52e9c19aff070000000000000000000000000000000000000000000000000000000000007623"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
+  says: "a message from Blast counts with 2 required verifiers, no optional one"
+  for: [what, evidence-2, justification, notes]
 - id: "verifiers"
   call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
   data: "0x43ea4fa9000000000000000000000000d58826d2c0babf1a60d8b508160b52e9c19aff070000000000000000000000000000000000000000000000000000000000007596"
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
-  says: "a message from BNB Chain counts with four required verifiers, no optional one"
-  for: [what, evidence-2, justification]
+  says: "a message from BNB Chain counts with 4 required verifiers, no optional one"
+  for: [what, notes]
 - id: "quorum-38027580"
   call: "0x380275805876ff19055ea900cdb2b46a94ecf20d"
   fn: "quorum()(uint64)"
@@ -102,26 +122,26 @@ checks:
   args: ["0xd58826d2c0babf1a60d8b508160b52e9c19aff07"]
   is: "0x4739fefa6949fcb90f56a9d6defb3e8d3fd282f6"
   says: "this account may change the verifiers"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d58826d2c0babf1a60d8b508160b52e9c19aff07000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x4739fefa6949fcb90f56a9d6defb3e8d3fd282f6"
   is: "0x"
   says: "called by that account, the endpoint takes a list of verifiers for this route"
-  for: [justification, action]
+  for: [what, evidence-2, justification, action]
 - id: "switch-other"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   data: "0x6dbd9f90000000000000000000000000d58826d2c0babf1a60d8b508160b52e9c19aff07000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
   from: "0x1111111111111111111111111111111111111111"
   reverts: true
   says: "from another account it refuses"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-key"
   code: "0x4739fefa6949fcb90f56a9d6defb3e8d3fd282f6"
   is: "empty"
   says: "that account is a plain key"
-  for: [notes]
+  for: [what, evidence-2, notes]
 - id: "delegate-sent"
   nonce: "0x4739fefa6949fcb90f56a9d6defb3e8d3fd282f6"
   min: 253
@@ -135,30 +155,74 @@ checks:
   for: [notes]
 - id: "run"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt"
-  says: "the run on a fork: minted with test keys, and refused with one verifier missing"
-  for: [what, evidence-3, justification, notes]
+  says: "the run on a fork for BNB Chain: minted with test keys, and refused with one verifier missing"
+  for: [evidence-3, notes]
 - id: "run-test"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/MintersBelow11.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "owner-owners"
+  call: "0x66e424337c0f888dccbcf2e0730a00a526d716f6"
+  fn: "getOwners()(address[])"
+  is: ["0x0f47e5021c41d4c67a2dd61a26cd1bdb01bdbd16", "0x5a5041e1ae7e51cf5f39d55f462e83cadb7c190b", "0x4739fefa6949fcb90f56a9d6defb3e8d3fd282f6"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "owner-threshold"
+  call: "0x66e424337c0f888dccbcf2e0730a00a526d716f6"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "it is a Safe that needs 2 of its 3 owners"
+  for: [notes]
+- id: "owner-owner-1"
+  code: "0x0f47e5021c41d4c67a2dd61a26cd1bdb01bdbd16"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "owner-owner-2"
+  code: "0x5a5041e1ae7e51cf5f39d55f462e83cadb7c190b"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "owner-owner-3"
+  code: "0x4739fefa6949fcb90f56a9d6defb3e8d3fd282f6"
+  is: "empty"
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "only-oft"
+  source: "0xd58826d2c0babf1a60d8b508160b52e9c19aff07"
+  file: "src/CYBROOFT.sol"
+  line: 8
+  has: "contract CYBROOFT is OFT {"
+  says: "the token only extends OFT"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/d01a8ffd56b17bedf1bb54ef3d8485d392e35589/minter-homes-7411/README.md"
+  says: "the Blast lockbox locks 337,337,882 CYBRO but the quote home is refused today; BNB Chain mints"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d444-df43-7447-9ae5-19ef0bb62391, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Blast needs two verifier keys (three), or one key of the delegate 0x4739fefa, a plain key, which can switch the verifiers first; BNB Chain needs four verifiers; the quote home is shut."
+  claims: "b3fc01e12256b27544c13aea219d8d08cbe2e75b9b3773cfd4f31aef77e659ce"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of CYBRO: it mints CYBRO when a message from BNB Chain says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys mints CYBRO at will.
+This LayerZero bridge mints CYBRO when a message from Blast or BNB Chain says so. Two forged verifier keys on the Blast route are enough, or one key of the delegate 0x4739fefa, a plain key, which can switch the verifiers first. On Blast the lockbox holds 337,337,882 CYBRO; the route home is shut.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0xd58826d2c0babf1a60d8b508160b52e9c19aff07#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from BNB Chain through once four verifiers have signed it.
-- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt), test keys in the verifiers' place mint 707,325 CYBRO, the whole supply here again; one verifier short, the message is refused.
+- [One plain key](https://etherscan.io/address/0x4739fefa6949fcb90f56a9d6defb3e8d3fd282f6) may replace the verifiers. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Blast through once two verifiers have signed it; a message from BNB Chain needs four.
+- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt) on the BNB Chain route, test keys in the verifiers' place mint 707,325 CYBRO, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
 
@@ -166,7 +230,11 @@ This contract is the LayerZero bridge of CYBRO: it mints CYBRO when a message fr
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-Peers are set for 2 chains; the run uses BNB Chain. Who can change it: 0x4739fefa, a plain account that has sent 253 transactions, sets the verifiers.
+Peers are set for 2 chains; the run uses BNB Chain. From Blast two verifiers must sign, three keys in all; from BNB Chain four must sign, six keys. Who can change it: 0x4739fefa, a plain account that has sent 253 transactions, sets the verifiers; its owner 0x66e42433, a Safe that needs 2 of its 3 owners (one of them 0x4739fefa), sets the senders and the delegate.
+
+A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the three keys the verifiers need.
+
+The bridge mint is the library's `_credit` (OFT.sol line 85); the token only extends OFT (line 8) and adds no cap, pause or rate limit.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -180,9 +248,15 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 1 priced token = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Routes read at block 26,740,000: Blast needs two verifiers (three keys); BNB Chain four (six).
+- Fewest keys: three, through Blast (verifiers-blast, quorum-589dedbd, quorum-a59ba433); the delegate 0x4739fefa needs one key, fewer than that (delegate, switch).
+- Guards: no cap, pause or rate limit on the bridge mint (only-oft).
+- Where forged CYBRO can go: the lockbox on Blast locks 337,337,882 CYBRO and pays them to whoever sends CYBRO home, but the quote to send them home is refused today (Executor_EidNotSupported 30243); LayerZero's executor can serve Blast again (home). On BNB Chain the other end mints.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the owner Safe, the mint guards and where forged CYBRO can go (#7428).
+- 2027-01-02: every open route read; the card now names Blast, whose two verifiers need three keys, the fewest (#7428).
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).
