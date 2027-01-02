@@ -36,9 +36,9 @@ checks:
 - id: "payout"
   source: "0x61d405818c8127f0fd30102bf01e6227097ef92f"
   file: "src/v0.8/ccip/pools/LockReleaseTokenPoolAndProxy.sol"
-  line: 68
-  has: "getToken().safeTransfer(releaseOrMintIn.receiver, releaseOrMintIn.amount);"
-  says: "a delivered message pays the tokens out to its receiver"
+  line: 70
+  has: "_releaseOrMintLegacy(releaseOrMintIn);"
+  says: "a delivered message is passed on to the older pool, with the receiver and amount it names"
   for: [what, evidence-2, justification, whose, notes]
 - id: "validate"
   source: "0x61d405818c8127f0fd30102bf01e6227097ef92f"
@@ -217,6 +217,13 @@ checks:
   has: "transmitter.role == Role.Transmitter"
   says: "only a configured transmitter may send a report"
   for: [what, evidence-1, notes]
+- id: "older-pays"
+  source: "0x0bc42675799d0c1efe3cde64857714ae84f075b4"
+  file: "src/v0.8/ccip/pools/LockReleaseTokenPool.sol"
+  line: 87
+  has: "getToken().safeTransfer(receiver, amount);"
+  says: "the older pool sends its tokens to the receiver"
+  for: [what, evidence-2, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -248,7 +255,7 @@ The older pool behind this one holds 54.79 Stader that back tokens on other chai
 
 ### Mechanism
 
-releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then pays the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so their public keys are too. The release was simulated from that off-ramp for 54.79 SD; from another account the same call reverts.
+releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then passes the message to the older pool 0x0bc42675, which holds the tokens and pays the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so their public keys are too. The release was simulated from that off-ramp for 54.79 SD; from another account the same call reverts.
 
 Rated MEDIUM: the owner runs the pool and can point it at another router, so the fix is in its own administration's hands, but off-ramps that check a post-quantum signature have to exist first. Lowering the limits or removing the chains only slows or closes the pool and is no fix.
 
@@ -267,3 +274,4 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the amount, limits and owner re-read by a second script that sends a forged message through the off-ramp.
+- 2027-01-02: the source line cited is the one that runs, through the older pool (#7465).

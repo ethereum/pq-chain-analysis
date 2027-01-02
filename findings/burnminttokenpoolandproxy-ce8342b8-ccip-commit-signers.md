@@ -54,6 +54,34 @@ related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
 checks:
+- id: "payout"
+  source: "0xce8342b8efd4d804b97df92bc6bb930099098fde"
+  file: "src/v0.8/ccip/pools/BurnMintTokenPoolAndProxy.sol"
+  line: 54
+  has: "_releaseOrMintLegacy(releaseOrMintIn);"
+  says: "a delivered message is passed on to the older pool, with the receiver and amount it names"
+  for: [what, evidence-2, justification, whose, notes]
+- id: "older-pays"
+  source: "0xeae89e53b8317cab04165f5323285252d5669b73"
+  file: "src/v0.8/ccip/pools/BurnMintTokenPoolAbstract.sol"
+  line: 44
+  has: "IBurnMintERC20(address(i_token)).mint(receiver, amount);"
+  says: "the older pool mints the tokens to the receiver"
+  for: [what, evidence-2, justification, notes]
+- id: "older-may-mint"
+  call: "0x98c6616f1cc0d3e938a16200830dd55663dd7dd3"
+  data: "0x40c10f19000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0xeae89e53b8317cab04165f5323285252d5669b73"
+  is: "0x"
+  says: "the token lets the older pool mint"
+  for: [what, evidence-2, justification, notes]
+- id: "pool-may-not-mint"
+  call: "0x98c6616f1cc0d3e938a16200830dd55663dd7dd3"
+  data: "0x40c10f19000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0xce8342b8efd4d804b97df92bc6bb930099098fde"
+  reverts: true
+  says: "and refuses this pool itself, so the mint has to go through the older one"
+  for: [notes]
 - id: router
   call: '0xce8342b8efd4d804b97df92bc6bb930099098fde'
   fn: getRouter()(address)
@@ -379,7 +407,7 @@ This pool mints USD+ on Ethereum when a CCIP off-ramp delivers a message. With s
 
 ### Mechanism
 
-releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then mints the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the transactions of the sender are public, so their public keys are too. The mint was simulated from that off-ramp for 200,000 USD+; from another account the same call reverts.
+releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then passes the message to the older pool 0xeae89e53, which mints the amount to the receiver; the token refuses a mint by this pool itself. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the transactions of the sender are public, so their public keys are too. The mint was simulated from that off-ramp for 200,000 USD+; from another account the same call reverts.
 
 Rated MEDIUM: the owner runs the pool and can point it at another router, so the fix is in its own administration's hands, but off-ramps that check a post-quantum signature have to exist first. Lowering the limits or removing the chains only slows or closes the pool and is no fix.
 
@@ -402,3 +430,4 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
 - 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands.
 - 2026-12-30: the owner's timelock, its proposers and its delay are read (#6579).
+- 2027-01-02: the source line cited is the one that runs, through the older pool (#7465).

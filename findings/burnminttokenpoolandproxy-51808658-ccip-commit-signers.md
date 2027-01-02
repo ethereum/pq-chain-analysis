@@ -36,9 +36,9 @@ checks:
 - id: "payout"
   source: "0x5180865890246278544ea457342b46665c196a97"
   file: "src/v0.8/ccip/pools/BurnMintTokenPoolAndProxy.sol"
-  line: 52
-  has: "IBurnMintERC20(address(i_token)).mint(releaseOrMintIn.receiver, releaseOrMintIn.amount);"
-  says: "a delivered message mints the tokens to its receiver"
+  line: 54
+  has: "_releaseOrMintLegacy(releaseOrMintIn);"
+  says: "a delivered message is passed on to the older pool, with the receiver and amount it names"
   for: [what, evidence-2, justification, whose, notes]
 - id: "validate"
   source: "0x5180865890246278544ea457342b46665c196a97"
@@ -198,6 +198,33 @@ checks:
   has: "transmitter.role == Role.Transmitter"
   says: "only a configured transmitter may send a report"
   for: [what, evidence-1, notes]
+- id: "older"
+  call: "0x5180865890246278544ea457342b46665c196a97"
+  fn: "getPreviousPool()(address)"
+  is: "0x8300e89e82a840176eb250ecda0a7dbdb4a6b12d"
+  says: "the pool passes mints to the older pool 0x8300e89e"
+  for: [what, evidence-2, whose, justification, notes]
+- id: "older-pays"
+  source: "0x8300e89e82a840176eb250ecda0a7dbdb4a6b12d"
+  file: "src/v0.8/ccip/pools/BurnMintTokenPoolAbstract.sol"
+  line: 52
+  has: "IBurnMintERC20(address(i_token)).mint(receiver, amount);"
+  says: "the older pool mints the tokens to the receiver"
+  for: [what, evidence-2, justification, notes]
+- id: "older-may-mint"
+  call: "0x1cbc4bf664907669cfab86a3b1acc3ec8867a25f"
+  data: "0x40c10f19000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x8300e89e82a840176eb250ecda0a7dbdb4a6b12d"
+  is: "0x"
+  says: "the token lets the older pool mint"
+  for: [what, evidence-2, justification, notes]
+- id: "pool-may-not-mint"
+  call: "0x1cbc4bf664907669cfab86a3b1acc3ec8867a25f"
+  data: "0x40c10f19000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x5180865890246278544ea457342b46665c196a97"
+  reverts: true
+  says: "and refuses this pool itself, so the mint has to go through the older one"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -229,7 +256,7 @@ This pool mints Magpie locked DLP on Ethereum when a CCIP off-ramp delivers a me
 
 ### Mechanism
 
-releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then mints the amount to the receiver. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so their public keys are too. The mint was simulated from that off-ramp for 416,000 mDLP; from another account the same call reverts.
+releaseOrMint validates the message: the token, no curse on the source chain, an off-ramp the router lists, a known remote pool, and the inbound limit. It then passes the message to the older pool 0x8300e89e, which mints the amount to the receiver; the token refuses a mint by this pool itself. Off-ramp 0x26d3681d (CCIP 1.6) takes a root of messages on F+1 = 6 ECDSA signatures from a listed sender; the signatures and the sender's transactions are public, so their public keys are too. The mint was simulated from that off-ramp for 416,000 mDLP; from another account the same call reverts.
 
 Rated MEDIUM: the owner runs the pool and can point it at another router, so the fix is in its own administration's hands, but off-ramps that check a post-quantum signature have to exist first. Lowering the limits or removing the chains only slows or closes the pool and is no fix.
 
@@ -248,3 +275,4 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the amount, limits and owner re-read by a second script that sends a forged message through the off-ramp.
+- 2027-01-02: the source line cited is the one that runs, through the older pool (#7465).
