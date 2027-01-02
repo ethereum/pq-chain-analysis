@@ -256,6 +256,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both old off-ramps have it release 50,000 TRUF, the limit; it holds 17.8 million and is TRUF's only pool, so dropping it closes the route: MEDIUM."
   claims: "53ca6e525ca0cb036a796cc0e66e28e436d551336836a7e9685fd40484fb03ef"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner and CCIP router share timelock 0x44835bbb (calls pass); getRebalancer is zero; the verified 1.4.0 source gates withdrawals to an owner-named rebalancer; rating, value and pattern unchanged."
+  claims: "62277f365ef90504cb9313d1469cabc46732cba5d279093cb561ddd243167609"
 related: [commitstore-8dc27d62-ocr-don-ecdsa-signers, commitstore-9b2eed6a-ocr-don-ecdsa-signers]
 ---
 

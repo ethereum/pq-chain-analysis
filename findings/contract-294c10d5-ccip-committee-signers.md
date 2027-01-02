@@ -184,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pool-to-lockbox withdraw, off-ramp listing, 9-of-15 ecrecover committee, 58.04M USDat balance and refill (304.7/s vs 1.1M cap, 3 lanes, read on node) hold."
   claims: "dcbeecfbeb3cbce5d1e53aa0ddf7c36e314b90cb0f01620e2ddd33123558d2b1"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Project chainlink rests on the docs ref (pool named for USDat, pinned) and registry-admin (timelock admin, this pool); owner is the timelock; the lockbox's callers are the pool and the timelock."
+  claims: "1e41619503f429a4256bf24f73c2b5a055ff6f5b2f9c38b40a433df0afa3dd25"
 related:
 - committeeverifier-7bce1a32-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

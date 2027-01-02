@@ -345,6 +345,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
   claims: "8a33dbe1ebf8e8cf4a3a26329d03d8a6e515800b79e35cb241b1a22892fe56d8"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner is timelock 0x44835bbb; registry admin is the timelock and names this pool; Chainlink's token list names it for LUA; rebalancer zero; Ronin gateway put in 298,373 LUA at block 22,338,104."
+  claims: "e32b4d49f0005ead69aaf874a01c426b7ccd74eb5c3ce0b0fe21fcf37a2e1f25"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---

@@ -345,6 +345,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
   claims: "b7c8a37b555ad9ae3cefc591eda844874fce7fb18b462468f569d923f7038902"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: project chainlink is backed (owner and registry-admin name timelock 0x44835bbb; Chainlink's token list names the BANANA pool); no rebalancer; gateway deposit matches; MEDIUM and the rest unchanged."
+  claims: "151778421de1db9b11e9763ce375387a8c0b79aae9710679c07b3aedfce6d9d4"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---

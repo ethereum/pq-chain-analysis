@@ -313,6 +313,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner-side backed: timelock (3h, 2 MCMS proposers, CallProxy executor, bypasser) and owner's setRouter pass, stranger refused; 30M + 30M/day matches; MEDIUM holds"
   claims: "f7ea476fd668620a7407bb49be2bef5b83e8d8a2d9eb07a271a71397f62fc9eb"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: project chainlink is backed (owner and registry-admin name timelock 0x44835bbb; Chainlink's token list names the APRS pool); no rebalancer; gateway deposit matches; MEDIUM and the rest unchanged."
+  claims: "6e1e26d98c09664054d6b10a1bbc06e500817700b773de03479adcb10a57e10f"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---

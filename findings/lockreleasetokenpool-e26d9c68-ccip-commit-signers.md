@@ -354,6 +354,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
   claims: "bd728293ed3c95a5d76d43248ed06d6f7478fbbfd091a8d7035a41d8e488b6af"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Timelock 0x44835bbb owns it and is registry admin; Chainlink's token list names it for PIXEL; rebalancer zero; Ronin put in 2,265,973,647 PIXEL; the timelock took 1 unit at 26,386,857."
+  claims: "89843d896866a9715f384cb04079d21bab98d8a6646124b01a0bb54b6d7b4ace"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---

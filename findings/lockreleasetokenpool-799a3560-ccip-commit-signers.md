@@ -345,6 +345,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
   claims: "558c70b7de578dd2c7c2bce96a5f264a486b3fa4bc33f7f13f0fb4e04f158537"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: project chainlink is backed (owner and registry-admin name timelock 0x44835bbb; Chainlink's token list names the YGG pool); no rebalancer; gateway deposit matches; MEDIUM and the rest unchanged."
+  claims: "ce92dd1eb3b758cfe0ac7bb3c28bb10b4388ff6f77f68c798fa550ebd93e2c7a"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---

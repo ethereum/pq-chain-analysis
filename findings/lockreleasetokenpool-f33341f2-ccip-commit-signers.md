@@ -354,6 +354,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
   claims: "21423cb12c37e7d572317c340d8dfa3fae4c9debcea8f4b7648edc101c026c6e"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Timelock 0x44835bbb owns it and is registry admin; Chainlink's token list names it for AXS; rebalancer zero; Ronin put in 108,848,483 AXS; the timelock took 1 unit at 26,386,858."
+  claims: "bb7926b99e1377576981f8b30049091a68043cbf9358a15b8d86576e72dc68a7"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---
