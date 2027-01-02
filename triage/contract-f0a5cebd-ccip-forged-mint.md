@@ -4,7 +4,7 @@ format: 2
 title: "Forged CCIP messages from Wemix mint CROW on Ethereum"
 status: candidate
 severity: MEDIUM
-justification: "Forged CCIP signatures mint CROW at will; its router is fixed, and only CCIP's timelock can switch the router's off-ramps."
+justification: "Forged CCIP signatures mint CROW at will; its router is fixed, and only CCIP's timelock can switch its off-ramps."
 category: quantum-exposure
 pattern: PQ-5
 study:
