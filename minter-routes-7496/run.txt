@@ -1,0 +1,254 @@
+No files changed, compilation skipped
+
+Ran 25 tests for test/Min7496.t.sol:Min7496
+[PASS] test_switch_058e7b30_30102() (gas: 382834)
+Logs:
+  may set the verifiers: 0x039d08bC43aaEC8b6f1baa00A7Ddb870f58A3FC8
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_13a95a22_30102() (gas: 382541)
+Logs:
+  may set the verifiers: 0xA770790bF2924c04BeC8CCcAA0CeFAAb52Fd8569
+  its code, bytes: 6712
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_34a4fe53_30184() (gas: 439739)
+Logs:
+  may set the verifiers: 0x95E67464cdAb64ABC8628D6eCD8946E53AB360A0
+  its code, bytes: 171
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_4c4d8fc4_30102() (gas: 433109)
+Logs:
+  may set the verifiers: 0x47159F1D8c1873A513FfC133400767641Ac1dC33
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_52c66b5e_30390() (gas: 427100)
+Logs:
+  may set the verifiers: 0xEAE74C8397b033105152a7622CD9a0950e97310F
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_5e5d64ea_30110() (gas: 480992)
+Logs:
+  may set the verifiers: 0x93399683ecE60A442956e75E6C2A68Dd95d3B34c
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_6fba5157_30102() (gas: 378337)
+Logs:
+  may set the verifiers: 0xF4EA9A54CEB758c0415D48348a6147355C43e2A7
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_71b3eb45_30184() (gas: 377663)
+Logs:
+  may set the verifiers: 0x79Ef5c65B293538A58157BdCD30DeBa5A4e38A28
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_821128f0_30102() (gas: 374995)
+Logs:
+  may set the verifiers: 0x7Ae3C5fF72c94DDA312f01E5535B5eea33A65eF7
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_8a60e489_30106() (gas: 407706)
+Logs:
+  may set the verifiers: 0xdFB1b1c0E0f697829aF500D73364D863Cb3c6cE9
+  its code, bytes: 171
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_901a0209_30243() (gas: 379375)
+Logs:
+  may set the verifiers: 0x0141A079703d3C4b8f89A0268c1E4901492f14C2
+  its code, bytes: 23
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_94482429_30102() (gas: 385332)
+Logs:
+  may set the verifiers: 0x0f97D276203408a410d430b5dada7870AE1E45C9
+  its code, bytes: 171
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_968be3f7_30102() (gas: 429028)
+Logs:
+  may set the verifiers: 0x3C1765A07BcdE6908b1d6Ca5BEd6e2ea3667D257
+  its code, bytes: 171
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_aa26754d_30102() (gas: 379626)
+Logs:
+  may set the verifiers: 0x039d08bC43aaEC8b6f1baa00A7Ddb870f58A3FC8
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_b714e20a_30110() (gas: 374520)
+Logs:
+  may set the verifiers: 0xA511e07689753fcF34d92B8Ebb5BcDDa385b7eFd
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_bb1e1399_30106() (gas: 418724)
+Logs:
+  may set the verifiers: 0x3e31c0D6E20Dd99e6e3806008Ea359947CAc8F11
+  its code, bytes: 171
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10
+
+[PASS] test_switch_c338d75f_30102() (gas: 680819)
+Logs:
+  may set the verifiers: 0x3Bdbb84B90aBAf52814aAB54B9622408F2dCA483
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_f0187b76_30109() (gas: 433279)
+Logs:
+  may set the verifiers: 0xfdA426b79B27e5ee806c287f5EC28086D43f2721
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_switch_fd3ed5b7_30184() (gas: 400784)
+Logs:
+  may set the verifiers: 0xAA731Bc79bC0bD2EB0a9494d06607b915443485e
+  its code, bytes: 0
+  a stranger may not switch the verifiers
+  forger got, whole tokens: 10000
+
+[PASS] test_weak_058e7b30_30416() (gas: 1316228)
+Logs:
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 10000
+  RAW GOT: 10000000000000000000000
+  supply grew, raw: 10000000000000000000000
+
+[PASS] test_weak_13a95a22_30416() (gas: 1376098)
+Logs:
+  required: 2
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+  one verifier short: refused
+  required: 2
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 10000
+  RAW GOT: 10000000000000000000000
+  supply grew, raw: 10000000000000000000000
+
+[PASS] test_weak_6fba5157_30416() (gas: 1323315)
+Logs:
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 10000
+  RAW GOT: 10000000000000000000000
+  supply grew, raw: 10000000000000000000000
+
+[PASS] test_weak_8a60e489_30290() (gas: 1330127)
+Logs:
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 10000
+  RAW GOT: 10000000000000000000000
+  supply grew, raw: 10000000000000000000000
+
+[PASS] test_weak_968be3f7_30168() (gas: 1347771)
+Logs:
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 10000
+  RAW GOT: 10000000000000000000000
+  supply grew, raw: 10000000000000000000000
+
+[PASS] test_weak_c338d75f_30398() (gas: 1471416)
+Logs:
+  required: 2
+  optional needed: 0
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  required: 2
+  optional needed: 0
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 10000
+  RAW GOT: 10000000000000000000000
+  supply grew, raw: 10000000000000000000000
+
+Suite result: ok. 25 passed; 0 failed; 0 skipped; finished in 324.51s (622.35s CPU time)
+
+Ran 1 test suite in 324.51s (324.51s CPU time): 25 tests passed, 0 failed, 0 skipped (25 total tests)
+25 tests passed, 0 failed, 0 skipped (25 total tests)
