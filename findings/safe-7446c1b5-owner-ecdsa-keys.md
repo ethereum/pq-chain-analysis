@@ -2,7 +2,7 @@
 id: safe-7446c1b5-owner-ecdsa-keys
 format: 2
 title: "Four forged owner keys can empty this 4-of-6 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -247,7 +247,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ac-5df6-745c-addc-55cae3f229e9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getThreshold 4 and six code-less owners, ecrecover in checkNSignatures and the override run sending all 1,520,953 USDC settle it; reading gives owners about 9%"
+  claims: "3ad40b44d9a9ee3b6ed8929a542c45aa9de1fc9bf2216385ba837f348d4163f0"
 related: []
 ---
 
@@ -281,7 +287,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDC $1.52M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x7764494d paid in $141k; the owners took out $87k. No owner was ever removed. Of what it holds today, about 9% is the owners' by three ways of counting. The rest came from other accounts, the most from 0xaba08354 ($438k), 0x9642b23e ($149k), 0xb93d69b7 ($110k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x7764494d paid in $141k; the owners took out $87k. No owner was ever removed. Of what it holds today, about 9% is the owners' by three ways of counting. The rest came from other accounts, the most from 0xaba08354 ($438k), USDC minted by Circle's bridge ($355k), 0xa3222357 ($171k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 

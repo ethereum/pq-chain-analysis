@@ -2,7 +2,7 @@
 id: gnosissafe-d2c3c49e-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -297,7 +297,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ac-5df6-745c-addc-55cae3f229e9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getThreshold 2, three code-less owners, the Allowance Module delegate and limits, ecrecover in checkNSignatures and the run sending all 898 ETH settle it; owners 47-64%"
+  claims: "e1cccc4836222bbe69377c1bf91d52339a7ec708a814658b602361ba1fab5d2f"
 related: []
 ---
 
@@ -331,7 +337,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The Allowance Module is a second way in, with one delegate (checks allowance-…). Swapping the owners leaves the delegates their limits. No guard is set.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: ETH $1.38M, EURC $925k, USDC $368k, reservoirUSDC $52k. `value.usd` doesn't count WLD $130k, uniswap3 WLD $12k, safesmmUSDC $10k. Those prices are DefiLlama's for the time of block 26,740,000 (2026-12-30 02:00 UTC); a vault share is its rate times that price.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $2.7M and took out $939k, 0x0f924173 the most. 0x2c843033 paid in $252k, and gave an owner most of its ETH before that owner ran the Safe. No owner was ever removed. Of what it holds today, 47 to 64% is the owners' by three ways of counting. The rest came from other accounts, the most from 0xae2d4617 ($1.0M), 0x267be1c1 ($441k), 0xf30ba13e ($318k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $2.7M and took out $939k, 0x0f924173 the most. 0x2c843033 paid in $252k, and gave an owner most of its ETH before that owner ran the Safe. No owner was ever removed. Of what it holds today, 47 to 64% is the owners' by three ways of counting. The rest came from other accounts, the most from 0xae2d4617 ($1.0M), 0x2744dfd9 ($500k), 0x267be1c1 ($441k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 

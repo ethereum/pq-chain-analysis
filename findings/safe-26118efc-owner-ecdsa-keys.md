@@ -2,7 +2,7 @@
 id: safe-26118efc-owner-ecdsa-keys
 format: 2
 title: "Four forged owner keys can empty this 4-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -256,7 +256,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ac-5df6-745c-addc-55cae3f229e9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getThreshold 4 and five code-less owners, checkNSignatures' ecrecover at Safe.sol:336 and the override run that moves all 1,037 stETH settle it; reading gives owners 100%"
+  claims: "685c57db3cab0640c3c63e0a15be7f7a5d1031304308183816688bafd5acbb6a"
 related: []
 ---
 

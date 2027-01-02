@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2042455
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -282,7 +282,15 @@ checks:
 - id: named-by
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/f634cf2f2b7880a388775c2ab7de1386511cf071/money-owners/named-safes.md"
   says: "Lido's documentation names this Safe as its liquidity committee's, funded by the DAO"
-  for: [project, whose, notes]
+  for: [notes]
+- id: lido-docs
+  ref: "https://github.com/lidofinance/docs/blob/d46f1114d9f61c8db30eae60dd975ca80844f2dd/docs/multisigs/committees.md#L291-L299"
+  says: "Lido's own page names 0x87d93d9b as the Liquidity Observation Lab Committee's multisig, funded through Easy Track, quorum 5/9"
+  for: [project, notes]
+- id: lido-borg
+  ref: "https://github.com/lidofinance/docs/blob/d46f1114d9f61c8db30eae60dd975ca80844f2dd/docs/multisigs/committees.md#L654-L660"
+  says: "the same page names 0x95b521b4 as the Lido Labs BORG Foundation's multisig, funded from the DAO treasury through Easy Track"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-02
@@ -324,8 +332,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDT $1.51M, sUSDe $506k, WETH $14k, wstETH $10k, LDO $3k, USDC $2k. `value.usd` doesn't count earnETH $58k. That price is DefiLlama's for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - Shared keys: one forgery of five keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0xf6f0732c (safe-f6f0732c-owner-ecdsa-keys).
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 24 former owners count as owners. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0x95b521b4 ($1.5M), 0xb0de2dd8 ($99k), 0xef64f769 ($85k). Lido's own documentation names this Safe as its Liquidity Observation Lab committee's, funded through the DAO's payment process (check named-by). So the money is read as Lido's own.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 24 former owners count as owners. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0x95b521b4 ($1.5M), 0xb0de2dd8 ($99k), 0xef64f769 ($85k). Lido's own documentation names this Safe as its Liquidity Observation Lab committee's, funded through the DAO's payment process (checks named-by, lido-docs), and 0x95b521b4 as the Lido Labs BORG Foundation's (check lido-borg). Plain accounts not tied to Lido also paid in, 0xb0de2dd8 ($99k) and 0xef64f769 ($85k) the most; their share of what it holds today is not counted.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: whose left open: operator needs the untied share at 1% or less under every count (#7517).
+
+### Questions
+
+- Is it Lido's own money? That needs the share of what it holds today from accounts not tied to Lido, under each of the three counts: operator at 1% or less under every one, mixed above 1% under any.
