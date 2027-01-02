@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 3576746
   whose: mixed
   basis: held
 activity:
@@ -305,6 +305,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 82.2 wstETH is real: 0x40326059 sent it in block 20,461,623 and got nothing back (only later transfer to it is the stEUR swap); $157.6k at the protocol rate vs the card's ~$153k. $165k holds."
   claims: "4b20d4a1424e57756cd4e2bfc3c5bd589bf7bff806820502541a6c6b3bc85124"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $3,576,746 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "992219eaf9e9a9b3f866b3a376a3c0cf2879d2a52123542147e74593687dbbbf"
 related: []
 ---
 
@@ -334,9 +340,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x4402fe14c4c3ad83e468b426966b49195257e470: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $3,576,746, of it $3,576,746 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,463,292 senPYUSDmain ($3.0M), 589,594 senRLUSDv2 ($0.6M), 97,472 MORPHO ($0.1M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,463,292 senPYUSDmain ($3.0M), 589,594 senRLUSDv2 ($0.6M), 97,472 MORPHO ($0.1M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. It covers ETH and every token with a DefiLlama price or a vault's own rate. Owner 0x82b7ab2e paid in $19.6M and took out $16.9M. 0xf05ae39b left $269k, and it had given that owner most of the ETH it then ran the Safe with. 0x617c34a9 left $570k and 0x40326059 $165k. The second is 82.2 wstETH it paid in (check paid-wsteth) and about $12k more than it got in a swap, 458,212 steakUSDC for 442,552 stEUR. Each had sent that owner ETH too, but only a small part of what it ran the Safe with, so nothing shows whose that money is. So part is the owners' own and part isn't shown to be.
 
@@ -346,3 +352,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` changed from open to operator: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` operator to mixed: two payers aren't tied to an owner by the census's ruling on #6753 (#6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

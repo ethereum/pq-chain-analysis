@@ -1,10 +1,10 @@
 ---
 id: safe-24d2486f-owner-ecdsa-keys
 format: 2
-title: "Two forged owner keys can take the money of this 2-of-5 Safe"
+title: "Two forged owner keys can take the money of a YieldNest strategy"
 status: candidate
 severity: MEDIUM
-justification: "Two forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
+justification: "Two forged owner keys move a strategy's money; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -13,7 +13,7 @@ block: 26738500
 contract:
   address: "0x24d2486f5b2c2c225b6be8b4f72d46349cbf4458"
   name: "Safe"
-  project:
+  project: yieldnest
   label:
   code: verified
   code_url: https://etherscan.io/address/0x24d2486f5b2c2c225b6be8b4f72d46349cbf4458#code
@@ -23,8 +23,8 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
-  whose:
+  usd: 3312636
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -248,6 +248,61 @@ checks:
   is: [647149207628163, 313984746849772, 197263127176476, 8200, 7900, 1690089584221084593]
   says: "Aave counts $6.5M of this Safe's deposits and $3.1M of its debt"
   for: [what, justification, notes]
+- id: strategy-safe
+  call: "0xb98f2313f280576ef4aa0ccae36093386c600355"
+  fn: "safe()(address)"
+  is: "0x24d2486f5b2c2c225b6be8b4f72d46349cbf4458"
+  says: "the strategy's accounting contract names this Safe as where its money is"
+  for: [what, whose, notes]
+- id: strategy
+  call: "0xb98f2313f280576ef4aa0ccae36093386c600355"
+  fn: "strategy()(address)"
+  is: "0x115b50649e50c2b36b3d2ec0928e72492c85da7d"
+  says: "and the strategy it accounts for"
+  for: [what, whose, notes]
+- id: strategy-module
+  call: "0x115b50649e50c2b36b3d2ec0928e72492c85da7d"
+  fn: "accountingModule()(address)"
+  is: "0xb98f2313f280576ef4aa0ccae36093386c600355"
+  says: "the strategy names that accounting contract back"
+  for: [whose, notes]
+- id: strategy-name
+  call: "0x115b50649e50c2b36b3d2ec0928e72492c85da7d"
+  fn: "name()(string)"
+  is: "YieldNest wstETH Flex Strategy - ynETHx - LVG1"
+  says: "the strategy calls itself YieldNest"
+  for: [what, project, notes]
+- id: strategy-assets
+  call: "0x115b50649e50c2b36b3d2ec0928e72492c85da7d"
+  fn: "totalAssets()(uint256)"
+  is: 3366702845668958276923
+  says: "it counts 3,366.7 wstETH of depositors"
+  for: [whose, notes]
+- id: strategy-supply
+  call: "0x115b50649e50c2b36b3d2ec0928e72492c85da7d"
+  fn: "totalSupply()(uint256)"
+  is: 3317605418983827053546
+  says: "its shares"
+  for: [whose, notes]
+- id: strategy-holder
+  call: "0x115b50649e50c2b36b3d2ec0928e72492c85da7d"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x657d9aba1dbb59e53f9f3ecaa878447dcfc96dcb"]
+  is: 3316847218983827053546
+  says: "99.98% of them are YieldNest's vault ynETHx's"
+  for: [whose, notes]
+- id: strategy-holder-name
+  call: "0x657d9aba1dbb59e53f9f3ecaa878447dcfc96dcb"
+  fn: "name()(string)"
+  is: "ynETH MAX"
+  says: "that vault is ynETHx, whose shares people hold"
+  for: [whose, notes]
+- id: holder-owners
+  call: "0x44ac1031d245d965fe5f016da9ba643cd79f95f3"
+  fn: "getOwners()(address[])"
+  is: ["0x90e29ad2b060df04f281a3d919f18c57fcc7d471", "0xcc771952fde840e30c6802734e5ad20479c2959f", "0x387cde8598e1cbb297fdc5baeba5e5c5c2735344", "0x0d61c8b6ca9669a36f351de3ae335e9689dd9c5b"]
+  says: "the owners of the Safe with the most ynETHx: none of them is an owner here"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -260,7 +315,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that two of its five owners sign. All five owners are ECDSA keys. A quantum attacker who derives two of them can take what it holds, above all 3,367 aEthwstETH, less the $3.1M it owes Aave.
+This Safe holds the money of a YieldNest strategy. It runs any transaction that two of its five owners sign, all ECDSA keys. A quantum attacker who derives two takes what it holds, above all 3,367 aEthwstETH, less the $3.1M it owes Aave.
 
 ## Evidence
 
@@ -284,16 +339,15 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x24d2486f5b2c2c225b6be8b4f72d46349cbf4458: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $0
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $3,312,636, of it $3,312,636 on deposit, net of debt
 - No module is enabled. A guard is set, YieldNest's SafeGuard, but it is switched off at the block. When it is on, it lets only listed calls through. It adds no key that moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $6,471,492 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $6.5M of deposits against $3.1M of debt, so $3.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: users'. The Safe is the custody of the strategy 0x115b5064, which counts 3,366.7 wstETH, as much as the Safe has at Aave. YieldNest's vault ynETHx, 0x657d9aba, holds 99.98% of the strategy's shares. By Etherscan's list of its transfers, ynETHx's largest holders are a Safe, 0x44ac1031, with 43% and the lender Morpho with 26%. The four owners of 0x44ac1031 are none of this Safe's five (holder-owners), and none of the five holds a share of ynETHx.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2027-01-01: a YieldNest strategy names this Safe as its custody, so `whose` is the users; the title and the front say it (#6610).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

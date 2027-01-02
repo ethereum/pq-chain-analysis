@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 4181956
   whose:
   basis: held
 activity:
@@ -272,9 +272,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x34d1231f15da58762a84ead35242896e7fec4ac1: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $0
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $4,181,956, of it $4,181,956 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $19,898,747 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $19.9M of deposits against $15.7M of debt, so $4.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: only owner 0x90a328c5 paid in, 19,990 ETH (check paid-by-owner). Thirty blocks before, 0x6c831c12 had sent it 20,000 ETH (check money-came-from), the only ETH it ever received beside dust. So the owner passed on another account's money, and nothing shows whose it is.
@@ -289,3 +289,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
 - 2026-12-31: back to a candidate with whose empty (operator before): the owner only passed the money on, by the census's rulings on #6709 and #6921.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

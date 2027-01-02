@@ -54,8 +54,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 import new_finding as nf  # noqa: E402
 
-OK, FAIL, SKIP = "ok", "FAIL", "skip"
+OK, FAIL, SKIP, WARN = "ok", "FAIL", "skip", "WARN"
 DEPOSITS_FROM = "2027-01-01"  # a check of a card's claims from this date on wants value.usd with deposits (#6905)
+MORPHO_AFTER = 26_740_000  # a card read at a later block wants value.usd with positions on Morpho (#7425); one read up to it may lack them
 LOG_WINDOW = 10_000  # blocks per eth_getLogs request of a `logs` check (the node refuses more)
 REPLAYS_DEFAULT = Path(__file__).resolve().parents[1] / "studies/eip-8151-impact/results/replays.tsv"
 DOSSIERS = Path(__file__).resolve().parents[1] / "review/data/dossiers.jsonl.gz"
@@ -547,9 +548,14 @@ def check_facts(head: dict, ctx: dict, text: str = "") -> list[tuple[str, str, s
             out.append(("value.usd", SKIP, "the price feed did not answer at the block"))
         else:
             close = lambda tool: abs(usd - tool) <= max(5, 0.01 * max(usd, tool))  # noqa: E731
-            bare = f["bare_usd"]
-            out.append(("value.usd", OK if close(f["value_usd"]) or close(bare) and before_deposits(head, text) else FAIL,
-                        f"file ${usd:,}, tool ${f['value_usd']:,}" + (f" (${bare:,} without deposits)" if bare != f["value_usd"] else "")))
+            bare, blue = f["bare_usd"], f["value_usd"] - f["morpho_usd"]
+            full = close(f["value_usd"])
+            kept = close(bare) and before_deposits(head, text) or close(blue) and block <= MORPHO_AFTER
+            out.append(("value.usd", OK if full or kept else FAIL,
+                        f"file ${usd:,}, tool ${f['value_usd']:,}" + (f" (${blue:,} without Morpho)" if f["morpho_usd"] else "")
+                        + (f" (${bare:,} without deposits)" if bare != f["value_usd"] else "")))
+            if f["morpho_usd"] and kept and not full:
+                out.append(("value.usd", WARN, f"${f['morpho_usd']:,} on Morpho is not in the card's number: the card's text should name it"))
     return out
 
 
@@ -930,16 +936,17 @@ def selftest_verification() -> list[str]:
 
 
 def selftest_deposits() -> list[str]:
-    """`--value` on a holder of $10,000 and a further $5,000 on deposit. A confirmed card may keep the number without
-    deposits when its claims were checked before DEPOSITS_FROM or it has no stamp; a later note takes nothing away. A
-    card whose claims changed and were checked again may not, nor may a candidate. A wrong number fails on every card."""
+    """`--value` on a holder of $10,000 and a further $5,000 on deposit, $3,000 of it on Morpho. A confirmed card may keep
+    the number without deposits when its claims were checked before DEPOSITS_FROM or it has no stamp; a later note takes
+    nothing away. A card whose claims changed and were checked again may not, nor may a candidate. Any card read at a block up to
+    MORPHO_AFTER may keep the number without Morpho. Both are warned of it. A wrong number fails on every card."""
     import verify_card
     old, wrong = nf.read_facts, []
     nf.read_facts = lambda *a, **k: ({"code_bytes": 1, "proxy_of": None, "upgradeable": "no", "admin": "none",
-                                      "value_usd": 15001, "deposits_usd": 5000, "bare_usd": 10000}, [])  # rounded apart
+                                      "value_usd": 15001, "deposits_usd": 5000, "morpho_usd": 3000, "bare_usd": 10000}, [])  # rounded apart
 
-    def card(status: str, usd: int, title: str, reviews: str = "") -> str:
-        return (f"---\nstatus: {status}\ntitle: {title}\nblock: 1\ncontract:\n  address: '0x{'a1' * 20}'\nvalue:\n  usd: {usd}\n"
+    def card(status: str, usd: int, title: str, reviews: str = "", block: int = 1) -> str:
+        return (f"---\nstatus: {status}\ntitle: {title}\nblock: {block}\ncontract:\n  address: '0x{'a1' * 20}'\nvalue:\n  usd: {usd}\n"
                 f"  basis: held\nreviews:{reviews or ' []'}\n---\n\n## What happens\n\na\n")
 
     def stamp(date: str, *of: str) -> str:
@@ -956,15 +963,21 @@ def selftest_deposits() -> list[str]:
                 ("no reviews", "confirmed", 10000, lambda c: "", OK),
                 ("a review without a stamp", "confirmed", 10000, lambda c: stamp(before), OK),
                 ("stamped before, a later note", "confirmed", 10000, lambda c: stamp(before, c) + stamp(since), OK),
-                ("claims changed, stamped again", "confirmed", 10000, lambda c: stamp(before, card("confirmed", 10000, "was")) + stamp(since, c), FAIL),
-                ("claims changed, not stamped", "confirmed", 10000, lambda c: stamp(before, card("confirmed", 10000, "was")), FAIL),
+                ("claims changed, stamped again", "confirmed", 10000, lambda c: stamp(before, card("confirmed", 10000, "was", block=MORPHO_AFTER)) + stamp(since, c), FAIL),
+                ("claims changed, not stamped", "confirmed", 10000, lambda c: stamp(before, card("confirmed", 10000, "was", block=MORPHO_AFTER)), FAIL),
                 ("stamped since, deposits counted", "confirmed", 15001, lambda c: stamp(since, c), OK),
+                ("stamped since, without Morpho", "confirmed", 12001, lambda c: stamp(since, c), OK),
+                ("a candidate without Morpho", "candidate", 12001, lambda c: "", OK),
+                ("a candidate without Morpho at a later block", "candidate", 12001, lambda c: "", FAIL),
+                ("a candidate at a later block, Morpho counted", "candidate", 15001, lambda c: "", OK),
                 ("a candidate", "candidate", 10000, lambda c: "", FAIL),
                 ("a candidate, deposits counted", "candidate", 15001, lambda c: "", OK)):
-            text = card(status, usd, "now", reviews(card(status, usd, "now")))
-            rows = check_facts(verify_card.split(text)[0], {"value": True, "names": False, "valuers": {1: nf.Value("0x1", 0)}}, text)
-            if (got := [s for w, s, _ in rows if w == "value.usd"]) != [expected]:
-                wrong.append(f"selftest: value.usd ${usd:,}, {what}: {got}, expected {expected}")
+            block = MORPHO_AFTER + ("later block" in what)
+            text = card(status, usd, "now", reviews(card(status, usd, "now", block=block)), block)
+            rows = check_facts(verify_card.split(text)[0], {"value": True, "names": False, "valuers": {block: nf.Value("0x1", 0)}}, text)
+            want = [expected] + [WARN] * (expected == OK and usd < 15001)  # the $3,000 on Morpho is missing from the number
+            if (got := [s for w, s, _ in rows if w == "value.usd"]) != want:
+                wrong.append(f"selftest: value.usd ${usd:,}, {what}: {got}, expected {want}")
     finally:
         nf.read_facts = old
     return wrong

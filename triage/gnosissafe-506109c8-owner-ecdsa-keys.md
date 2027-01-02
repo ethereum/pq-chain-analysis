@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 716547
+  usd: 1857568
   whose: mixed
   basis: held
 activity:
@@ -407,10 +407,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x506109c8c43b1838a466f37dc3f57019fa0537ca: verified, name Proxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 146.00 ETH + 4 priced tokens = $716,547
+- value at block 26,738,500: 146.00 ETH + 4 priced tokens = $1,857,568, of it $1,141,021 on deposit, net of debt
 - Delay module 0xde034cad: one more key can queue any transaction. It waits 56 days, in which the Safe can skip it.
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 881,467 aEthEURC ($0.9M), 383,142 sUSDS ($0.4M), 146 ETH ($0.2M), 203,141 aEthUSDC ($0.2M), 35,708 EURC ($38k), 0.50 WBTC ($24k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 881,467 aEthEURC ($0.9M), 383,142 sUSDS ($0.4M), 146 ETH ($0.2M), 203,141 aEthUSDC ($0.2M), 35,708 EURC ($38k), 0.50 WBTC ($24k). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. The largest payer, Safe 0xcb4755ea, left $0.38M; accounts with no tie to an owner left about as much. When 0xcb4755ea paid in, it had the same two owners as this Safe and both needed both, so it is the same operator (census ruling on #6877). Its own money came partly from 0x0b8d3abb, an owner of both. So part is the owners' own and part isn't shown to be.
 
@@ -420,3 +420,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: who paid in read; `whose` stays open, because the payer sent the signer less than half of its ETH (#6716).
 - 2026-12-31: `whose` set to mixed: a Safe of the same operator paid in (#6716).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

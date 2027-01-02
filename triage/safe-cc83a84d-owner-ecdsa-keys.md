@@ -455,7 +455,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - An owner that is itself a Safe is not needed for the attack: the plain keys are enough. Its own owners have to swap their keys too, or the owners replace it.
 - Delay module 0xe177bb03: another Safe (4 of 10) can queue any transaction. It waits 21 days, in which the Safe can skip it.
 - The Allowance Module is another way in, with one delegate (checks allowance-…). Swapping the owners leaves the delegates their limits. The delegate 0x8280f5c5 is a Safe; who controls it is on no check here beyond its threshold. No guard is set.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: WBTC $2.54M, stETH $1.84M, ETH $7k, COMP $2k. `value.usd` doesn't count cUSDCv3 $789k, steCRV-gauge $163k.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: WBTC $2.54M, stETH $1.84M, ETH $7k, COMP $2k. `value.usd` doesn't count cUSDCv3 $789k, steCRV-gauge $164k. Prices outside our list: DefiLlama, at the block's time.
 - Shared keys: one forgery of four keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0x5b920572 (safe-5b920572-owner-ecdsa-keys); 0xef1b6997 (safe-ef1b6997-owner-ecdsa-keys), $4.9M.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. Sixteen former owners count as owners. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0x00069d99 ($2.5M), 0x0833dd50 ($1.8M), 0xf0022c30 ($57k). Nothing shows whose that is.
@@ -467,3 +467,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: source and time of prices named (#7395).

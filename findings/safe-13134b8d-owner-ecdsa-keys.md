@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 16439417
+  usd: 23290250
   whose: mixed
   basis: held
 activity:
@@ -352,6 +352,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: USDY $32.0M (oracle 1.1585), 157 WBTC $7.53M, 6,857,622 aEthUSDT $6.86M, stETH $4.64M, ETH $2.93M match the node; Aave debt is 0; the run moves all 157 WBTC; checks hold."
   claims: "4182d04471bc0b6019892feb5b03b7752f31cb4de580e3e37d53c8fc0efbb5fc"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $23,290,250 equals the tool's figure (verify --value, deposits net of debt); aEthUSDT $6.9M on deposit plus the priced ETH and tokens; changed sentences match; nothing else changed."
+  claims: "84b3db2ecc3a1da08bbb2914be80ab02b921b7d34c3cec7fd1f663b632914e0d"
 related: []
 ---
 
@@ -381,9 +387,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x13134b8d770907ecb263cb88a67f9af833007afc: verified, name GnosisSafeProxy
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
-- value at block 26,738,500: 1,909.37 ETH + 7 priced tokens = $16,439,417
+- value at block 26,738,500: 1,909.37 ETH + 7 priced tokens = $23,290,250, of it $6,850,833 on deposit, net of debt
 - The Allowance Module obeys three of the owners, each alone; one of them may send both tokens. It keeps obeying those keys when the owners change, so it has to be disabled too. No guard is set.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 27,661,115 USDY ($32.0M), 157 WBTC ($7.5M), 6,857,622 aEthUSDT ($6.9M), 3,027 stETH ($4.6M), 1,909 ETH ($2.9M), 972,252 USDC ($1.0M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 27,661,115 USDY ($32.0M), 157 WBTC ($7.5M), 6,857,622 aEthUSDT ($6.9M), 3,027 stETH ($4.6M), 1,909 ETH ($2.9M), 972,252 USDC ($1.0M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. The owners' accounts paid in $6.0M and took out $0.4M; in tokens that oracle doesn't price, they paid in 32,661,115 USDY and took out 14,340,227 USDY and 416 stETH. Other accounts left $109.0M, the largest 0x20ccdedb with $32.3M, and none of the large ones funded an owner. So part is the owners' own and part isn't shown to be.
 
@@ -393,3 +399,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-30: read and confirmed for #6709; the amounts under Checks recounted.
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

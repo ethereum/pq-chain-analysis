@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 199
+  usd: 1977506
   whose:
   basis: held
 activity:
@@ -261,9 +261,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xa998a89bc88d3e3e93dcd86455a1182f83433bfd: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.10 ETH + 2 priced tokens = $199
+- value at block 26,738,500: 0.10 ETH + 2 priced tokens = $1,977,506, of it $1,977,307 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 11,992,821 aEthsUSDe ($15.2M), 399,634 0x64866d08 staked in 0x64866d08 ($0.9M), 230,189,835 hOHM ($0.4M), Uniswap positions worth $0.2M ($0.2M), 11,555 sINV ($46k). It owes $13.2M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 11,992,821 aEthsUSDe ($15.2M), 399,634 0x64866d08 staked in 0x64866d08 ($0.9M), 230,189,835 hOHM ($0.4M), Uniswap positions worth $0.2M ($0.2M), 11,555 sINV ($46k). It owes $13.2M to Aave. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $15.2M of deposits against $13.2M of debt, so $2.0M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $2.8M and took out $647k. The position it holds, 11,992,821 aEthsUSDe, came from 0xaf9b98d2, an account that no check ties to an owner. The two then traded back and forth, and that account has taken out more than it paid in. So nothing shows whose the rest is.
@@ -277,3 +277,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: who paid in read; `whose` stays open (#6881).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

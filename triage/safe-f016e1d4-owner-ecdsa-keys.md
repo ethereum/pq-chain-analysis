@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 152949060
+  usd: 204522352
   whose:
   basis: held
 activity:
@@ -437,9 +437,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0xf016e1d45ef23bdd414e7a2e4d46e1b34577b508: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $152,949,060
+- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $204,522,352, of it $51,573,292 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $51,573,292 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Shared keys: the same seven owners, four signatures each, run eight more Safes. By our price list at block 26,738,500: 0xee136c03 $104.8M, 0xd67f25ef $85.3M, 0xf95334a8 $65.3M, 0x1f737079 $249.8M, 0x76bf215a $249.8M, 0xc411ab12 $199.8M, 0xe4e3eca6 $103.0M, 0x469afe80 $101.5M. With this one's $204.5M, $1,363.7M in all.
 
@@ -451,3 +451,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: eight more Safes with the same owners named; one forgery takes all nine (#6610).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
