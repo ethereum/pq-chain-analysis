@@ -33,5 +33,5 @@ The other four burn and mint at every end, and lock nothing: RJV on BNB Chain; D
 ## Other readings
 
 - CENT's second module, `0xf9fc8804`, has no verified source. Its functions are `blacklist(bytes32[])`, `blacklistedIds(bytes32)` and `values()`: it refuses message ids that its owner, the same Safe, has listed. It checks no signature.
-- WCT's manager runs `0xaf6775d3`, which has no verified source of its own. Its 24,066 bytes differ from the verified `NttManager` at `0x2bbacb40` only in the token, its own address and the address of a library whose code is the same (`compare.py`, `compare.txt`).
+- WCT's manager runs `0xaf6775d3`, which has no verified source of its own. Its 24,066 bytes differ from the verified `NttManager` at `0x2bbacb40` only in the token, its own address and the account that deployed it, which the constructor wrote in (`compare.py`, `compare.txt`).
 - Both NTT managers have `upgrade(address)` for their owner. They can be upgraded, though their admin slot is empty.
