@@ -243,6 +243,27 @@ checks:
   is: 2
   says: "and needs two signatures"
   for: [what, notes]
+- id: morpho-1
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "position(bytes32,address)(uint256,uint128,uint128)"
+  args: ["0xe84f2c6ed972bc94a2ec2c63ff3d0f9cf1b60ca91abaad32ec3bda7e1b782933", "0x93f96d0775e3d915228bab5e91f5ef09262847aa"]
+  is: [0, 82263210219304709906836378234, 10000000000000000000]
+  says: "its collateral there is 10.00 tBTC, against a loan of 82,641 RPL"
+  for: [what, notes]
+- id: morpho-1-market
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "market(bytes32)(uint128,uint128,uint128,uint128,uint128,uint128)"
+  args: ["0xe84f2c6ed972bc94a2ec2c63ff3d0f9cf1b60ca91abaad32ec3bda7e1b782933"]
+  is: [100331133387815898941797, 99922119629271059287266945275, 82642167312023341128063, 82264110219304709906836378234, 1793063891, 0]
+  says: "that market's totals, in RPL"
+  for: [what, notes]
+- id: morpho-1-run
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  data: "0x8720316d000000000000000000000000d33526068d116ce69f19a9ee46f0bd304f21a51f00000000000000000000000018084fba666a33d37592fa2633fd49a74dd93a880000000000000000000000004f15aaafadf8820b16e21de6c5d8f5d7eb6e920d000000000000000000000000870ac11d48b15db9a138cf899d20f13f79ba00bc0000000000000000000000000000000000000000000000000aaf96eb9d0d00000000000000000000000000000000000000000000000000006124fee993bc000000000000000000000000000093f96d0775e3d915228bab5e91f5ef09262847aa0000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x93f96d0775e3d915228bab5e91f5ef09262847aa"
+  is: "0x"
+  says: "a call from the Safe sends 7.00 tBTC of it to a stranger while the loan stays open"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -255,7 +276,7 @@ related: [gnosissafe-dca6ab95-owner-keys]
 
 ## What happens
 
-This Safe runs any transaction that two of its three owners sign. All three owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 3,031,652 USDC. Two of the same keys also open one more Safe.
+This Safe runs any transaction that two of its three owners sign. All three owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 3,031,652 USDC. Two of the same keys also open one more Safe. It has also put up 10 tBTC as collateral on Morpho.
 
 ## Evidence
 
@@ -282,6 +303,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,740,000: 0.00 ETH + 3 priced tokens = $3,107,845, of it $4 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDC $3.03M, WETH $77k. `value.usd` doesn't count mUSD $150k, RPL $26k.
+- On Morpho, which that reading and `value.usd` leave out, the Safe also has 10.00 tBTC as collateral against 82,641 RPL borrowed, 7.00 tBTC of which can be taken out while the loan stays open (morpho-1). The forged keys can take these too.
 - Shared keys: one forgery of two keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0xdca6ab95 (gnosissafe-dca6ab95-owner-keys).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0xdca6ab95, a wallet contract tied to the owners, paid in $33.6M; where that came from isn't read, so it doesn't count as theirs. One former owner counts as owner. But $2.4M of that had reached the owner within the week before from 0x25854e2a, so it counts as passing through. What is left is under 1% of what came in. The rest came from other accounts, the most newly minted tokens ($38.3M) and 0xdca6ab95 ($33.6M). Nothing shows whose that is.

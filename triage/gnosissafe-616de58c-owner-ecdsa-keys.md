@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 1924862
+  usd: 13723369
   whose:
   basis: held
 activity:
@@ -385,10 +385,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x616de58c011f8736fa20c7ae5352f7f6fb9f0669: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 4 priced tokens = $1,924,862
+- value at block 26,738,500: 0.00 ETH + 4 priced tokens = $13,723,369, of it $11,798,507 on deposit, net of debt
 - An owner that is itself a Safe is not needed for the attack: the plain keys are enough. Its own owners have to swap their keys too, or the owners replace it.
 - Two separate key sets. The Safe 0xca771eda, a module, needs three of five plain keys and has no limit here. The Roles module lets 0xf373b5b9 and the Safe 0xfabca795 (two of nine) act within limits that were not read. No guard is set.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,994,450 KPK_USDC_Prime ($5.2M), 4,090,634 sGho ($4.2M), 2,230,555 aEthEURC ($2.4M), 1,086 weETH ($1.8M), 1,112,394 ciUSDCv3 ($1.1M), Uniswap positions worth $0.3M ($0.3M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,994,450 KPK_USDC_Prime ($5.2M), 4,090,634 sGho ($4.2M), 2,230,555 aEthEURC ($2.4M), 1,086 weETH ($1.8M), 1,112,394 ciUSDCv3 ($1.1M), Uniswap positions worth $0.3M ($0.3M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -399,3 +399,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

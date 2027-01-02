@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 14596
+  usd: 1711498
   whose:
   basis: held
 activity:
@@ -321,10 +321,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x0edf985677a7208785ba4dead98bd2253f1324ec: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.12 ETH + 2 priced tokens = $14,596
+- value at block 26,738,500: 0.12 ETH + 2 priced tokens = $1,711,498, of it $1,696,902 on deposit, net of debt
 - Cobo's module 0xe8d5655a has no delegate at the block, so it adds no key.
 - No guard is set.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 55.44 aEthWBTC ($2.7M), 292 aEthwstETH ($0.6M), 167 aEthweETH ($0.3M). It owes $1.8M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 55.44 aEthWBTC ($2.7M), 292 aEthwstETH ($0.6M), 167 aEthweETH ($0.3M). It owes $1.8M to Aave. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $3.5M of deposits against $1.8M of debt, so $1.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 
@@ -336,3 +336,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

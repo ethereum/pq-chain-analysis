@@ -194,6 +194,27 @@ checks:
   is: empty
   says: "it is a plain ECDSA key"
   for: [notes]
+- id: "executor-1"
+  call: "0xa74a3589072a3031bf1bfe0d14619a72328f0aef"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0xe4cf02d7657e4f3d124b24c7e574bdc99ebd4571"]
+  is: true
+  says: "the Safe 0xe4cf02d7 may execute an order once its wait is over"
+  for: [notes]
+- id: "executor-2"
+  call: "0xa74a3589072a3031bf1bfe0d14619a72328f0aef"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0xcb7dee93b092f6b4a081a6f626670830dd17d2c5"]
+  is: false
+  says: "the plain key may not"
+  for: [notes]
+- id: "executor-open"
+  call: "0xa74a3589072a3031bf1bfe0d14619a72328f0aef"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x0000000000000000000000000000000000000000"]
+  is: false
+  says: "nor may anyone else: execution is not open"
+  for: [notes]
 - id: "home"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c0d19c22cfabd35ff675bb13fdc56f8d733adbfb/minter-homes-2/README.md"
   says: "the contract on Hyperliquid locks 318,037 limUSD and pays all of it out on a genuine message from here"
@@ -210,6 +231,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: limUSD: four verifiers, five keys; a two-day timelock can switch them, and one plain key can order it; Hyperliquid pays out its 318,037 limUSD"
   claims: "720758946e5469bbf77fe180a4045e395b9a5f625e9cd8b52ec40fe96f14e627"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all re-runnable checks hold; the timelock's role grants, read apart, show the 2-of-3 Safe as its one executor, so the plain key can order the switch but not make it"
+  claims: "ed4192cb837edca0cf90d3b9a54956db9dba6ac4608ab3e22c0e666d6291dfb9"
+- who: "skylenet:T-01a2d40e-d7d3-76cd-b131-a11c5328fac9, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all checks hold at block 26,740,000: four ECDSA verifiers (five keys) mint limUSD; the timelock's only executor is the 2-of-3 Safe, so the switch needs its two keys"
+  claims: "ed4192cb837edca0cf90d3b9a54956db9dba6ac4608ab3e22c0e666d6291dfb9"
 related: []
 ---
 
@@ -245,7 +278,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
 - The token's own code adds nothing to the library's mint: no cap and no limit.
-- A shorter way in: one plain key, 0xcb7dee93, can order other verifiers through the timelock (proposer-2), and so can a Safe of two in three (proposer-1). The order waits two days. One key is fewer than the five the verifiers need, and ECDSA too.
+- Through the timelock: one plain key, 0xcb7dee93, can order other verifiers (proposer-2), and so can a Safe of two in three, 0xe4cf02d7 (proposer-1). Only that Safe can execute the order, after two days (executor-1); the key and anyone else cannot (executor-2, executor-open). So the switch still needs the Safe's two keys.
 - Where forged limUSD can go: its home contract on Hyperliquid locks 318,037 limUSD and pays out to whoever sends limUSD home. That message is genuine, so no further key is needed (home, read on that chain on 1 January 2027). So a forger takes the originals too, not only new tokens.
 
 ### History
@@ -253,3 +286,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
 - 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the other ways in (#7392).
+- 2027-01-02: the timelock's executor added: only the Safe executes, so the plain key can order the switch but not make it (skylenet's reading on #7392).

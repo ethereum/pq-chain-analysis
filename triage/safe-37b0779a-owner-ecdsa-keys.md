@@ -289,7 +289,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,740,000: 0.01 ETH + 2 priced tokens = $19
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: . `value.usd` doesn't count STRCx $17.77M.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: STRCx $17.77M. `value.usd` counts none of it: our tool has no price for it.
 - Shared keys: one forgery of four keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0xf9862efc (safe-f9862efc-admin-owner-keys).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0xd9bfcf94 paid in $2k, and gave an owner most of its ETH before that owner ran the Safe. 0x41507b99, a wallet contract tied to the owners, paid in $56k; where that came from isn't read, so it doesn't count as theirs. One former owner counts as owner. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0x5f7a4c11 ($74.3M), 0xa433a1cd ($5.5M), 0xafeb95de ($1.3M). Nothing shows whose that is.

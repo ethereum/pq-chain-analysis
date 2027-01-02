@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 751359
+  usd: 3609737
   whose:
   basis: held
 activity:
@@ -305,9 +305,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xfbfe5039e2bf3ba553dee027283729c73034d904: verified, name SafeProxy
-- value at block 26,738,500: 0.01 ETH + 1 priced token = $751,359
+- value at block 26,738,500: 0.01 ETH + 1 priced token = $3,609,737, of it $2,858,378 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,500,135 aEthUSDC ($1.5M), 1,112,908 spUSDT ($1.2M), 670,081 sUSDS ($0.8M), 500,000 USDS staked in 0x173e314c ($0.5M), 200,259 aEthUSDT ($0.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,500,135 aEthUSDC ($1.5M), 1,112,908 spUSDT ($1.2M), 670,081 sUSDS ($0.8M), 500,000 USDS staked in 0x173e314c ($0.5M), 200,259 aEthUSDT ($0.2M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. 0xf0ec0d3f left $4.7M. It had sent an owner 0.005 ETH, but that owner ran the Safe with 1 ETH from elsewhere. Other accounts left $34k. So nothing shows whose the money is.
 
@@ -322,3 +322,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: back to a candidate with whose empty (operator before): the payer isn't tied to an owner by the census's ruling on #6753 (#6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
