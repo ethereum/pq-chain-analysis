@@ -1,7 +1,17 @@
-No files changed, compilation skipped
+Compiling 2 files with Solc 0.8.24
+Solc 0.8.24 finished in 8.16s
+Compiler run successful!
 
-Ran 2 tests for test/FraxTokens.t.sol:FraxTokens
-[PASS] test_frax() (gas: 896973)
+Ran 4 tests for test/FraxTokens.t.sol:FraxTokens
+[PASS] test_ausd() (gas: 878754)
+Logs:
+  AUSD in frxUSD's reserve contract: 100000.180335
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  AUSD the attacker holds two days later: 100000.180335
+
+[PASS] test_frax() (gas: 897486)
 Logs:
   the attacker can't mint FRAX yet
   with the real owners the forged signatures are refused
@@ -13,16 +23,31 @@ Logs:
   USDC in Curve's FRAX/USDC pool: 119804
   USDC it gets there for made-up FRAX: 119787
 
-[PASS] test_frxeth() (gas: 791745)
+[PASS] test_frxeth() (gas: 1451069)
 Logs:
   the timelock's wait, in hours: 48
   with the real owners the forged signatures are refused
   with one key fewer they are refused
   a stranger's call is refused
+  nobody but the Safe can cancel it
   before the wait is over it is refused
   all frxETH before, whole tokens: 59890
   frxETH the attacker mints after the wait: 1000000
+  ETH it takes from frxETH's minter: 164.726651857943456509
+  ETH in frxETH's redemption queue: 230.866294552451454107
+  the queue refuses a ticket before its 30 days
+  ETH a ticket for made-up frxETH is paid 30 days later: 230.866294552451454107
 
-Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 44.26ms (23.87ms CPU time)
+[PASS] test_sfrxusd() (gas: 813668)
+Logs:
+  sfrxUSD of one holder, whole tokens: 2499339
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  of it the attacker holds after the code swap, no wait: 2499339
+  and can send it on
+  sfrxUSD itself pays nothing out: redeem is refused
 
-Ran 1 test suite in 44.82ms (44.26ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 8.36s (8.33s CPU time)
+
+

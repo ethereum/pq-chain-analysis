@@ -1,0 +1,61 @@
+Compiling 2 files with Solc 0.8.24
+Solc 0.8.24 finished in 8.16s
+Compiler run successful!
+
+Ran 4 tests for test/FraxUsd.t.sol:FraxUsd
+[PASS] test_buidl_back() (gas: 786961)
+Logs:
+  BUIDL
+  in the reserve contract, whole tokens: 15968120
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  the token refuses to move to the Safe
+
+[PASS] test_day() (gas: 3478289)
+Logs:
+  the timelock's wait, in hours: 24
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  all frxUSD before, whole tokens: 80931829
+  frxUSD the attacker mints after the wait: 1000000000
+  USTB
+  made-up frxUSD gets none: the token refuses a stranger, with
+  0xc397ba60
+  BUIDL
+  made-up frxUSD gets none: the token refuses a stranger, with
+  0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001e57616c6c6574206e6f7420696e20726567697374727920736572766963650000
+  WTGXX
+  made-up frxUSD gets none: the token refuses a stranger, with
+  0xad7acb47
+  USDC
+  made-up frxUSD redeems for: 477.664368
+  USDB
+  made-up frxUSD redeems for: 1.538966
+  AUSD
+  made-up frxUSD redeems for: 100000.180335
+  USTB in its reserve contract: 788482.400426
+  USDC in Superstate's redemption: 9637910.798611
+  with the contract's code replaced, its USTB is redeemed and pays the attacker USDC: 8936262.919780
+
+[PASS] test_ustb_back() (gas: 684259)
+Logs:
+  USTB
+  in the reserve contract, whole tokens: 788482
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  the token refuses to move to the Safe
+
+[PASS] test_wtgxx_back() (gas: 757641)
+Logs:
+  WTGXX
+  in the reserve contract, whole tokens: 11689405
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  the token refuses to move to the Safe
+
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 15.92s (20.44s CPU time)
+

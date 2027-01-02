@@ -1,9 +1,23 @@
 Compiling 1 files with Solc 0.8.24
-Solc 0.8.24 finished in 8.91s
+Solc 0.8.24 finished in 9.53s
 Compiler run successful!
 
-Ran 6 tests for test/FraxPairs.t.sol:FraxPairs
-[PASS] test_28cdf6ce() (gas: 3882437)
+Ran 8 tests for test/FraxPairs.t.sol:FraxPairs
+[PASS] test_1c0c2229() (gas: 2726269)
+Logs:
+  pair: 0x1c0C222989a37247D974937782cebc8bF4f25733
+  FXB_20261231
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  borrowers that could be liquidated anyway: 0
+  wait, in hours: 48
+  collateral taken from borrowers: 607593.695302874742650396
+  collateral used up to borrow: 607.593695302874742650
+  lenders' money taken, whole units: 122122.081181381762226036
+  left in the pair: 0.000000000000000000
+
+[PASS] test_28cdf6ce() (gas: 3882754)
 Logs:
   pair: 0x28Cdf6Ce79702AAeFbF217cF98cbD11f5639B9f1
   sUSDe
@@ -13,10 +27,10 @@ Logs:
   borrowers that could be liquidated anyway: 0
   collateral taken from borrowers: 279.830716896694068672
   collateral used up to borrow: 0.279830716896694068
-  lenders' money taken, frxUSD: 200616.145043925886562622
-  frxUSD left in the pair: 0.000000000000000000
+  lenders' money taken, whole units: 200616.145043925886562622
+  left in the pair: 0.000000000000000000
 
-[PASS] test_470c677a() (gas: 3455674)
+[PASS] test_470c677a() (gas: 3455866)
 Logs:
   pair: 0x470c677AF6CCE089ac38245332BfA03b22b4caeD
   WFRAX
@@ -26,10 +40,24 @@ Logs:
   borrowers that could be liquidated anyway: 0
   collateral taken from borrowers: 1060533.664720789035530317
   collateral used up to borrow: 1060.533664720789035530
-  lenders' money taken, frxUSD: 262282.649476312723046689
-  frxUSD left in the pair: 0.000000000000000000
+  lenders' money taken, whole units: 262282.649476312723046689
+  left in the pair: 0.000000000000000000
 
-[PASS] test_8087346b() (gas: 3774785)
+[PASS] test_78bb3aec() (gas: 6016635)
+Logs:
+  pair: 0x78bB3aEC3d855431bd9289fD98dA13F9ebB7ef15
+  sfrxETH
+  with the real owners the forged signatures are refused
+  with one key fewer they are refused
+  a stranger's call is refused
+  borrowers that could be liquidated anyway: 0
+  wait, in hours: 48
+  collateral taken from borrowers: 389.315310127283906614
+  collateral used up to borrow: 0.389315310127283906
+  lenders' money taken, whole units: 235221.962506105883975143
+  left in the pair: 0.000000000000000000
+
+[PASS] test_8087346b() (gas: 3775102)
 Logs:
   pair: 0x8087346b8865e5B0bF9F8A49742c2D83f6a50a6c
   scrvUSD
@@ -39,10 +67,10 @@ Logs:
   borrowers that could be liquidated anyway: 0
   collateral taken from borrowers: 40572.743522081841664048
   collateral used up to borrow: 40.572743522081841664
-  lenders' money taken, frxUSD: 69608.084263271137476786
-  frxUSD left in the pair: 1.000000000000000000
+  lenders' money taken, whole units: 69608.084263271137476786
+  left in the pair: 1.000000000000000000
 
-[PASS] test_8e5f09de() (gas: 3068026)
+[PASS] test_8e5f09de() (gas: 3068234)
 Logs:
   pair: 0x8E5f09de0cD7841239410F929A905E214443d9E0
   WBTC
@@ -52,10 +80,10 @@ Logs:
   borrowers that could be liquidated anyway: 0
   collateral taken from borrowers: 2.22106935
   collateral used up to borrow: 0.00222106
-  lenders' money taken, frxUSD: 125559.200643734880386338
-  frxUSD left in the pair: 0.000000000000000000
+  lenders' money taken, whole units: 125559.200643734880386338
+  left in the pair: 0.000000000000000000
 
-[PASS] test_ab3cb84c() (gas: 6521126)
+[PASS] test_ab3cb84c() (gas: 6521443)
 Logs:
   pair: 0xaB3cb84c310186B2Fa4B4503624A5D90b5DcB22D
   sfrxETH
@@ -65,10 +93,10 @@ Logs:
   borrowers that could be liquidated anyway: 1
   collateral taken from borrowers: 5045.544376525618061556
   collateral used up to borrow: 5.045544376525618061
-  lenders' money taken, frxUSD: 1698267.731008705985350694
-  frxUSD left in the pair: 0.000000000000000000
+  lenders' money taken, whole units: 1698267.731008705985350694
+  left in the pair: 0.000000000000000000
 
-[PASS] test_c045a539() (gas: 4081198)
+[PASS] test_c045a539() (gas: 4081360)
 Logs:
   pair: 0xC045A53936D793839BFCA146058976ef4285161E
   sfrxUSD
@@ -78,9 +106,9 @@ Logs:
   borrowers that could be liquidated anyway: 0
   collateral taken from borrowers: 137504.152851276604314176
   collateral used up to borrow: 137.504152851276604314
-  lenders' money taken, frxUSD: 484443.235961094870376646
-  frxUSD left in the pair: 0.000000000000000000
+  lenders' money taken, whole units: 484443.235961094870376646
+  left in the pair: 0.000000000000000000
 
-Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 40.85s (62.93s CPU time)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 91.93s (169.90s CPU time)
 
-Ran 1 test suite in 40.86s (40.85s CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)
+Ran 1 test suite in 91.93s (91.93s CPU time): 8 tests passed, 0 failed, 0 skipped (8 total tests)

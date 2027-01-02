@@ -20,4 +20,13 @@ Together $12.56M: $9.72M of borrowers' collateral and $2.84M of lenders' money. 
 
 Run: `FraxPairs.t.sol`, output in `run.txt`. In each pair the real owners, two keys and a stranger are refused first. The attacker spends 1 frxUSD, which it takes from the Safe; the Safe holds 356,802. Before the price changes, no borrower of five pairs can be liquidated; in the first pair one can, a tiny position. Borrowers come from the pairs' logs (`borrowers.txt`: pair, account, collateral, debt shares).
 
-Not taken: collateral of accounts with no debt, and the liquidation fee the pair keeps. Nine more pairs name the Safe as owner only. Their timelock role is at `0x8412ebf4…`, so the Safe can't change their price source.
+Not taken: collateral of accounts with no debt, and the liquidation fee the pair keeps.
+
+**After two days, two more pairs.** They answer to Frax's two-day timelock `0x8412ebf4…`, whose only admin is the same Safe. Nobody else can cancel what it queues. The same steps then take:
+
+| Pair | Collateral taken, net | Free FRAX taken |
+|---|--:|--:|
+| `0x78bb3aec3d855431bd9289fd98da13f9ebb7ef15` | 388.93 sfrxETH, $701,077 | 235,222 |
+| `0x1c0c222989a37247d974937782cebc8bf4f25733` | 606,986 FXB_20261231, bonds that each pay one FRAX from 31 December 2026 | 122,122 |
+
+Their FRAX isn't counted as gain: the attacker can make FRAX himself. Other pairs behind the timelock hold less than $60k each and weren't run. The oldest pairs (version 1) have no function to change the price source.
