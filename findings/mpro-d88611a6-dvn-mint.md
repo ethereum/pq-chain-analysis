@@ -2,7 +2,7 @@
 id: mpro-d88611a6-dvn-mint
 format: 2
 title: "Forged bridge messages mint MPRO without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -141,18 +141,55 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/2f9f631f9cf05d60e754838b56c8a20a3165b80e/message-minters-below-8/MintersBelow5.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "cap-rule"
+  source: "0xd88611a629265c9af294ffdd2e7fa4546612273e"
+  file: "contracts/MPRO.sol"
+  line: 372
+  has: "totalSupply() + amount <= _maxCap,"
+  says: "a mint may not take the supply above the cap"
+  for: [what, notes]
+- id: "cap"
+  call: "0xd88611a629265c9af294ffdd2e7fa4546612273e"
+  fn: "maxCap()(uint256)"
+  is: 500000000000000000000000000
+  says: "the cap is 500,000,000 MPRO"
+  for: [what, notes]
+- id: "cap-fits"
+  call: "0xd88611a629265c9af294ffdd2e7fa4546612273e"
+  data: "0x13137d6500000000000000000000000000000000000000000000000000000000000075e8000000000000000000000000d88611a629265c9af294ffdd2e7fa4546612273e00000000000000000000000000000000000000000000000000000000000f4240010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000e00000000000000000000000009999999999999999999999999999999999999999000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000280000000000000000000000009999999999999999999999999999999999999999000192874242c1300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1a44076050125825900e736c501f859c50fe728c"
+  is: "0x"
+  says: "a delivered message mints 442,584,606 MPRO, what is left up to the cap"
+  for: [what, notes]
+- id: "cap-run"
+  call: "0xd88611a629265c9af294ffdd2e7fa4546612273e"
+  data: "0x13137d6500000000000000000000000000000000000000000000000000000000000075e8000000000000000000000000d88611a629265c9af294ffdd2e7fa4546612273e00000000000000000000000000000000000000000000000000000000000f4240010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000e00000000000000000000000009999999999999999999999999999999999999999000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000280000000000000000000000009999999999999999999999999999999999999999000192874242c1310000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1a44076050125825900e736c501f859c50fe728c"
+  reverts_with: "ERC20Capped: cap exceeded"
+  says: "one unit more is refused"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1bd4f46b08d692620656caa5f14af587ee65add4/minter-homes-2/README.md"
+  says: "the contract on Base locks no MPRO: it burns and mints"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MPRO: four verifiers, six keys; one plain key can switch them; a fixed 500M cap leaves 442.6M to mint and one unit more is refused; the end on Base locks none"
+  claims: "d7d7e1d5d6c3a208191f17b1205303756d302e18795cfa4f7e07743e67ad9b47"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of MPRO: it mints MPRO when a message from Base says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys mints MPRO at will.
+This contract is the LayerZero bridge of MPRO: it mints MPRO when a message from Base says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers six keys mints up to 442,584,606 MPRO, what is left of a fixed cap of 500 million.
 
 ## Evidence
 
@@ -181,8 +218,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- The token's own code caps the supply at 500,000,000 MPRO, a constant nobody can change (cap-rule, cap). So a forger mints up to 442,584,606 MPRO here, and one more is refused (cap-run).
+- A shorter way in: the account's own key can name other verifiers at once (switch), and is ECDSA too. That is fewer than the six keys the verifiers need.
+- Where forged MPRO can go: on Base the other end burns and mints too, and holds none locked, and no function of the token gives something back for it (home, read on 1 January 2027). Selling them was not measured.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the other ways in (#7392).
