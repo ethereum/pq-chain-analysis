@@ -2,7 +2,7 @@
 id: safeproxy-b3c4f7d6-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-1 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -23,8 +23,8 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
-  whose: operator
+  usd: 88741
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -217,19 +217,17 @@ checks:
   is: [179151498094739, 170024543061594, 0, 9500, 9300, 1000996209872751661]
   says: "Aave counts $1.8M of this Safe's deposits and $1.7M of its debt"
   for: [what, justification, notes]
+- id: monad-traders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/4337c5d20df9cc16eaf1babd0b2e75ecaceaa932/safe-owner-payments/monad-traders/README.md"
+  says: "who sent the owner's money from Monad, and the owner's share without it"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "skylenet:T-01a2c8e7-026d-729e-9161-e7b375f65507, DeepSeek"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: one forged owner key meets the 1-of-1 threshold, the owners can swap in signer contracts, and whose is operator from the corrected whole-life reading."
-  claims: "40d4741c77ec56462c9cf879bbe1f2e10934edf5ee60cbf276684dc625a53336"
+reviews: []
 related: []
 ---
 
@@ -258,15 +256,20 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xb3c4f7d668164e3bf28f6ac377005caeb6012e1f: verified, name SafeProxy
-- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $88,741, all of it on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,791,515 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $1.8M of deposits against $1.7M of debt, so $0.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $2.4M and took out $2.3M. No other account paid in. So the money is read as the owners' own.
+- Whose money: open. Read from Etherscan's full lists up to block 26,738,500, not re-run here. The owner paid in $2.4M and took out $2.3M, and no other account paid in. But all he paid in had just come from two trading accounts on Monad, 0x713ab45c and 0x0fb06bdf (monad-traders). The second never got anything from him, and the first sent more than it had got. Without that, his share is 0% by each of three counts.
+
+### Questions
+
+- Whose money is it? Whose are 0x713ab45c and 0x0fb06bdf, which sent the owner the wstETH from Monad?
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from mixed to operator: payers read again by full address, equal payments each counted (#6709).
+- 2027-01-02: `whose` open again and the card back to a candidate: the senders of the owner's money were read on Monad (#6677). `value.usd` now counts deposits.
