@@ -2,7 +2,7 @@
 id: testcrosstoken-7bbcf1b6-dvn-mint
 format: 2
 title: "Forged bridge messages mint PRFI without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -135,24 +135,108 @@ checks:
   for: [notes]
 - id: "run"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt"
-  says: "the run on a fork: minted with test keys, and refused with one verifier missing"
+  says: "the run on a fork (test_7bbcf1b6): minted with test keys, and refused with one verifier missing"
   for: [what, evidence-3, justification, notes]
 - id: "run-test"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/MintersBelow11.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "ecdsa-373a6e5c"
+  source: "0x373a6e5c0c4e89e24819f00aa37ea370917aaff4"
+  file: "contracts/uln/dvn/MultiSig.sol"
+  line: 104
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: "ecdsa-38027580"
+  source: "0x380275805876ff19055ea900cdb2b46a94ecf20d"
+  file: "contracts/uln/dvn/MultiSig.sol"
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: "ecdsa-a4fe5a5b"
+  source: "0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
+  file: "contracts/uln/dvn/MultiSig.sol"
+  line: 104
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: "ecdsa-a59ba433"
+  source: "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  file: "contracts/uln/dvn/MultiSig.sol"
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: "owner-mint"
+  source: "0x7bbcf1b600565ae023a1806ef637af4739de3255"
+  file: "contracts/cross-chain/CrossToken.sol"
+  line: 22
+  has: "function mint(address to, uint256 amount) external onlyOwner {"
+  says: "the owner may also mint PRFI directly, with one key"
+  for: [what, notes]
+- id: "owner-setpeer"
+  source: "0x7bbcf1b600565ae023a1806ef637af4739de3255"
+  file: "@layerzerolabs/oapp-evm/contracts/oapp/OAppCore.sol"
+  line: 43
+  has: "function setPeer(uint32 _eid, bytes32 _peer) public virtual onlyOwner {"
+  says: "the owner sets the peer for a route"
+  for: [notes]
+- id: "owner-setdelegate"
+  source: "0x7bbcf1b600565ae023a1806ef637af4739de3255"
+  file: "@layerzerolabs/oapp-evm/contracts/oapp/OAppCore.sol"
+  line: 80
+  has: "function setDelegate(address _delegate) public onlyOwner {"
+  says: "the owner can name another delegate, which sets the verifiers"
+  for: [justification, notes]
+- id: "owner-inspector"
+  source: "0x7bbcf1b600565ae023a1806ef637af4739de3255"
+  file: "@layerzerolabs/oft-evm/contracts/OFTCore.sol"
+  line: 96
+  has: "function setMsgInspector(address _msgInspector) public virtual onlyOwner {"
+  says: "the owner can set a message inspector"
+  for: [notes]
+- id: "inspector"
+  call: "0x7bbcf1b600565ae023a1806ef637af4739de3255"
+  fn: "msgInspector()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "no message inspector is set"
+  for: [notes]
+- id: "no-pause"
+  selector: "0x7bbcf1b600565ae023a1806ef637af4739de3255"
+  fn: "pause()"
+  absent: true
+  says: "the code has no pause function"
+  for: [notes]
+- id: "no-cap"
+  selector: "0x7bbcf1b600565ae023a1806ef637af4739de3255"
+  fn: "cap()"
+  absent: true
+  says: "the code has no supply cap function"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/9cbe75635c14b849ebda894cedadea66d479d577/minter-homes-7429/README.md"
+  says: "the other ends on Arbitrum, Base, XDC and Hyperliquid mint too and hold none locked"
+  for: [notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d444-d270-7737-bae0-7555104d50ad, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every re-runnable check holds at block 26,740,000: four ECDSA verifiers (five keys), the delegate's key switches them and can mint PRFI directly, and the other ends mint and hold nothing locked."
+  claims: "b7da228436ecdb5c33469c6b6c67a02586ff6a5ed3ac6585ac469a1a35c02383"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of PRFI: it mints PRFI when a message from Arbitrum says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints PRFI at will.
+This contract is the LayerZero bridge of PRFI: it mints PRFI when a message from Arbitrum says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints PRFI at will; the owner's key alone can also mint.
 
 ## Evidence
 
@@ -164,7 +248,7 @@ This contract is the LayerZero bridge of PRFI: it mints PRFI when a message from
 
 ### Mechanism
 
-The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
+The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85 (its `_credit`), with no cap, pause or rate-limit function in the code and no message inspector set. The owner sets the peer and the delegate, can set a message inspector, and can also mint PRFI directly (CrossToken.sol line 22).
 
 Peers are set for 4 chains; the run uses Arbitrum. Who can change it: 0x24bdd195, a plain account that has sent 10 transactions, sets the verifiers.
 
@@ -180,9 +264,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- No pause function, rate limit or supply cap exists; no message inspector is set. The owner can set the peer, the delegate and a message inspector, and can mint PRFI directly.
+- A shorter way in: the account's own key can name other verifiers at once (switch), and can mint PRFI directly; it is ECDSA too, and one key is fewer than the five the verifiers need.
+- Where forged PRFI can go: nowhere that pays out something else; on Arbitrum, Base, XDC and Hyperliquid the other ends mint too and hold none locked. Sending PRFI home from Ethereum is accepted (home, read on 2 January 2027).
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the guards, the owner's mint, the shorter way in and where forged PRFI goes (#7429).

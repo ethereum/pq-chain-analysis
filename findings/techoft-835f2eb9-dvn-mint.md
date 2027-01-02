@@ -2,9 +2,9 @@
 id: techoft-835f2eb9-dvn-mint
 format: 2
 title: "Forged bridge messages mint TECH without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
+justification: "Forged keys mint tokens and release locked originals; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -142,24 +142,147 @@ checks:
   for: [notes]
 - id: "run"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt"
-  says: "the run on a fork: minted with test keys, and refused with one verifier missing"
+  says: "the run on a fork (test_835f2eb9): minted with test keys, and refused with one verifier missing"
   for: [what, evidence-3, justification, notes]
 - id: "run-test"
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/MintersBelow11.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "ecdsa-589dedbd"
+  source: "0x589dedbd617e0cbcb916a9223f4d1300c294236b"
+  file: "contracts/uln/dvn/MultiSig.sol"
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: "ecdsa-d56e4eab"
+  source: "0xd56e4eab23cb81f43168f9f45211eb027b9ac7cc"
+  file: "contracts/uln/MultiSig.sol"
+  line: 65
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: "ecdsa-38027580"
+  source: "0x380275805876ff19055ea900cdb2b46a94ecf20d"
+  file: "contracts/uln/dvn/MultiSig.sol"
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: "ecdsa-7a23612f"
+  source: "0x7a23612f07d81f16b26cf0b5a4c3eca0e8668df2"
+  file: "contracts/uln/dvn/MultiSig.sol"
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: "ecdsa-a59ba433"
+  source: "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  file: "contracts/uln/dvn/MultiSig.sol"
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, justification, notes]
+- id: "owner-setpeer"
+  source: "0x835f2eb9b3dd2913f59019bfbc7b61a12ef96cd6"
+  file: "@layerzerolabs/lz-evm-oapp-v2/contracts/oapp/OAppCore.sol"
+  line: 43
+  has: "function setPeer(uint32 _eid, bytes32 _peer) public virtual onlyOwner {"
+  says: "the owner sets the peer for a route"
+  for: [notes]
+- id: "owner-setdelegate"
+  source: "0x835f2eb9b3dd2913f59019bfbc7b61a12ef96cd6"
+  file: "@layerzerolabs/lz-evm-oapp-v2/contracts/oapp/OAppCore.sol"
+  line: 80
+  has: "function setDelegate(address _delegate) public onlyOwner {"
+  says: "the owner can name another delegate, which sets the verifiers"
+  for: [justification, notes]
+- id: "owner-inspector"
+  source: "0x835f2eb9b3dd2913f59019bfbc7b61a12ef96cd6"
+  file: "@layerzerolabs/lz-evm-oapp-v2/contracts/oft/OFTCore.sol"
+  line: 94
+  has: "function setMsgInspector(address _msgInspector) public virtual onlyOwner {"
+  says: "the owner can set a message inspector"
+  for: [notes]
+- id: "inspector"
+  call: "0x835f2eb9b3dd2913f59019bfbc7b61a12ef96cd6"
+  fn: "msgInspector()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "no message inspector is set"
+  for: [notes]
+- id: "no-pause"
+  selector: "0x835f2eb9b3dd2913f59019bfbc7b61a12ef96cd6"
+  fn: "pause()"
+  absent: true
+  says: "the code has no pause function"
+  for: [notes]
+- id: "no-cap"
+  selector: "0x835f2eb9b3dd2913f59019bfbc7b61a12ef96cd6"
+  fn: "cap()"
+  absent: true
+  says: "the code has no supply cap function"
+  for: [notes]
+- id: "delegate-owners"
+  call: "0xe2008f6bd220dcffdf6d9d96d660db1f82aa4226"
+  fn: "getOwners()(address[])"
+  is: ["0x4416337160bfeae9d0ae9a0b4020d753996bc235", "0xbbff05abd75a1f5532d22bdcbd2df71533433c1e", "0x03d4fe730136df50b13542e0b1cc276251517500", "0xd76ed14e9dbb0983489f4a1bbb45ec18ac78b7df"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0x4416337160bfeae9d0ae9a0b4020d753996bc235"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0xbbff05abd75a1f5532d22bdcbd2df71533433c1e"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0x03d4fe730136df50b13542e0b1cc276251517500"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-4"
+  code: "0xd76ed14e9dbb0983489f4a1bbb45ec18ac78b7df"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-module"
+  call: "0xe2008f6bd220dcffdf6d9d96d660db1f82aa4226"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", 10]
+  is: [[], "0x0000000000000000000000000000000000000001"]
+  says: "the Safe has no module"
+  for: [notes]
+- id: "delegate-guard"
+  storage: "0xe2008f6bd220dcffdf6d9d96d660db1f82aa4226"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: "0x0"
+  says: "no transaction guard is set"
+  for: [notes]
+- id: "home"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/9cbe75635c14b849ebda894cedadea66d479d577/minter-homes-7429/README.md"
+  says: "on Avalanche the bridge locks 670.6 million TECH and pays them out to whoever sends TECH home"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d444-d270-7737-bae0-7555104d50ad, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every re-runnable check holds at block 26,740,000: two required and one of three optional ECDSA verifiers (five keys), the 2-of-4 Safe switches them with no module or guard, and Avalanche's bridge releases 670.6 million TECH sent home."
+  claims: "55c5388bc0e380e9e60d454bc6cead34e54e5a523c7af4963e13329791a50569"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of TECH: it mints TECH when a message from Avalanche says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints TECH at will.
+This bridge mints TECH when a message from Avalanche says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints TECH at will, and sent home to Avalanche, releases the 670.6 million TECH locked there.
 
 ## Evidence
 
@@ -171,9 +294,9 @@ This contract is the LayerZero bridge of TECH: it mints TECH when a message from
 
 ### Mechanism
 
-The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
+The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85 (its `_credit`), with no cap, pause or rate-limit function in the code and no message inspector set. The owner sets the peer and the delegate, and can set a message inspector; none of these changes the verifiers except through the delegate.
 
-Peers are set for 4 chains; the run uses Avalanche. Who can change it: 0xe2008f6b, a Safe that needs 2 of 4 owners, sets the verifiers.
+Peers are set for 4 chains; the run uses Avalanche. Who can change it: 0xe2008f6b, a Safe that needs 2 of 4 owners (plain keys, no module, no guard), sets the verifiers.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -187,9 +310,13 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- No pause function, rate limit or supply cap exists; no message inspector is set. The owner can set the peer, the delegate and a message inspector.
+- The Safe that sets the verifiers needs 2 of its 4 plain ECDSA keys, with no module and no guard.
+- A shorter way in: two keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the five keys the verifiers need.
+- Where forged TECH can go: its bridge on Avalanche locks 670.6 million TECH and pays them out to whoever sends TECH home; sending TECH home from Ethereum is accepted. The other ends on Arbitrum, Mantle and Base mint too and hold none locked (home, read on Avalanche on 2 January 2027).
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: confirmed by a second reader, who added the guards, the shorter way in and where forged TECH goes (#7429).
