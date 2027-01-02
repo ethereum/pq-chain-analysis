@@ -1,0 +1,36 @@
+Ran 1 test for test/Seven.t.sol:Seven
+[PASS] test_STRK() (gas: 4876973)
+Logs:
+  TOKEN: STRK
+  supply, whole: 10211900000
+  owner signatures needed: 3
+  the same call from a stranger: refused
+  test keys that are not owners: refused
+  one forged key short: refused
+  with all the forged keys: done at once
+  the attacker minted, whole: 10000000000000
+    Uniswap v4 pool, paid in: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      it paid: 37.801843
+    Uniswap v4 pool, paid in: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+      it paid: 3633.635607
+    Uniswap v4 pool, paid in: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+      it paid: 260.911767
+    Uniswap v4 pool, paid in: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+      it paid: 19027.465990
+    Uniswap v2 pool, paid in: 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2
+      it paid: 8.555733871786660102
+    Uniswap v3 pool, paid in: 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2
+      it paid: 30.469207587359343430
+  ALL THE ATTACKER TOOK BY SELLING:
+    token: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      amount: 37.801843
+    token: 0x0000000000000000000000000000000000000000
+      amount: 0.119567022893021971
+    token: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+      amount: 22922.201358
+    token: 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2
+      amount: 39.024941459146003532
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 359.68ms (344.19ms CPU time)
+
+Ran 1 test suite in 361.04ms (359.68ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

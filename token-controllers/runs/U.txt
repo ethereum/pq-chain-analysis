@@ -1,0 +1,31 @@
+Ran 1 test for test/Seven.t.sol:Seven
+[PASS] test_U() (gas: 2203373)
+Logs:
+  TOKEN: U
+  supply, whole: 607151200
+  owner signatures needed: 2
+  the same call from a stranger: refused
+  test keys that are not owners: refused
+  one forged key short: refused
+  with all the forged keys: done at once
+  a large holder: 0xF977814e90dA44bFA03b6295A0616a897441aceC
+    held, whole: 455645171
+    the attacker took all of it and passed it on
+    and wrote itself 10,000,000,000,000 new tokens
+    Uniswap v4 pool, paid in: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      it paid: 449.999999
+    Uniswap v4 pool, paid in: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+      it paid: 1808.242833
+    Uniswap v4 pool, paid in: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+      it paid: 419.648046
+  ALL THE ATTACKER TOOK BY SELLING:
+    token: 0xdAC17F958D2ee523a2206206994597C13D831ec7
+      amount: 449.999999
+    token: 0x0000000000000000000000000000000000000000
+      amount: 0.043965351127306790
+    token: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+      amount: 2228.363319
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 130.69ms (101.34ms CPU time)
+
+Ran 1 test suite in 144.56ms (130.69ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
