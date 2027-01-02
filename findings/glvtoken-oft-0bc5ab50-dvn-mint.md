@@ -2,7 +2,7 @@
 id: glvtoken-oft-0bc5ab50-dvn-mint
 format: 2
 title: "Forged bridge messages mint GLV [WETH-USDC] without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -25,12 +25,12 @@ contract:
 value:
   usd: 0
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Require a verifier that checks post-quantum signatures on every route, once one exists."
+action: "Close the route to Arbitrum before keys can be forged; require verifiers that check post-quantum signatures once one exists."
 evidence_level: executed
 checks:
 - id: "mint"
@@ -142,18 +142,72 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/10bf4c997622fbe2db1a47f1038a5d6055990de7/message-minters-below-30/MintersBelow30.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0x8d1d2e24ec641edc6a1ebe0f3ae7af0ebc573e0d"
+  fn: "getOwners()(address[])"
+  is: ["0x936c5affec6628b1f6594f6373526f1fcaea2a4e", "0x32660e5fe1c5d10330c019df4eb522a78c1ec896", "0x25b889f14b9e5bb65f97b456dcd1ce8a5ab0d855", "0xc22add51c031516079cdb355b3676cef202fb590", "0x25f9a5aae463059df4462f5b4dfcc4078cfa7f85", "0x9fca624e05efa27205e905a40f9cee9cb455d890", "0x6091646d0354b03dd1e9697d33a7341d8c93a6f5", "0xfbf5dc7c8911bf3434e855374ec81414e44e2b12"]
+  says: "the Safe's eight owners"
+  for: [notes]
+- id: "routes"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/8c1393a409c885db7238abdfeed8971fce547419/minter-routes-7546/README.md"
+  says: "every route's verifier set and the fewest keys each app needs"
+  for: [what, notes]
+- id: "home-peer"
+  call: "0x0bc5ab50fd581b34681a9be180179b1ef0b238c7"
+  fn: "peers(uint32)(bytes32)"
+  args: [30110]
+  is: "0x0000000000000000000000008c92eae643040ff0fb65b423433001c176cb0bb6"
+  says: "the contract on Arbitrum that this one sends GLV to"
+  for: [what, notes]
+- id: "home-lock"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/8c1393a409c885db7238abdfeed8971fce547419/minter-routes-7546/README.md"
+  says: "the contract on Arbitrum locks 106,496.159316 GLV and pays it out on a genuine message from here"
+  for: [what, action, notes]
+- id: "route-owner"
+  call: "0x0bc5ab50fd581b34681a9be180179b1ef0b238c7"
+  fn: "owner()(address)"
+  is: "0x8d1d2e24ec641edc6a1ebe0f3ae7af0ebc573e0d"
+  says: "this account sets which contract on each chain counts"
+  for: [action, notes]
+- id: "route-close"
+  call: "0x0bc5ab50fd581b34681a9be180179b1ef0b238c7"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x8d1d2e24ec641edc6a1ebe0f3ae7af0ebc573e0d"
+  is: "0x"
+  says: "called by that account, it clears the route to Arbitrum"
+  for: [action, notes]
+- id: "route-close-other"
+  call: "0x0bc5ab50fd581b34681a9be180179b1ef0b238c7"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759e0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "from another account it refuses"
+  for: [notes]
+- id: "route-closed"
+  source: "0x0bc5ab50fd581b34681a9be180179b1ef0b238c7"
+  file: "@layerzerolabs/oapp-evm/contracts/oapp/OAppCore.sol"
+  line: 69
+  has: "if (peer == bytes32(0)) revert NoPeer(_eid);"
+  says: "with no contract set for a chain, nothing is sent there or accepted from there"
+  for: [action, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5fd-af62-70d6-9e9f-158174d9f9ef, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-read at block 26,740,000; all four routes need four keys, and the Arbitrum lockbox pays 106,496.159316 GLV on a message from here, pinned in minter-routes-7546."
+  claims: "f8bee6cc39fa331d0230f13b6b26c7d7e88c7a54d30bcf45e9a600aa1370ef17"
 related: ["glvtoken-oft-0bc5ab50-signed-shortcut-lost"]
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of GLV [WETH-USDC]: it mints GLV [WETH-USDC] when a message from BNB Chain says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints GLV [WETH-USDC] at will.
+This LayerZero bridge mints GLV [WETH-USDC] on a message from BNB Chain. Three verifiers sign it with ECDSA keys; four forged keys mint at will. A quantum attacker sends the minted GLV home to Arbitrum and takes the 106,496 GLV [WETH-USDC] locked there.
 
 ## Evidence
 
@@ -167,7 +221,11 @@ This contract is the LayerZero bridge of GLV [WETH-USDC]: it mints GLV [WETH-USD
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85.
 
-Peers are set for 4 chains; the run uses BNB Chain. Who can change it: 0x8d1d2e24, a Safe that needs 5 of 8 owners, sets the verifiers.
+Peers are set for 4 chains; the run uses BNB Chain. All four open routes need four keys: two required verifiers (589dedbd quorum 2, a4fe5a5b quorum 1) and one of two optional (373a6e5c quorum 1, 38027580 quorum 2). Who can change it: 0x8d1d2e24, a Safe that needs 5 of 8 owners, is both the owner and the delegate and sets the verifiers. That is five keys, more than the four the verifiers need.
+
+Where forged GLV can go: the contract on Arbitrum locks 106,496.159316 GLV [WETH-USDC] and pays it out on a genuine message from here (home-lock).
+
+Guards: no pause, cap or rate limit on the bridge mint; the team can clear a route with setPeer (route-close).
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -181,9 +239,13 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
-- Not run: the other routes, and a pause by the team.
+- Routes read at block 26,740,000: bsc, arbitrum, base and bera, each four keys; the fewest is four (verifiers, quorum-589dedbd, quorum-a4fe5a5b, quorum-373a6e5c, quorum-38027580).
+- Not run: a pause by the team.
+- Where forged GLV can go: the contract on Arbitrum locks 106,496.159316 GLV and pays it out when GLV is sent home (home-lock, run on 2 January 2027). That message is genuine, so it needs no further key.
+- Closing the route: 0x8d1d2e24 can clear it in one call (route-owner, route-close). Honest GLV can't go home either until it is reopened.
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-02: names the 106,496.159316 GLV locked on Arbitrum that forged GLV takes, and the route its team can close (#7302, #7528).
