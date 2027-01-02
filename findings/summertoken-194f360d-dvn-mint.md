@@ -281,6 +281,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sonic needs 4 keys (library-sonic: 0xc02ab410; 2 DVNs, quorum 2 each); key 0x0f0fa894 (no code, nonce 180) sets the governor's DVNs; run-gov switches SUMR after 86,400 s and mints"
   claims: "d21caad2cd43d5ae6e7d46299c83f334dfbd875c95dea33e4f70dd61d0d617e7"
+- who: "skylenet:T-01a2d5ba-dc5c-7390-a76c-4dba9746ddbb, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sonic needs 4 keys (library-sonic: 0xc02ab410; 2 DVNs, quorum 2 each); key 0x0f0fa894 (no code, nonce 180) sets the governor's DVNs; run-gov switches SUMR after 86,400 s and mints"
+  claims: "07878309d1d0aae517e0515285441cecb2eea3a421500f777b188f8eb84b9e02"
 related: []
 ---
 
@@ -291,7 +297,7 @@ This LayerZero bridge mints SUMR when a message from Arbitrum, Base or Sonic say
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x194f360d130f2393a5e9f3117a6a1b78abea1624#code) mints whatever amount a delivered message states.
-- [One plain key](https://etherscan.io/address/0x0f0fa89471259433b6955827226f19999d93c568), the delegate of SUMR's governor, can have [its timelock](https://etherscan.io/address/0x447bf9d1485abdc4c1778025dfdfbe8b894c3796) replace the verifiers a day later. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Sonic through once two verifiers have signed it.
+- [One plain key](https://etherscan.io/address/0x0f0fa89471259433b6955827226f19999d93c568), the delegate of SUMR's governor, can have [its timelock](https://etherscan.io/address/0x447bf9d1485abdc4c1778025dfdfbe8b894c3796) switch the verifiers a day later. [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) now lets a message from Sonic through once two verifiers have signed it.
 - In [a simulation](https://github.com/skylenet/pq-chain-analysis/blob/05a33d1ecb4da6beccc90e58889380ec2e97e2a7/minter-homes-7552/run-weak.txt), test keys in the verifiers' place on the route from Sonic mint 11,775,046 SUMR, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes

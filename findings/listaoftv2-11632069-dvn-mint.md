@@ -232,6 +232,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: route needs 3 keys (a4fe5a5b q1 + two single-key optionals); only proposer/executor is a 3-of-6 Safe (roles.txt, hasRole), 86,400 s delay; release.txt pays 2,000,451 LISTA"
   claims: "08dd7627086f6c52da901062c6ab07abe626070da8c667b023e9145b4b2d624b"
+- who: "skylenet:T-01a2d5ba-dc5c-7390-a76c-4dba9746ddbb, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: route needs 3 keys (a4fe5a5b q1 + two single-key optionals); only proposer/executor is a 3-of-6 Safe (tl-proposer, tl-executor, roles.txt), 86,400 s delay; release.txt pays 2,000,451 LISTA"
+  claims: "54d52640435a8fbd6ded647bdb9c65c97c526695ce371b6184e42b58c992d714"
 related: []
 ---
 
@@ -242,7 +248,7 @@ This LayerZero bridge mints LISTA when a message from BNB Chain says so. Three f
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0xa87f9defdc7898720de4931fb5738e604d3c2e5c#code) mints whatever amount a delivered message states.
-- [A timelock](https://etherscan.io/address/0xa18ae79aeda3e711e0cd64cfe1cd06402d400d61), run by [a Safe](https://etherscan.io/address/0x08ae09467ff962af105c23775b9bc8eaa175d27f) that needs 3 of its 6 owners, may replace the verifiers a day after it is asked. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from BNB Chain through once three verifiers have signed it.
+- [A timelock](https://etherscan.io/address/0xa18ae79aeda3e711e0cd64cfe1cd06402d400d61) run by [a 3-of-6 Safe](https://etherscan.io/address/0x08ae09467ff962af105c23775b9bc8eaa175d27f) may replace the verifiers a day after it is asked. As they stand, [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from BNB Chain through once three verifiers have signed it.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/67e6cbe6f4574a4bfe01c57a2a70042be5c5c2af/message-minters-below-31/run-1.txt), test keys in the verifiers' place mint 2,000,451 LISTA, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -251,7 +257,7 @@ This LayerZero bridge mints LISTA when a message from BNB Chain says so. Three f
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFTUpgradeable.sol line 94.
 
-Routes and the fewest keys each needs (routes): BNB Chain: three keys. Who can change it: 0xa18ae79a, a timelock that waits 86,400 seconds (tl-delay), sets the verifiers (switch; refused from another account). Its one proposer and executor is 0x08ae0946 (tl-proposer, tl-executor, roles; the deployment admin was revoked, tl-admin-gone), a Safe that needs 3 of its 6 owners (safe-threshold, safe-owners); one of them, 0x38a750e7, has sent transactions (signer-1-sent). So the switch takes three keys and a day, no fewer than the route.
+Routes and the fewest keys each needs (routes): BNB Chain: three keys. Who can change it: 0xa18ae79a, a timelock that waits 86,400 seconds (tl-delay), sets the verifiers (switch; refused from another account). Its one proposer and executor is 0x08ae0946 (tl-proposer, tl-executor, tl-admin-gone, roles), a Safe that needs 3 of its 6 owners (safe-threshold, safe-owners); one of them, 0x38a750e7, has sent transactions (signer-1-sent).
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
@@ -269,8 +275,8 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - Every LayerZero v2 chain id from 30100 to 30459 read for a peer at block 26,740,000 (routes).
 - Fewest keys: 3, through BNB Chain; the switch: three keys of the Safe and a day, no fewer than the route.
 - Runs: BNB Chain (run). Not run: a pause by the team.
-- Where forged LISTA can go: its lockbox on BNB Chain, 0x90cb458b, locks 2,000,451.08 LISTA and pays them to whoever sends LISTA home (home); a message for one unit more, from another sender or another caller is refused. This token caps each transfer home at 200,000 LISTA, 400,000 per address a day and 8 million a day: a transfer of 200,000 passed and one of 200,001 was refused, so what is locked can leave in a day from five addresses (send-home). That message home is genuine, so no further key is needed.
-- What it is worth: about $149,000 at a market price that no feed here checks, under $1 million, so `value.basis` stays `held`. `value.usd` leaves it out, because our price list has no feed for it.
+- Where forged LISTA can go: its lockbox on BNB Chain, 0x90cb458b, pays the 2,000,451.08 LISTA it locks to whoever sends LISTA home, and refuses one unit more, another sender or another caller (home). Transfers home are capped at 200,000 LISTA each, 400,000 per address and 8 million a day: 200,000 passed and 200,001 was refused, so what is locked can leave in a day from five addresses (send-home). That message home is genuine.
+- Worth: about $149,000 at a market price that no feed here checks, under $1 million, so `value.basis` stays `held` and `value.usd` leaves it out.
 
 ### History
 
