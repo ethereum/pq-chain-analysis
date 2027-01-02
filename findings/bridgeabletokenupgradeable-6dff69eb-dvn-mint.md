@@ -2,7 +2,7 @@
 id: bridgeabletokenupgradeable-6dff69eb-dvn-mint
 format: 2
 title: "syzUSD's LayerZero route is shut, though forged signatures would satisfy it"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "No sender is on file, so every message fails; only its owner, a two-day timelock, can set one."
 category: quantum-exposure
@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x6dff69eb720986e98bb3e8b26cb9e02ec1a35d12"
   name: "BridgeableTokenUpgradeable"
-  project:
+  project: yuzu
   label:
   code: verified
   code_url: https://etherscan.io/address/0x6dff69eb720986e98bb3e8b26cb9e02ec1a35d12#code
@@ -126,12 +126,107 @@ checks:
   is: 1
   says: "signatures this verifier needs of its own ECDSA signers"
   for: [what, evidence-2]
+- id: "peer-set-1"
+  logs: "0x6dff69eb720986e98bb3e8b26cb9e02ec1a35d12"
+  topic: "0x238399d427b947898edb290f5ff0f9109849b1c3ba196a42e35f00c50a54b98b"
+  from: 24054280
+  to: 24054280
+  count: 1
+  says: "the owner set a sender for Plasma at this block"
+  for: [notes]
+- id: "peer-removed-1"
+  logs: "0x6dff69eb720986e98bb3e8b26cb9e02ec1a35d12"
+  topic: "0x238399d427b947898edb290f5ff0f9109849b1c3ba196a42e35f00c50a54b98b"
+  from: 24910248
+  to: 24910248
+  count: 1
+  says: "the owner removed the sender at this block"
+  for: [notes]
+- id: "peer-set-2"
+  logs: "0x6dff69eb720986e98bb3e8b26cb9e02ec1a35d12"
+  topic: "0x238399d427b947898edb290f5ff0f9109849b1c3ba196a42e35f00c50a54b98b"
+  from: 24925304
+  to: 24925304
+  count: 1
+  says: "the owner set the sender again at this block"
+  for: [notes]
+- id: "owner-code"
+  code: "0xd2160ad387c592010650b3bfe14a5e1a17dc7e5e"
+  is: "contract"
+  says: "the owner is a contract, the TimelockController"
+  for: [justification, notes]
+- id: "proxy-admin"
+  storage: "0x6dff69eb720986e98bb3e8b26cb9e02ec1a35d12"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x000000000000000000000000ab08de77a15ae9dc675eeeb89b3bd558069341a9"
+  says: "the proxy's admin is the ProxyAdmin 0xab08de77"
+  for: [notes]
+- id: "proxy-admin-owner"
+  call: "0xab08de77a15ae9dc675eeeb89b3bd558069341a9"
+  fn: "owner()(address)"
+  is: "0xd2160ad387c592010650b3bfe14a5e1a17dc7e5e"
+  says: "the ProxyAdmin is owned by the same timelock, so it can upgrade the implementation too"
+  for: [notes]
+- id: "timelock-proposer"
+  call: "0xd2160ad387c592010650b3bfe14a5e1a17dc7e5e"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0xa2a9700407934e913c840556b3d29f19cf6f203d"]
+  is: true
+  says: "the Safe 0xa2a97004 proposes what the timelock does"
+  for: [notes]
+- id: "timelock-proposer-safe"
+  code: "0xa2a9700407934e913c840556b3d29f19cf6f203d"
+  is: "contract"
+  says: "the proposer is a Safe"
+  for: [notes]
+- id: "timelock-proposer-threshold"
+  call: "0xa2a9700407934e913c840556b3d29f19cf6f203d"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "the proposer Safe needs 4 of its 5 owners"
+  for: [notes]
+- id: "timelock-proposer-owners"
+  call: "0xa2a9700407934e913c840556b3d29f19cf6f203d"
+  fn: "getOwners()(address[])"
+  is: ["0x1c6acbdc24f88cc538ca9b2a4f872019e8d39f95", "0x87b39bacc760a39822807e358bf21bd5772d7ce2", "0xa92cb0695913b0fac4dc87048f958105d2e2ca7c", "0x1ec4d0023c89c34903026ab8a3056e5b21490483", "0x0939dc5cc492c4ba54ba1fab0ee3b3e1b4adb60f"]
+  says: "the owners of the proposer Safe"
+  for: [notes]
+- id: "timelock-executor"
+  call: "0xd2160ad387c592010650b3bfe14a5e1a17dc7e5e"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x16ce19e4ee0165c481641c8bce0398c506dfa3ae"]
+  is: true
+  says: "the key 0x16ce19e4 may execute what the timelock queues"
+  for: [notes]
+- id: "timelock-executor-safe"
+  call: "0xd2160ad387c592010650b3bfe14a5e1a17dc7e5e"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0xa2a9700407934e913c840556b3d29f19cf6f203d"]
+  is: true
+  says: "the proposer Safe may also execute"
+  for: [notes]
+- id: "token-name"
+  call: "0x6dff69eb720986e98bb3e8b26cb9e02ec1a35d12"
+  fn: "name()(string)"
+  is: "Staked Yuzu USD"
+  says: "the token is named Staked Yuzu USD on chain"
+  for: [project, what]
+- id: "project-page"
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/99cb0c8c57604e6660208dd28c8d06e3ed0a9a47/money-owners/project-pages/yuzu.md"
+  says: "Yuzu Money's own documentation names syzUSD, and Chainlink's directory lists this address"
+  for: [project, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-02
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d47c-3413-70c1-91f8-20b9ccdb18d5, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran: no sender is set on any chain so the path is shut, the owner timelock (proposer Safe 4-of-5) can set one again, and the Plasma route needs four keys across three verifiers."
+  claims: "e330a497f4957af2bcd0c3f2fbf2661b299315fe0eb6f2a565171803ce67201b"
 related: []
 ---
 
@@ -149,22 +244,26 @@ This token minted syzUSD on LayerZero messages from Plasma. A message counts onc
 
 ### Mechanism
 
-LayerZero's endpoint calls lzReceive once the verifiers have confirmed a message. The token refuses a chain with no sender on file (NoPeer) before it mints at OFTUpgradeable.sol line 94. The sender for Plasma was set at block 24,054,280, removed at block 24,910,248, set again at block 24,925,304, removed at block 25,443,298; none is on file now. Its owner, the TimelockController 0xd2160ad3, whose changes wait at least two days, can set it again with setPeer, and the route would then be open to a message whose verifiers are forged.
+LayerZero's endpoint calls lzReceive once the verifiers have confirmed a message. The token refuses a chain with no sender on file (NoPeer) before it mints at OFTUpgradeable.sol line 94. The sender for Plasma (30383) was set at block 24,054,280, removed at 24,910,248, set again at 24,925,304, removed at 25,443,298 (peer-set-1, peer-removed-1, peer-set-2, peer-removed); no peer is set on any chain now (no-peer; peers read for every LayerZero eid), so a message from Plasma is refused (refused).
 
-Rating: LOW by the closed-path rule (#5908): the path is shut, one known operator can reopen it, and CCIP's pool (0xd915adf1, card burnminttokenpool-d915adf1-ccip-commit-signers) serves the token.
+Who can reopen it: its owner, the TimelockController 0xd2160ad3 read through the proxy (owner, owner-code), waits at least two days (owner-delay) and can set the sender again with setPeer (set-peer; another account is refused, set-peer-stranger). The timelock also owns the proxy's admin, the ProxyAdmin 0xab08de77 (proxy-admin, proxy-admin-owner), so it can upgrade the implementation too. Its proposer is the Safe 0xa2a97004, needing 4 of its 5 owners (timelock-proposer, timelock-proposer-safe, timelock-proposer-threshold, timelock-proposer-owners), and its executor is the key 0x16ce19e4 (timelock-executor, timelock-executor-safe): one known operator must act.
+
+CCIP's pool 0xd915adf1 holds the role that mints the token (replacement), and its card burnminttokenpool-d915adf1-ccip-commit-signers covers that route.
+
+Rating: LOW by the closed-path rule (#5908) and the census's ruling on #6611: the path is dormant, not closed; the timelock can set a sender again, and CCIP's pool serves the token, so nobody is stranded. Forging it needs four keys across the three verifiers of the route from Plasma, once a sender is set (verifiers, quorums).
 
 ### Checks
 
-- eth_getCode at block 26,740,000: 2,304 bytes
-- EIP-1967 implementation slot at block 26,740,000: 0x692d91e94b55ec1360f20970010538263ce29b58
-- EIP-1967 admin slot at block 26,740,000: 0xab08de77a15ae9dc675eeeb89b3bd558069341a9
-- Sourcify for 0x6dff69eb720986e98bb3e8b26cb9e02ec1a35d12: verified, name OptimizedTransparentUpgradeableProxy
-- Sourcify for 0x692d91e94b55ec1360f20970010538263ce29b58: verified, name BridgeableTokenUpgradeable
-- value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
-- Forging it needs four keys across the three verifiers of the route from Plasma, once a sender is set.
-- Not read: the token on Plasma.
+- eth_getCode: 2,304 bytes; EIP-1967 implementation 0x692d91e9; admin 0xab08de77
+- Sourcify: verified, OptimizedTransparentUpgradeableProxy (proxy), BridgeableTokenUpgradeable (impl)
+- value: $0 (0.00 ETH + 0 priced tokens); `whose` stays empty; `value.basis` `held`, as on #7305
+- The token is named Staked Yuzu USD (symbol syzUSD); Yuzu Money's own documentation names syzUSD (project-page, token-name)
+- Peers read for every LayerZero eid at the block: none set; the four PeerSet events on Plasma (30383) are the only history
+- Forging it needs four keys across the three verifiers of the route from Plasma, once a sender is set
+- Not read: the token on Plasma
 
 ### History
 
 - 2027-01-02: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-02: filed as a dormant route for #6611: no sender is on file, and its owner can set one (#5908).
+- 2027-01-02: confirmed for #7440; the guard, the owner and ProxyAdmin through the proxy, and the timelock's proposer and executor read; team from Yuzu's own page.
