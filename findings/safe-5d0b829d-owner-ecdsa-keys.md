@@ -2,7 +2,7 @@
 id: safe-5d0b829d-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -228,7 +228,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ac-5df6-745c-addc-55cae3f229e9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getThreshold 2 and three code-less owners, ecrecover in checkNSignatures and the override run sending all 1,536,633 USDC settle it; reading gives owners 95-100%"
+  claims: "51868afc6ce6543bfc83a06be09cc4ed6d96ebf6953ffef2864ca4b85e3c79c8"
 related: []
 ---
 
@@ -262,7 +268,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDC $1.54M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x67304c65 paid in $5.6M; the owners took out nothing. No owner was ever removed. Of what it holds today, 95 to 100% is the owners' by three ways of counting. The rest came from other accounts, the most from ; nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0x67304c65 paid in $5.6M; the owners took out nothing. No owner was ever removed. Of what it holds today, 95 to 100% is the owners' by three ways of counting. The rest came from other accounts, the most from 0xee7ae85f ($2.1M); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 

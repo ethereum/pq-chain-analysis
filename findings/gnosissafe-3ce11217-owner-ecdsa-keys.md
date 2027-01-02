@@ -2,7 +2,7 @@
 id: gnosissafe-3ce11217-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys move all it holds; the owners can disable the module and change signers."
 category: quantum-exposure
@@ -205,16 +205,21 @@ checks:
   is: 2419200
   says: "a queued transaction waits 2,419,200 seconds, 28 days"
   for: [what, action, notes]
+- id: delay-clone
+  bytecode: "0x4daf550a22de868f9d282474629cd9ac5b49243a"
+  has: 363d3d373d3d3d363d73d54895b1121a2ee3f37b502f507631fa1331bed65af43d82803e903d91602b57fd5bf3
+  says: "the module is a minimal proxy of the Delay code at 0xd54895b1, whose source is cited"
+  for: [what, action, notes]
 - id: delay-rule
-  source: "0x4daf550a22de868f9d282474629cd9ac5b49243a"
-  file: Delay.sol
+  source: "0xd54895b1121a2ee3f37b502f507631fa1331bed6"
+  file: contracts/Delay.sol
   line: 187
   has: "block.timestamp - txCreationTimestamp >= txCooldown,"
-  says: "after the wait anyone can have it run by the Safe"
+  says: "once the wait is over, the queued transaction can be run through the Safe"
   for: [what, action, notes]
 - id: delay-stop
-  source: "0x4daf550a22de868f9d282474629cd9ac5b49243a"
-  file: Delay.sol
+  source: "0xd54895b1121a2ee3f37b502f507631fa1331bed6"
+  file: contracts/Delay.sol
   line: 114
   has: "function setTxNonce(uint256 _nonce) public onlyOwner {"
   says: "the module's owner can skip a queued transaction meanwhile"
@@ -321,13 +326,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ac-5df6-745c-addc-55cae3f229e9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getThreshold 3 and five owners (one 7702), ecrecover in checkNSignatures, the Delay clone's cooldown and setTxNonce at Delay.sol:114,187 and the USDC run settle it; owners 14-52%"
+  claims: "efbef1a367bbdc33b80180a89522285a6bdf710b4e65bf9610427db33479081f"
+- who: "skylenet:T-01a2d5ac-5df6-745c-addc-55cae3f229e9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getThreshold 3 and five owners (one 7702), ecrecover in checkNSignatures, the Delay clone's cooldown and setTxNonce at Delay.sol:114,187 and the USDC run settle it; owners 14-52%"
+  claims: "394f7770a5e5bb45998563f9f6dba58712810ef2374081af9114bb75cf92d976"
 related: []
 ---
 
 ## What happens
 
-This Safe obeys three of its five owners. All are plain keys. A quantum attacker who derives three of them can take all it holds, above all 1,390,000 USDC. Another Safe (2 of 4) can queue any transaction in its delay module; it runs after 28 days unless the owners stop it.
+This Safe obeys three of its five owners. All are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 1,390,000 USDC. Another Safe (2 of 4) can queue any transaction in its delay module; it runs after 28 days unless the owners stop it.
 
 ## Evidence
 
@@ -356,7 +373,7 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDC $1.39M, ETH $554k. `value.usd` doesn't count ASTEROID $10k. That price is DefiLlama's for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - The simulation writes test keys into the owner lists and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xdec0dede paid in $4k; the owners took out $91k. Four former owners count as owners. Of what it holds today, 14 to 52% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x28c6c062 ($347k), 0xf89d7b9c ($230k), 0x260b364f ($150k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xdec0dede paid in $4k; the owners took out $91k. Four former owners count as owners. Of what it holds today, 14 to 52% is the owners' by three ways of counting. The rest came from other accounts, the most from 0xee7ae85f ($1.2M), 0x28c6c062 ($347k), 0xf89d7b9c ($230k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
