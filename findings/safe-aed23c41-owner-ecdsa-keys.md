@@ -2,7 +2,7 @@
 id: safe-aed23c41-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-6 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -291,7 +291,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d5ac-5df6-745c-addc-55cae3f229e9, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getThreshold 3, six code-less owners, the Allowance Module delegate's 20 ETH a month, ecrecover in checkNSignatures and the run sending all 1,010 ETH settle it; owners about 5%"
+  claims: "3bb640aa3e51bd16a4b2db0fdfc7214c87494f28790a47084b090955e3d753bb"
 related: []
 ---
 
@@ -325,7 +331,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The Allowance Module is a second way in, with one delegate (checks allowance-…). Swapping the owners leaves the delegates their limits. No guard is set.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: ETH $1.56M.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Three owners paid in $169k and took out $894k, 0xf9a25eb3 the most. No owner was ever removed. Of what it holds today, about 5% is the owners' by three ways of counting. The rest came from other accounts, the most from 0x9696f59e ($596k), 0xdfd5293d ($441k), 0x28c6c062 ($426k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Three owners paid in $169k and took out $894k, 0xf9a25eb3 the most. No owner was ever removed. Of what it holds today, about 5% is the owners' by three ways of counting. The rest came from other accounts, the most from 0xa0713ef8 ($775k), 0x9696f59e ($596k), 0xdfd5293d ($441k); nothing shows whose it is. So part is the owners' own and part isn't shown to be.
 
 ### History
 

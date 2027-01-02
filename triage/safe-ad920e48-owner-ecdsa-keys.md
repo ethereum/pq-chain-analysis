@@ -264,3 +264,8 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: kept a candidate: its own transactions made validator deposits whose withdrawal address is this Safe (#7517).
+
+### Questions
+
+- How much ETH is still staked with this Safe as withdrawal address? Its own transactions made 56 validator deposits (2,410 ETH) with its withdrawal credentials, 25 consolidations into two validators, and five exit or withdrawal requests, the last at block 25,411,347. A forger can request the rest out through the same contract. Reading it takes the beacon state at the block.
