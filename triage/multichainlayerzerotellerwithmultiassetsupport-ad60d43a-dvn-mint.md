@@ -182,7 +182,7 @@ related: []
 
 ## What happens
 
-This LayerZero teller minted Nest Basis shares (nBASIS) on messages from other chains, with nothing paid in. A message counts once three verifiers sign it with ECDSA keys, which a quantum attacker can forge. It is paused, and the vault no longer lets it mint, so every message fails. A newer contract mints nBASIS instead.
+This LayerZero teller minted nBASIS vault shares on messages from other chains, with nothing paid in. A message counts once three verifiers sign it with ECDSA keys, which a quantum attacker can forge. It is paused and may no longer mint, so every message fails. A newer contract mints nBASIS.
 
 ## Evidence
 

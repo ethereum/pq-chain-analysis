@@ -1,7 +1,7 @@
 ---
 id: layerzeroteller-358cfacf-dvn-mint
 format: 2
-title: "Forged bridge messages mint Sonic USD vault shares with nothing paid in"
+title: "Forged bridge messages mint scUSD vault shares with nothing paid in"
 status: candidate
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."

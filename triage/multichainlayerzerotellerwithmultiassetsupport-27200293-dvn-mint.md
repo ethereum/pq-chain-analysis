@@ -175,7 +175,7 @@ related: []
 
 ## What happens
 
-This LayerZero teller minted Nest Credit Vault shares (nCREDIT) on messages from other chains, with nothing paid in. A message counts once three verifiers sign it with ECDSA keys, which a quantum attacker can forge. It is paused, and the vault no longer lets it mint, so every message fails. A newer contract mints nCREDIT instead.
+This LayerZero teller minted nCREDIT vault shares on messages from other chains, with nothing paid in. A message counts once three verifiers sign it with ECDSA keys, which a quantum attacker can forge. It is paused and may no longer mint, so every message fails. A newer contract mints nCREDIT.
 
 ## Evidence
 

@@ -126,7 +126,7 @@ related: []
 
 ## What happens
 
-This LayerZero teller minted Staked SuperUSD shares (sSuperUSD) on messages from other chains, with nothing paid in. A message counts once one verifier signs it with ECDSA keys, which a quantum attacker can forge. The vault no longer lets it mint, so every message fails. A newer contract mints sSuperUSD instead.
+This LayerZero teller minted sSuperUSD vault shares on messages from other chains, with nothing paid in. A message counts once one verifier signs it with ECDSA keys, which a quantum attacker can forge. The vault no longer lets it mint, so every message fails. A newer teller mints sSuperUSD.
 
 ## Evidence
 
