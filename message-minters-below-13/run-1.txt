@@ -1,0 +1,623 @@
+Compiling 1 files with Solc 0.8.39
+Solc 0.8.39 finished in 1.10s
+Compiler run successful!
+
+Ran 25 tests for test/MintersBelow11.t.sol:MintersBelow11
+[PASS] test_00000062() (gas: 1972379)
+Logs:
+  supply, whole tokens: 356
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x3a4636E9AB975d28d3Af808b4e1c9fd936374E30
+      quorum: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x3a4636E9AB975d28d3Af808b4e1c9fd936374E30
+      quorum: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 356
+  RAW GOT: 356111164
+  supply grew, raw: 356111164
+
+[PASS] test_01b603be() (gas: 1504150)
+Logs:
+  supply, whole tokens: 8739
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xD56e4eAb23cb81f43168F9F45211Eb027b9aC7cc
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 8739
+  RAW GOT: 8739530115000000000000
+  supply grew, raw: 8739530115000000000000
+
+[PASS] test_020940df() (gas: 1870992)
+Logs:
+  supply, whole tokens: 50889
+  held, whole tokens: 0
+  required: 2
+  optional needed: 1
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 1
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 50889
+  RAW GOT: 50889556179000000000000
+  supply grew, raw: 50889556179000000000000
+
+[PASS] test_039d2e8f() (gas: 2414413)
+Logs:
+  supply, whole tokens: 5756773563
+  held, whole tokens: 4226687
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 4226687
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 5753895176
+  RAW GOT: 5753895176804486860000000000
+  supply grew, raw: 5756773563586280000000000000
+
+[PASS] test_084382d1() (gas: 938207)
+Logs:
+  supply, whole tokens: 5539659
+  held, whole tokens: 556
+  required: 1
+  optional needed: 0
+  one verifier short: refused
+  held, whole tokens: 556
+  required: 1
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 5539659
+  RAW GOT: 5539659297627000000000000
+  supply grew, raw: 5539659297627000000000000
+
+[PASS] test_11a72d2a() (gas: 1378483)
+Logs:
+  supply, whole tokens: 5875
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 5875
+  RAW GOT: 5875172790000000000000
+  supply grew, raw: 5875172790000000000000
+
+[PASS] test_139a3222() (gas: 1400522)
+Logs:
+  supply, whole tokens: 10000
+  held, whole tokens: 0
+  required: 1
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 1
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 10000
+  RAW GOT: 10000000000000000000000
+  supply grew, raw: 10000000000000000000000
+
+[PASS] test_1e44f98c() (gas: 1378533)
+Logs:
+  supply, whole tokens: 0
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 0
+  RAW GOT: 5897000000000000
+  supply grew, raw: 5897000000000000
+
+[PASS] test_2a7f6a31() (gas: 1378018)
+Logs:
+  supply, whole tokens: 74957
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 74957
+  RAW GOT: 74957100000000000000000
+  supply grew, raw: 74957100000000000000000
+
+[PASS] test_4c921bf9() (gas: 951046)
+Logs:
+  supply, whole tokens: 1
+  held, whole tokens: 0
+  required: 1
+  optional needed: 0
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 1
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1
+  RAW GOT: 1950356000000000000
+  supply grew, raw: 1950356000000000000
+
+[PASS] test_5eaa8760() (gas: 2381193)
+Logs:
+  supply, whole tokens: 3790
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xc9ca319f6Da263910fd9B037eC3d817A814ef3d8
+      quorum: 3
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xc9ca319f6Da263910fd9B037eC3d817A814ef3d8
+      quorum: 3
+    DVN forged: 0xD56e4eAb23cb81f43168F9F45211Eb027b9aC7cc
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 3790
+  RAW GOT: 3790920000000000000000
+  supply grew, raw: 3790920000000000000000
+
+[PASS] test_6403af12() (gas: 1041698)
+Logs:
+  supply, whole tokens: 34846
+  held, whole tokens: 0
+  required: 1
+  optional needed: 0
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 1
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  delivery refused: 0xd93c0665
+  forger got, whole tokens: 0
+  RAW GOT: 0
+  supply grew, raw: 0
+
+[PASS] test_7488b23f() (gas: 2032234)
+Logs:
+  supply, whole tokens: 2
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 2
+  RAW GOT: 2078329
+  supply grew, raw: 2078329
+
+[PASS] test_7bbcf1b6() (gas: 2315779)
+Logs:
+  supply, whole tokens: 2405
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 2405
+  RAW GOT: 2405434315000000000000
+  supply grew, raw: 2405434315000000000000
+
+[PASS] test_835f2eb9() (gas: 2069388)
+Logs:
+  supply, whole tokens: 2051483
+  held, whole tokens: 0
+  required: 2
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xD56e4eAb23cb81f43168F9F45211Eb027b9aC7cc
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xD56e4eAb23cb81f43168F9F45211Eb027b9aC7cc
+      quorum: 2
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 2051483
+  RAW GOT: 2051483368206000000000000
+  supply grew, raw: 2051483368206000000000000
+
+[PASS] test_8a47e412() (gas: 1503717)
+Logs:
+  supply, whole tokens: 13512
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0x8FafAE7Dd957044088b3d0F67359C327c6200d18
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 13512
+  RAW GOT: 13512805973000000000000
+  supply grew, raw: 13512805973000000000000
+
+[PASS] test_8c08b6c2() (gas: 1581397)
+Logs:
+  supply, whole tokens: 45801
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xD56e4eAb23cb81f43168F9F45211Eb027b9aC7cc
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 45801
+  RAW GOT: 45801999999000000000000
+  supply grew, raw: 45801999999000000000000
+
+[PASS] test_932e9a0c() (gas: 2381491)
+Logs:
+  supply, whole tokens: 3153
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xc9ca319f6Da263910fd9B037eC3d817A814ef3d8
+      quorum: 3
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xc9ca319f6Da263910fd9B037eC3d817A814ef3d8
+      quorum: 3
+    DVN forged: 0xD56e4eAb23cb81f43168F9F45211Eb027b9aC7cc
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 3153
+  RAW GOT: 3153670000000000000000
+  supply grew, raw: 3153670000000000000000
+
+[PASS] test_a6916b65() (gas: 1897419)
+Logs:
+  supply, whole tokens: 100
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 100
+  RAW GOT: 100324193
+  supply grew, raw: 100324193
+
+[PASS] test_c1697720() (gas: 1811672)
+Logs:
+  supply, whole tokens: 848
+  held, whole tokens: 0
+  required: 2
+  optional needed: 1
+    DVN forged: 0x53bc8c65bCc9850247b1586389D59744BD28FE6a
+      quorum: 1
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 1
+    DVN forged: 0x53bc8c65bCc9850247b1586389D59744BD28FE6a
+      quorum: 1
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 848
+  RAW GOT: 848734785000000000000
+  supply grew, raw: 848734785000000000000
+
+[PASS] test_d58826d2() (gas: 2402832)
+Logs:
+  supply, whole tokens: 707325
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 707325
+  RAW GOT: 707325839340000000000000
+  supply grew, raw: 707325839340000000000000
+
+[PASS] test_d83e3d56() (gas: 1811628)
+Logs:
+  supply, whole tokens: 6
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 6
+  RAW GOT: 6640865000000000000
+  supply grew, raw: 6640865000000000000
+
+[PASS] test_d86800d5() (gas: 1941531)
+Logs:
+  supply, whole tokens: 650000
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 650000
+  RAW GOT: 650000000000000000000000
+  supply grew, raw: 650000000000000000000000
+
+[PASS] test_f0197f10() (gas: 2425787)
+Logs:
+  supply, whole tokens: 1107814
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1107814
+  RAW GOT: 1107814631438000000000000
+  supply grew, raw: 1107814631438000000000000
+
+[PASS] test_f991a58e() (gas: 1993176)
+Logs:
+  supply, whole tokens: 9
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 9
+  RAW GOT: 9919443
+  supply grew, raw: 9919443
+
+Suite result: ok. 25 passed; 0 failed; 0 skipped; finished in 1.96s (24.02s CPU time)
+
+Ran 1 test suite in 1.96s (1.96s CPU time): 25 tests passed, 0 failed, 0 skipped (25 total tests)
