@@ -4,7 +4,7 @@ format: 2
 title: EUROP can be minted on forged LayerZero verifier signatures
 status: confirmed
 severity: MEDIUM
-justification: Four forged keys mint EUROP; the application can switch verifiers once a post-quantum one exists.
+justification: Three forged keys mint EUROP; the application can switch verifiers once a post-quantum one exists.
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -232,6 +232,7 @@ checks:
   is: '0x04b4cb9d5a8417729231221a8ef22a1d06adb32b'
   says: the account that can change the verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -243,6 +244,7 @@ checks:
   is: 0x
   says: that account can set other verifiers
   for:
+  - what
   - justification
   - action
   - evidence-3
@@ -261,6 +263,7 @@ checks:
   is: 2
   says: that account is a Safe that needs 2 signatures
   for:
+  - what
   - evidence-3
   - notes
 - id: token-supply
@@ -270,6 +273,52 @@ checks:
   at: 26700000
   says: "8,706,742 EUROP exist on Ethereum"
   for: [notes]
+- id: quorum-06559ee3
+  call: "0x06559ee34d85a88317bf0bfe307444116c631b67"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: quorum-373a6e5c
+  call: "0x373a6e5c0c4e89e24819f00aa37ea370917aaff4"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: quorum-a4fe5a5b
+  call: "0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
+  fn: "quorum()(uint64)"
+  is: 1
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, notes]
+- id: run-cheapest
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/keys.txt"
+  says: "the run on a fork with the fewest keys: three mint, and one verifier short is refused"
+  for: [what, justification, notes]
+- id: run-cheapest-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/Cheapest.t.sol"
+  says: "the test that made it"
+  for: [notes]
+- id: routes
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8c1f22ae751d86166068635b6cedc345aec0e020/minter-routes/routes.txt"
+  says: "every LayerZero route into it at the block, with its verifiers and the keys each needs"
+  for: [what, notes]
+- id: delegate-owners
+  call: "0x04b4cb9d5a8417729231221a8ef22a1d06adb32b"
+  fn: "getOwners()(address[])"
+  is: ["0x5379b2b57dc421d00f019d35aaddba9bbe2e4d75", "0x1cf1804b6403636baf5ba7b8e4fa85a63144ee4e", "0xd0ed9bd21596ea2cd9f16ce730684eeab44f8849", "0x3f43301944df5b38663a0057a673f524f6abd53f"]
+  says: "the Safe's owners"
+  for: [what, notes]
+- id: delegate-owner-1
+  code: "0x5379b2b57dc421d00f019d35aaddba9bbe2e4d75"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
+- id: delegate-owner-2
+  code: "0x1cf1804b6403636baf5ba7b8e4fa85a63144ee4e"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [what, notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -282,6 +331,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Solana route: 3-of-5 ECDSA verifiers (keys 1,1,2 = 4); simulation mints 87,067 EUROP, 3 keys refused; delegate Safe 2-sig can reset verifiers; value.usd 0 per mint ruling."
   claims: "48604811526da9805ddbb1f4c0436d1ecc7c12a41c3889a14795dac809ec6e19"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three routes re-read (Avalanche, Polygon, Solana): 3 optional of 5, min 3 keys; delegate = owner Safe 2-of-4, two plain keys, switch works, stranger refused. Run: 3 keys mint, one short refused."
+  claims: "6b543ce0e139e501bdae86544f389ad3617691fd79c1ef5ba824c01e9b42fcea"
 related:
 - dvn-06559ee3-dvn-ecdsa-signers
 - dvn-373a6e5c-dvn-ecdsa-signers
@@ -292,7 +347,7 @@ related:
 
 ## What happens
 
-This LayerZero application mints EUROP on messages from other chains. A message from Solana counts once three of its five verifiers sign it with ECDSA keys. A quantum attacker who derives four of those keys can fake a message and mint at least 87,067 at once.
+EUROP is minted on LayerZero messages from other chains. One from Solana counts once three verifiers sign it with ECDSA keys; no other route needs fewer. With three of those keys, or two of the Safe that can first switch the verifiers, a quantum attacker mints at least 87,067 EUROP at once.
 
 ## Evidence
 
@@ -319,8 +374,10 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30106, 30109.
+- Fewest keys: three, through Solana, with 0x06559ee3, 0x373a6e5c, 0xa4fe5a5b (run-cheapest). The account that can switch the verifiers needs two, fewer than that (switch).
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the forged message run through the full route.
+- 2027-01-02: the front counts the fewest forged keys by either path: the weakest route, or switching the verifiers first (#7194).
