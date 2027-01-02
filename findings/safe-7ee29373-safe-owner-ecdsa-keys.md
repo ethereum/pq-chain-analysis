@@ -250,6 +250,20 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also take 40,302 wstETH out of Morpho"
   for: [what, notes]
+- id: morpho-most
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  data: "0x8720316d000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca000000000000000000000000095db30fab9a3754e42423000df27732cb2396992000000000000000000000000870ac11d48b15db9a138cf899d20f13f79ba00bc0000000000000000000000000000000000000000000000000bef55718ad60000000000000000000000000000000000000000000000000a55740b8684d68000000000000000000000000000007ee29373f075ee1d83b1b93b4fe94ae242df51780000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x7ee29373f075ee1d83b1b93b4fe94ae242df5178"
+  is: "0x"
+  says: "called by the Safe, Morpho lets 48,800 wstETH go to a stranger with the loan still open"
+  for: [notes]
+- id: morpho-limit
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  data: "0x8720316d000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca000000000000000000000000095db30fab9a3754e42423000df27732cb2396992000000000000000000000000870ac11d48b15db9a138cf899d20f13f79ba00bc0000000000000000000000000000000000000000000000000bef55718ad60000000000000000000000000000000000000000000000000a5adfd2e4b2399000000000000000000000000000007ee29373f075ee1d83b1b93b4fe94ae242df51780000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x7ee29373f075ee1d83b1b93b4fe94ae242df5178"
+  reverts_with: "insufficient collateral"
+  says: "it refuses 48,900 while the loan is open"
+  for: [notes]
 - id: holds-3
   call: "0xbdfa7b7893081b35fb54027489e2bc7a38275129"
   fn: "balanceOf(address)(uint256)"
@@ -368,14 +382,12 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x7ee29373f075ee1d83b1b93b4fe94ae242df5178: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.04 ETH + 3 priced tokens = $35,759,533, of it $35,748,566 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 80,604 wstETH in Morpho ($154.5M), 36,440 ctwstETH+ ($69.8M), 29,697 aEthweETH ($50.6M), 39,987,070 thUSD ($39.9M). It owes $52.3M to Morpho and $14.8M to Aave. `value.usd` counts ETH, the tokens our tool prices and the Aave deposit net of its debt, but not what is in Morpho, ctwstETH+ or thUSD. The other prices are DefiLlama's or the protocols' own at the block.
-- The simulation writes test keys into the owner list and changes nothing else.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 80,604 wstETH in Morpho ($154.5M), 36,440 ctwstETH+ ($69.8M), 29,697 aEthweETH ($50.6M), 39,987,070 thUSD ($39.9M). It owes $52.3M to Morpho and $14.8M to Aave. `value.usd` counts only the Aave deposit net of its debt, and a little else. It leaves out about $212M: $102.2M in Morpho net of the loan, the ctwstETH+ and the thUSD (holds-1, debt-morpho-e7e9). The other prices are DefiLlama's or the protocols' own at the block.
+- The simulation writes test keys into the owner list and changes nothing else. It takes half of the wstETH out of Morpho (taken-2). Up to about 48,800, $93.5M, can leave with the loan still open (morpho-most, morpho-limit).
 - Whose money: owner 0xc6badce2 paid in aEthwstETH, worth $474.3M at the block's prices; paid-by-1 is one payment. 499,884,071 USDT came in over a bridge from another chain (bridged-in), and nothing shows who sent it there. Of what the Safe holds today, 48% is the owners' by three ways of counting if that USDT was someone else's, and 99% if it was theirs (who-paid). So part is the owners' own and part isn't shown to be.
 
 ### History
