@@ -1,0 +1,45 @@
+0x25e3ee1c [3, 5] EDGE 242M via 0x25e3ee1c multisig wait 0 h | NOT SHOWN grantRole
+0xba1d51bb [3, 5] TJR 226M via 0xba1d51bb multisig wait 0 h | NOT SHOWN grantRole
+0x1b31bcff [3, 4] AYNI 221M via 0x1b31bcff multisig wait 0 h | NOT SHOWN grantRole
+0x62afc793 [2, 4] BTSE 215M via 0x62afc793 multisig wait 0 h | ['mints directly: mint(address,uint256)']
+0x8400ac23 [3, 5] FET 198M via 0x8400ac23 multisig wait 0 h | ['mints directly: mint(address,uint256)']
+0x7e9e4c08 [5, 9] BEAM 187M via 0x7e9e4c08 multisig wait 0 h | ['names itself by grantRole, then mint(address,uint256)']
+0x9639ca93 [3, 4] ICNT 177M via 0x9639ca93 multisig wait 0 h | ['mints directly: mint(address,uint256)']
+0xf3262049 [2, 3] AIDaUSDC 115M via 0xf3262049 multisig wait 0 h | NOT SHOWN grantRole
+0xf3262049 [2, 3] AIDaUSDT 54M via 0xf3262049 multisig wait 0 h | NOT SHOWN grantRole
+0x4d6f1603 [2, 3] CT 148M via 0x4d6f1603 multisig wait 0 h | NOT SHOWN grantRole
+0xfb3bd022 [3, 6] AA_FalconXUSDC 144M via 0x433d5b17 contract wait 0 h | ['mints directly: mint(address,uint256)']
+0x48301fe5 [4, 7] GRT 143M via 0x48301fe5 multisig wait 0 h | ['mints directly: mint(uint256)']
+0x9f6e831c [6, 9] tBTC 130M via 0x9c070027 contract wait 0 h | ['mints directly: mint(address,uint256)']
+0xe9b4a352 [2, 3] Q 119M via 0x50885ed2 contract wait 0 h | ['mints directly: mint(address,uint256)']
+0xaed4caf2 [4, 7] OUSG 111M via 0xaed4caf2 multisig wait 0 h | ['CODE']
+0x0c6bbfd2 [3, 5] trUSD 55M via 0xe16b821b contract wait 0 h | ['mints directly: mint(address,uint256)']
+0x0c6bbfd2 [3, 5] strUSD 50M via 0x0c6bbfd2 multisig wait 0 h | NOT SHOWN grantRole
+0xe0cc781b [3, 5] GEN 99M via 0xe0cc781b multisig wait 0 h | ['mints directly: mint(address,uint256)']
+0x45295e47 [3, 5] COINDEPO 97M via 0x45295e47 multisig wait 0 h | NOT SHOWN setPeer
+0xf0b223f5 [3, 7] RPC 96M via 0xf0b223f5 multisig wait 0 h | ['mints directly: mint(uint256)', 'CODE']
+0x629692bb [2, 3] BARD 94M via 0x629692bb multisig wait 0 h | ['mints directly: mint(address,uint256)']
+0xe13b7418 [4, 7] PLUME 84M via 0xe13b7418 multisig wait 0 h | ['names itself by grantRole, then mint(address,uint256)']
+0x5f0bc72f [3, 3] sUSDai 84M via 0x5f0bc72f multisig wait 0 h | NOT SHOWN grantRole
+0x1ea169ec [3, 5] USN 38M via 0x064eed12 contract wait 0 h | ['CODE']
+0x1ea169ec [3, 5] sUSN 37M via 0x064eed12 contract wait 0 h | ['CODE']
+0x7b0d44d5 [4, 6] DG 69M via 0x7b0d44d5 multisig wait 0 h | ['mints directly: mint(address,uint256)']
+0xc9da980f [3, 5] uniBTC 65M via 0xc9da980f multisig wait 0 h | ['names itself by grantRole, then mint(address,uint256)', 'CODE']
+0xe7fb8545 [3, 4] RIVER 63M via 0xe7fb8545 multisig wait 0 h | NOT SHOWN setPeer
+0x5754e3ef [3, 5] RED 62M via 0x5754e3ef multisig wait 0 h | ['mints directly: mint(address,uint256)']
+0x90423cbd [3, 4] ARKM 60M via 0x90423cbd multisig wait 0 h | ['mints directly: mint(address,uint256)']
+0x6319563f [3, 5] HSK 59M via 0x6319563f multisig wait 0 h | ['CODE']
+0x70f279fa [2, 3] CTM 57M via 0x70f279fa multisig wait 0 h | ['mints directly: mint(address,uint256)']
+0x13a39383 [3, 5] NES 55M via 0xc32a6aa6 contract wait 0 h | ['CODE']
+0x4d6175d5 [2, 4] TEMPLE 53M via 0x470ebf5f contract wait 0 h | NOT SHOWN addMinter,grantRole,mint
+0x9831156f [4, 5] RAVE 48M via 0x9831156f multisig wait 0 h | ['mints directly: mint(uint256)']
+0xf001a292 [3, 4] ERA 47M via 0xf001a292 multisig wait 0 h | ['mints directly: mint(address,uint256)']
+0xa14f2013 [2, 3] ZBT 47M via 0xa14f2013 multisig wait 0 h | ['mints directly: mint(uint256)']
+0x4bc951f5 [3, 5] NEX 47M via 0x4bc951f5 multisig wait 0 h | ['mints directly: mint(address,uint256)']
+0xf9900ce9 [4, 5] EDEN 43M via 0xf9900ce9 multisig wait 0 h | ['names itself by grantRole, then mint(address,uint256)']
+0xa7b36650 [4, 9] H 43M via 0xa7b36650 multisig wait 0 h | ['mints directly: mint(address,uint256)', 'CODE']
+0xd9c6ee15 [5, 11] BIO 40M via 0xd9c6ee15 multisig wait 0 h | ['mints directly: mint(address,uint256)']
+0x41285b41 [4, 7] GALA 40M via 0x41285b41 multisig wait 0 h | NOT SHOWN addMinter,grantRole
+0x19b3eb3a [3, 5] SUSHI 38M via 0xc2edad66 contract wait 48 h | ['mints directly: mint(address,uint256)']
+0x7607c089 [3, 6] USDon 36M via 0x7607c089 multisig wait 0 h | ['mints directly: mint(address,uint256)']
+0xe41859a5 [3, 4] BLEND 36M via 0xe41859a5 multisig wait 0 h | ['mints directly: mint(uint256)']
