@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 2
+  usd: 5145557
   whose:
   basis: held
 activity:
@@ -310,13 +310,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### Checks
 
 - eth_getCode at block 26,738,500: 171 bytes
-- Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- owner() and admin() at block 26,738,500: no answer
-- Sourcify for 0x96f49d0e9724dfd8780fa667ac37a993f005cb94: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 3 priced tokens = $2
+- value at block 26,738,500: 0.00 ETH + 3 priced tokens = $5,145,557, of it $5,145,556 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 21,148 aEthwstETH ($40.7M), 5,920 spwstETH ($11.4M). It owes $36.4M to Aave and $10.3M to Spark. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 21,148 aEthwstETH ($40.7M), 5,920 spwstETH ($11.4M). It owes $36.4M to Aave and $10.3M to Spark. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $21.4M and took out $80.6M. Of that, $8.2M had reached an owner within the week before, the most from 0xb42b010f. Others left $592.2M: 0x28c6c062 $93.1M, 0xee7ae85f $92.1M and 0x21a31ee1 $82.0M the most. The owners' net is negative: they took out $59.2M more than they paid in. So the rest isn't shown to be theirs.
 
@@ -334,3 +331,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
 - 2026-12-31: `project` emptied (#6921).
 - 2026-12-31: the notes say that the owners' net is negative (#6964).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

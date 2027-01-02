@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 85
+  usd: 1230556
   whose: mixed
   basis: held
 activity:
@@ -263,6 +263,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sentence matches through-owners/shares.tsv (0.9165/0.9145/0.9165 = 91.6, 91.5, 91.6%; pass-through $145,255); untied 8.4% under all three, so mixed holds; the checks pass."
   claims: "03a83cbf459bf6c6765e0bef02460b2ec3c00f90b3f368bdeb25d0aeee88020a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,230,556 equals the value tool's figure at the block (was $85 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "1c111175c25c30bdebcde2c14c38b49eb72d554da7dc0b3c528c1fd277446b85"
 related: []
 ---
 
@@ -291,9 +297,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x887e314bc54fd8e3fdebbbce302daeddfb418c2b: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.06 ETH + 3 priced tokens = $85
+- value at block 26,738,500: 0.06 ETH + 3 priced tokens = $1,230,556, of it $1,230,471 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,931,802 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $1.9M of deposits against $0.7M of debt, so $1.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens. The owners' accounts paid in $1.6M and took out $658k. $145k of what they paid in had come to an owner within a week before from 0x3bedf712, which gave no owner most of its ETH apart from that money, so nothing shows whose that part is (checks came-from-outside, passed-on). No other account paid in. Of what it holds now, 91.6%, 91.5% and 91.6% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). So part is the owners' own (check paid-by-owner) and part isn't shown to be.
@@ -305,3 +311,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: `whose` from operator to mixed: part of what an owner paid in was others' money passing through (#6921).
 - 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

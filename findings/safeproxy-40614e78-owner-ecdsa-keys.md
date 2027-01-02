@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 108
+  usd: 1719574
   whose: operator
   basis: held
 activity:
@@ -285,6 +285,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: two forged owner keys meet the 2-of-3 threshold, the owners can swap in signer contracts, and whose is operator from the corrected whole-life reading."
   claims: "3dff70311ba546d6dac86611e526bef91f66eb09ef2922a8db0dc797a1e1635a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $1,719,574 (was $108), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "354e121e54eccbf05f701d659b23042e853be0b3df7256ba3a561d9b9c2147ca"
 related: []
 ---
 
@@ -313,9 +319,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x40614e78af6e637b06b574a102d71e91a897cdb2: verified, name SafeProxy
-- value at block 26,738,500: 0.01 ETH + 1 priced token = $108
+- value at block 26,738,500: 0.01 ETH + 1 priced token = $1,719,574, of it $1,719,466 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,719,433 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: owner 0x7fef0e0b paid in 709,906 aEthUSDC and owner 0x8de3f67b paid in 990,867 aEthUSDC (checks paid-by-owner). At the block's prices that is worth about $1.7M, about as much as the $1.7M the Safe holds. So the balance is read as the owners' own.
 
@@ -323,3 +329,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 7263630
   whose:
   basis: held
 activity:
@@ -285,9 +285,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x16fed1b7be7f923d0bd57205ad1670cdd00fc2ee: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $7,263,630, of it $7,263,630 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,426,889 aEthUSDT ($4.4M), 2,841,859 aEthUSDC ($2.8M), 1,812,255 cUSDTv3 ($1.8M), 1,207,197 cUSDCv3 ($1.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,426,889 aEthUSDT ($4.4M), 2,841,859 aEthUSDC ($2.8M), 1,812,255 cUSDTv3 ($1.8M), 1,207,197 cUSDCv3 ($1.2M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. No owner paid in. Others left $8.2M: 0xc1c87076 $7.2M and 0x05ff6964 $1.0M. Nothing shows whose that is.
 
@@ -300,3 +300,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: who paid in read; `whose` stays open (#6881).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

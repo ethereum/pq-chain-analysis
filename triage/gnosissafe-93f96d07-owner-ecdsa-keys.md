@@ -302,7 +302,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 0.00 ETH + 3 priced tokens = $3,107,845, of it $4 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDC $3.03M, WETH $77k. `value.usd` doesn't count mUSD $150k, RPL $26k.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDC $3.03M, WETH $77k. `value.usd` doesn't count mUSD $150k, RPL $26k. DefiLlama prices the tokens that our list lacks, for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - On Morpho, which that reading and `value.usd` leave out, the Safe also has 10.00 tBTC as collateral against 82,641 RPL borrowed, 7.00 tBTC of which can be taken out while the loan stays open (morpho-1). The forged keys can take these too.
 - Shared keys: one forgery of two keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0xdca6ab95 (gnosissafe-dca6ab95-owner-keys).
 - The simulation writes test keys into the owner list and changes nothing else.
@@ -315,3 +315,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).

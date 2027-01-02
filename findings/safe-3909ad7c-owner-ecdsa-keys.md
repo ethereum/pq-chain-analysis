@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 2125129
   whose: operator
   basis: held
 activity:
@@ -253,6 +253,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 plain-key Safe, no module or guard; taken, refused, one-short and swap-run ok; name and code settle; whose=operator backed by payer-funded-owner, owner-ran-safe, paid-by-funder; MEDIUM holds."
   claims: "17b7b95b89b1d61246677b99bcfbe8ab64933053ff0bdded52359d6105d8f55d"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $2,125,129 equals the tool's figure (verify --value, deposits net of debt); the old note's own-price figure $2,125,089; changed text matches; nothing else changed."
+  claims: "556b0e943061aca54537e9dbbc8573264e231bdfe44ce0f4b8c781b0c1669052"
 related: []
 ---
 
@@ -282,9 +288,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x3909ad7c3a7f47f233e52a947aaaef32c8c3ebae: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $0
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $2,125,129, of it $2,125,129 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,125,089 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: 0x9f09435f paid in 3,000,010 USDC (check paid-by-funder). 0x9f09435f also sent owner 0xe8f34af4 ETH, and that owner runs the Safe. At the block's prices that is worth about $3.0M, more than the $2.1M the Safe holds. So the balance is read as the owners' own.
 
@@ -292,3 +298,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from payments by an account that funded an owner, by the census's test on #6632.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

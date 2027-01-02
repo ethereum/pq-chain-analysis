@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 1372950
+  usd: 4115145
   whose:
   basis: held
 activity:
@@ -350,11 +350,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x7951c7ef839e26f63da87a42c9a87986507f1c07: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 257.53 ETH + 9 priced tokens = $1,372,950
+- value at block 26,738,500: 257.53 ETH + 9 priced tokens = $4,115,145, of it $2,742,195 on deposit, net of debt
 - An owner that is itself a Safe is not needed for the attack: the plain keys are enough. Its own owners have to swap their keys too, or the owners replace it.
 - The Reality module 0xa62d2a75 runs proposals that a question on Reality.eth answered with yes. It asks for no signature, so it adds no key. How safe those answers are is not judged here.
 - No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,742,143 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -364,3 +364,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

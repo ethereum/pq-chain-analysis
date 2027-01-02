@@ -272,7 +272,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,740,000: 0.10 ETH + 1 priced token = $1,052,025
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDC $1.05M. `value.usd` doesn't count aHorRwamGLOBAL $970k. It owes $721k.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDC $1.05M. `value.usd` doesn't count aHorRwamGLOBAL $970k. DefiLlama prices the tokens that our list lacks, for the time of block 26,740,000 (2026-12-30 02:00 UTC). It owes $721k.
 - Shared keys: one forgery of three keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0xbf87d924 (safe-bf87d924-owner-ecdsa-keys).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. No owner was ever removed. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0x55fe002a ($500k). Nothing shows whose that is.
@@ -284,3 +284,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).

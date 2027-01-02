@@ -23,8 +23,8 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
-  whose: operator
+  usd: 157913893
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -284,6 +284,10 @@ checks:
   ok: true
   says: "owner 0x25c60ea2 ran a transaction of the Safe after that"
   for: [whose, notes]
+- id: bridge-senders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b5384d05d3e6ac89e169eeed7aaef2f1ce9d591e/safe-owner-payments/bridge-senders/README.md"
+  says: "a payer that isn't tied to the owner, and the owner's share without it"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -297,6 +301,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, no module and no guard, the forged-owner run and the swap runs, all re-read; whose: operator, read under the census's ruling of 17:10 on #6709: the owner's payments came from accounts that also gave the owner ETH before it ran the Safe (limb 2), private accounts and not an exchange's, and nothing on the card or on chain contradicts it; MEDIUM: the owners can swap in post-quantum contract owners"
   claims: "ce3b6c72b99ad648bcf90156636771b200389cabb854fc7fb343d0daa781295a"
+- who: "skylenet:T-01a2d429-d68c-7129-a179-f179f9a76da9, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 34 checks re-ran ok, the record link opened: 1-of-1 Safe, one plain key, no module; whose mixed at 94% without the untied $15.3M; value $157,913,893 with deposits."
+  claims: "676173ac60b56416c406c0c472604e8463969ea8f91e92cce861f9850cfff746"
 related: []
 ---
 
@@ -322,16 +332,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
-- Sourcify for 0xc730fed6c28c3fe74073d278e27aedac49cafe1d: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $0
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $157,913,893, all of it on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $260,393,746 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the Safe's deposits in Aave, Spark and large vaults, net of debt.
 - Spark counts $260.4M of deposits against $101.8M of debt, so $158.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x25c60ea2 paid in 135,420 wstETH (checks paid-by-owner). The money had just come to owner 0x25c60ea2 from 0x7d6149ad, which also sent it ETH (check money-came-from) before that owner ran the Safe (check ran-after). At the block's prices that is worth about $257.3M, more than the $158.6M the Safe holds, net of its debt. About $101.5M left again after the first of these payments, by a count of all its transfers; the rest covers 90% of the balance or more. So the balance is read as the owners' own.
+- Whose money: owner 0x25c60ea2 paid in 135,420 wstETH (checks paid-by-owner). The money had just come to owner 0x25c60ea2 from 0x7d6149ad, which also sent it ETH (check money-came-from) before that owner ran the Safe (check ran-after). At the block's prices that is worth about $257.3M, more than the $158.6M the Safe holds, net of its debt. About $101.5M left again after the first of these payments, by a count of all its transfers; the rest covers 90% of the balance or more. But 7,992 wstETH ($15.3M) had just come from 0x4004c724, a plain account that nothing ties to the owner (bridge-senders). Without it, the owner's share is 94% by each of three counts. So part is the owner's own and part isn't shown to be.
 
 ### History
 
@@ -339,3 +346,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
 - 2026-12-30: #6683: confirmed by a second reader (not the finder): every fact and check re-read at the block at the new text; whose read under the census's ruling of 17:10 on #6709, with nothing on the card or on chain against it; MEDIUM stands.
+- 2027-01-02: `whose` from operator to mixed: the payers behind the owner's money were read again (#6677). `value.usd` now counts deposits.

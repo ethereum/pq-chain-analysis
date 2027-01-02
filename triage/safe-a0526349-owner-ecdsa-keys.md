@@ -255,8 +255,18 @@ checks:
   says: "nobody else can"
   for: [action, notes]
 - id: who-paid
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/940c54087690da44de9ee0ed70a9f2d45b879faf/safe-cards/whose/group-n1.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/880852a8abbd1eeaf6ee0f8954cc5a5ff77cd035/safe-cards/whose/group-n1.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
+  for: [whose, notes]
+- id: paid-by
+  logs: "0xbb9bc244d798123fde783fcc1c72d3bb8c189413"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000005256d6d94ed14667fa1661a99f5b142b1e051b8e", "0x000000000000000000000000a0526349a100618ee4f981b016a51c53ff0dec07"]
+  from: 26638039
+  to: 26638039
+  count: 1
+  has: "0000000000000000000000000000000000000000000000d3c4e19577cca59d65"
+  says: "0x5256d6d9 sent this Safe the 390,645 TheDAO it holds"
   for: [whose, notes]
 - id: named-by
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/940c54087690da44de9ee0ed70a9f2d45b879faf/money-owners/named-safes.md"
@@ -301,10 +311,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - An owner that is itself a Safe is not needed for the attack: the plain keys are enough. Its own owners have to swap their keys too, or the owners replace it.
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: . `value.usd` doesn't count TheDAO $6.28M.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: 390,645 TheDAO ($6.00M). The price is DefiLlama's for the time of block 26,740,000 (2026-12-30 02:00 UTC). `value.usd` counts none of it: our tool has no price for it. It also holds 49.3 SAI and 18.8 DGD.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. One former owner counts as owner. The DAO fund's own website code lists this Safe as `ogCuratorsMultisig` among its treasury addresses (check named-by). The TheDAO tokens came from the fund's other Safe, 0x5256d6d9, listed beside it. So it is read as the fund's own treasury.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. One former owner counts as owner. The DAO fund's own website code lists this Safe as `ogCuratorsMultisig` among its treasury addresses (check named-by). The TheDAO tokens came from the fund's other Safe, 0x5256d6d9, listed beside it (check paid-by). So it is read as the fund's own treasury.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: what it holds outside our price list now has the number of tokens, and DefiLlama's price at the block's time (#7395).
