@@ -383,6 +383,19 @@ checks:
   has: "000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000001"
   says: "in its last configuration three of its groups must approve"
   for: [notes]
+- id: no-rebalancer
+  call: "0x04790065826123136eb50d9df1276f98376a6e91"
+  fn: "getRebalancer()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "no account is named that may take the pool's tokens out"
+  for: [notes]
+- id: registry-admin
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getTokenConfig(address)((address,address,address))"
+  args: ["0xe8483517077afa11a9b07f849cee2552f040d7b2"]
+  is: ["0x44835bbba9d40deda9b64858095ecfb2693c9449", "0x0000000000000000000000000000000000000000", "0x04790065826123136eb50d9df1276f98376a6e91"]
+  says: "CCIP's token registry has the same timelock as the token's administrator, and names the pool"
+  for: [project, notes]
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -413,6 +426,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks hold: forged commit signatures release PT-sUSDE once the limit is raised; timelock 0x44835bbb has two many-signer proposers, a three-hour wait and a bypasser; source is only a similar match."
   claims: "f6d787103a8439ece8b479eb2905fc58b723f1736deb93cb616e1a0a60d24eee"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Project chainlink is backed by registry-admin (timelock admin, this pool) and the docs ref; owner is the timelock; getRebalancer is zero at the block; rating, value, whose unchanged."
+  claims: "2661dfa7edf3904a6c2d6a904ffd3e6746df580a5c44fda0d79f06a99758fbd7"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---
@@ -433,6 +452,8 @@ This pool holds the PT-sUSDE-5FEB2026 that CCIP users send from Ethereum and pay
 
 releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain must be supported, the caller must be an off-ramp the router lists for that chain (_onlyOffRamp, router.isOffRamp), the risk-management proxy must not curse the chain, and the inbound rate limit must allow the amount; it then safeTransfers the amount to the receiver. The CCIP OffRamp 0x26d3681d (one of the off-ramps the router lists for this pool's lanes) executes messages from roots committed by MultiOCR3Base, which recovers each commit signature with ecrecover and needs F+1 distinct signers. The router's owner (Chainlink's timelock) sets which off-ramps count; the pool's owner sets its router and rate limits.
 
+Who can change it: the timelock 0x44835bbb, which owns the pool and runs CCIP for Chainlink. It is the contract's own administration, so the fix is its to make: MEDIUM. PT-sUSDE-5FEB2026's own team can't take the tokens out: besides a delivered message, only the rebalancer can withdraw them, and only the owner names one. None is named (no-rebalancer).
+
 ### Checks
 
 - Etherscan shows source for 0x04790065826123136eb50d9df1276f98376a6e91 only as a Similar Match of 0xe48d935e6c9e735463cccf29a7f11e32bc09136e (LockReleaseTokenPool), which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
@@ -442,10 +463,8 @@ releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain mu
 - owner() at block 26,590,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
 - Sourcify/Blockscout for 0x04790065826123136eb50d9df1276f98376a6e91: no verified source of its own today; Etherscan shows a Similar Match, whose code the source checks read
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
-- The header's $0 counts priced tokens only: the pool holds 1,110,809 PT-sUSDE-5FEB2026 (the balance check), which tools/tokens.json does not price.
-- No card or review row on this address before.
+- The header's $0 counts priced tokens only.
 - Inbound limits by source chain (most at once, a day), read at the block on the 1 the router lists an off-ramp for: 0.001, 0.001. The pool holds 1,110,809 PT-sUSDE-5FEB2026; the release on the widest lane, 124615329519749607, was simulated.
-- Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 - Who acts for the owner, timelock 0x44835bbb: two many-signer contracts propose, each with four signatures, two from each of two groups, and anyone runs the call three hours later. A third contract skips the wait with three of its groups (tl-).
 
 ### History
@@ -454,3 +473,4 @@ releaseOrMint(releaseOrMintIn) calls _validateReleaseOrMint: the source chain mu
 - 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.
 - 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
 - 2026-12-31: who can start the timelock, with checks (#209).
+- 2027-01-02: #7479: the card names CCIP's timelock as the pool's own administration, and who can take the tokens out. MEDIUM stays (the census).

@@ -1,7 +1,7 @@
 ---
 id: safe-e39cd9b3-owner-ecdsa-keys
 format: 2
-title: "Three forged owner keys can take the money of this 3-of-4 Safe"
+title: "Three forged owner keys can take a fund's money from this 3-of-4 Safe"
 status: candidate
 severity: MEDIUM
 justification: "Three forged owner keys move what it holds; its owners can disable the module and change signers."
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 38816
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -358,6 +358,67 @@ checks:
   is: 23866789519554516298785
   says: "the Safe holds 239 fusnstETH"
   for: [what, notes]
+- id: fund-safe
+  call: "0x3c63f3ce75dc83735745cf4e86b63414d95ee355"
+  fn: "safe()(address)"
+  is: "0xe39cd9b36b9a86a8227ec3f5159b610bf2a30e69"
+  says: "the DAMM Ethereum Fund names this Safe as the keeper of its money"
+  for: [what, whose, notes]
+- id: fund-name
+  call: "0x3c63f3ce75dc83735745cf4e86b63414d95ee355"
+  fn: "name()(string)"
+  is: "DAMM Ethereum Fund"
+  says: "the name of the fund"
+  for: [what]
+- id: fund-reports
+  call: "0x3c63f3ce75dc83735745cf4e86b63414d95ee355"
+  fn: "totalAssets()(uint256)"
+  is: 1582961980806839273465
+  says: "the fund last reported 1,583 ETH"
+  for: [whose, notes]
+- id: fund-shares
+  call: "0x3c63f3ce75dc83735745cf4e86b63414d95ee355"
+  fn: "totalSupply()(uint256)"
+  is: 1527387126130911754432
+  says: "the fund has 1,527.39 shares"
+  for: [whose, notes]
+- id: largest-holder
+  call: "0x3c63f3ce75dc83735745cf4e86b63414d95ee355"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x86ead908fb5d6f900ff109c9e26f79300f99271a"]
+  is: 1237808732074231241265
+  says: "1,237.81 of them belong to another Safe"
+  for: [whose, notes]
+- id: team-safe
+  call: "0x3c63f3ce75dc83735745cf4e86b63414d95ee355"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc9d0f0c61baed05ca5a4f0b88acffb0f442389cd"]
+  is: 8134195798331388819
+  says: "8.13 belong to a Safe that two of these owners can run"
+  for: [whose, notes]
+- id: team-fees
+  call: "0x3c63f3ce75dc83735745cf4e86b63414d95ee355"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x35d57a31402f13e2e922e81007811e3c039003da"]
+  is: 4674998540904003075
+  says: "4.68 are fees, in a Safe of owners and a former owner"
+  for: [whose, notes]
+- id: largest-holder-owners
+  call: "0x86ead908fb5d6f900ff109c9e26f79300f99271a"
+  fn: "getOwners()(address[])"
+  is: ["0xd77cffa8d196242d95a7f48e9b02f21a5e8d3a1a", "0x0c120205a493ea0bbd71256073298ed2ba629338", "0x00b5ade4ac1fe9ccc08addc2c10070642335117f", "0xb2a33ae0e07fd2ca8dbde9545f6ce0b3234dc4e8", "0x14560fdefdde97b36a5102a846f8b846c368f7d5", "0x3786bac0a5322adb1de8eb6f0ef386183c5a445a", "0xe857132db57a253fe80d41a184b85eed39347150"]
+  says: "none of its seven owners owns this Safe"
+  for: [whose, notes]
+- id: team-safe-owners
+  call: "0xc9d0f0c61baed05ca5a4f0b88acffb0f442389cd"
+  fn: "getOwners()(address[])"
+  is: ["0x24c2167054a9a9e00f67233f1ebc4060501f54fa", "0xf636be494da13013f4506b1f5600089f2b4a1c6e", "0x9c2b07dd951edae10fbf58bb98a1448cde417f58", "0x5ba9355f30ba4ca4a1ddd3ac738670524dcaaed4", "0xd42e7d5dc4b18084796e9bfc7eec1d5ba5144ad4"]
+  says: "two of its five owners own this Safe"
+  for: [whose, notes]
+- id: fund-holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9ed81d4c0e15c5aa9c522e1f32a95ea593bc08a4/money-owners/damm-fund.md"
+  says: "every holder of the fund's shares, and which are the operator's"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -370,7 +431,7 @@ related: []
 
 ## What happens
 
-This Safe obeys three of its four owners, all ECDSA keys. A quantum attacker who derives three of them can take what it holds, above all 579 spwstETH and 400 DAMMethAlgo, less the $0.5M it owes Spark. Six other Safes can each act for it through a roles module, within limits its owners set.
+This Safe keeps the money of the DAMM Ethereum Fund and obeys three of its four owners, all ECDSA keys. A quantum attacker who derives three can take what it holds, above all 579 spwstETH and 400 DAMMethAlgo, less the $0.5M it owes Spark. Six other Safes can act for it, within limits its owners set.
 
 ## Evidence
 
@@ -390,8 +451,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0xe39cd9b36b9a86a8227ec3f5159b610bf2a30e69: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 4 priced tokens = $38,816
@@ -401,11 +460,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Spark counts $1.1M of deposits against $0.5M of debt, so $0.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: the fund's depositors'. The fund last reported 1,583 ETH, more than the Safe's own readable holdings net of debt, so all of it belongs to the share holders. Another Safe, with none of these owners, has 81.0% of the shares. The operator's accounts have 0.84%: 0.53% in a Safe of theirs and 0.31% in fees. **This is close to the 1% line.** Two more accounts hold 0.91%; with them it would be 1.75%, and the value mixed. They don't count: one of them only got 0.0116 ETH from a co-owner of that Safe, not its first money, and passed shares to the other (fund-holders; ruling in #6921).
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2027-01-02: the Safe is the keeper of the DAMM Ethereum Fund; `whose` is users (#7481).
