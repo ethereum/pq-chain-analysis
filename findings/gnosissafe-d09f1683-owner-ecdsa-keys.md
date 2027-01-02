@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 967172
+  usd: 15892193
   whose: mixed
   basis: held
 activity:
@@ -307,6 +307,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.6438/0.6289/0.6424 = 64.4, 62.9, 64.2%); untied 36-37% under all three, so mixed holds; other-accounts $125.3M equals 122.7+2.6; nothing else changed."
   claims: "af766f2fa0f840489d1d59f611626924865103e60713c232eae0c4bc10f28956"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $15,892,193 equals the tool's figure (verify --value, deposits net of debt); 338 spcbBTC and 2,754 spwstETH less $6.7M Spark debt is $14.8M; changed sentences match; nothing else changed."
+  claims: "0ea6be943ce88d14bed7e24dc6f10bdb5cd61c9ddc1530b2315c4a52739a60c3"
 related: []
 ---
 
@@ -330,12 +336,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- Sourcify for 0xd09f16830172e6073e8e5ee5053f35010f1c7d7a: verified, name Proxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.03 ETH + 8 priced tokens = $967,172
+- value at block 26,738,500: 0.03 ETH + 8 priced tokens = $15,892,193, of it $14,925,021 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 338 spcbBTC ($16.2M), 2,754 spwstETH ($5.3M), 834,847 USDC ($0.8M), 85.37 WETH ($0.1M). It owes $6.7M to Spark. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 338 spcbBTC ($16.2M), 2,754 spwstETH ($5.3M), 834,847 USDC ($0.8M), 85.37 WETH ($0.1M). It owes $6.7M to Spark. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Spark counts $21.5M of deposits against $6.7M of debt, so $14.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens. The owners' accounts paid in $9.5M and took out $1.4M. 0xf077da54 left $1.0M, and it was an owner before. Other accounts left $125.3M, the largest 0x011d1941 with $60.1M, and nothing shows whose that is. Of what it holds now, 64.4%, 62.9% and 64.2% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). So part is the owners' own and part isn't shown to be.
@@ -349,3 +353,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: `whose` kept: 0xbf94eed1 left out of the owners' side (#6921).
 - 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

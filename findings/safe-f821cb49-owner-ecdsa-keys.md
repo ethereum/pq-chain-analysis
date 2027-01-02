@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 10
+  usd: 8796193
   whose: mixed
   basis: held
 activity:
@@ -267,6 +267,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: Safe 1.4.1 proxy, 2-of-4 plain ECDSA owners, no modules or guard, 4,885,234 aEthEURC and 1,877 aEthwstETH held; test keys move them."
   claims: "16bbde70bc1c359b1b679ac94db5a61d3e06c52d043cffd000443a4f148b2435"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $8,796,193 (was $10), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "b64f247fc7997c2614dfbf3fa216d4e3ae373a4a0a8eaef656ba21a05e23a3b9"
 related: []
 ---
 
@@ -296,9 +302,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xf821cb496e8bb0e175c9f23ac0b1ccca58d3101e: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $10
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $8,796,193, of it $8,796,183 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,885,234 aEthEURC ($5.2M), 1,877 aEthwstETH ($3.6M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,885,234 aEthEURC ($5.2M), 1,877 aEthwstETH ($3.6M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of ETH and of about 280 priced tokens into or out of the Safe, matched by full address and counted once by transaction hash and log index at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $4.0M and took out nothing. Other accounts left $17.0M, the largest 0xe0af41de with $5.2M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
@@ -308,3 +314,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` figures counted again by full address and with about 280 tokens (#6709); `mixed` holds.
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

@@ -390,7 +390,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,740,000: 0.01 ETH + 2 priced tokens = $447,816, of it $10,883 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDe $437k, aEthUSDe $11k. `value.usd` doesn't count PT-USDe-31MAY2027 $48.22M, PT-USDe-28FEB2027 $44.04M, PT-USDe-30NOV2027 $40.51M, YT-USDe-30NOV2027 $2.58M, YT-USDe-31MAY2027 $1.11M, YT-USDe-28FEB2027 $457k, SY-USDe $341k.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDe $437k, aEthUSDe $11k. `value.usd` doesn't count PT-USDe-31MAY2027 $48.20M, PT-USDe-28FEB2027 $43.99M, PT-USDe-30NOV2027 $40.53M, YT-USDe-30NOV2027 $2.57M, YT-USDe-31MAY2027 $1.10M, YT-USDe-28FEB2027 $456k, SY-USDe $341k. DefiLlama prices the tokens that our list lacks, for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - These PT and YT are an unsold stock, not wealth of $178M: Pendle's contracts mint them to this Safe without payment and count what is unpaid as creditDebt (unbacked-rule, unpaid-…). Buyers' USDe stays in the token contracts. A PT and a YT together redeem for one USDe from it before maturity, so the stock reaches all of that USDe, whoever paid it. `value.usd` counts only the USDe in the Safe.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. No owner was ever removed. The PT and YT it holds were minted to it for free and belong to nobody yet. Its USDe came mostly from 0xf19c433c. Nothing shows whose that is; the USDe behind the PT was paid in by buyers and isn't held here.
@@ -402,3 +402,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).

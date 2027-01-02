@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 3402374
   whose: operator
   basis: held
 activity:
@@ -334,6 +334,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 45.50 aEthcbBTC, refused without it; whole life read: only the owner paid in; 563 ETH now counted once"
   claims: "87bce554e6edf02fa0f32d91ee304f6b963cb0a914b924f9f3ee0218e4c3251d"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $3,402,374 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "fb8428519be2010259dba7cd531dd8772b275e7b3eaee34e2e8901cb210e9037"
 related: []
 ---
 
@@ -363,9 +369,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x7a45d0dc2699a8d57c69b196715c1bbf3302952c: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 2 priced tokens = $3,402,374, of it $3,402,374 on deposit, net of debt
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $9,580,709 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $9.6M of deposits against $6.2M of debt, so $3.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $12.2M at Aave's prices at the block, most of it 174 aEthcbBTC. $2.5M went back out, and the Safe repaid $6.2M that the owner owed Aave. The 563 aEthWETH and the 563 ETH cited are the same money, taken out and paid in again. Much of the cbBTC had come to the owner's account from 0xa9d1e08c, a verified HotWallet contract. So the balance is read as the owner's own.
@@ -375,3 +381,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is, which had counted 563 ETH twice. `whose` stands.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

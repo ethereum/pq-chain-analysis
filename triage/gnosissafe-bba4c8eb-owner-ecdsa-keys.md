@@ -289,7 +289,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 3,187.43 ETH + 4 priced tokens = $4,970,137
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: ETH $4.91M, USDC $63k. `value.usd` doesn't count SYRUP $401k.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: ETH $4.91M, USDC $63k. `value.usd` doesn't count SYRUP $404k. DefiLlama prices the tokens that our list lacks, for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). Two owners paid in $6.2M and took out $5.8M, 0x8fdfff20 the most. 0xc8afb3e3 paid in $17.1M, and gave an owner most of its ETH before that owner ran the Safe. 0x0b504c6d paid in $4.6M, and gave an owner most of its ETH before that owner ran the Safe. Six former owners count as owners. Of what it holds today, 0 to 41% is shown to be the owners'. The rest came from other accounts, the most from 0xcd531ae9 ($28.8M), 0x2f13d388 ($10.1M), 0x447a9652 ($10.0M). Nothing shows whose that is.
 
@@ -300,3 +300,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).

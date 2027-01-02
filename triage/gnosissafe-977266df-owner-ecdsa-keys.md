@@ -276,7 +276,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 12.99 ETH + 2 priced tokens = $20,002
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: ETH $20k. `value.usd` doesn't count BBTC $2.46M.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: ETH $20k. `value.usd` doesn't count BBTC $2.41M. DefiLlama prices the tokens that our list lacks, for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0x5e21a71d paid in $32k, and gave an owner most of its ETH before that owner ran the Safe. 0x43a59344, a wallet contract tied to the owners, paid in $15k; where that came from isn't read, so it doesn't count as theirs. One former owner counts as owner. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0x56eddb7a ($10.2M), 0x28c6c062 ($6.0M), 0xdfd5293d ($1.2M). Nothing shows whose that is.
 
@@ -287,3 +287,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).

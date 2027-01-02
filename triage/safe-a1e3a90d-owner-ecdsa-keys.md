@@ -329,7 +329,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
 - value at block 26,740,000: 0.01 ETH + 2 priced tokens = $20,627
 - No module at the block, so no other key set moves the money. A guard is set, LockdownTimelock. It lets the owners' transactions through: it is not locked and sets no delay (guard-open, guard-no-delay), and the simulation runs through it. Whoever holds its one registered lock key can freeze the Safe for two days (guard-lock-rule, guard-lock-time). That can delay a theft, but not once the forged transaction has run.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDC $21k. `value.usd` doesn't count PT-apyUSD-11FEB2027 $1.71M, PT-USD3-17DEC2026 $572k, PT-reUSD-10DEC2026 $490k.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDC $21k. `value.usd` doesn't count PT-apyUSD-11FEB2027 $1.70M, PT-USD3-17DEC2026 $576k, PT-reUSD-10DEC2026 $491k. DefiLlama prices the tokens that our list lacks, for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0xbf83db4a, a wallet contract tied to the owners, paid in $11.0M; where that came from isn't read, so it doesn't count as theirs. One former owner counts as owner. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0xbf83db4a ($11.0M), 0xc7125da0 ($8.7M), 0xcb177d12 ($376k). Nothing shows whose that is.
 
@@ -340,3 +340,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).

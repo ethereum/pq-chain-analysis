@@ -260,7 +260,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,740,000: 2,992.27 ETH + 6 priced tokens = $5,393,189
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: ETH $4.61M, rETH $612k, WBTC $112k, UNI $29k, AAVE $19k, SKY $15k. `value.usd` doesn't count COW $27k, RAIL $18k, PENDLE $13k.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: ETH $4.61M, rETH $612k, WBTC $112k, UNI $29k, AAVE $19k, SKY $15k. `value.usd` doesn't count COW $28k, RAIL $19k, PENDLE $13k. DefiLlama prices the tokens that our list lacks, for the time of block 26,740,000 (2026-12-30 02:00 UTC).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. Five former owners count as owners. Of what it holds today, under 1% is shown to be the owners'. The rest came from other accounts, the most from 0xb65f4a49 ($14.8M), 0xce612c11 ($137k), 0x28c6c062 ($87k). Nothing shows whose that is.
 
@@ -271,3 +271,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).
