@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: the token's mint right is withheld and four old off-ramps are refused, but four chains have no pool in its place (condition 3). Setter: the token admin contract 0xfd4b809a."
   claims: "1de776e8ce38da7d0b25d9071bde401d7e85a698a34a8ecf8d27ceaf61ac5bc6"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Timelock 0xfd4b809a waits 259,200 s; Safe 0x0c2bc4d2 (3 of 5) holds proposer and executor (ok); give-right passes, a stranger reverts; notes name the move; nothing else changed."
+  claims: "c36b1fdb47c88197120954dadb25c56b6a614d4536fcb478398adbd2ceda6361"
 related:
 - commitstore-9b2eed6a-ocr-don-ecdsa-signers
 - contract-df4cd862-ccip-commit-signers

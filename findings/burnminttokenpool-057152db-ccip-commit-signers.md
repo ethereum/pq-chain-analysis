@@ -195,6 +195,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the old OP Mainnet off-ramp still names the pool and a simulated message mints 1,000 sUSD; its own limit is 100,000 at once, 167 a second; dropping it would close sUSD's only route: MEDIUM."
   claims: "5afbf4d6638ba7e62460b355ac8e165736f6c968902c7e73d3d1a9e131019354"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every sentence on who moves the mint right has its passing check: the Safe's call, stranger refused, 4 of 7, the seven owners; the other chains match the record. Rating, value, whose unchanged."
+  claims: "9c236a1efd93207ff8e6a97f04c2c9b9ab7e65c8e73ac6211fdf03c1f871fcd0"
 related: [commitstore-4af4b497-ocr-don-ecdsa-signers]
 ---
 

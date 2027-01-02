@@ -316,6 +316,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the 1.6 off-ramp takes roots on 6 of 16 ECDSA signers; the Solana lane is on, with 10,460 messages so far; a simulated one mints 1,000 and a stranger's is refused; the timelock can set another router."
   claims: "24d69c9ee7d5bbdbc157e8fc1e4f31d73a86a2fc8c358b2fe0816d0d7f30b237"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Timelock delay (259200), the Safe as proposer and executor, its 3-of-5 and five owners each have a passing check; give/take/stranger pass; the action now names the move."
+  claims: "5dfcf14e340495ec2f02868166be94e7fbe4a7aedcede122616e336f843caf04"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---

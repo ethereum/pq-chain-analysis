@@ -247,6 +247,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, claude-sonnet-5-5: Pool mints (.sol:36) for router-listed off-ramp 0x26d3681d; registry names it USDM's pool, lane has RMN off, so F+1 ecrecover commit signers (MultiOCR3Base.sol:288,318) suffice."
   claims: "6da160e0615da4d64bbc99d60a50e4dce7a6a9b54837786b59919ce4071dddbb"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: USDM admin Safe 0x313d5b7e is 4 of 7 (admin-need, admin-owners ok); give-right, take-right pass, a stranger reverts; remote token owners named a gap; nothing else changed."
+  claims: "01b8d5a788c6b1df63948bec522603341bfeb50d5a3460341a459713142639ce"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

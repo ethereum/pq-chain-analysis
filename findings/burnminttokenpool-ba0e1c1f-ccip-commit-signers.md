@@ -267,6 +267,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both old off-ramps have it mint 500 in a simulated delivery and a wei more is refused; their stores take reports on 6 of 16 ECDSA keys; it is the token's only pool, so the fix is a new one."
   claims: "eadb3e398556c79c325d476314f68648ae9d0e651b76ad40bb5ee2db97894556"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Solv's admin Safe 0x0c2bc4d2 is 3 of 5 (admin-need, admin-owners ok); give-right and take-right pass, a stranger reverts; the move is named; other sides match the record; nothing else changed."
+  claims: "bdfec46d9ecd1c515a0ec746028736ca03c26df5e358c6b763d8748667213dc3"
 related: [commitstore-87c55d48-ocr-don-ecdsa-signers, commitstore-9b2eed6a-ocr-don-ecdsa-signers]
 ---
 

@@ -56,6 +56,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Line 54 source check added; getPreviousPool (existing check) is 0xeae89e53; it may mint on the token, the pool may not; a stub run mints 200,000 USD+ (1 unit short: rebasing rounding)."
   claims: "93120b77f7649ec2c48d55b31028829ccb9199f5a21991f47d1b7b27435da7ce"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: USD+ admin 0x06b09f60 has no code and 1,217 transactions (admin-key, admin-sent ok); give-right, take-right pass, a stranger reverts; remote token owners named a gap; nothing else changed."
+  claims: "7e1e10a2909f87477bc2eadcb40905d3f99aa116b7f27ff0f51aad1167654060"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

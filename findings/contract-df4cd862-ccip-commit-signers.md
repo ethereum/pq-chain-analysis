@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Closed: the stale note is gone; fees (9 WETH transfers from the OnRamp, which onramp names) and takes-fees (owner withdraws, a stranger is refused) back whose=operator; the rest is unchanged."
   claims: "02fc2e71e55d3d66c750a112bc857e4d31e6bb5ee6bd4df627144f3f8c1626df"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Admin timelock 0xfd4b809a waits 259,200 s; Safe 0x0c2bc4d2 (3 of 5, plain keys) has proposer and executor roles there; give-right and take-right pass from the timelock, a stranger reverts."
+  claims: "eca7b0b8526d04e7c24159adf255f6b40f7e34ab7b1a35b284d00576ea38e370"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

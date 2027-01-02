@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bob-served (BOB supported at 25,448,770) and bob-removed (ChainRemoved at 25,448,771, BOB's selector) back the text; chains-in-use lacks BOB; third condition fails, so MEDIUM as if open follows."
   claims: "6fa771f4574e96586d2178bea76623d11c81c20b6556da8d682f28f89ad3b0fc"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no-right: the pool lacks the mint role (false at the block); admin Safe 0x0c2bc4d2 is 3 of 5, give-right passes from it, a stranger reverts; the action now keeps the right away."
+  claims: "81ab1703d9e07cb24abc9cea97bedf96d0e918182eb6263d06003f4ea92631b2"
 related:
 - contract-7b6e9ea7-ccip-commit-signers
 checks:

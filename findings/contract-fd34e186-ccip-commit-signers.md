@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The mint is gated by the router, the 1.6 off-ramp (F=5, 6 of 16 signers, one sender) and a 7.7M limit; the owner timelock can reroute (run ok, stranger refused); MEDIUM fits; usd 0 matches the note."
   claims: "5e110467be7b6eb92d28da12928336e96a2a873af88a9e6112ffba8a5451f303"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Admin Safe 0x8c245711 needs 4 of 5 owners; give-right and take-right pass from it, a stranger reverts; other-chains matches; the Solana pool owner is named as taken to be CCIP's; nothing else changed."
+  claims: "f0970261647e325803ec05520939a427dface61d72f7c0b32a5d9556a3e64939"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
