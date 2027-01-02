@@ -325,6 +325,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at block 26,700,000: 13 of 19 guardian signatures mint 3.9M W and send it to Solana; the pinned Solana lock pays and only those guardians can change either end."
   claims: "bab0b0798ad88661d1037682f9912d25a7999994173f16c746bb19df33908773"
+- who: "skylenet:T-01a2d4f8-4bff-705a-b249-6910268e2c63, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,700,000: 13 of 19 guardians mint W and send it home; Solana's lock holds 1.167B W and only the same guardians can change either end."
+  claims: "e72a1e8fe743cab75311f3113a6299650e8eef87aa6dd08a17cc88c173d294fd"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - nttmanager-c072b1ae-rotate-signer-before-migrating
