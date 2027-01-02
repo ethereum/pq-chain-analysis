@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 4270248
   whose:
   basis: held
 activity:
@@ -284,9 +284,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x2269ce2753e2967dd5322a56188c3d24435b3588: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $0
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $4,270,248, of it $4,270,248 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $20,332,916 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $20.3M of deposits against $16.1M of debt, so $4.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: only owner 0x02511de6 paid in, 29,669 ETH, and it took out 10,564, so it left 19,105. That is what other accounts had sent it: 11,628 ETH from 0x27094ef2, 5,000 from 0x1a9b2f1b, and 4,885 from 0x20f1f4d8, less 2,400 it sent back (checks money-came-from; Etherscan's full lists up to block 26,738,500, not re-run here). So nothing shows whose the money is.
@@ -301,3 +301,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
 - 2026-12-31: back to a candidate with whose empty (operator before): the owner only passed the money on, by the census's rulings on #6709 and #6921.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

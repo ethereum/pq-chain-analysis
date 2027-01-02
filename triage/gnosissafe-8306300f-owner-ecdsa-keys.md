@@ -1,10 +1,10 @@
 ---
 id: gnosissafe-8306300f-owner-ecdsa-keys
 format: 2
-title: "Four forged owner keys take this Safe's tokens and its validators' stake"
+title: "Four forged owner keys can take the staked ETH behind Frax's frxETH"
 status: candidate
 severity: MEDIUM
-justification: "Four forged owner keys take what it holds and its validators' stake; its owners can swap in post-quantum signers."
+justification: "Four forged owner keys take the stake behind frxETH; its owners can swap in post-quantum signers."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -13,7 +13,7 @@ block: 26738500
 contract:
   address: "0x8306300ffd616049fd7e4b0354a64da835c1a81c"
   name: "GnosisSafe"
-  project:
+  project: frax-finance
   label:
   code: verified
   code_url: https://etherscan.io/address/0x8306300ffd616049fd7e4b0354a64da835c1a81c#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 65657517
-  whose:
+  whose: users
   basis: escrow
 activity:
   txs_90d:
@@ -277,6 +277,54 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/README.md"
   says: "how long exits and merges wait, by the consensus spec and the exits scheduled at the block"
   for: [what, notes]
+- id: minter-frax
+  source: "0xbafa44efe7901e04e39dad13167d089c559c1138"
+  file: src/OperatorRegistry.sol
+  line: 14
+  has: 'Frax Finance: https://github.com/FraxFinance'
+  says: "the minter's source names Frax Finance as its author"
+  for: [project, notes]
+- id: minter-token
+  call: "0xbafa44efe7901e04e39dad13167d089c559c1138"
+  fn: "frxETHToken()(address)"
+  is: "0x5e8422345238f34275888049021821e8e08caa1f"
+  says: "the minter mints frxETH"
+  for: [what, project, whose, notes]
+- id: minter-in
+  source: "0xbafa44efe7901e04e39dad13167d089c559c1138"
+  file: src/frxETHMinter.sol
+  line: 70
+  has: 'function submitAndDeposit(address recipient) external payable'
+  says: "anyone pays ETH into it and gets frxETH"
+  for: [what, whose, notes]
+- id: minter-credentials
+  storage: "0xbafa44efe7901e04e39dad13167d089c559c1138"
+  slot: "0xc2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85b"
+  is: "0x0100000000000000000000008306300ffd616049fd7e4b0354a64da835c1a81c"
+  says: "the minter sets up every validator with this Safe as its withdrawal address"
+  for: [what, whose, justification, notes]
+- id: minter-stakes
+  source: "0xbafa44efe7901e04e39dad13167d089c559c1138"
+  file: src/frxETHMinter.sol
+  lines: [148, 150]
+  has: 'withdrawalCredential,'
+  says: "the minter stakes the ETH with those credentials"
+  for: [what, whose, notes]
+- id: minter-deposit
+  logs: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  topic: "0x649bbc62d0e31342afea4e5cd82d4049e7e1ee912fc0889aa790803be39038c5"
+  from: 26723369
+  to: 26723369
+  min: 1
+  has: "0100000000000000000000008306300ffd616049fd7e4b0354a64da835c1a81c"
+  says: "a validator's deposit in block 26,723,369 carries those credentials"
+  for: [what, whose, notes]
+- id: minter-deposit-tx
+  tx: "0xca4779f90625c197bf6be9684e0ae2c206a66e23f31ac5499b6f36950d6fc058"
+  to: "0xbafa44efe7901e04e39dad13167d089c559c1138"
+  ok: true
+  says: "that deposit is a transaction to the minter"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -289,7 +337,7 @@ related: []
 
 ## What happens
 
-This Safe obeys four of its seven owners, all ECDSA keys. A quantum attacker who derives four of them takes the 2,207 frxETH it holds. It can also order the Safe's validators to exit, and their 42,826 ETH then arrives in the Safe three to five weeks later.
+This Safe is where the validators behind Frax's frxETH pay out. It obeys four of its seven owners, all ECDSA keys. A quantum attacker who derives four orders their exit, and 42,826 ETH arrives here three to five weeks later. He also takes the 2,207 frxETH it holds.
 
 ## Evidence
 
@@ -322,12 +370,10 @@ The Safe can also order the stake merged into a validator of the attacker's (EIP
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,386,031 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: users'. Frax's frxETHMinter, 0xbafa44ef, turns ETH that anyone pays in into frxETH and stakes it on validators whose withdrawal address is this Safe. By Etherscan's list it has made 2,298 deposits, 73,536 ETH in all, so the stake that is left is what frxETH's holders paid in. The validators' record shows the same address in the credentials of all 1,338 active ones (validators). No other card counts this ETH.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the validators' stake added (#6709).
+- 2027-01-01: the minter of frxETH names this Safe as its validators' withdrawal address, so `whose` is the users; the title and the front say it (#6610).

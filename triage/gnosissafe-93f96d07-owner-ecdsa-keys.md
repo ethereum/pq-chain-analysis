@@ -243,6 +243,60 @@ checks:
   is: 2
   says: "and needs two signatures"
   for: [what, notes]
+- id: morpho-1
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "position(bytes32,address)(uint256,uint128,uint128)"
+  args: ["0xe84f2c6ed972bc94a2ec2c63ff3d0f9cf1b60ca91abaad32ec3bda7e1b782933", "0x93f96d0775e3d915228bab5e91f5ef09262847aa"]
+  is: [0, 82263210219304709906836378234, 10000000000000000000]
+  says: "its collateral there is 10.00 tBTC, against a loan of 82,641 RPL"
+  for: [what, notes]
+- id: morpho-1-market
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "market(bytes32)(uint128,uint128,uint128,uint128,uint128,uint128)"
+  args: ["0xe84f2c6ed972bc94a2ec2c63ff3d0f9cf1b60ca91abaad32ec3bda7e1b782933"]
+  is: [100331133387815898941797, 99922119629271059287266945275, 82642167312023341128063, 82264110219304709906836378234, 1793063891, 0]
+  says: "that market's totals, in RPL"
+  for: [what, notes]
+- id: morpho-1-run
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  data: "0x8720316d000000000000000000000000d33526068d116ce69f19a9ee46f0bd304f21a51f00000000000000000000000018084fba666a33d37592fa2633fd49a74dd93a880000000000000000000000004f15aaafadf8820b16e21de6c5d8f5d7eb6e920d000000000000000000000000870ac11d48b15db9a138cf899d20f13f79ba00bc0000000000000000000000000000000000000000000000000aaf96eb9d0d00000000000000000000000000000000000000000000000000006124fee993bc000000000000000000000000000093f96d0775e3d915228bab5e91f5ef09262847aa0000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x93f96d0775e3d915228bab5e91f5ef09262847aa"
+  is: "0x"
+  says: "a call from the Safe sends 7.00 tBTC of it to a stranger while the loan stays open"
+  for: [notes]
+- id: fund-owner
+  call: "0xcb39fdd05d9477778ae2aaf457655815fbb9b8e7"
+  fn: "getOwners()(address[])"
+  is: ["0x93f96d0775e3d915228bab5e91f5ef09262847aa"]
+  says: "this Safe is the only owner of Safe 0xcb39fdd0"
+  for: [what, notes]
+- id: fund-need
+  call: "0xcb39fdd05d9477778ae2aaf457655815fbb9b8e7"
+  fn: "getThreshold()(uint256)"
+  is: 1
+  says: "which needs one approval"
+  for: [what, notes]
+- id: fund-safe
+  call: "0xccae58287955fb468f8a7c8b345a976cf6e12e6e"
+  fn: "safe()(address)"
+  is: "0xcb39fdd05d9477778ae2aaf457655815fbb9b8e7"
+  says: "the fund CCM Hedged ETH names that Safe as the keeper of its money"
+  for: [what, notes]
+- id: fund-account
+  call: "0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7"
+  fn: "addressToAccountIndex(address)(uint48)"
+  args: ["0xcb39fdd05d9477778ae2aaf457655815fbb9b8e7"]
+  is: 769651
+  says: "that Safe has an account on Lighter"
+  for: [what, notes]
+- id: fund-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/089698e62208e4fd6afa5a89fa102fc8319b3609/multisig-power/lagoon-ccm/run.txt"
+  says: "the run on a fork: what two keys of this Safe do with that account"
+  for: [what, notes]
+- id: fund-read
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/089698e62208e4fd6afa5a89fa102fc8319b3609/multisig-power/lagoon-ccm/README.md"
+  says: "where the fund's money went and who paid in"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -250,12 +304,12 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews: []
-related: [gnosissafe-dca6ab95-owner-keys]
+related: [gnosissafe-dca6ab95-owner-keys, safeproxy-cb39fdd0-safe-owner-ecdsa-keys]
 ---
 
 ## What happens
 
-This Safe runs any transaction that two of its three owners sign. All three owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 3,031,652 USDC. Two of the same keys also open one more Safe.
+This Safe obeys two of its three owners, all ECDSA keys. A quantum attacker who derives two takes all it holds, above all 3,031,652 USDC, and 7 of its 10 tBTC on Morpho. Two Safes fall with it: one has the same owners, and one, owned by this Safe alone, keeps a fund's money on Lighter, an exchange.
 
 ## Evidence
 
@@ -273,16 +327,14 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- eth_getCode at block 26,740,000: 171 bytes
 - Safe proxy: slot 0 at block 26,740,000 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,740,000: no answer
-- Sourcify for 0x93f96d0775e3d915228bab5e91f5ef09262847aa: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 0.00 ETH + 3 priced tokens = $3,107,845, of it $4 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDC $3.03M, WETH $77k. `value.usd` doesn't count mUSD $150k, RPL $26k.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts: USDC $3.03M, WETH $77k. `value.usd` doesn't count mUSD $150k, RPL $26k. DefiLlama prices the tokens that our list lacks, for the time of block 26,740,000 (2026-12-30 02:00 UTC).
+- On Morpho, which that reading and `value.usd` leave out, the Safe also has 10.00 tBTC as collateral against 82,641 RPL borrowed, 7.00 tBTC of which can be taken out while the loan stays open (morpho-1). The forged keys can take these too.
 - Shared keys: one forgery of two keys reaches these Safes too, with holdings from our list of 1 January where they are on it: 0xdca6ab95 (gnosissafe-dca6ab95-owner-keys).
+- This Safe is the only owner of Safe 0xcb39fdd0 (safeproxy-cb39fdd0-safe-owner-ecdsa-keys), which keeps the ETH of the fund CCM Hedged ETH at Lighter; the fund last reported 4,967 ETH. That money is on neither card's `value.usd`.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0xdca6ab95, a wallet contract tied to the owners, paid in $33.6M; where that came from isn't read, so it doesn't count as theirs. One former owner counts as owner. But $2.4M of that had reached the owner within the week before from 0x25854e2a, so it counts as passing through. What is left is under 1% of what came in. The rest came from other accounts, the most newly minted tokens ($38.3M) and 0xdca6ab95 ($33.6M). Nothing shows whose that is.
 
@@ -293,3 +345,5 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-02: amounts outside our price list now use the block's time and name their source (#7395).
+- 2027-01-02: the Safe it owns, which keeps a fund's money, added (#7481).

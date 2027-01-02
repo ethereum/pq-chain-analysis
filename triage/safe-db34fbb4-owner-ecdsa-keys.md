@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 14641282
   whose:
   basis: held
 activity:
@@ -282,11 +282,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### Checks
 
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- Sourcify for 0xdb34fbb4e7989c3f8957e9e9b346bf46ee0f0408: verified, name GnosisSafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 5 priced tokens = $0
+- value at block 26,738,500: 0.00 ETH + 5 priced tokens = $14,641,282, of it $14,641,282 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 9,282 aEthWETH ($14.2M), 5,353 aEthwstETH ($10.3M). It owes $9.8M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 9,282 aEthWETH ($14.2M), 5,353 aEthwstETH ($10.3M). It owes $9.8M to Aave. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $24.5M of deposits against $9.8M of debt, so $14.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. It covers ETH and every token with a DefiLlama price or a vault's own rate. One owner paid in $54k, under 1% of what came in, and took out $2k. 0xa9ff08af left $5.4M. It had sent that owner 0.02 ETH, a small part of what the owner ran the Safe with. Other accounts left $13.9M. Nothing shows whose the rest is.
@@ -302,3 +301,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: back to a candidate with whose empty (mixed before): the payer isn't tied to an owner by the census's ruling on #6753 (#6921).
 - 2026-12-31: #6656: confirmed by a second reader (not the finder): owners, threshold, modules and the forged-owner run re-read; whose read from the recount on #6709, nothing against it; MEDIUM stands.
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

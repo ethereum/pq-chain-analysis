@@ -15,8 +15,8 @@ contract:
   name: Depositor
   code: verified
   code_url: https://etherscan.io/address/0x062dfae0dd91882b3ef7a00bbfe524964674dfa6#code
-  copies: 6
-  family: 8019b607481b3d6a54fec5a9b0793e38
+  copies: 4
+  family: '8019b607481b3d6a54fec5a9b0793e38'
   upgradeable: 'no'
 value:
   usd: 0
