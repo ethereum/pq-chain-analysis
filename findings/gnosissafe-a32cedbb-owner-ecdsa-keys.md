@@ -355,6 +355,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fix holds: 0x1b4f74d3 ties to the owner (over half its ETH at 20 of 27 runs, all 27 newest-first); the 5 untied payers and their payments-in check out: 854 wstETH and 11.50 WBTC, still held."
   claims: "5f3f5656a86b333e33c858ba130e95ff1aae516368a4d3aa4aab189754f706fc"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $2,186,589 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "7646c6cb766607e67237ca7e4e38674fc84bf50579984c5e34b3c6ccb795dc95"
 related: []
 ---
 

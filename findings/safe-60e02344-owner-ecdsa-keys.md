@@ -263,6 +263,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: New holds-2/-3 and taken-2 (52,970 UNI) pass; spUSDC $1.0M, UNI and MORPHO $0.2M each are the largest; no debt, positions or NFTs found; mixed and MEDIUM unchanged."
   claims: "f116d0d393180b6b883d4c465d95e71c62cefc384c457495590cc3564c752c03"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,398,358 equals the tool's figure (verify --value, deposits net of debt); spUSDC $1.02M on deposit plus ETH and priced tokens $0.38M; changed text matches; nothing else changed."
+  claims: "a8d1f64f9bed402db0ee0aa07584c9b3831d1389e338ff07d3d021b187c8919b"
 related: []
 ---
 

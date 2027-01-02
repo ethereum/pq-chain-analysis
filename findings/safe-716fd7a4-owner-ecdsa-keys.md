@@ -256,6 +256,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the new 368,768 safesmmUSDC and 244,050 safestmUSDC holdings match the balance checks and the front says they can't go to a stranger; whose mixed follows from the reading."
   claims: "7b5229c5e4ca6346bd8956ada2d03f99e3924261839aa7ba85dd6bfecc60fa1a"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,920,643 equals the tool's figure (verify --value, deposits net of debt); aEthUSDC $1.57M on deposit plus ETH and tokens $0.36M; changed text matches; nothing else changed."
+  claims: "c248e3cd222d7f3edbca35a32eaaaf02059617d7eb9b8a07e768e36f5eef6dfc"
 related: []
 ---
 

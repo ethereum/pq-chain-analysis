@@ -250,6 +250,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: 3-of-5 plain-key owners, no module or guard, taken, refused with real owners and one short, swap-run works; Aave debt $0.89M matches the text; name and code settle."
   claims: "49022ed0bf043cf69d33eeb421c4f0804c3ae3ab367b42b64d0a00267e0ace22"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $1,604,248 (was $300,066), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "62cf86df68054e463e1775bb38279bd83d53b94cc53e5473bfc554bffbe0c486"
 related: []
 ---
 

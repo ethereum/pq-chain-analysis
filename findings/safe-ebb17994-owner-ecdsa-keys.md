@@ -267,6 +267,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: One test owner key sends 410 aEthwstETH at the block and the real Safe refuses it; the paying smart account belongs to one of the two owners."
   claims: "5401a10e3043b8175b9d46a965e840e483f982304911c89132b18972d2843965"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $1,721,271 (was $0), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "7184fb835f670679796e9943ecc5fc011e6c0934075a61ea9842e6772faca356"
 related: []
 ---
 

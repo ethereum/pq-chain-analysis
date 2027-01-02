@@ -245,6 +245,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: New holds-2 and taken-2 (687 aEthWETH) pass; debt-aave $1.6M matches the text; aEthWBTC $2.1M and aEthWETH $1.1M are the largest; the 'one owner approves' fix is right (threshold 1); MEDIUM."
   claims: "6ce902fee1f2a2e0d08f46980d6eaf50a64d3e6df9b39382d3529abe90a0a2e9"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $1,516,218 (was $881), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "9d7c20685fe5bd284f9629232ccf2ab5f60c4f20cdf3d7d2cde1c218c47ed651"
 related: []
 ---
 

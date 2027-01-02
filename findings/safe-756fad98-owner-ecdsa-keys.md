@@ -268,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: New holds-2 and taken-2 (496 aEthwstETH) pass; debt-aave $0.9M matches 'less the $0.9M'; aEthWETH $1.3M and aEthwstETH $1.0M are the largest; mixed and MEDIUM unchanged."
   claims: "d5bfc8fe4ba5a137b0a26ce59febe40af5cb1eba05b1df5530d6567c1837076d"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,583,893 equals the tool's figure (verify --value, deposits net of debt); aEthWETH and aEthwstETH less Aave's $0.9M is $1.36M on deposit; changed text matches; nothing else changed."
+  claims: "51189df9da398875a25b2d2e521a4641c308af4125e2ac64688b31ff5f3e4558"
 related: []
 ---
 

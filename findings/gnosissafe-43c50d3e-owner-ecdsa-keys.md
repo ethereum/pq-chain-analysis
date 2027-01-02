@@ -270,6 +270,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok: 2-of-4 Safe 1.1.1, four plain keys, no module or guard; test keys send out all aEthWETH and WBTC, the real owners' refusal and the key swap hold. whose mixed re-read: 0xb30e7753 gave owner 0x692a3f35 0.93 ETH at block 12,832,177, all that owner held at its first 18 runs, before paying in 1,999 ETH; 500 ETH came straight from Tornado Cash. MEDIUM by the swap."
   claims: "722fb548bc986d9104ccd11d6e1080b9c683df65a8eb3119df4e1b69549e3f41"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $3,667,486 equals the value tool's figure at the block (was $1,449,960 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "864325b556eb45291158efebae917f8c214158e2170810a4cde7aad6915b7978"
 related: []
 ---
 

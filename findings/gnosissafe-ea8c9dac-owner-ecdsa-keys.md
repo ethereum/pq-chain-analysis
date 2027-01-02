@@ -283,6 +283,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.9944/0.9944/0.9596 = 99.4, 99.4, 96.0%); untied 0.56%, 0.56% and 4.0%: mixed by the #7102 rule (some untied under one accounting) though not above 1% in all three."
   claims: "3cd453ce1d8f520d8a2f4e13ae31294aec0af5830981b7de214018535a77a0ec"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $2,151,517 equals the tool's figure (verify --value, deposits net of debt); senRLUSDv2 and senPYUSDmain come to about $2.15M; changed text matches; nothing else changed."
+  claims: "5284cfe933bb5006ac888851357f21f5e802f342d46176bc093352c7ad9c7d95"
 related: []
 ---
 

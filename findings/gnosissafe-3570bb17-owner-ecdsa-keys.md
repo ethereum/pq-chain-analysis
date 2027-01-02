@@ -307,6 +307,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.6586/0.7624/0.4095 = 65.9, 76.2, 40.9%); untied 24-59% under all three, so mixed holds; other-accounts $34.6M equals 33.5+1.1; nothing else changed."
   claims: "56c1547a6c5752a9586a657413b11c0eb916bc1d4d2a3746fba868f33682c583"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,914,339 equals the value tool's figure at the block (was $27 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "7b87f259b97a9e02533a3bdab56ddf8927b64b5740f94049ea27bc54437b47b3"
 related: []
 ---
 

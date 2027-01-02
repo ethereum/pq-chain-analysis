@@ -231,6 +231,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: One plain ECDSA owner, threshold 1, no module or guard; a test key moves aEthWETH. The owner paid 1,735 ETH in, more than the $2.0M held net of debt. MEDIUM."
   claims: "9a2a7c2d28e21fe46a336847de5799868e1c09d2dc49616c151927533fc76867"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,999,870 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "113ffd1366b2b6d98a22d819a7a78d5f901aa198b993755aef5d7494b3391e4f"
 related: []
 ---
 

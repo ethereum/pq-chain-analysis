@@ -253,6 +253,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 plain-key Safe, no module or guard; taken, refused, one-short and swap-run ok; name and code settle; whose=operator backed by payer-funded-owner, owner-ran-safe, paid-by-funder; MEDIUM holds."
   claims: "17b7b95b89b1d61246677b99bcfbe8ab64933053ff0bdded52359d6105d8f55d"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $2,125,129 equals the tool's figure (verify --value, deposits net of debt); the old note's own-price figure $2,125,089; changed text matches; nothing else changed."
+  claims: "556b0e943061aca54537e9dbbc8573264e231bdfe44ce0f4b8c781b0c1669052"
 related: []
 ---
 

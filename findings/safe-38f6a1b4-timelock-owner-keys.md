@@ -421,6 +421,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Record: 0x8b884f80 (5 of 8, no guard or module) has its owners replaced by 5 keys, old owners refused; it alone proposes and cancels on the timelock; the new sentence is true."
   claims: "e492b8cc7ce8a817c0eb3102a12f2844ff8e90b90e40b914ac1d61bd1f3194f8"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $2,071,929 equals the tool's figure (verify --value, deposits net of debt); $2.06M on deposit plus $9k in priced tokens; changed text matches; nothing else changed."
+  claims: "88b8b3f9025e7495f054d04322dbe4a7eebdc7f35e513477e0edefaa0b23e610"
 related: []
 ---
 

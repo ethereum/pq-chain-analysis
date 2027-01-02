@@ -263,6 +263,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sentence matches through-owners/shares.tsv (0.9165/0.9145/0.9165 = 91.6, 91.5, 91.6%; pass-through $145,255); untied 8.4% under all three, so mixed holds; the checks pass."
   claims: "03a83cbf459bf6c6765e0bef02460b2ec3c00f90b3f368bdeb25d0aeee88020a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,230,556 equals the value tool's figure at the block (was $85 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "1c111175c25c30bdebcde2c14c38b49eb72d554da7dc0b3c528c1fd277446b85"
 related: []
 ---
 

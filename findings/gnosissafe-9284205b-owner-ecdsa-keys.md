@@ -315,6 +315,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Front holds: USDS staked $5.4M and senPYUSD $1.63M (convertToAssets) lead; stSPK is ~$0.3M, Uniswap v4 $0.32M. 28-day delay module checked; take, refused, swap-run ok. MEDIUM; `mixed` fits."
   claims: "5e62408295e4fc2dbb86f627de12188321a1fc96db64e911ad9adcf3405ae762"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $2,438,836 equals the value tool's figure at the block (was $494,546 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "2053c958a80ac65c49c67cab22f6561dc9cb63099c3a77c387e00f88c1a5b4d6"
 related: []
 ---
 

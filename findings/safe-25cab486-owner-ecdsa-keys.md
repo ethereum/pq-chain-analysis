@@ -281,6 +281,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 34 checks re-ran ok: the position is one owner's Maker vault; 297.5 ETH of what he put in came from accounts tied to nobody."
   claims: "d4da329d84ffba72112096333f3ed3141a3a63fdb9fba907fd315cec0bf587be"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,051,022 equals the tool's figure (verify --value, deposits net of debt); Aave $1.8M of deposits less $0.8M debt is $1.05M; changed text matches; nothing else changed."
+  claims: "a3d26ea0bd20ff2655064f16317707020d4362eac4aa9105882f3194122b79b7"
 related: []
 ---
 

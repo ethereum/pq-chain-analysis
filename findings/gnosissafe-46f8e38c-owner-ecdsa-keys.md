@@ -261,6 +261,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 31 checks re-ran ok: 1-of-1 Safe, a key with a 7702 delegation, 1,536 spWETH; its vault came from 0x691cf5a1, whose 0.1 ETH paid for every run of the Safe."
   claims: "36cfe3feb3444fcd35ada6f2c7f59d5d0ba5cb9b88d96a7f268d44a43fd86dd0"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,288,353 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "b389eaee4a45bba363cb9e583764626b248bfe696be765533f29e7c8a80a4010"
 related: []
 ---
 

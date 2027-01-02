@@ -258,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-2 Safe, two plain ECDSA owners; two test keys send all 1,227,021 aEthUSDT, refused with real owners and with one key short; no modules, no guard; swapOwner is a Safe self-call, so the owners can swap in post-quantum signer contracts in place; operator whose backed by the funder's USDT payments, owner funding and owner-run Safe transaction."
   claims: "f2b8291f3b7560a42dc906d8ecb2369d5d104d7fda59efe63c1096623cb6c71d"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $1,225,834 (was $28), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "de4a59892ee3d22dcd97cba66a0c01ec039465149029fe82fb7c49e36eb31f61"
 related: []
 ---
 

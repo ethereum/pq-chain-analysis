@@ -277,6 +277,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Exactly two of its 15 Uniswap positions have liquidity; decreaseLiquidity gives 8.61 WBTC + 42,370 USDC and 427,599 USDC, about $0.88M. Singleton 1.4.1 asks the legacy selector. mixed holds."
   claims: "4e8f08a0ac03a4f9228c67c8dd2cd9cf68c98e74b3d183230a432ac6e43cc24c"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $3,404,690 equals the tool's figure (verify --value, deposits net of debt); aEthUSDC $2.04M on deposit plus WBTC $1.37M; changed text matches; nothing else changed."
+  claims: "8e9f12cdf573565ea8e933ebe8a1aa7f7e523bfc0d33daa9386cfcc47b70ea80"
 related: []
 ---
 

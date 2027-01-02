@@ -263,6 +263,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose mixed follows: the owner's 4,358 ETH paid in after 5883abb4's 4,187 ETH (that money, block 21,889,683) isn't tied to it; its first 3,873 ETH and 2,715 repaid ETH are its own."
   claims: "b6406495e32707534029514e063d7944b9861e008ce0d93203a190efcec4d069"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: value.usd $1,758,463 equals the value tool's figure at the block (was $0 without deposits); the on-deposit part matches; only value text and History changed."
+  claims: "e977d778d132ee7efc56ac4efe0dec3154f6265c4b13d2623ea0ff3e57a3870f"
 related: []
 ---
 

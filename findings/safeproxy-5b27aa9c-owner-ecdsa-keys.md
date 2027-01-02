@@ -306,6 +306,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: two plain ECDSA owners, one signs, no module or guard; one test key moves 785 aEthWETH, refused without it; 27% came from an exchange-like account, so mixed"
   claims: "0b2c28fd7a998b695e357a6063e870fb978f3d0bbe8c778b24c611a5a94975b2"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $2,001,861 (was $153), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "fd4af52434f123d312ad4b7b17a1d923a2e752fe03c4f6fc4a0100894ea9ec6e"
 related: []
 ---
 

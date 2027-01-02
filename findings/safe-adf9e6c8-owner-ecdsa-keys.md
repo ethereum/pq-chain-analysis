@@ -248,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mixed holds: owner 0x8ca3cff6 paid in $4.45M; plain accounts 0x659c3f3d and 0x837fe4e4 left $274k, incl. 18 WBTC, with no tie shown; Cooler debt 9,345,041 USDS, Aave debt $0.11M, 1.4.1 selector read."
   claims: "2191ff16c41dac8f9796ec36cef310050e43527e5eb2903bd266e0700173263f"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $7,617,454 (was $6,530,541), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "8199b65fdb32a76b1c92ce500c3aa89295749b73679b10ab3573ae44a31fdf91"
 related: []
 ---
 

@@ -241,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: two forged owner keys meet the 2-of-3 threshold, the owners can swap in signer contracts, and whose is operator from the corrected whole-life reading."
   claims: "2d31f3a10d4eaa1e8092506f6da7b38eaff23cb98d3de0910526689bc9338e99"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $1,162,710 (was $3), equal to the file; only value, its words and a History line changed; selector fits the singleton."
+  claims: "58f686df1e98e4eef67ec98aab7e916f73acf5733b394797f9f50b6db2fdf4d3"
 related: []
 ---
 
