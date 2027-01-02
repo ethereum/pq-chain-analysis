@@ -12,3 +12,9 @@ Each test takes one OFT on one route with a peer set, and delivers the OFT messa
 All 22 tests pass. Left out, for readings of their own:
 - SuperUSD `0x3db20853`, PVE `0x806e060c`, xmBIFI `0xab908904` and YEL `0xfe8f4540`: their runs revert.
 - The launch tokens of these ranks: they are filed separately.
+
+`pxt-peers.md` is the output of `peerscan.py` (this folder) for PXT `0x200108fc`, a Pharos launch token.
+- It reads every peer on Ethereum at the block.
+- On each EVM peer, it reads `token()`, the token's balance of the peer and `localSupply()`, on public RPCs on 2027-01-02.
+
+Every peer it lists is a burn-and-mint contract (`token()` is itself, with a balance of 0).
