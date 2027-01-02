@@ -1,0 +1,21 @@
+Compiling 1 files with Solc 0.8.24
+Solc 0.8.24 finished in 1.27s
+Compiler run successful!
+
+Ran 1 test for test/WeakHyperlane.t.sol:WeakHyperlane
+[PASS] test_exrd_1633970780() (gas: 763871)
+Logs:
+  supply, whole tokens: 894649144
+  validators: 3
+  threshold: 2
+  delivery refused
+  one key short: refused
+  validators: 3
+  threshold: 2
+  forger got, whole tokens: 894649144
+  RAW GOT: 894649144398451509597378095
+  supply now, whole tokens: 1789298288
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 4.90s (4.89s CPU time)
+
+Ran 1 test suite in 4.90s (4.90s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

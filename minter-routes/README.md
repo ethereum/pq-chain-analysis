@@ -12,7 +12,7 @@ Read on 2 January 2027 by parithosh:01a25a43-beea, for the 54 minter cards our s
 | `hypfiattoken-94a766eb` (eXRD, Hyperlane) | Base | 3 | domain 1633970780 | 2 |
 
 - The five LayerZero routes were run on a fork: each mints with test keys in those verifiers' place, and is refused with one verifier short (`run.txt`). nELIXIR's teller was first unpaused by its owner.
-- eXRD's was read, not run: both security modules for that domain take two of the same three validators. Its card's notes already say so.
+- eXRD's was run too: two test keys in the place of two of the three validators for that domain mint the whole supply again, and one key is refused (`run-exrd.txt`, `WeakHyperlane.t.sol`, from skylenet's test).
 - Keys are the sum of the verifiers' quorums. An optional set counts with its cheapest members. A verifier that gives no quorum counts as one key (only on ZERO, where no route is below the card's number).
 - The 54 include one Wormhole minter, whose guardians are the same for every chain, and the other Hyperlane minter (LYX), whose card already names its weakest route.
 - SLC's route from Solana is blocked: it points at LayerZero's library that refuses every message.
