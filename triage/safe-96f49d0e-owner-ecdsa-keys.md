@@ -310,7 +310,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### Checks
 
 - eth_getCode at block 26,738,500: 171 bytes
-- Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 3 priced tokens = $5,145,557, of it $5,145,556 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
