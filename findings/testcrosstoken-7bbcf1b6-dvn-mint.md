@@ -77,25 +77,25 @@ checks:
   fn: "quorum()(uint64)"
   is: 1
   says: "signatures this verifier needs of its own ECDSA signers"
-  for: [what, notes]
+  for: [what, evidence-2, notes]
 - id: "quorum-38027580"
   call: "0x380275805876ff19055ea900cdb2b46a94ecf20d"
   fn: "quorum()(uint64)"
   is: 2
   says: "signatures this verifier needs of its own ECDSA signers"
-  for: [what, notes]
+  for: [what, evidence-2, notes]
 - id: "quorum-a4fe5a5b"
   call: "0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
   fn: "quorum()(uint64)"
   is: 1
   says: "signatures this verifier needs of its own ECDSA signers"
-  for: [what, notes]
+  for: [what, evidence-2, notes]
 - id: "quorum-a59ba433"
   call: "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"
   fn: "quorum()(uint64)"
   is: 1
   says: "signatures this verifier needs of its own ECDSA signers"
-  for: [what, notes]
+  for: [what, evidence-2, notes]
 - id: "delegate"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   fn: "delegates(address)(address)"
@@ -147,28 +147,28 @@ checks:
   line: 104
   has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
   says: "this verifier recovers each signature with ECDSA"
-  for: [what, justification, notes]
+  for: [what, evidence-2, justification, notes]
 - id: "ecdsa-38027580"
   source: "0x380275805876ff19055ea900cdb2b46a94ecf20d"
   file: "contracts/uln/dvn/MultiSig.sol"
   line: 91
   has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
   says: "this verifier recovers each signature with ECDSA"
-  for: [what, justification, notes]
+  for: [what, evidence-2, justification, notes]
 - id: "ecdsa-a4fe5a5b"
   source: "0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
   file: "contracts/uln/dvn/MultiSig.sol"
   line: 104
   has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
   says: "this verifier recovers each signature with ECDSA"
-  for: [what, justification, notes]
+  for: [what, evidence-2, justification, notes]
 - id: "ecdsa-a59ba433"
   source: "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"
   file: "contracts/uln/dvn/MultiSig.sol"
   line: 91
   has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
   says: "this verifier recovers each signature with ECDSA"
-  for: [what, justification, notes]
+  for: [what, evidence-2, justification, notes]
 - id: "owner-mint"
   source: "0x7bbcf1b600565ae023a1806ef637af4739de3255"
   file: "contracts/cross-chain/CrossToken.sol"
@@ -215,6 +215,79 @@ checks:
   absent: true
   says: "the code has no supply cap function"
   for: [notes]
+- id: "peer-30184"
+  call: "0x7bbcf1b600565ae023a1806ef637af4739de3255"
+  fn: "peers(uint32)(bytes32)"
+  args: [30184]
+  is: "0x0000000000000000000000007bbcf1b600565ae023a1806ef637af4739de3255"
+  says: "a sender is set for Base, so its messages are accepted"
+  for: [what, notes]
+- id: "peer-30365"
+  call: "0x7bbcf1b600565ae023a1806ef637af4739de3255"
+  fn: "peers(uint32)(bytes32)"
+  args: [30365]
+  is: "0x00000000000000000000000081b244d0be055ef3bef1b09b7826cc2b108b2cbd"
+  says: "a sender is set for XDC, so its messages are accepted"
+  for: [what, notes]
+- id: "peer-30367"
+  call: "0x7bbcf1b600565ae023a1806ef637af4739de3255"
+  fn: "peers(uint32)(bytes32)"
+  args: [30367]
+  is: "0x0000000000000000000000007bbcf1b600565ae023a1806ef637af4739de3255"
+  says: "a sender is set for Hyperliquid, so its messages are accepted"
+  for: [what, notes]
+- id: "library-30184"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0x7bbcf1b600565ae023a1806ef637af4739de3255", 30184]
+  is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
+  says: "the library that decides whether a message from Base counts"
+  for: [evidence-2, notes]
+- id: "library-30365"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0x7bbcf1b600565ae023a1806ef637af4739de3255", 30365]
+  is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
+  says: "the library that decides whether a message from XDC counts"
+  for: [evidence-2, notes]
+- id: "library-30367"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0x7bbcf1b600565ae023a1806ef637af4739de3255", 30367]
+  is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
+  says: "the library that decides whether a message from Hyperliquid counts"
+  for: [evidence-2, notes]
+- id: "verifiers-30184"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000007bbcf1b600565ae023a1806ef637af4739de325500000000000000000000000000000000000000000000000000000000000075e8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
+  says: "a message from Base counts with four required verifiers, no optional one"
+  for: [what, evidence-2, justification, notes]
+- id: "verifiers-30365"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000007bbcf1b600565ae023a1806ef637af4739de3255000000000000000000000000000000000000000000000000000000000000769d"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
+  says: "a message from XDC counts with four required verifiers, no optional one"
+  for: [what, evidence-2, justification, notes]
+- id: "verifiers-30367"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000007bbcf1b600565ae023a1806ef637af4739de3255000000000000000000000000000000000000000000000000000000000000769f"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000004000000000000000000000000373a6e5c0c4e89e24819f00aa37ea370917aaff4000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
+  says: "a message from Hyperliquid counts with four required verifiers, no optional one"
+  for: [what, evidence-2, justification, notes]
+- id: "quorum-589dedbd"
+  call: "0x589dedbd617e0cbcb916a9223f4d1300c294236b"
+  fn: "quorum()(uint64)"
+  is: 2
+  says: "signatures this verifier needs of its own ECDSA signers"
+  for: [what, evidence-2, notes]
+- id: "ecdsa-589dedbd"
+  source: "0x589dedbd617e0cbcb916a9223f4d1300c294236b"
+  file: "contracts/uln/dvn/MultiSig.sol"
+  line: 91
+  has: "(address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);"
+  says: "this verifier recovers each signature with ECDSA"
+  for: [what, evidence-2, justification, notes]
 - id: "home"
   ref: "https://github.com/skylenet/pq-chain-analysis/blob/9cbe75635c14b849ebda894cedadea66d479d577/minter-homes-7429/README.md"
   says: "the other ends on Arbitrum, Base, XDC and Hyperliquid mint too and hold none locked"
@@ -231,17 +304,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every re-runnable check holds at block 26,740,000: four ECDSA verifiers (five keys), the delegate's key switches them and can mint PRFI directly, and the other ends mint and hold nothing locked."
   claims: "b7da228436ecdb5c33469c6b6c67a02586ff6a5ed3ac6585ac469a1a35c02383"
+- who: "skylenet:T-01a2d444-d270-7737-bae0-7555104d50ad, DeepSeek"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,740,000: Arbitrum, Base and Hyperliquid need five ECDSA keys (weakest), XDC six; one plain key, the delegate, switches them and mints, fewer than the five the front names; other ends hold nothing."
+  claims: "a9958b88d155e9a06aeca32127e56ca4fbc5649cf093aea47571f6f4c5166744"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of PRFI: it mints PRFI when a message from Arbitrum says so. The message counts once four verifiers have signed it with ECDSA keys. A quantum attacker who recovers five keys mints PRFI at will; the owner's key alone can also mint.
+This contract is the LayerZero bridge of PRFI: it mints PRFI on a message from Arbitrum, Base, Hyperliquid or XDC. Arbitrum, Base and Hyperliquid need four verifiers, five ECDSA keys; XDC needs six. A quantum attacker who recovers five keys mints PRFI at will; the owner's key alone can also mint.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x7bbcf1b600565ae023a1806ef637af4739de3255#code) mints whatever amount a delivered message states.
-- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Arbitrum through once four verifiers have signed it.
+- [LayerZero's library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) lets a message from Arbitrum, Base or Hyperliquid through once four verifiers have signed it: five ECDSA keys. On XDC four other verifiers need six.
 - In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/e6cc4e433187f57ef110286a170759a5d92ba992/message-minters-below-13/run-1.txt), test keys in the verifiers' place mint 2,405 PRFI, the whole supply here again; one verifier short, the message is refused.
 
 ## Reviewer notes
@@ -250,7 +329,7 @@ This contract is the LayerZero bridge of PRFI: it mints PRFI when a message from
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85 (its `_credit`), with no cap, pause or rate-limit function in the code and no message inspector set. The owner sets the peer and the delegate, can set a message inspector, and can also mint PRFI directly (CrossToken.sol line 22).
 
-Peers are set for 4 chains; the run uses Arbitrum. Who can change it: 0x24bdd195, a plain account that has sent 10 transactions, sets the verifiers.
+Peers are set for 4 chains: Arbitrum, Base, XDC and Hyperliquid. Arbitrum, Base and Hyperliquid each require four verifiers (373a6e5c, 38027580, a4fe5a5b and a59ba433; quorums 1, 2, 1, 1: five keys); XDC requires 38027580, 589dedbd, a4fe5a5b and a59ba433 (quorums 2, 2, 1, 1: six keys). The run uses Arbitrum. Who can change it: 0x24bdd195, a plain account that has sent 10 transactions, sets the verifiers.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
