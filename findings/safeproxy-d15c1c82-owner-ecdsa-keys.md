@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 345617
+  usd: 6592165
   whose: operator
   basis: held
 activity:
@@ -503,6 +503,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: holds-2 (1,184,618 aEthUSDT) and taken-2 pass; the front names 2,642 aEthwstETH ($5.1M) first, then aEthUSDT and 225 stETH, which matches value.usd $345.6k; no debt (Aave read zero); MEDIUM unchanged."
   claims: "3c8c48c09e1e4341614f12f3ccbc1ccfc46f921f4e47b1ff778770f0cb5ecb23"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify.py --value gives $6,592,165 (was $345,617), equal to the file: $6,246,548 net deposits; only value, its words and a History line changed; the action's selector fits the singleton."
+  claims: "aebeef4605ef655c3b2112cbb38835bf4848f4c24921a717e52bd5432f85af14"
 related: []
 ---
 
@@ -531,12 +537,12 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xd15c1c82b8508b69506347126930d4359103bc3f: verified, name SafeProxy
-- value at block 26,738,500: 0.29 ETH + 4 priced tokens = $345,617
+- value at block 26,738,500: 0.29 ETH + 4 priced tokens = $6,592,165, of it $6,246,548 on deposit, net of debt
 - Delay module 0xefae13eb: another Safe (3 of 4) can queue any transaction. It waits 14 days, in which the Safe can skip it.
 - Roles module 0x4d885bd7: two of the owners and three more keys can each make the calls its roles allow. What they allow was not read, so nothing here says how much can be taken that way.
 - Delay module 0x675d920f: another Safe (2 of 4) can queue any transaction. It waits 14 days, in which the Safe can skip it.
 - The modules are separate key sets: changing this Safe's owners does not close them. No guard is set.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,642 aEthwstETH ($5.1M), 1,184,618 aEthUSDT ($1.2M), 225 stETH ($0.3M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,642 aEthwstETH ($5.1M), 1,184,618 aEthUSDT ($1.2M), 225 stETH ($0.3M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: 0x96c122e9 paid in 2,288 aEthwstETH, 1,922,314 aEthUSDT and 513,250 aEthUSDC (checks paid-by-funder). 0x96c122e9 also sent owner 0x665c9a31 ETH, and that owner runs the Safe. At the block's prices that is worth about $6.8M, about as much as the $6.6M the Safe holds. About $640k left again after the first of these payments, by a count of all its transfers; the rest covers 90% of the balance or more. So the balance is read as the owners' own.
 
@@ -546,3 +552,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from payments by an account that funded an owner, by the census's test on #6632.
 - 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

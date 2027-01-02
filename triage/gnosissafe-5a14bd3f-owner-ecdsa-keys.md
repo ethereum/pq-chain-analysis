@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 725543
+  usd: 5970429
   whose:
   basis: held
 activity:
@@ -323,9 +323,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x5a14bd3f2bf84c3690d653f1d40cfb7a8a9b3c26: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 60.14 ETH + 4 priced tokens = $725,543
+- value at block 26,738,500: 60.14 ETH + 4 priced tokens = $5,970,429, of it $5,244,886 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,270,843 aEthUSDC ($4.3M), 55.60 aEthWBTC ($2.7M), 326 stETH ($0.5M), 134,813 USDT ($0.1M), 60.14 ETH ($92k). It owes $1.7M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,270,843 aEthUSDC ($4.3M), 55.60 aEthWBTC ($2.7M), 326 stETH ($0.5M), 134,813 USDT ($0.1M), 60.14 ETH ($92k). It owes $1.7M to Aave. `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $2.7M of deposits against $1.7M of debt, so $1.0M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. Safe 0xa26083f4 left $21.7M, about two fifths of what others left. It had sent owner 0x5082d698 3 ETH, but the owner spent most of it first and held 0.17 ETH when it first ran this Safe, so nothing shows that it ran the Safe with that money (census ruling on #6753). Services paid in much of the rest. Nothing shows whose the money is.
@@ -340,3 +340,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: `whose` set to mixed: a payer funded a signer who then ran the Safe (#6715).
 - 2026-12-31: who paid in read; `whose` stays open (#6715).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

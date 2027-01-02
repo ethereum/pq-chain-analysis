@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 0
+  usd: 20950970
   whose:
   basis: held
 activity:
@@ -290,9 +290,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xc70ad21c69cbf3631637f2796a42e94c42013810: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 0.00 ETH + 1 priced token = $0
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $20,950,970, of it $20,950,970 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $99,980,019 at the block, by those protocols' own prices, before the debt against them.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - Aave counts $100.0M of deposits against $79.0M of debt, so $21.0M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: only owner 0x280000f0 paid in, 38,550 ETH in three payments (the last is check paid-by-owner). Minutes before, four accounts had sent it 38,554 ETH (checks money-came-from), all funded by one account, 0xba0a2eff. So the owner passed on other accounts' money, and nothing shows whose it is.
@@ -308,3 +308,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
 - 2026-12-30: #6683: confirmed by a second reader (not the finder): every fact and check re-read at the block at the new text; whose read under the census's ruling of 17:10 on #6709, with nothing on the card or on chain against it; MEDIUM stands.
 - 2026-12-31: back to a candidate with whose empty (operator before): the owner only passed the money on, by the census's rulings on #6709 and #6921.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

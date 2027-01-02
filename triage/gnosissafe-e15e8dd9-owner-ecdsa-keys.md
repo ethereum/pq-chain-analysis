@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 1705008
+  usd: 2863671
   whose:
   basis: held
 activity:
@@ -324,9 +324,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xe15e8dd950a217ced5d9ef7185aa3fccf87ce569: verified, name Proxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
-- value at block 26,738,500: 800.00 ETH + 3 priced tokens = $1,705,008
+- value at block 26,738,500: 800.00 ETH + 3 priced tokens = $2,863,671, of it $1,158,663 on deposit, net of debt
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 800 ETH ($1.2M), 1,158,947 aEthUSDC ($1.2M), 530,309 cUSDTv3 ($0.5M), 9.98 WBTC ($0.5M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 800 ETH ($1.2M), 1,158,947 aEthUSDC ($1.2M), 530,309 cUSDTv3 ($0.5M), 9.98 WBTC ($0.5M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. It covers ETH and every token with a DefiLlama price or a vault's own rate. One owner paid in $40k, under 1% of what came in, and took out nothing. 0xfee81030 paid in $11.8M but took out $14.2M, so it left nothing. The other accounts left $9.3M, the largest 0xdfd5293d, a service, with $3.6M. Nothing shows whose that is.
 
@@ -341,3 +341,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: back to a candidate with whose empty (mixed before): the payer isn't tied to an owner by the census's ruling on #6753 (#6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

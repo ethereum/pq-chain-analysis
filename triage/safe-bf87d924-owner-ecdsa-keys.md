@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 15456700
+  usd: 25585110
   whose:
   basis: held
 activity:
@@ -310,10 +310,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xbf87d9244cd8e4d9f49d3b6016f784493b199b36: verified, name SafeProxy
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
-- value at block 26,738,500: 0.02 ETH + 3 priced tokens = $15,456,700
+- value at block 26,738,500: 0.02 ETH + 3 priced tokens = $25,585,110, of it $10,128,410 on deposit, net of debt
 - The inner Safe is needed for the two-key route: one key has it call approveHash on this Safe, then signs as a direct owner as well. Swapping only the direct keys leaves that route open to its owners, so it has to be replaced or change its keys too.
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $10,128,426 at the block, by those protocols' own prices.
+- `value.usd` counts ETH, the tokens our tool prices and the deposits in Aave, Spark and large vaults, net of debt.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -324,3 +324,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: two keys, not three, after the queue helper's run (#6881); the front names the largest holding.
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).

@@ -293,6 +293,27 @@ checks:
   is: "0x14bcd9da052cdc6fe0b9446d5a616d5b7b4d4550"
   says: "it owns the USDC wrapper behind that vault too"
   for: [notes]
+- id: morpho-debt
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "position(bytes32,address)(uint256,uint128,uint128)"
+  args: ["0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33", "0x14bcd9da052cdc6fe0b9446d5a616d5b7b4d4550"]
+  is: [0, 184645741159523411, 1]
+  says: "the Safe owes Morpho in this market (the middle number) and has one wei of collateral there (the last)"
+  for: [notes]
+- id: morpho-loans
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "market(bytes32)(uint128,uint128,uint128,uint128,uint128,uint128)"
+  args: ["0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33"]
+  is: [362890847384217, 2041462085638082109, 362890847384217, 1701401883905964241, 1796673419, 0]
+  says: "all loans of the market, in USDC and in shares: the Safe's share is 39.4 million USDC"
+  for: [notes]
+- id: morpho-market
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "idToMarketParams(bytes32)(address,address,address,address,uint256)"
+  args: ["0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33"]
+  is: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0x4956b52ae2ff65d74ca2d61207523288e4528f96", "0x19018450a02bc5c1994ead517498311f64b2626a", "0x870ac11d48b15db9a138cf899d20f13f79ba00bc", 860000000000000000]
+  says: "the market lends USDC against the token RLP"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -335,15 +356,17 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: USDC worth $35,290,830, USDT worth $339,957, ETH worth $858.
 - `value.usd` is what the Safe itself holds. The wrapper's USDC comes on top; its checks are read at block 26,740,000.
+- It owes 39.4 million USDC to lenders on Morpho and has next to no collateral left there (morpho-debt, morpho-loans, morpho-market). That is more than the $35.6M it holds. `value.usd` doesn't take the debt off. Morpho itself can't collect it from the Safe, so a forger can still take all it holds.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. Other accounts left $136.7M, the largest 0x6be2f558 with $81.1M. Nothing shows whose that is.
 
 ### Questions
 
-- Whose money is it? The Safe owns Stream's vault for the token xUSD and the USDC wrapper behind it (stream-vault, stream-wrapper), and 87.8 million xUSD are still out (stream-supply). Do their holders have a claim on the USDC in this Safe? No contract calls it their reserve. The rating does not depend on it, because the owners can change the signers.
+- Whose money is it? The Safe owns Stream's vault for the token xUSD and the USDC wrapper behind it (stream-vault, stream-wrapper), and 87.8 million xUSD are still out (stream-supply). Do their holders, or the lenders on Morpho it owes 39.4 million USDC (morpho-debt), have a claim on the USDC in this Safe? No contract calls it their reserve. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: the USDC wrapper that the same keys control added, with its run (#6847).
 - 2027-01-01: the question names the vault this Safe owns and asks for its holders' claim (#6610).
+- 2027-01-02: its debt on Morpho added (#6610).
