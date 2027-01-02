@@ -10,7 +10,7 @@ All fourteen tokens share one Solana OFT program, `SNyKyiZYU4R54SF9sYLmjCaCUsa1s
 
 Each token's peer for Solana (eid 30168) is an OFT store owned by that program. Every store's PeerConfig for
 Ethereum (eid 30101, PDA `["Peer", store, 30101]`) holds the Ethereum token's address, has no inbound or
-outbound rate limiter and no fee; every store is unpaused and its `pauser` and `unpauser` are unset. The
+outbound rate limiter and no fee; every store is unpaused and its `pauser` and `unpauser` are not set. The
 store admin is `46orND2UWkrM1tDAVwUGTGJf96GerymaP4wVJXbir9Zo` for all fourteen; it is off the Ed25519 curve
 and has no account of its own (a PDA; its owner program was not read).
 
@@ -65,7 +65,7 @@ The source was not matched to the deployed program; the 223-byte account layout 
 
 **Who can stop it:** the store admin `46orND2...` can change the peer or set an inbound rate limit
 (`set_peer_config`), which closes the route and leaves the originals in escrow (and Ethereum holders' tokens
-stuck on Ethereum): a switch that only closes the route, not a fix. `pauser` and `unpauser` are unset, so
+stuck on Ethereum): a switch that only closes the route, not a fix. `pauser` and `unpauser` are not set, so
 `set_pause` has no valid signer. The program has no upgrade authority. None has acted: the stores are
 unpaused and no rate limit is set.
 
