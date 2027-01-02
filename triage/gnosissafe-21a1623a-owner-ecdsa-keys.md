@@ -274,7 +274,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,740,000: 0.04 ETH + 1 priced token = $109
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: . `value.usd` doesn't count ENA $2.85M.
+- What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: ENA $2.85M. `value.usd` counts none of it: our tool has no price for it.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. No owner was ever removed. Of what it holds today, none is shown to be the owners'. The rest came from other accounts. Nothing shows whose that is.
 

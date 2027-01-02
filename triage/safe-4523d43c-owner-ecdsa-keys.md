@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 2104491
+  usd: 5364209
   whose:
   basis: held
 activity:
@@ -333,10 +333,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x4523d43c75c7252a26dc5540985d0bc9670147c9: verified, name GnosisSafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 0.00 ETH + 5 priced tokens = $2,104,491
+- value at block 26,738,500: 0.00 ETH + 5 priced tokens = $5,364,209, of it $3,259,718 on deposit, net of debt
 - An owner that is itself a Safe is not needed for the attack: the plain keys are enough. Its own owners have to swap their keys too, or the owners replace it.
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,493,733 aEthUSDC ($2.5M), 1,753,611 syrupUSDC ($2.1M), 400 aEthwstETH ($0.8M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,493,733 aEthUSDC ($2.5M), 1,753,611 syrupUSDC ($2.1M), 400 aEthwstETH ($0.8M). `value.usd` counts ETH, the tokens our tool prices, and deposits in Aave, Spark and large vaults, net of debt. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. Others left $6.7M: 0x462e8514 $3.4M and Safe 0x67959227 $2.9M the most. When 0x67959227 paid in, it shared three owners with this Safe and both needed two, so it is the same operator (census ruling on #6877). But its owners took out more than they paid in, by its card, safe-67959227-owner-ecdsa-keys. So nothing shows whose any of the money here is.
 
@@ -350,3 +350,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` set to mixed: a Safe of the same operator paid in (#6753).
 - 2026-12-31: `whose` left open: the Safe of the same operator that paid in has nothing of its owners' own left (#6921).
+- 2027-01-02: `value.usd` now counts deposits, net of debt (#6905).
