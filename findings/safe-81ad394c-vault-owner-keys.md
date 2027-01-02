@@ -427,6 +427,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 6-of-11 Safe, all plain keys, no module or guard, governs vault and router (checked); takeover works with six test keys, refused one short; swap-run shows the fix: MEDIUM fits; $13.33M = cash x $0.998"
   claims: "1b609a20a073bc88e9f8d424599043e019a84af333476c07813c7ef9a763bca1"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-02
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both vaults name this Safe governor and share its router; run-2 takes 4.7M bUSD0 with six keys; shares 14,867,267 and 1,761,611 of 16,629,412 (89.4/10.6) match calls; mixed fits; nothing else changed."
+  claims: "88d686b37cf92e122afe0a84f584795a7c46e1b820c0c8cc0467767a962442b3"
 related: [safe-81ad394c-owner-ecdsa-keys]
 ---
 
